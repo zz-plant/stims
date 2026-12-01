@@ -30,7 +30,6 @@ const KNOWN_BAILOUTS: Record<string, string> = {
     'By design: uses useVirtualizer, like BrowsePresetList.',
 
   // Open debt in #1540, enumerated so it cannot grow silently.
-  'src/js/frontend/audio-signal-state.ts': 'DEBT: reassigned local.',
   'src/js/frontend/workspace-hooks.ts':
     'DEBT: import(), try/finally, reassigned local, refs during render.',
   'src/js/frontend/workspace-shell-hooks.ts':
