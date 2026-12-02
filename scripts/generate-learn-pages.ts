@@ -282,13 +282,28 @@ const NAV_LINKS: Array<[string, string]> = [
 const anchor = (href: string, label: string) =>
   `<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`;
 
+/**
+ * The header every static page opens with. /performance/ is built by Vite
+ * rather than here, so generate-seo writes this same markup into it.
+ */
+export function siteHeaderHtml(): string {
+  return `<header class="site-header">
+<a class="brand" href="/">Stims</a>
+<nav class="links" aria-label="Site">${NAV_LINKS.map(([href, label]) => anchor(href, label)).join('')}</nav>
+<a class="nav-cta" href="/">Open Stims</a>
+</header>`;
+}
+
 /** What a static page puts in its document around the shared shell. */
 export type StaticPage = {
   /** The full <title>, "… | Stims". */
   title: string;
   description: string;
-  /** Absolute canonical URL. */
-  url: string;
+  /**
+   * Absolute canonical URL, or null for the not-found page, which answers at
+   * every unknown address and so is kept out of the index.
+   */
+  url: string | null;
   ogType: 'article' | 'website';
   /** The JSON-LD graph, serialized. */
   jsonLd: string;
@@ -313,17 +328,15 @@ export function renderStaticPage(page: StaticPage): string {
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>${escapeHtml(page.title)}</title>
 <meta name="description" content="${escapeHtml(page.description)}" />
-<meta name="robots" content="${INDEXED_ROBOTS}" />
+<meta name="robots" content="${page.url ? INDEXED_ROBOTS : 'noindex'}" />
 <meta name="theme-color" content="#0b0f1a" />
-<link rel="canonical" href="${page.url}" />
-${page.alternateMarkdown ? `<link rel="alternate" type="text/markdown" href="${escapeHtml(page.alternateMarkdown.href)}" title="${escapeHtml(page.alternateMarkdown.title)}" />\n` : ''}<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+${page.url ? `<link rel="canonical" href="${page.url}" />\n` : ''}${page.alternateMarkdown ? `<link rel="alternate" type="text/markdown" href="${escapeHtml(page.alternateMarkdown.href)}" title="${escapeHtml(page.alternateMarkdown.title)}" />\n` : ''}<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
 <meta property="og:site_name" content="Stims" />
 <meta property="og:type" content="${page.ogType}" />
 <meta property="og:title" content="${escapeHtml(page.title)}" />
 <meta property="og:description" content="${escapeHtml(page.description)}" />
-<meta property="og:url" content="${page.url}" />
-<meta property="og:image" content="${image}" />
+${page.url ? `<meta property="og:url" content="${page.url}" />\n` : ''}<meta property="og:image" content="${image}" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -337,11 +350,7 @@ ${page.jsonLd}
 <style>${STYLE}${page.extraStyle ?? ''}</style>
 </head>
 <body>
-<header class="site-header">
-<a class="brand" href="/">Stims</a>
-<nav class="links" aria-label="Site">${NAV_LINKS.map(([href, label]) => anchor(href, label)).join('')}</nav>
-<a class="nav-cta" href="/">Open Stims</a>
-</header>
+${siteHeaderHtml()}
 <main>
 ${page.main}
 </main>

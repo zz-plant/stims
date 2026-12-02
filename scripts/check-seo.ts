@@ -44,6 +44,8 @@ import {
   GENERATED_SCREENSHOT_HERO_WIDE_PATH,
   GENERATED_SITEMAP_CHUNK_PATH,
   GENERATED_SITEMAP_INDEX_PATH,
+  NOT_FOUND_OUT_FILE,
+  PERFORMANCE_PAGE_PATH,
   SITE_SHELL_PATH,
 } from './generate-seo.ts';
 import { findStaleWhatsNewFiles } from './generate-whats-new.ts';
@@ -376,6 +378,15 @@ export async function runSeoChecks(rootDir = repoRoot) {
     expectedFiles.get(SITE_SHELL_PATH) ?? '',
     results,
   );
+  // The /learn/ header on /performance/, and the 404 page in the same shell.
+  for (const relativePath of [PERFORMANCE_PAGE_PATH, NOT_FOUND_OUT_FILE]) {
+    await compareGeneratedFile(
+      rootDir,
+      relativePath,
+      expectedFiles.get(relativePath) ?? '',
+      results,
+    );
+  }
 
   results.push({
     name: 'robots.txt references sitemap index',

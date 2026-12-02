@@ -5,7 +5,8 @@
  * Sitemap chunk 1 holds the hand-written app routes and presets start at chunk
  * 2, 1000 URLs apiece. The preset chunks, preset-meta.json and the /presets/
  * index all come from one catalog table (buildPresetMetaMap), and the site
- * index footer in index.html from functions/shared/site-index.ts. Also renders
+ * index footer in index.html from functions/shared/site-index.ts, the header
+ * of performance/index.html, and the 404 page. Also renders
  * the OG cards via resvg (with the bundled fonts), the icon PNGs via sharp, the
  * hero screenshots, and the generated route pages under public/toys, tags,
  * moods, capabilities, and discover. Idempotent — rerun after catalog changes.
@@ -42,8 +43,17 @@ import {
   PRESET_INDEX_PATH,
   siteIndexHtml,
 } from '../functions/shared/site-index.ts';
+import {
+  serializeJsonLd,
+  websiteNode,
+} from '../functions/shared/structured-data.ts';
 import { presetTopicMask } from '../src/js/frontend/workspace-helpers.ts';
-import { LEARN_PAGES, learnPagePath } from './generate-learn-pages.ts';
+import {
+  LEARN_PAGES,
+  learnPagePath,
+  renderStaticPage,
+  siteHeaderHtml,
+} from './generate-learn-pages.ts';
 import {
   PRESET_INDEX_OUT_FILE,
   renderPresetIndexPage,
@@ -1166,6 +1176,34 @@ const SITE_INDEX_START =
   '<!-- site-index: written by `bun run generate:seo` from functions/shared/site-index.ts -->';
 const SITE_INDEX_END = '<!-- /site-index -->';
 
+/** /performance/, built by Vite, whose header this script keeps current. */
+export const PERFORMANCE_PAGE_PATH = 'performance/index.html';
+const SITE_HEADER_START =
+  '<!-- site-header: written by `bun run generate:seo` from scripts/generate-learn-pages.ts -->';
+const SITE_HEADER_END = '<!-- /site-header -->';
+
+/** The page the asset layer answers with, status 404, for unknown paths. */
+export const NOT_FOUND_OUT_FILE = 'public/404.html';
+
+function replaceBetweenMarkers(
+  html: string,
+  file: string,
+  [startMarker, endMarker]: [string, string],
+  where: string,
+  contents: string,
+): string {
+  const start = html.indexOf(startMarker);
+  const end = html.indexOf(endMarker);
+  if (start === -1 || end < start) {
+    throw new Error(
+      `${file} has no generated-block markers: put ${startMarker} and ${endMarker} ${where}`,
+    );
+  }
+  return `${html.slice(0, start + startMarker.length)}
+${contents}
+${html.slice(end)}`;
+}
+
 /**
  * The shell with its site index footer brought up to date. The footer sits
  * inside #app, so the raw HTML of every shell page links /presets/ and every
@@ -1173,16 +1211,57 @@ const SITE_INDEX_END = '<!-- /site-index -->';
  * same sections.
  */
 export function withSiteIndex(html: string): string {
-  const start = html.indexOf(SITE_INDEX_START);
-  const end = html.indexOf(SITE_INDEX_END);
-  if (start === -1 || end < start) {
-    throw new Error(
-      `${SITE_SHELL_PATH} has no site index markers: put ${SITE_INDEX_START} and ${SITE_INDEX_END} inside <div id="app">`,
-    );
-  }
-  return `${html.slice(0, start + SITE_INDEX_START.length)}
-${siteIndexHtml()}
-${html.slice(end)}`;
+  return replaceBetweenMarkers(
+    html,
+    SITE_SHELL_PATH,
+    [SITE_INDEX_START, SITE_INDEX_END],
+    'inside <div id="app">',
+    siteIndexHtml(),
+  );
+}
+
+/**
+ * /performance/ with the header the /learn/ pages carry. The nav links to it
+ * as Compatibility, so without the header a reader who followed that link had
+ * no way back to the other guides.
+ */
+export function withSiteHeader(html: string): string {
+  return replaceBetweenMarkers(
+    html,
+    PERFORMANCE_PAGE_PATH,
+    [SITE_HEADER_START, SITE_HEADER_END],
+    'at the top of <body>',
+    siteHeaderHtml(),
+  );
+}
+
+/**
+ * The not-found page: the site header, the four places a lost visitor most
+ * likely wanted, and the site index footer. The asset layer serves it with
+ * status 404 (`not_found_handling` in wrangler.site.jsonc).
+ */
+export function renderNotFoundPage(baseUrl: string): string {
+  const links: Array<[string, string]> = [
+    ['/', 'Open the visualizer'],
+    [PRESET_INDEX_PATH, 'All presets, A–Z'],
+    ['/learn/', 'Learn to write MilkDrop presets'],
+    ['/whats-new/', "What's new"],
+  ];
+  return renderStaticPage({
+    title: 'Page not found | Stims',
+    description: 'There is no Stims page at this address.',
+    url: null,
+    ogType: 'website',
+    jsonLd: serializeJsonLd({
+      '@context': 'https://schema.org',
+      '@graph': [websiteNode(baseUrl)],
+    }),
+    main: `<h1>Page not found</h1>
+<p>There is no page at this address. The link may be mistyped, or the page may have moved.</p>
+<ul>
+${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('\n')}
+</ul>`,
+  });
 }
 
 export async function buildSeoArtifacts(
@@ -1389,6 +1468,16 @@ export async function buildSeoArtifacts(
         contents: withSiteIndex(
           await readFile(path.join(rootDir, SITE_SHELL_PATH), 'utf8'),
         ),
+      },
+      {
+        relativePath: PERFORMANCE_PAGE_PATH,
+        contents: withSiteHeader(
+          await readFile(path.join(rootDir, PERFORMANCE_PAGE_PATH), 'utf8'),
+        ),
+      },
+      {
+        relativePath: NOT_FOUND_OUT_FILE,
+        contents: renderNotFoundPage(baseUrl),
       },
     ],
   };

@@ -11,7 +11,8 @@
 //   3. Curated `/discover/<slug>` and `/author/<slug>` routes get the app
 //      shell plus their own metadata (there is no file behind those paths),
 //      and every preset in their collection as links inside #app.
-//   4. A retired `/discover/<slug>` redirects to the page that replaced it.
+//   4. A retired `/discover/<slug>` redirects to the page that replaced it,
+//      and the bare `/author` and `/discover` parents redirect to /presets/.
 //   5. `/learn*` requests negotiate between the static HTML pages and their
 //      generated markdown siblings: `Accept: text/markdown` answers with the
 //      .md asset, everything else with HTML.
@@ -50,7 +51,7 @@ import {
   presetPageDescription,
   presetPageHref,
 } from './shared/preset-page.ts';
-import { INDEXED_ROBOTS } from './shared/site-index.ts';
+import { INDEXED_ROBOTS, PRESET_INDEX_PATH } from './shared/site-index.ts';
 import {
   breadcrumbList,
   MILKDROP_ENTITY,
@@ -312,6 +313,12 @@ export async function onRequest(context: EventContext): Promise<Response> {
   );
 }
 
+/** Hub parent paths and the /presets/ section that lists their hubs. */
+const HUB_PARENT_TARGETS: Record<string, string> = {
+  '/author': `${PRESET_INDEX_PATH}#authors`,
+  '/discover': `${PRESET_INDEX_PATH}#collections`,
+};
+
 async function rewritePresetPage(context: EventContext): Promise<Response> {
   const { request, next } = context;
   const url = new URL(request.url);
@@ -355,6 +362,16 @@ async function rewritePresetPage(context: EventContext): Promise<Response> {
     const target = new URL('/', url.origin);
     target.search = url.search;
     return Response.redirect(target.toString(), 301);
+  }
+
+  // `/author` and `/discover` are the parents of the hub pages but have no
+  // page of their own. /presets/ already lists both groups of hubs.
+  const hubParentTarget = HUB_PARENT_TARGETS[url.pathname.replace(/\/$/u, '')];
+  if (hubParentTarget) {
+    return Response.redirect(
+      new URL(hubParentTarget, url.origin).toString(),
+      301,
+    );
   }
 
   const retiredTarget = retiredDiscoverTarget(url.pathname);
