@@ -27,6 +27,8 @@ body[data-page="performance"] {
   gap: 10px 18px;
   padding: 14px 0;
   border-bottom: 1px solid var(--stims-line);
+  /* The /learn/ body's leading, so the header's rows sit at the same height. */
+  line-height: 1.7;
 }
 
 .site-header a:focus-visible {

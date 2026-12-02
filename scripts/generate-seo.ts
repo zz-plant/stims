@@ -41,6 +41,7 @@ import {
 import { presentTitle } from '../functions/shared/preset-title.ts';
 import {
   PRESET_INDEX_PATH,
+  SITE_INDEX_SECTIONS,
   siteIndexHtml,
 } from '../functions/shared/site-index.ts';
 import {
@@ -1238,15 +1239,18 @@ export function withSiteHeader(html: string): string {
 /**
  * The not-found page: the site header, the four places a lost visitor most
  * likely wanted, and the site index footer. The asset layer serves it with
- * status 404 (`not_found_handling` in wrangler.site.jsonc).
+ * status 404 (`not_found_handling` in wrangler.site.jsonc). The links carry
+ * the footer's own labels, so the page names each place the way the site does.
  */
+const NOT_FOUND_LINK_HREFS = ['/', PRESET_INDEX_PATH, '/learn/', '/whats-new/'];
+
 export function renderNotFoundPage(baseUrl: string): string {
-  const links: Array<[string, string]> = [
-    ['/', 'Open the visualizer'],
-    [PRESET_INDEX_PATH, 'All presets, A–Z'],
-    ['/learn/', 'Learn to write MilkDrop presets'],
-    ['/whats-new/', "What's new"],
-  ];
+  const footerLinks = SITE_INDEX_SECTIONS.flatMap((section) => section.links);
+  const links = NOT_FOUND_LINK_HREFS.map((href) => {
+    const link = footerLinks.find((candidate) => candidate.href === href);
+    if (!link) throw new Error(`the site index footer has no link to ${href}`);
+    return link;
+  });
   return renderStaticPage({
     title: 'Page not found | Stims',
     description: 'There is no Stims page at this address.',
@@ -1257,9 +1261,9 @@ export function renderNotFoundPage(baseUrl: string): string {
       '@graph': [websiteNode(baseUrl)],
     }),
     main: `<h1>Page not found</h1>
-<p>There is no page at this address. The link may be mistyped, or the page may have moved.</p>
+<p>There is no page at this address.</p>
 <ul>
-${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join('\n')}
+${links.map(({ href, label }) => `<li><a href="${href}">${label}</a></li>`).join('\n')}
 </ul>`,
   });
 }
