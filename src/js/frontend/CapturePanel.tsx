@@ -219,7 +219,7 @@ export function CapturePanel() {
       {/* The side panel's own title names this ("Record video") and the
           format list below shows the sizes on offer. */}
       <p className={styles.intro}>
-        Records the stage and the playing audio. Nothing pauses.
+        Records the stage and the playing audio without pausing either.
       </p>
 
       <fieldset className={styles.formats} disabled={recording}>
