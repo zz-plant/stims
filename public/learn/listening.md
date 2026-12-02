@@ -1,5 +1,5 @@
 ---
-title: "Audio-Reactive MilkDrop: Bass, Beats, Smoothing — Track 3"
+title: "Make Audio-Reactive MilkDrop Presets — Track 3"
 description: "Make a MilkDrop preset react to music: audio bands, smoothing, beat detection without a beat detector, and measuring how reactive it really is."
 url: https://toil.fyi/learn/listening/
 source: https://github.com/zz-plant/stims/blob/main/docs/authoring/03-listening.md

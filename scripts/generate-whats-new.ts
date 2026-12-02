@@ -386,7 +386,7 @@ details ul{margin:.2em 0 .8em;padding-left:1.3em}
 `;
 
   const page: StaticPage = {
-    title: "What's new in Stims — Recent Changes | Stims",
+    title: "What's New | Stims",
     description:
       'Recent changes to Stims, with screenshots, plus releases per quarter and what is being worked on now.',
     url,

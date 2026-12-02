@@ -6,7 +6,7 @@ source: https://github.com/zz-plant/stims/blob/main/docs/authoring/09-technique-
 license: https://github.com/zz-plant/stims/blob/main/LICENSE
 ---
 
-# 9 · The technique glossary
+# Track 9 — Technique glossary
 
 By the mid-2000s MilkDrop authors had invented something nobody planned: a
 citation system inside a filename field. Techniques circulated as **named
