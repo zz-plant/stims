@@ -1077,7 +1077,7 @@ export function StageControls({
         {/* A tap here mid-set changes the saved default that Settings
             shows too, not only the next switch. */}
         <span className={styles.menuGroupHint} id="menu-transition-hint">
-          How the next preset arrives. Saved as your default.
+          Sets how the next preset arrives and saves it as your default.
         </span>
         <div className={styles.menuGroupOptions}>
           {TRANSITION_STEPS.map((step) => {
