@@ -12,7 +12,7 @@ A curriculum for going from "never seen a preset" to publishing your own — usi
 
 If you want the reference instead of the course, see [the language reference](/learn/reference/) and the pattern language in [MILKDROP_CODING_GUIDE.md](https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md).
 
-## The path
+## The ten tracks
 
 | Track                                                | What you learn                                                                                                    |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |

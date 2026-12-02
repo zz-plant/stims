@@ -113,7 +113,7 @@ export const LEARN_PAGES: readonly LearnPage[] = [
   {
     slug: 'listening',
     source: 'docs/authoring/03-listening.md',
-    seoTitle: 'Audio-Reactive MilkDrop: Bass, Beats, Smoothing — Track 3',
+    seoTitle: 'Make Audio-Reactive MilkDrop Presets — Track 3',
     description:
       'Make a MilkDrop preset react to music: audio bands, smoothing, beat detection without a beat detector, and measuring how reactive it really is.',
     kind: 'track',
@@ -153,7 +153,7 @@ export const LEARN_PAGES: readonly LearnPage[] = [
   {
     slug: 'shipping',
     source: 'docs/authoring/08-shipping.md',
-    seoTitle: 'Publishing MilkDrop Presets and Engine Compatibility — Track 8',
+    seoTitle: 'MilkDrop Compatibility and Publishing — Track 8',
     description:
       'What works in MilkDrop, projectM, Butterchurn, and Stims: a cross-engine compatibility matrix, performance advice, and how to publish your preset.',
     kind: 'track',

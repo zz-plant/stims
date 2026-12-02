@@ -1,5 +1,5 @@
 ---
-title: "Publishing MilkDrop Presets and Engine Compatibility — Track 8"
+title: "MilkDrop Compatibility and Publishing — Track 8"
 description: "What works in MilkDrop, projectM, Butterchurn, and Stims: a cross-engine compatibility matrix, performance advice, and how to publish your preset."
 url: https://toil.fyi/learn/shipping/
 source: https://github.com/zz-plant/stims/blob/main/docs/authoring/08-shipping.md

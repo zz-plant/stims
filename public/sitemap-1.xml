@@ -139,7 +139,7 @@
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://toil.fyi/og/milkdrop.png</image:loc>
-      <image:title>Audio-Reactive MilkDrop: Bass, Beats, Smoothing — Track 3 | Stims</image:title>
+      <image:title>Make Audio-Reactive MilkDrop Presets — Track 3 | Stims</image:title>
       <image:caption>Make a MilkDrop preset react to music: audio bands, smoothing, beat detection without a beat detector, and measuring how reactive it really is.</image:caption>
     </image:image>
   </url>
@@ -194,7 +194,7 @@
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://toil.fyi/og/milkdrop.png</image:loc>
-      <image:title>Publishing MilkDrop Presets and Engine Compatibility — Track 8 | Stims</image:title>
+      <image:title>MilkDrop Compatibility and Publishing — Track 8 | Stims</image:title>
       <image:caption>What works in MilkDrop, projectM, Butterchurn, and Stims: a cross-engine compatibility matrix, performance advice, and how to publish your preset.</image:caption>
     </image:image>
   </url>
