@@ -926,8 +926,8 @@ function LaunchSoundflowPreview({
           beside it opened an editor holding entirely different code. */}
       <p className="stims-shell__launch-soundflow-note">
         {showEditVisual
-          ? 'These are simplified examples; the editor shows the real equations behind this page.'
-          : 'These are simplified examples; the editor shows any preset’s real equations.'}
+          ? 'These are simplified examples. The editor shows the real equations behind this page.'
+          : 'These are simplified examples. The editor shows any preset’s real equations.'}
       </p>
       <div className="stims-shell__launch-soundflow-cards">
         <div className="stims-shell__launch-soundflow-card">

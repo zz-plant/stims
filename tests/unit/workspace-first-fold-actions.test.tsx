@@ -544,7 +544,9 @@ describe('workspace first-fold launch hierarchy', () => {
       // The equations are illustrations, so the section must say so rather
       // than present them as the running preset.
       expect(soundflow?.textContent).not.toMatch(/\blive\b/i);
-      expect(soundflow?.textContent).toContain('These are simplified examples');
+      expect(soundflow?.textContent).toContain(
+        'These are simplified examples. The editor shows',
+      );
     } finally {
       rendered.dispose();
     }
