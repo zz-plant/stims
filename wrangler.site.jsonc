@@ -10,6 +10,10 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
+    // An unknown path gets public/404.html (written by generate:seo) with
+    // status 404, instead of an empty body. The Worker's ASSETS.fetch gets
+    // the same answer, so the hub routes below still see a 404 to replace.
+    "not_found_handling": "404-page",
     // The OG-rewrite middleware must see HTML navigations first; pure static
     // asset paths skip the Worker invocation.
     "run_worker_first": [

@@ -336,6 +336,33 @@ describe('the /milkdrop/ alias on Worker static assets', () => {
   });
 });
 
+describe('the /author and /discover parents', () => {
+  // Neither has a page of its own; /presets/ lists both groups of hubs.
+  test.each([
+    ['https://toil.fyi/author', 'https://toil.fyi/presets/#authors'],
+    ['https://toil.fyi/author/', 'https://toil.fyi/presets/#authors'],
+    ['https://toil.fyi/discover', 'https://toil.fyi/presets/#collections'],
+    ['https://toil.fyi/discover/', 'https://toil.fyi/presets/#collections'],
+  ])('%s redirects permanently to %s', async (from, to) => {
+    const { context, assetsFetched } = makeWorkerAssetsContext(from);
+    const response = await onRequest(context);
+
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe(to);
+    expect(assetsFetched).toEqual([]);
+  });
+
+  test('an unknown hub slug keeps its 404', async () => {
+    const { context } = makeWorkerAssetsContext(
+      'https://toil.fyi/author/not-a-real-author',
+    );
+    const response = await onRequest(context);
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get('location')).toBeNull();
+  });
+});
+
 describe('/author/<slug> middleware', () => {
   test('rewrites a curated author page with person-backed metadata', async () => {
     await onRequest(makeContext('https://toil.fyi/author/geiss'));

@@ -32,7 +32,9 @@ import {
   layoutOgTiles,
   OG_FRAME_DIR,
   OG_FRAMES,
+  renderNotFoundPage,
   renderOgPng,
+  withSiteHeader,
 } from '../../scripts/generate-seo.ts';
 
 describe('generate-seo sitemap routes', () => {
@@ -139,6 +141,34 @@ describe('generate-seo sitemap routes', () => {
       '<image:title>Compatibility and Performance | Stims</image:title>',
     );
     expect(xml).not.toContain('https://toil.fyi/milkdrop/');
+  });
+});
+
+describe('generate-seo not-found page and site header', () => {
+  test('the 404 page stays out of the index and links the four main sections', () => {
+    const html = renderNotFoundPage('https://toil.fyi');
+
+    expect(html).toContain('<meta name="robots" content="noindex" />');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('og:url');
+    expect(html).toContain('<header class="site-header">');
+    const main = html.slice(html.indexOf('<main>'), html.indexOf('</main>'));
+    const hrefs = [...main.matchAll(/href="([^"]+)"/gu)].map((m) => m[1]);
+    expect(hrefs).toEqual(['/', PRESET_INDEX_PATH, '/learn/', '/whats-new/']);
+  });
+
+  test('writes the header between the markers and nowhere else', () => {
+    const start =
+      '<!-- site-header: written by `bun run generate:seo` from scripts/generate-learn-pages.ts -->';
+    const end = '<!-- /site-header -->';
+    const page = `<body>${start}\nstale\n${end}<main></main></body>`;
+    const html = withSiteHeader(page);
+
+    expect(html).not.toContain('stale');
+    expect(html).toContain('<nav class="links" aria-label="Site">');
+    expect(html.endsWith(`${end}<main></main></body>`)).toBe(true);
+    expect(withSiteHeader(html)).toBe(html);
+    expect(() => withSiteHeader('<body></body>')).toThrow(/markers/u);
   });
 });
 
