@@ -40,6 +40,11 @@ export interface ExperienceControl {
   /** How a fader's travel maps onto the range. */
   curve: ControlCurve;
   description: string;
+  /**
+   * This control sets the scene's peak brightness, so a brightness ceiling
+   * (personal or shared) caps it. At most one control per scene.
+   */
+  brightness?: true;
 }
 
 export interface ReferenceExperience {
@@ -137,6 +142,7 @@ export const REFERENCE_EXPERIENCES: readonly ReferenceExperience[] = [
       },
       {
         variable: 'luminance',
+        brightness: true,
         label: 'Luminance',
         unit: 'output level (0.1 to 0.7)',
         min: 0.1,
@@ -248,6 +254,7 @@ export const REFERENCE_EXPERIENCES: readonly ReferenceExperience[] = [
       },
       {
         variable: 'luminance',
+        brightness: true,
         label: 'Luminance',
         unit: 'line level (0.1 to 0.7)',
         min: 0.1,
@@ -347,6 +354,7 @@ export const REFERENCE_EXPERIENCES: readonly ReferenceExperience[] = [
       },
       {
         variable: 'luminance',
+        brightness: true,
         label: 'Luminance',
         unit: 'output level (0.1 to 0.7)',
         min: 0.1,
