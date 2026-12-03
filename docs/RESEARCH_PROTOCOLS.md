@@ -44,7 +44,26 @@ The export carries no audio, no frames, no account or device identifiers, and no
 
 Delete all removes everything the device holds for a study. An export the participant already saved is theirs.
 
+## Templates
+
+[research-templates.ts](../src/js/milkdrop/research-templates.ts) turns a ready set into a protocol for one of the seven hypotheses ([tests](../tests/unit/research-templates.test.ts)). Each template checks that the set fits its design and refuses it with a reason when it doesn't. The protocol it makes goes through the same strict parser as a hand-written one.
+
+| Template | Manipulated | Held matched | The set must have |
+| --- | --- | --- | --- |
+| H1 | Phase drift versus stochastic jumps | flowMagnitude, meanLuminance | Conditions at levels phase-drift and stochastic-jump |
+| H2 | Spatial complexity and temporal velocity, crossed | meanLuminance | Conditions at detail/speed levels with every pairing present |
+| H3 | Self-controlled versus externally controlled | The stimulus itself | Conditions self and external presenting the same stimuli |
+| H4 | Stimulus family | meanLuminance, flowMagnitude | Conditions at levels optical and geometric |
+| H5 | Familiar versus novel configuration | meanLuminance, flowMagnitude | Conditions at levels familiar and novel |
+| H6 | Detail density, with and without a light task | meanLuminance, flowMagnitude | Two or more conditions; each stimulus is shown with and without the task |
+| H7 | When the question is asked | Nothing | Any ready set; absorption is asked during, comfort after |
+
+Trials interleave conditions, and `rotation` shifts the order to counterbalance participants. H3 runs every self trial, then replays each one's inputs as an external trial, and its consent says so. Palette is held in H1 by deriving both variants from one base experience; it is not a measured dimension.
+
+Consent text names what the scenes differ in but never the hypothesis, which would tell the participant what answer is expected.
+
 ## Not done yet
 
-- Templates for H1 to H7, run end to end against a scripted participant.
-- The screen itself, and wiring comfort controls to the live engine.
+- Re-rendering an external trial's replayed inputs and checking its state digests match the self trial (H3), and `lab:stimulus-verify` generally.
+- Generating an H1 set by searching parameters until the measurements match, which needs real captures.
+- The screen itself, wiring comfort controls to the live engine, and saving a self trial's input trace for its replay.
