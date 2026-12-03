@@ -188,6 +188,11 @@ export function createMilkdropPresetNavigationController({
        * ones, so a pick decided before an async wait would otherwise cancel
        * whatever was chosen during it. */
       unlessRequestedSince?: number;
+      /** Load the preset's own source and delete any stored draft of it.
+       * Restoring a saved configuration uses this: the configuration was
+       * saved against the shipped scene, so an edited draft would run a
+       * different scene under its name. */
+      discardDraft?: boolean;
     } = {},
   ) => {
     if (
@@ -236,7 +241,10 @@ export function createMilkdropPresetNavigationController({
       }
       trace.adapter('source origin', source.origin);
 
-      let draft = await catalogStore.getDraft(id);
+      if (options.discardDraft) {
+        await catalogStore.clearDraft(id);
+      }
+      let draft = options.discardDraft ? null : await catalogStore.getDraft(id);
       if (requestRevision !== currentLoadRequestRevision) {
         trace.done('superseded');
         return;
