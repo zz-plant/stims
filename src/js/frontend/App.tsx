@@ -119,6 +119,7 @@ import {
   useAudioAwaitingGesture,
 } from './SilentAudioNotice.tsx';
 import { SiteIndexFooter } from './SiteIndexFooter.tsx';
+import { VisualSessionControls } from './VisualSessionControls.tsx';
 
 const NewHomePage = lazy(() =>
   import('./NewHomePage.tsx').then((m) => ({
@@ -429,7 +430,12 @@ function StimsWorkspaceAppShell() {
     Array<{ presetId: string; title: string; at: number }>
   >([]);
 
-  const liveMode = engine.audioActive;
+  // A session without sound (`?driver=`) is a live stage too: the start page
+  // steps aside for it exactly as it does for an audio session.
+  const visualSession = engineSnapshot?.visualSession ?? null;
+  const visualSessionLive =
+    visualSession !== null && visualSession.phase !== 'stopped';
+  const liveMode = engine.audioActive || visualSessionLive;
   // `?room=1`: a screen nobody operates (core/room-mode.ts). Cached after the
   // first read; it cannot change without a navigation.
   const roomMode = isRoomModeRequested();
@@ -662,7 +668,9 @@ function StimsWorkspaceAppShell() {
   // hardware media keys that move through presets. See the hook for why the
   // preset — not a track — is what next/previous move through here.
   useMediaSession({
-    active: liveMode,
+    // Only sound belongs on the lock screen: a session without sound has
+    // no track for the OS to show.
+    active: engine.audioActive,
     paused: playbackPaused,
     presetId: engineSnapshot?.activePresetId ?? null,
     presetTitle: activePresetEntry?.title ?? null,
@@ -1591,6 +1599,20 @@ function StimsWorkspaceAppShell() {
       {/* A paced breathing session is the stage and its guide only. */}
       <div className="stims-shell__toast-stack" hidden={breathing}>
         <SilentAudioNotice active={liveMode} />
+        {engine.audioActive ? null : (
+          <VisualSessionControls
+            session={visualSession}
+            onStart={() => engine.startVisualMotion()}
+            onPause={() => engine.setPlaybackPaused(true)}
+            onResume={() => engine.setPlaybackPaused(false)}
+            onStill={() => engine.setVisualDriver('still')}
+            onMove={() => engine.setVisualDriver('autonomous')}
+            onExit={() => {
+              engine.stopVisualSession();
+              ui.commitRoute((current) => ({ ...current, visualDriver: null }));
+            }}
+          />
+        )}
         <ContextualHelp hint={visibleHint} anchor="stage" />
         {/* One notice at a time: the match waits while a stage hint is up
             (its dismiss clock waits with it). */}

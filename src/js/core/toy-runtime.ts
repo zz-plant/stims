@@ -19,6 +19,7 @@ import {
   isRecordingActive,
   subscribeRecordingActive,
 } from './services/recording-state.ts';
+import type { SimulationClock } from './simulation-clock.ts';
 import {
   fillReferenceAudioWaveform,
   REFERENCE_AUDIO_STEADY_BAND,
@@ -50,6 +51,15 @@ import {
 import WebToy, { type WebToyOptions } from './web-toy';
 
 const EMPTY_UINT8 = new Uint8Array(0);
+
+/**
+ * What the scene reads in place of a real analyser while no audio drives it.
+ * `synthetic` is the decorative sine spectrum the pre-audio preview has
+ * always shown. `absent` is silence (spectrum 0, waveform at its centre
+ * line): an autonomous visual session reads this, so it never moves to a
+ * soundtrack that is not there. See core/visual-session.ts.
+ */
+export type SceneSignal = 'synthetic' | 'absent';
 
 // Touch/mobile detection is static per session; evaluating the UA regex
 // inside the preview tick put it on the pre-audio hot path for no reason.
@@ -154,6 +164,22 @@ export type ToyRuntimeInstance = ToyInstance & {
   /** While held, render exactly one more frame; false when not held. */
   stepHeldFrame?: () => boolean;
   isFrameHeld?: () => boolean;
+  /**
+   * Choose what the scene reads when audio is not modulating it. While
+   * `absent`, the idle preview feeds silence instead of its decorative sine
+   * spectrum, and a running audio loop (sound on, modulation off) feeds
+   * silence to the scene while the sound keeps playing.
+   */
+  setSceneSignal?: (signal: SceneSignal) => void;
+  getSceneSignal?: () => SceneSignal;
+  /**
+   * Hand frame time to an authoritative simulation clock (or back to the
+   * frame drivers with `null`). Attaching never moves the scene: the clock's
+   * time is offset so the next frame continues from the current one. While a
+   * clock is attached its pause freezes the picture like a frame hold, and a
+   * held Step advances it by exactly one step.
+   */
+  attachSimulationClock?: (clock: SimulationClock | null) => void;
   /**
    * Synchronously pump N frames through the plugin pipeline with synthetic
    * time and audio data, decoupling simulation time from wall-clock time.
@@ -524,6 +550,36 @@ export function createToyRuntime({
   // of clicks cannot queue a run of frames the author did not ask to see.
   let heldStepsPending = 0;
   const MAX_HELD_STEPS = 4;
+  // Autonomous sessions: what the scene reads when audio is not modulating
+  // it, and the clock that owns frame time while one is attached.
+  let sceneSignal: SceneSignal = 'synthetic';
+  let simulationClock: SimulationClock | null = null;
+  let simulationTimeOffset = 0;
+  const fillAbsentSignal = (
+    frequency: Uint8Array,
+    waveform: Uint8Array,
+  ): void => {
+    frequency.fill(0);
+    waveform.fill(128);
+  };
+  const absentFrequencyData = new Uint8Array(512);
+  const absentWaveformData = new Uint8Array(512).fill(128);
+  /**
+   * Advance frame time from the attached clock. Returns false when the clock
+   * is paused and this is not a held Step, so the caller skips the frame and
+   * the canvas keeps its picture.
+   */
+  const advanceFromClock = (
+    clock: SimulationClock,
+    nowMs: number,
+    heldStep: boolean,
+  ): boolean => {
+    if (clock.isPaused() && !heldStep) return false;
+    const tick = heldStep ? clock.step() : clock.tick(nowMs);
+    frameState.deltaMs = tick.deltaMs;
+    frameState.time = simulationTimeOffset + tick.time;
+    return true;
+  };
 
   // The preview loop's own scheduleNext, captured so the visibility handler
   // can swap a pending requestAnimationFrame (suspended in a hidden tab) for
@@ -558,6 +614,8 @@ export function createToyRuntime({
       return;
     }
     previewActive = true;
+    // A restart (tab shown again, audio stopped) is not simulation time.
+    simulationClock?.noteDiscontinuity();
     const timeSource = globalThis.performance ?? { now: () => Date.now() };
     previewStart = timeSource.now();
     previewLastFrame = previewStart;
@@ -605,6 +663,7 @@ export function createToyRuntime({
         // Keep the anchor moving so the first frame after release measures
         // a normal delta instead of the whole pause.
         previewLastFrame = currentTime;
+        simulationClock?.noteDiscontinuity();
         scheduleNext();
         return;
       }
@@ -612,22 +671,36 @@ export function createToyRuntime({
         scheduleNext();
         return;
       }
-      if (frameHeld) heldStepsPending -= 1;
-      const rawDeltaMs = previewLastFrame
-        ? Math.min(100, Math.max(0, currentTime - previewLastFrame))
-        : 1000 / 60;
-      previewLastFrame = currentTime;
-      smoothedPreviewDeltaMs = smoothedPreviewDeltaMs
-        ? smoothedPreviewDeltaMs * 0.85 + rawDeltaMs * 0.15
-        : rawDeltaMs;
-      frameState.deltaMs = smoothedPreviewDeltaMs;
-      frameState.time += smoothedPreviewDeltaMs / 1000;
+      const heldStep = frameHeld;
+      if (simulationClock) {
+        if (!advanceFromClock(simulationClock, currentTime, heldStep)) {
+          previewLastFrame = currentTime;
+          scheduleNext();
+          return;
+        }
+        if (heldStep) heldStepsPending -= 1;
+        previewLastFrame = currentTime;
+      } else {
+        if (heldStep) heldStepsPending -= 1;
+        const rawDeltaMs = previewLastFrame
+          ? Math.min(100, Math.max(0, currentTime - previewLastFrame))
+          : 1000 / 60;
+        previewLastFrame = currentTime;
+        smoothedPreviewDeltaMs = smoothedPreviewDeltaMs
+          ? smoothedPreviewDeltaMs * 0.85 + rawDeltaMs * 0.15
+          : rawDeltaMs;
+        frameState.deltaMs = smoothedPreviewDeltaMs;
+        frameState.time += smoothedPreviewDeltaMs / 1000;
+      }
       frameState.realTimeMs = currentTime;
       frameState.analyser = null;
       const previewDataIntervalMs = PREVIEW_DATA_INTERVAL_MS;
       // 4ms jitter tolerance (see FRAME_GATE_TOLERANCE_MS) prevents rAF vsync
       // jitter from pushing frames past the deadline and halving effective rate.
-      if (now - previewLastDataUpdate >= previewDataIntervalMs - 4) {
+      if (sceneSignal === 'absent') {
+        // No decorative spectrum: an autonomous scene reads silence.
+        fillAbsentSignal(previewFrequencyData, previewWaveformData);
+      } else if (now - previewLastDataUpdate >= previewDataIntervalMs - 4) {
         updatePreviewFrequencyData(frameState.time);
         previewLastDataUpdate = now;
       }
@@ -711,22 +784,41 @@ export function createToyRuntime({
         const now = ctx.time;
         if (frameHeld && heldStepsPending === 0) {
           lastFrameTime = now;
+          simulationClock?.noteDiscontinuity();
           return;
         }
-        if (frameHeld) heldStepsPending -= 1;
-        const rawDeltaMs = lastFrameTime
-          ? Math.min(100, Math.max(0, (now - lastFrameTime) * 1000))
-          : 1000 / 60;
-        lastFrameTime = now;
-        smoothedAudioDeltaMs = smoothedAudioDeltaMs
-          ? smoothedAudioDeltaMs * 0.85 + rawDeltaMs * 0.15
-          : rawDeltaMs;
-        frameState.deltaMs = smoothedAudioDeltaMs;
-        frameState.time += smoothedAudioDeltaMs / 1000;
+        const heldStep = frameHeld;
+        if (simulationClock) {
+          if (!advanceFromClock(simulationClock, now * 1000, heldStep)) {
+            lastFrameTime = now;
+            return;
+          }
+          if (heldStep) heldStepsPending -= 1;
+          lastFrameTime = now;
+        } else {
+          if (heldStep) heldStepsPending -= 1;
+          const rawDeltaMs = lastFrameTime
+            ? Math.min(100, Math.max(0, (now - lastFrameTime) * 1000))
+            : 1000 / 60;
+          lastFrameTime = now;
+          smoothedAudioDeltaMs = smoothedAudioDeltaMs
+            ? smoothedAudioDeltaMs * 0.85 + rawDeltaMs * 0.15
+            : rawDeltaMs;
+          frameState.deltaMs = smoothedAudioDeltaMs;
+          frameState.time += smoothedAudioDeltaMs / 1000;
+        }
         frameState.realTimeMs = ctx.realTimeMs;
-        frameState.analyser = analyser;
-        frameState.frequencyData = getContextFrequencyData(ctx);
-        frameState.waveformData = analyser?.getWaveformData() ?? EMPTY_UINT8;
+        if (sceneSignal === 'absent') {
+          // Sound may be playing, but it is not modulating the picture:
+          // the scene reads silence and no analyser.
+          frameState.analyser = null;
+          frameState.frequencyData = absentFrequencyData;
+          frameState.waveformData = absentWaveformData;
+        } else {
+          frameState.analyser = analyser;
+          frameState.frequencyData = getContextFrequencyData(ctx);
+          frameState.waveformData = analyser?.getWaveformData() ?? EMPTY_UINT8;
+        }
         frameState.input = inputController.getState();
         frameState.performance = performanceController.getSettings();
         pluginManager.update(frameState);
@@ -791,6 +883,25 @@ export function createToyRuntime({
       heldStepsPending = 0;
     },
     isFrameHeld: () => frameHeld,
+    setSceneSignal: (signal) => {
+      sceneSignal = signal;
+      if (signal === 'absent') {
+        fillAbsentSignal(previewFrequencyData, previewWaveformData);
+      } else {
+        // Force the decorative spectrum to refresh on the next idle frame.
+        previewLastDataUpdate = -Infinity;
+      }
+    },
+    getSceneSignal: () => sceneSignal,
+    attachSimulationClock: (clock) => {
+      simulationClock = clock;
+      if (clock) {
+        // Continue from the current picture: the clock's zero lines up with
+        // the scene's present time instead of rewinding it.
+        simulationTimeOffset = frameState.time - clock.snapshot().time;
+        clock.noteDiscontinuity();
+      }
+    },
     stepHeldFrame: () => {
       if (!frameHeld) return false;
       heldStepsPending = Math.min(MAX_HELD_STEPS, heldStepsPending + 1);

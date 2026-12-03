@@ -1,5 +1,6 @@
 import type { MilkdropShaderExecutionMode } from 'milkdrop-toolchain/src/shader-execution-mode.ts';
 import type { ToyRuntimeInstance } from '../../core/toy-runtime.ts';
+import type { VisualSessionState } from '../../core/visual-session.ts';
 import type {
   MilkdropAppliedShaderExecution,
   MilkdropExperienceController,
@@ -72,6 +73,11 @@ export type EngineSnapshot = {
   autoplay: boolean;
   transitionMode: 'blend' | 'cut';
   blendDuration: number;
+  /**
+   * The autonomous visual session (`?driver=`), or null when the stage is
+   * an ordinary audio or idle session. See core/visual-session.ts.
+   */
+  visualSession: VisualSessionState | null;
 };
 
 export function createEmptyEngineSnapshot(): EngineSnapshot {
@@ -99,6 +105,7 @@ export function createEmptyEngineSnapshot(): EngineSnapshot {
     autoplay: false,
     transitionMode: 'blend',
     blendDuration: 0.3,
+    visualSession: null,
   };
 }
 
@@ -127,7 +134,8 @@ function shallowEqual(a: EngineSnapshot, b: EngineSnapshot): boolean {
     a.draftUnsaved === b.draftUnsaved &&
     a.autoplay === b.autoplay &&
     a.transitionMode === b.transitionMode &&
-    a.blendDuration === b.blendDuration
+    a.blendDuration === b.blendDuration &&
+    a.visualSession === b.visualSession
   );
 }
 
@@ -138,6 +146,7 @@ export function buildEngineSnapshot({
   audioSource,
   playbackPaused = false,
   audioEndedAt,
+  visualSession = null,
   previousSnapshot,
 }: {
   experience: ExperienceController | null;
@@ -146,6 +155,7 @@ export function buildEngineSnapshot({
   audioSource: AudioSource | null;
   playbackPaused?: boolean;
   audioEndedAt?: number | null;
+  visualSession?: VisualSessionState | null;
   previousSnapshot?: EngineSnapshot | null;
 }): EngineSnapshot {
   const snapshot = experience?.getStateSnapshot();
@@ -173,6 +183,7 @@ export function buildEngineSnapshot({
     autoplay: snapshot?.autoplay ?? false,
     transitionMode: snapshot?.transitionMode ?? 'blend',
     blendDuration: snapshot?.blendDuration ?? 0.3,
+    visualSession,
   };
   if (previousSnapshot && shallowEqual(next, previousSnapshot)) {
     return previousSnapshot;

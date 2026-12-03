@@ -10,6 +10,7 @@ import {
   type AudioSource,
   type PanelState,
   type RoutedPanelId,
+  type VisualDriverParam,
 } from '../core/url-params.ts';
 import type { VisualFidelityTier } from '../milkdrop/catalog-store-analysis.ts';
 import type {
@@ -36,6 +37,12 @@ export type LaunchIntent = {
   audioSource: AudioSource | null;
   agentMode: boolean;
   previewMode?: boolean;
+  /** Open an autonomous visual session (`?driver=`); ignored with audio. */
+  visualDriver?: VisualDriverParam | null;
+  /** `?seed=` for the session's simulation clock. */
+  seed?: number | null;
+  /** Open still regardless of the requested driver. */
+  reducedMotion?: boolean;
 };
 
 export type SessionRouteState = {
@@ -52,6 +59,8 @@ export type SessionRouteState = {
   youtubeStartSeconds?: number | null;
   /** Encoded shared preset set from ?set= */
   sharedSet?: string | null;
+  /** Autonomous visual session driver from ?driver= */
+  visualDriver?: VisualDriverParam | null;
   /** Semantic landing context retained while Browse shows its real filter. */
   discovery?: SemanticDiscoveryRoute;
 };
