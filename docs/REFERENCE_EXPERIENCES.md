@@ -56,7 +56,7 @@ The audit at the defaults is the first step. Boundaries and sampled combinations
 
 ## Capability gaps
 
-Before any native material or spatial simulation ([#1792](https://github.com/zz-plant/stims/issues/1792)):
+Before any native material or spatial simulation ([#1792](https://github.com/zz-plant/stims/issues/1792)). Each one has an admission record in [simulations/](simulations/README.md) that says what has to be measured first:
 
 - **One state texture.** Living Geometry fits two chemicals into one feedback buffer. A model with more state, or with advection on top of reaction, needs more than one persistent state texture.
 - **No true volume.** Scattering, translucent planes and thin-film interference (Opalescent Matter, Chromatic Architecture) need depth or 3D surfaces that the feedback pipeline doesn't have.
