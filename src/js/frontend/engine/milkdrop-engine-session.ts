@@ -491,17 +491,22 @@ export function createMilkdropEngineAdapter() {
     // the running one has grown into.
     releasePlaybackHold();
     const status = configurationPlayer.load(manifest);
-    void experience.selectPreset(manifest.source.id).then(() => {
-      // A same-scene reload clears the values the configuration already
-      // wrote, so write its starting values again for the held preview.
-      if (configurationPlayer.getActive() === manifest) {
-        configurationPlayer.advance(
-          visualSession.getClock()?.snapshot().time ?? 0,
-        );
-        visualSession.refreshStill();
-      }
-      emit();
-    });
+    // The configuration was saved against the shipped scene, so an edited
+    // draft of it is overwritten: otherwise the draft would run under the
+    // configuration's name.
+    void experience
+      .selectPreset(manifest.source.id, { discardDraft: true })
+      .then(() => {
+        // A same-scene reload clears the values the configuration already
+        // wrote, so write its starting values again for the held preview.
+        if (configurationPlayer.getActive() === manifest) {
+          configurationPlayer.advance(
+            visualSession.getClock()?.snapshot().time ?? 0,
+          );
+          visualSession.refreshStill();
+        }
+        emit();
+      });
     emit();
     return status;
   };

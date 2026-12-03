@@ -337,6 +337,10 @@ describe('milkdrop preset navigation controller', () => {
       const applied: string[] = [];
       const transitions: number[] = [];
       const statuses: string[] = [];
+      const loaded: string[] = [];
+      const compiled = createSession({
+        'active-preset': createCompiledPreset('active-preset'),
+      });
       const controller = createMilkdropPresetNavigationController({
         catalogStore: {
           async getPresetSource(id: string) {
@@ -362,9 +366,12 @@ describe('milkdrop preset navigation controller', () => {
           getActiveCatalogEntry: () => null,
           dispose() {},
         } as unknown as MilkdropCatalogCoordinator,
-        session: createSession({
-          'active-preset': createCompiledPreset('active-preset'),
-        }),
+        session: {
+          loadPreset(source: MilkdropPresetSource) {
+            loaded.push(source.raw);
+            return compiled.loadPreset(source);
+          },
+        } as MilkdropEditorSession,
         getActivePresetId: () => 'active-preset',
         getActiveBackend: () => 'webgl' as MilkdropRenderBackend,
         applyCompiledPreset: (compiled) => {
@@ -383,7 +390,15 @@ describe('milkdrop preset navigation controller', () => {
         },
       });
 
-      return { controller, fetched, applied, transitions, cleared, statuses };
+      return {
+        controller,
+        fetched,
+        applied,
+        transitions,
+        cleared,
+        statuses,
+        loaded,
+      };
     };
 
     test("says when a load brings back the visitor's saved edits", async () => {
@@ -491,6 +506,21 @@ describe('milkdrop preset navigation controller', () => {
       );
       await controller.selectPreset('other-preset');
       expect(cleared).toEqual([]);
+    });
+
+    test('discardDraft deletes an edited draft and loads the original', async () => {
+      // Restoring a saved configuration uses this: the configuration was
+      // saved against the shipped scene, not the visitor's edit of it.
+      const { controller, cleared, loaded, statuses } = buildSkipHarness(
+        'title=active-preset\nzoom=2\n',
+      );
+      await controller.selectPreset('active-preset', {
+        skipIfAlreadyActive: true,
+        discardDraft: true,
+      });
+      expect(cleared).toEqual(['active-preset']);
+      expect(loaded).toEqual(['title=active-preset\n']);
+      expect(statuses.at(-1)).toBe('Loaded active-preset.');
     });
 
     test('loads normally for a different preset', async () => {

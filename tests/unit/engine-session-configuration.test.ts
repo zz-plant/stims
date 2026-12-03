@@ -91,7 +91,9 @@ function fakeExperience(options: { original: string | null }) {
   // The VM's per-frame base, as setLiveField leaves it.
   const live = new Map<string, number>();
   const selections: string[] = [];
+  const discardedDrafts: string[] = [];
   return {
+    discardedDrafts,
     fields,
     live,
     selections,
@@ -131,8 +133,12 @@ function fakeExperience(options: { original: string | null }) {
         state.activePresetId
           ? { source: { id: state.activePresetId, raw: bundled } }
           : null,
-      selectPreset: async (id: string) => {
+      selectPreset: async (
+        id: string,
+        options?: { discardDraft?: boolean },
+      ) => {
         selections.push(id);
+        if (options?.discardDraft) discardedDrafts.push(id);
         // Loading a preset gives the VM fresh state.
         live.clear();
         state.activePresetId = id;
@@ -338,6 +344,9 @@ describe('engine session with an experience configuration', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(experience.selections).toEqual([SCENE_ID]);
+    // The configuration was saved against the shipped scene, so an edited
+    // draft of it is overwritten rather than run under its name.
+    expect(experience.discardedDrafts).toEqual([SCENE_ID]);
     // The reload cleared the VM; the configuration's value is back on it.
     expect(experience.live.get('growth')).toBe(0.05);
     engine.dispose();
