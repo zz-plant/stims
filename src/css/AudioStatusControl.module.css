@@ -270,8 +270,9 @@
    the gateway to 25 actions, unreachable. The word goes and the icon stays:
    the state colour and the icon still read at a glance, the accessible name
    carries the whole sentence, and SilentAudioNotice already prints the
-   "tap for sound" case on the stage itself. */
-@media (max-width: 639px) {
+   "tap for sound" case on the stage itself. A phone held sideways gets the
+   compact dock too (StageControls.module.css). */
+@media (max-width: 639px), (pointer: coarse) and (max-height: 500px) {
   .trigger {
     padding: 0 6px;
     gap: 3px;

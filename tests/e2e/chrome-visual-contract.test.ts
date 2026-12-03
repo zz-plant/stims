@@ -21,12 +21,15 @@
  *   - The what's-new chart labels were 9.9px and its "Try it" links 42x19.
  *   - At 320px the Settings "Visuals and display" tab was 355px wide in a
  *     288px panel, so it scrolled sideways and cut its selects off.
+ *   - On every phone held sideways (640-930px wide) the dock outgrew the
+ *     screen: More actions sat off the edge or under the camera island.
  */
 import { afterAll, beforeAll, expect } from 'bun:test';
 import { type Browser, chromium, type Page } from 'playwright';
-import { waitForAgentState } from './agent-api.ts';
+import { runAgentAction, waitForAgentState } from './agent-api.ts';
 import { hasChromium, requiredBrowserTest } from './browser-availability.ts';
 import { type DevServerHandle, startDevServer } from './dev-server.ts';
+import { openDockMenu } from './dock.ts';
 
 const TEST_PORT = 5183;
 const chromeTest = requiredBrowserTest;
@@ -1178,3 +1181,102 @@ chromeTest(
   },
   90000,
 );
+
+/** Safe-area insets of a phone held sideways, camera on the left. */
+type Insets = { left: number; right: number; top: number; bottom: number };
+
+const SIDEWAYS_PHONES: {
+  name: string;
+  viewport: { width: number; height: number };
+  insets: Insets;
+}[] = [
+  {
+    name: 'iPhone SE',
+    viewport: { width: 667, height: 375 },
+    insets: { left: 0, right: 0, top: 0, bottom: 0 },
+  },
+  {
+    name: 'iPhone 15',
+    viewport: { width: 844, height: 390 },
+    insets: { left: 59, right: 59, top: 0, bottom: 21 },
+  },
+  {
+    name: 'iPhone 15 Pro Max',
+    viewport: { width: 932, height: 430 },
+    insets: { left: 59, right: 59, top: 0, bottom: 21 },
+  },
+];
+
+for (const phone of SIDEWAYS_PHONES) {
+  chromeTest(
+    `the dock fits on ${phone.name} held sideways, clear of the camera`,
+    async () => {
+      // The pill had no width limit from 640px up, so its one flexible
+      // element, the title, never shrank: at 667px the menu button sat at
+      // x 657-701, and at 844px under the camera island. Now a short touch
+      // screen gets the phone's compact bar, the four extra buttons move
+      // into the menu, and the bar keeps clear of the side insets.
+      const context = await (browser as Browser).newContext({
+        viewport: phone.viewport,
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      try {
+        const cdp = await context.newCDPSession(page);
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+          insets: phone.insets,
+        });
+        await page.goto(`${server?.url}/?agent=true`, {
+          waitUntil: 'domcontentloaded',
+        });
+        await waitForAgentState(page, (s) => s.engineReady, 60000);
+        await runAgentAction(page, 'audio-demo');
+        await waitForAgentState(page, (s) => s.engineState === 'live', 60000);
+
+        // Pressable means on screen: the helper presses only a copy that is
+        // the element at its own centre, and nothing is at a point off it.
+        await openDockMenu(page);
+
+        const layout = await page.evaluate(() => {
+          const visible = (el: Element) => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && !el.closest('[inert]');
+          };
+          const box = (el: Element | undefined) => {
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return { left: r.left, right: r.right, width: r.width };
+          };
+          const menuButton = [
+            ...document.querySelectorAll(
+              'button[aria-label="More actions"][aria-expanded="true"]',
+            ),
+          ].find(visible);
+          const pill = menuButton?.closest('[class*="_pill_"]') ?? undefined;
+          const title =
+            pill?.querySelector('[class*="_titleBtn_"]') ?? undefined;
+          return {
+            viewportWidth: document.documentElement.clientWidth,
+            pill: box(pill),
+            title: box(title),
+          };
+        });
+
+        expect(layout.pill).not.toBeNull();
+        expect(layout.pill?.left ?? -1).toBeGreaterThanOrEqual(
+          phone.insets.left,
+        );
+        expect(
+          layout.pill?.right ?? Number.POSITIVE_INFINITY,
+        ).toBeLessThanOrEqual(layout.viewportWidth - phone.insets.right);
+        // The bar exists to name the playing preset; a few letters is not
+        // a name. 120px holds about fourteen characters of the 14px title.
+        expect(layout.title?.width ?? 0).toBeGreaterThanOrEqual(120);
+      } finally {
+        await context.close();
+      }
+    },
+    120000,
+  );
+}

@@ -6,11 +6,18 @@
   z-index: var(--z-dock);
   display: flex;
   justify-content: center;
-  /* Shift the dock clear of a stage-anchored side panel so the transport
-     stays fully clickable while the editor is open. Mobile uses a bottom
-     sheet, so the inset only applies on the sidebar breakpoint. */
-  padding-right: var(--stage-tool-inset, 0px);
   padding-bottom: max(8px, env(safe-area-inset-bottom));
+  /* A phone held sideways puts its notch or camera island at one end of the
+     bar, so the pill sits between the two safe-area insets. On the right the
+     inset adds to --stage-tool-inset, which shifts the dock clear of a
+     stage-anchored side panel so the transport stays fully clickable while
+     the editor is open (mobile uses a bottom sheet, so that inset only
+     applies on the sidebar breakpoint). */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: calc(
+    var(--stage-tool-inset, 0px) +
+    env(safe-area-inset-right, 0px)
+  );
   pointer-events: none;
   transition:
     opacity 0.3s ease,
@@ -71,6 +78,11 @@
   padding: 5px 5px 4px 32px;
   border-radius: var(--radius-lg);
   pointer-events: auto;
+  /* Never wider than the bar's content box: the title is the one element
+     that shrinks, and it only does so when the pill has a limit. Without one
+     the pill outgrew every phone held sideways (640-930px wide), and the
+     menu button ended up off the screen or under the camera. */
+  max-width: calc(100% - 16px);
 }
 
 /* The transmission graph along the strip's top edge. Its levels are written
@@ -126,7 +138,8 @@
    name says what it does. Narrower than a 375px phone the pencil goes too:
    at 360px it left the title 42px, short of "Curlique"; the folded chip and
    the menu still open the editor there. */
-@media (max-width: 639px), (horizontal-viewport-segments: 2) {
+@media (max-width: 639px), (horizontal-viewport-segments: 2),
+  (pointer: coarse) and (max-height: 500px) {
   .editEntry {
     justify-content: center;
     width: 44px;
@@ -246,7 +259,8 @@
 /* On a phone every pixel here comes out of the preset's name, so the dock
    drops the number and the rivet: the title card prints both on each
    switch, and the strip keeps its edge graph. */
-@media (max-width: 639px), (horizontal-viewport-segments: 2) {
+@media (max-width: 639px), (horizontal-viewport-segments: 2),
+  (pointer: coarse) and (max-height: 500px) {
   .number {
     display: none;
   }
@@ -663,11 +677,8 @@
    tap away in the one-column menu, and Save and full screen each have a stage
    gesture too (press-and-hold, double-tap). At 375px, dropping them gives the
    title about 150px. */
-@media (max-width: 639px), (horizontal-viewport-segments: 2) {
-  .pill {
-    max-width: calc(100vw - var(--stage-tool-inset, 0px) - 16px);
-  }
-
+@media (max-width: 639px), (horizontal-viewport-segments: 2),
+  (pointer: coarse) and (max-height: 500px) {
   .navBtn[data-action="nearby-preset"],
   .navBtn[data-action="save-preset"],
   .navBtn[data-action="open-share"],
@@ -678,8 +689,10 @@
 
 /* Two columns once there is room, 640px being SINGLE_COLUMN_MENU_QUERY's edge
    in StageControls.tsx, which gives one column its own row order. The Share
-   sheet is a short list in either layout. */
-@media (min-width: 640px) {
+   sheet is a short list in either layout. A phone held sideways keeps the
+   one column: its bar is the compact one. */
+@media (min-width: 640px) and (min-height: 501px),
+  (min-width: 640px) and (pointer: fine), (min-width: 640px) and (pointer: none) {
   .menu {
     flex-direction: row;
     align-items: flex-start;
@@ -1019,8 +1032,10 @@
    made the one piece of chrome on a full-screen visualizer look like a
    status bar. With room to spare the dock is sized as a transport: larger
    targets, larger glyphs, and the playing preset's name set as the
-   headline it is. Phones keep the compact geometry untouched. */
-@media (min-width: 768px) {
+   headline it is. Phones keep the compact geometry untouched, held
+   sideways too: 844px wide, but a 375px-tall screen with the same thumbs. */
+@media (min-width: 768px) and (min-height: 501px),
+  (min-width: 768px) and (pointer: fine), (min-width: 768px) and (pointer: none) {
   /* The left padding clears the rivet (shell/swatch.css punches it at
      --rivet-x), leaving a visible gap before the audio meter. */
   .pill {
@@ -1075,6 +1090,21 @@
 
   .statusText {
     font-size: var(--text-xs, 0.75rem);
+  }
+}
+
+/* A tablet takes the desktop scale above, which shrank its buttons back to
+   40px wide, under the 44px the touch rule had just given them. On touch
+   they stay 44. */
+@media (min-width: 768px) and (pointer: coarse) {
+  .navBtn,
+  .menuBtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .editEntry {
+    height: 44px;
   }
 }
 
