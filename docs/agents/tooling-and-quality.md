@@ -102,6 +102,7 @@ Reach for these before inventing a measurement; each one already exists.
 | Which presets render blank or frozen? | `sweep:milkdrop-loops` |
 | What is the measured frame cost? | `perf:certification-corpus`, `profile:frame` |
 | What flashing is detected in sampled frames? | `lab:flash-audit` |
+| What does a scene do to the image? | `lab:perceptual-capture` |
 | Screenshot-diff the workspace UI | `ui:diff` |
 | Give a GPU-less session a real live URL | `preview:deploy` |
 

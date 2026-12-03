@@ -51,6 +51,7 @@ Run `bun run scripts:list` for descriptions derived from source docblocks. Use `
 | Which presets render blank or frozen?        | `bun run sweep:milkdrop-loops`                |
 | What is the measured frame cost?             | `bun run perf:certification-corpus`           |
 | What flashing is detected in sampled frames? | `bun run lab:flash-audit`                     |
+| What does a scene do to the image?           | `bun run lab:perceptual-capture`              |
 
 Flash analysis is bounded by sampled output and the instrument's thresholds; it does not diagnose a viewer or certify universal safety. See [sensory research](./SENSORY_ACCESSIBILITY.md).
 
