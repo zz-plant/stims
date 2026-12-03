@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import styles from '../../css/ContextualHelp.module.css';
 import { isMobileDevice } from '../utils/browser/device-detect.ts';
+import { canRequestFullscreen } from './fullscreen.ts';
 
 /**
  * Where a hint is drawn.
@@ -44,9 +45,14 @@ const HINTS: HelpHintDef[] = [
     // screen and nothing else ever names the key. Two keys still teach
     // better than four, but the one action that distinguishes this app from
     // a screensaver cannot be left to ?'s list.
+    //
+    // Safari on iPhone has no page full screen, so there the double-tap half
+    // promised something that only answered "cannot go full screen".
     message: () =>
       isMobileDevice()
-        ? 'Swipe to change preset — double-tap to fill the screen.'
+        ? canRequestFullscreen()
+          ? 'Swipe to change preset — double-tap to fill the screen.'
+          : 'Swipe to change preset.'
         : 'Press → for another preset, E to edit its code, or ? for every key.',
     autoHideMs: 7000,
     anchor: 'stage',

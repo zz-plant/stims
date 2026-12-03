@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  fullscreenUnavailableMessage,
   getFullscreenElement,
   subscribeToFullscreenChange,
   toggleElementFullscreen,
@@ -19,7 +20,7 @@ export function useFullscreen(
       try {
         const toggled = await toggleElementFullscreen(stageElement, document);
         if (!toggled) {
-          setStatusMessage('This browser cannot go full screen here.');
+          setStatusMessage(fullscreenUnavailableMessage(document, window));
         }
       } catch {
         setStatusMessage('This browser cannot go full screen here.');
