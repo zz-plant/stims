@@ -146,6 +146,24 @@ function unknownKeys(
   return Object.keys(value).filter((key) => !allowed.includes(key));
 }
 
+/**
+ * Names an untrusted value in an error message without coercing objects,
+ * which can throw (an object whose toString is not callable) or run code.
+ */
+function describeValue(value: unknown): string {
+  if (typeof value === 'string') return `"${value.slice(0, 80)}"`;
+  if (
+    typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    value === null ||
+    value === undefined
+  ) {
+    return String(value);
+  }
+  if (Array.isArray(value)) return 'a list';
+  return typeof value === 'object' ? 'an object' : `a ${typeof value}`;
+}
+
 function describeNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : String(+value.toFixed(4));
 }
@@ -257,7 +275,7 @@ function parseModulator(
   }
   if (source.kind !== 'lfo') {
     errors.push(
-      `${where} uses a "${String(source.kind)}" source. Format version 1 supports slow oscillators only.`,
+      `${where} uses ${describeValue(source.kind)} as its source kind. Format version 1 supports slow oscillators only.`,
     );
     return null;
   }
@@ -271,7 +289,7 @@ function parseModulator(
   const shape = source.shape ?? 'sine';
   if (!MANIFEST_LFO_SHAPES.includes(shape as ManifestLfoShape)) {
     errors.push(
-      `${where} uses the "${String(shape)}" shape. Only smooth shapes are allowed: ${MANIFEST_LFO_SHAPES.join(', ')}.`,
+      `${where} uses ${describeValue(shape)} as its shape. Only smooth shapes are allowed: ${MANIFEST_LFO_SHAPES.join(', ')}.`,
     );
     return null;
   }
@@ -417,7 +435,7 @@ export function parseExperienceManifest(raw: unknown): ManifestParseResult {
   const experience =
     typeof source.id === 'string' ? findReferenceExperience(source.id) : null;
   if (!experience) {
-    errors.push(`Unknown scene "${String(source.id)}".`);
+    errors.push(`Unknown scene ${describeValue(source.id)}.`);
     return { ok: false, errors };
   }
 
