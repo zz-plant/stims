@@ -66,7 +66,10 @@ import {
   stringifyPlainSearch,
 } from './url-state.ts';
 import { createLazyFactory } from './use-lazy-factory.ts';
-import { buildLaunchIntent } from './workspace-helpers.ts';
+import {
+  buildLaunchIntent,
+  decideEngineBootstrap,
+} from './workspace-helpers.ts';
 import { useWorkspaceToast } from './workspace-toast.ts';
 import { useWorkspaceYouTubePreview } from './workspace-youtube-preview.ts';
 
@@ -497,11 +500,16 @@ export function useWorkspaceSessionState({
     if (engineSnapshot?.runtimeReady) {
       return;
     }
-    if (
-      !routeState.presetId &&
-      !routeState.audioSource &&
-      !attractModeEnabled
-    ) {
+    const bootstrap = decideEngineBootstrap(
+      {
+        presetId: routeState.presetId,
+        audioSource: routeState.audioSource,
+        previewMode: routeState.previewMode,
+        visualDriver: routeState.visualDriver,
+      },
+      attractModeEnabled,
+    );
+    if (bootstrap === 'none') {
       return;
     }
 
@@ -523,7 +531,7 @@ export function useWorkspaceSessionState({
     // first; boot on the visitor's first intent gesture or after a short grace
     // period, whichever comes first. A deep-linked preset or audio source is
     // real intent and still mounts immediately.
-    if (!routeState.presetId && !routeState.audioSource) {
+    if (bootstrap === 'on-intent') {
       return scheduleOnFirstIntent(mountEngine, {
         fallbackDelay: 3000,
       });
@@ -533,8 +541,9 @@ export function useWorkspaceSessionState({
     // page that names its preset to paint. Started in the same tick, the
     // engine's chunks (~300 kB gz on WebGL, more on WebGPU) shared the
     // connection with that page's chunk and delayed it. An embed hides the
-    // launch page, so it has nothing to wait for.
-    if (routeState.previewMode) {
+    // launch page, and a visual-session link without a preset has none, so
+    // neither has anything to wait for.
+    if (bootstrap === 'immediate') {
       mountEngine();
       return;
     }
@@ -546,6 +555,7 @@ export function useWorkspaceSessionState({
     routeState.presetId,
     routeState.audioSource,
     routeState.previewMode,
+    routeState.visualDriver,
     attractModeEnabled,
     setStatusMessage,
   ]);
