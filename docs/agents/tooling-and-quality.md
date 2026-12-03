@@ -103,6 +103,8 @@ Reach for these before inventing a measurement; each one already exists.
 | What is the measured frame cost? | `perf:certification-corpus`, `profile:frame` |
 | What flashing is detected in sampled frames? | `lab:flash-audit` |
 | What does a scene do to the image? | `lab:perceptual-capture` |
+| No browser download on this machine? | `lab:cloud-browser` |
+| How does a real device's graphics card measure a scene? | the `/selfcheck/` page |
 | Screenshot-diff the workspace UI | `ui:diff` |
 | Give a GPU-less session a real live URL | `preview:deploy` |
 

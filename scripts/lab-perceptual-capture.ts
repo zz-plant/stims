@@ -25,22 +25,26 @@
  * scene, after every scene, so an interrupted run keeps what it measured.
  * Exits 1 when any scene fails to capture.
  *
- * Needs Chromium for Playwright (`bunx playwright install chromium`).
+ * Needs a Chromium: Playwright's (`bunx playwright install chromium`) or, on a
+ * cloud machine that can't download it, `bun run lab:cloud-browser`
+ * (scripts/lab-browser.ts).
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
 import {
-  type CharacterizeOptions,
+  type ScenePass,
+  sceneCharacterizeOptions,
+} from '../src/js/core/perceptual-capture.ts';
+import {
   characterizeCapture,
   type PerceptualEvidenceRecord,
   parsePerceptualEvidence,
 } from '../src/js/core/perceptual-evidence.ts';
-import type { PerceptualCapture } from '../src/js/core/perceptual-metrics.ts';
 import { sourceRevisionOf } from '../src/js/milkdrop/experience-manifest.ts';
 import { REFERENCE_EXPERIENCES } from '../src/js/milkdrop/reference-experiences.ts';
 import { ensureDevServer } from './dev-server.ts';
+import { launchLabChromium, READ_WEBGL_RENDERER } from './lab-browser.ts';
 
 const DEFAULT_PORT = 5199;
 const DEFAULT_OUT = 'perceptual-capture.json';
@@ -120,60 +124,20 @@ export function parseArgs(argv: string[]): CaptureArgs {
   };
 }
 
-/** What `characterizeCapture` needs for one scene's pair of captures. */
-export function toCharacterizeOptions(input: {
-  presetId: string;
-  /** The scene's bundled .milk text. */
-  source: string;
-  capture: PerceptualCapture;
-  silentCapture: PerceptualCapture;
-  args: CaptureArgs;
-  measuredAt: string;
-}): CharacterizeOptions {
-  const { args, capture } = input;
-  const limitations: string[] = [];
-  if (args.scale > 1) {
-    limitations.push(
-      `Rendered at ${VIEWPORT.width}x${VIEWPORT.height} and reduced ${args.scale}x in linear light to ${capture.width}x${capture.height} before measuring. The flash result is a screening at that size; lab:flash-audit, which reads full-size frames, is the flash authority.`,
-    );
-  }
-  return {
-    capture,
-    silentCapture: input.silentCapture,
-    subject: {
-      presetId: input.presetId,
-      sourceRevision: sourceRevisionOf(input.source),
-    },
-    scenario: {
-      driver: 'audio',
-      seed: 0,
-      audio: args.beatPulse ? 'synthetic-beats' : 'synthetic',
-    },
-    renderer: 'webgl',
-    warmupSeconds: args.warmupSeconds,
-    governor: 'off',
-    measuredAt: input.measuredAt,
-    limitations,
-  };
-}
-
 interface CatalogEntry {
   id: string;
   file?: string;
 }
 
 type PassResult =
-  | { width: number; height: number; frames: string[] }
+  | (Omit<ScenePass, 'frames'> & { frames: string[] })
   | { error: string };
 
-function decodeCapture(
-  pass: { width: number; height: number; frames: string[] },
-  deltaMs: number,
-): PerceptualCapture {
+function decodePass(
+  pass: Omit<ScenePass, 'frames'> & { frames: string[] },
+): ScenePass {
   return {
-    width: pass.width,
-    height: pass.height,
-    deltaMs,
+    ...pass,
     frames: pass.frames.map(
       (b64) => new Uint8ClampedArray(Buffer.from(b64, 'base64')),
     ),
@@ -202,17 +166,33 @@ async function main() {
   const generatedAt = new Date().toISOString();
   const records: PerceptualEvidenceRecord[] = [];
   const failures: Array<{ presetId: string; error: string }> = [];
+  let browserInfo: {
+    source: string;
+    version: string;
+    webglRenderer: string;
+  } | null = null;
   const flush = () => {
     writeFileSync(
       args.out,
-      `${JSON.stringify({ generatedAt, records, failures }, null, 2)}\n`,
+      `${JSON.stringify({ generatedAt, browser: browserInfo, records, failures }, null, 2)}\n`,
     );
   };
 
   const devServer = await ensureDevServer(args.port);
-  const browser = await chromium.launch({ headless: args.headless });
+  const launched = await launchLabChromium({ headless: args.headless });
+  const { browser } = launched;
   const ctx = await browser.newContext({ viewport: VIEWPORT });
   const page = await ctx.newPage();
+  browserInfo = {
+    source: launched.source,
+    version: browser.version(),
+    webglRenderer: await page
+      .evaluate(READ_WEBGL_RENDERER)
+      .catch(() => 'unknown'),
+  };
+  console.log(
+    `Browser: ${browserInfo.source} Chromium ${browserInfo.version}, WebGL ${browserInfo.webglRenderer}`,
+  );
 
   try {
     const bootId = args.ids[0];
@@ -284,44 +264,29 @@ async function main() {
               // Served by the dev server; through a variable so tsc leaves
               // the URL alone.
               const captureModule = '/src/js/core/perceptual-capture.ts';
-              const { reduceFrame } = (await import(
+              const { captureScenePass } = (await import(
                 /* @vite-ignore */ captureModule
               )) as typeof import('../src/js/core/perceptual-capture.ts');
-
-              // Silence must be asked for on every call: a call without it
-              // refills the synthetic signal.
-              const audio = silent
-                ? { referenceAudio: 'silence' as const }
-                : { beatPulse };
-              // startTime resets the clock, the VM and the feedback buffers,
-              // so both passes start from the same state.
-              step({ frames: warmup, deltaMs, startTime: 0, ...audio });
-
-              const w = gl.drawingBufferWidth;
-              const h = gl.drawingBufferHeight;
-              const px = new Uint8Array(w * h * 4);
-              const out: string[] = [];
-              let width = 0;
-              let height = 0;
-              for (let f = 0; f < frames; f += 1) {
-                step({ frames: 1, deltaMs, ...audio });
-                gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
-                const reduced = reduceFrame(px, w, h, {
-                  factor,
-                  bottomUp: true,
-                });
-                width = reduced.width;
-                height = reduced.height;
+              const pass = captureScenePass(step, gl, {
+                frames,
+                warmupFrames: warmup,
+                deltaMs,
+                beatPulse,
+                silent,
+                factor,
+              });
+              // Base64 crosses the page boundary far faster than arrays.
+              const out = pass.frames.map((rgba) => {
                 let binary = '';
-                for (let i = 0; i < reduced.rgba.length; i += 0x8000) {
+                for (let i = 0; i < rgba.length; i += 0x8000) {
                   binary += String.fromCharCode.apply(
                     null,
-                    Array.from(reduced.rgba.subarray(i, i + 0x8000)),
+                    Array.from(rgba.subarray(i, i + 0x8000)),
                   );
                 }
-                out.push(btoa(binary));
-              }
-              return { width, height, frames: out };
+                return btoa(binary);
+              });
+              return { ...pass, frames: out };
             },
             {
               frames: args.captureFrames,
@@ -340,12 +305,14 @@ async function main() {
         if ('error' in silentPass) throw new Error(silentPass.error);
 
         const record = characterizeCapture(
-          toCharacterizeOptions({
+          sceneCharacterizeOptions({
             presetId,
-            source,
-            capture: decodeCapture(audioPass, args.deltaMs),
-            silentCapture: decodeCapture(silentPass, args.deltaMs),
-            args,
+            sourceRevision: sourceRevisionOf(source),
+            pass: decodePass(audioPass),
+            silentPass: decodePass(silentPass),
+            deltaMs: args.deltaMs,
+            beatPulse: args.beatPulse,
+            warmupSeconds: args.warmupSeconds,
             measuredAt: new Date().toISOString(),
           }),
         );
