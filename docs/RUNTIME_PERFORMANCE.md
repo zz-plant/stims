@@ -114,6 +114,14 @@ does not silently erase an otherwise valid trial.
   through the GPU round trip, so `gpuComputeVM` remains disabled by default.
   That result does not rule out GPU execution for parallel per-vertex work.
   [Re-measured 2026-11-04](#2026-11-04-webgpu-platform-features-1541).
+- **High-refresh phones present at 60Hz** (2026-12-03). The controller has
+  always budgeted mobile at 60Hz, and now the loop matches: on a phone or
+  tablet whose measured refresh is 120Hz or 240Hz, `getFrameCapHz`
+  (`core/power-state.ts`) gates frames at 60Hz unless power saving is turned
+  off, a power-saver cap is lower, or agent, live performance or recording mode
+  is on. 90Hz and 144Hz panels stay at panel rate, because 60Hz cannot land on
+  evenly spaced vsyncs there. Cadence still reaches the controller under this
+  cap: 16.7ms gaps are on budget, not pressure. Unmeasured on real phones.
 
 Evidence boundary: production browser checks on this host resolved real WebGPU
 timestamps and kept native WebGPU active. Even at 4K and 6K, the sampled GPU

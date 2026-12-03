@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import {
   getBatterySnapshot,
+  getFrameCapHz,
   getPowerSavingFrameCapHz,
   getPowerSavingLevel,
   LOW_BATTERY_LEVEL,
+  MOBILE_DEFAULT_FRAME_CAP_HZ,
   resetPowerStateForTests,
+  resolveFrameCapHz,
   resolveGpuPowerPreference,
   startBatteryMonitoring,
   subscribeToPowerSavingLevel,
@@ -219,5 +222,62 @@ describe('subscribeToPowerSavingLevel', () => {
     fake.update({ level: 0.05 });
 
     expect(seen).toEqual(['conserving', 'saving', 'off']);
+  });
+});
+
+describe('resolveFrameCapHz', () => {
+  const base = {
+    powerSavingCapHz: null,
+    exempt: false,
+    powerSaverOff: false,
+    isMobile: true,
+    observedRefreshHz: 120,
+  };
+
+  test('runs a 120Hz or 240Hz phone at 60Hz, the rate its quality budget assumes', () => {
+    expect(resolveFrameCapHz(base)).toBe(MOBILE_DEFAULT_FRAME_CAP_HZ);
+    expect(resolveFrameCapHz({ ...base, observedRefreshHz: 240 })).toBe(60);
+  });
+
+  test('leaves panels that 60Hz cannot divide evenly at panel rate', () => {
+    // A 60Hz gate on 90Hz alternates 22ms and 11ms gaps: judder, not saving.
+    for (const hz of [60, 90, 144, 165]) {
+      expect(resolveFrameCapHz({ ...base, observedRefreshHz: hz })).toBeNull();
+    }
+    expect(resolveFrameCapHz({ ...base, observedRefreshHz: null })).toBeNull();
+  });
+
+  test('never caps desktops by default', () => {
+    expect(resolveFrameCapHz({ ...base, isMobile: false })).toBeNull();
+  });
+
+  test('respects power saving turned off, and the capture and performance exemptions', () => {
+    expect(resolveFrameCapHz({ ...base, powerSaverOff: true })).toBeNull();
+    expect(
+      resolveFrameCapHz({ ...base, exempt: true, powerSavingCapHz: 30 }),
+    ).toBeNull();
+  });
+
+  test('a power-saver cap still wins, including the 30Hz tier on a phone', () => {
+    expect(resolveFrameCapHz({ ...base, powerSavingCapHz: 30 })).toBe(30);
+    expect(
+      resolveFrameCapHz({ ...base, isMobile: false, powerSavingCapHz: 60 }),
+    ).toBe(60);
+  });
+});
+
+describe('getFrameCapHz', () => {
+  test('follows the power-saver cap on an unplugged desktop', async () => {
+    installFakeBattery(false, 0.8);
+    await startBatteryMonitoring();
+    expect(getFrameCapHz()).toBe(getPowerSavingFrameCapHz());
+    expect(getFrameCapHz()).toBe(60);
+  });
+
+  test('is uncapped in agent mode', async () => {
+    installFakeBattery(false, 0.1);
+    await startBatteryMonitoring();
+    document.documentElement.dataset.agentMode = 'true';
+    expect(getFrameCapHz()).toBeNull();
   });
 });

@@ -13,7 +13,7 @@ import {
   type PerformanceSettings,
   subscribeToPerformanceSettings,
 } from './performance-panel';
-import { getPowerSavingFrameCapHz } from './power-state';
+import { getFrameCapHz } from './power-state';
 import { createBackgroundFrameTimer } from './services/background-frame-timer.ts';
 import {
   isRecordingActive,
@@ -624,7 +624,7 @@ export function createToyRuntime({
     let smoothedPreviewDeltaMs = 0;
     // The pre-audio preview runs before the user has done anything, so it is the
     // loop most likely to be left burning battery on a page nobody is watching.
-    const previewFrameGate = createFrameGate(getPowerSavingFrameCapHz);
+    const previewFrameGate = createFrameGate(getFrameCapHz);
 
     // While hidden and recording, the browser throttles both
     // requestAnimationFrame and window setTimeout to ~1 Hz, so neither can

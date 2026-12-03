@@ -2,7 +2,7 @@ import type { AudioInitOptions, FrequencyAnalyser } from './audio-handler';
 import { getFrequencyFrame } from './audio-handler';
 import { notifyFrameDrawn } from './frame-drawn.ts';
 import { createFrameGate } from './frame-pacing';
-import { getPowerSavingFrameCapHz } from './power-state';
+import { getFrameCapHz } from './power-state';
 import { createBackgroundFrameTimer } from './services/background-frame-timer.ts';
 import {
   isRecordingActive,
@@ -116,11 +116,11 @@ export async function startAudioLoop(
   // single uncaught throw would freeze the visual permanently. Guard each
   // frame and stop only after a sustained failure streak.
   let failureStreak = 0;
-  // Power-saver frame ceiling. Gating here rather than inside each toy keeps the
+  // Frame ceiling (power saver, or 60Hz on a high-refresh phone). Gating here rather than inside each toy keeps the
   // skip ahead of every simulation and draw call, and covers both renderer
   // backends — WebGL's native scheduling and the WebGPU recovery-aware loop both
   // funnel through this callback.
-  const frameGate = createFrameGate(getPowerSavingFrameCapHz);
+  const frameGate = createFrameGate(getFrameCapHz);
   let lastFrameTime = now();
   let backgroundTimer: ReturnType<typeof createBackgroundFrameTimer> | null =
     null;
