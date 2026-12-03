@@ -1,8 +1,8 @@
 /**
- * Curate catalog.json's collections: the hand-picked hall of fame and the
- * audio-reactive set read from each preset's equations.
+ * Curate catalog.json's hand-picked collections and the audio-reactive
+ * set read from each preset's equations.
  *
- *   bun run scripts/curate-catalog-collections.ts                        # both
+ *   bun run scripts/curate-catalog-collections.ts                        # all
  *   bun run scripts/curate-catalog-collections.ts --only hall-of-fame    # just one
  *
  * `--only` repeats. Each collection is derived from its rule alone: a preset
@@ -65,7 +65,13 @@ export const HALL_OF_FAME = [
   'eos-starburst-05-phasing',
 ] as const;
 
-const HALL_OF_FAME_TAG = 'collection:hall-of-fame';
+// Each was reviewed for coherent motion and has a catalog flash measurement.
+const SLOW_PATTERNS = [
+  'eos-starburst-05-phasing',
+  'shifter-curlique',
+  'phat-zylot-eos-trippy-rotation',
+] as const;
+
 const AUDIO_REACTIVE = 'collection:audio-reactive';
 const PUBLIC_ROOT = path.join(import.meta.dir, '..', 'public');
 
@@ -81,16 +87,24 @@ function setTag(preset: CatalogPresetEntry, tag: string, member: boolean) {
  * dropped from the collection without anyone noticing.
  */
 export function curateHallOfFame(presets: CatalogPresetEntry[]) {
+  return curateSelection(presets, 'hall-of-fame', HALL_OF_FAME);
+}
+
+function curateSelection(
+  presets: CatalogPresetEntry[],
+  collection: Collection,
+  ids: readonly string[],
+) {
   const present = new Set(presets.map((preset) => preset.id));
-  const missing = HALL_OF_FAME.filter((id) => !present.has(id));
+  const missing = ids.filter((id) => !present.has(id));
   if (missing.length > 0) {
     throw new Error(
-      `hall-of-fame ids not in the catalog: ${missing.join(', ')}`,
+      `${collection} ids not in the catalog: ${missing.join(', ')}`,
     );
   }
-  const members = new Set<string>(HALL_OF_FAME);
+  const members = new Set(ids);
   for (const preset of presets) {
-    setTag(preset, HALL_OF_FAME_TAG, members.has(preset.id));
+    setTag(preset, `collection:${collection}`, members.has(preset.id));
   }
   return members.size;
 }
@@ -109,7 +123,12 @@ function audioDriven(preset: CatalogPresetEntry) {
   }
 }
 
-type Collection = 'hall-of-fame' | 'audio-reactive';
+const COLLECTIONS = [
+  'hall-of-fame',
+  'audio-reactive',
+  'slow-patterns',
+] as const;
+type Collection = (typeof COLLECTIONS)[number];
 
 function curateCatalog(only: readonly Collection[]) {
   const run = (collection: Collection) =>
@@ -119,6 +138,9 @@ function curateCatalog(only: readonly Collection[]) {
 
   const hallOfFameCount = run('hall-of-fame')
     ? curateHallOfFame(catalog.presets)
+    : 0;
+  const slowPatternsCount = run('slow-patterns')
+    ? curateSelection(catalog.presets, 'slow-patterns', SLOW_PATTERNS)
     : 0;
 
   // Audio-reactive: the audio drives what the preset draws, read from its
@@ -145,9 +167,9 @@ function curateCatalog(only: readonly Collection[]) {
   console.log(`[curate] Updated catalog.json with curated collections:`);
   console.log(`  - Hall of Fame: ${hallOfFameCount} presets`);
   console.log(`  - Audio-Reactive: ${audioReactiveCount} presets`);
+  console.log(`  - Slow Patterns: ${slowPatternsCount} presets`);
 }
 
-const COLLECTIONS: readonly Collection[] = ['hall-of-fame', 'audio-reactive'];
 if (import.meta.main) {
   // a bare `--only` (say, from an empty shell variable) must fail, not run all
   const only = process.argv.flatMap((arg, i, argv) =>

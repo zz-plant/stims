@@ -462,6 +462,7 @@ export function getFeaturedCollectionTags(collectionTags: string[]) {
     'collection:hall-of-fame',
     'collection:cream-of-the-crop',
     'collection:audio-reactive',
+    'collection:slow-patterns',
   ];
   const featured = featuredHints.filter((tag) => collectionTags.includes(tag));
   if (featured.length > 0) {

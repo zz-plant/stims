@@ -454,6 +454,7 @@
       "file": "/milkdrop-presets/libraries/projectm-cream-of-the-crop/shifter-curlique.milk",
       "preview": true,
       "tags": [
+        "collection:slow-patterns",
         "collection:hall-of-fame",
         "collection:classic-milkdrop",
         "collection:cream-of-the-crop",
@@ -1404,6 +1405,7 @@
       "file": "/milkdrop-presets/libraries/projectm-cream-of-the-crop/eos-starburst-05-phasing.milk",
       "preview": true,
       "tags": [
+        "collection:slow-patterns",
         "collection:hall-of-fame",
         "collection:cream-of-the-crop",
         "preset",
@@ -2275,6 +2277,7 @@
       "file": "/milkdrop-presets/libraries/projectm-cream-of-the-crop/phat-zylot-eos-trippy-rotation.milk",
       "preview": true,
       "tags": [
+        "collection:slow-patterns",
         "collection:cream-of-the-crop",
         "geometry",
         "preset",

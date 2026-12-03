@@ -23,6 +23,7 @@ const catalog = [
     'collection:hall-of-fame',
     'collection:classic-milkdrop',
     'collection:cream-of-the-crop',
+    'collection:slow-patterns',
   ]),
   preset('tokamak', ['collection:butterchurn', 'collection:audio-reactive']),
 ];
@@ -49,6 +50,7 @@ describe('browse collection rail', () => {
       'All',
       '★ Saved',
       'Cream of the Crop',
+      'Slow Patterns',
       'Hall of Fame',
       'Audio-reactive',
     ]);
@@ -58,6 +60,7 @@ describe('browse collection rail', () => {
 
   test.each([
     ['collection:hall-of-fame', '2 presets'],
+    ['collection:slow-patterns', '1 preset'],
     // the community gallery's tag: the sheet used to skip it and list all
     ['collection:community', '0 presets'],
   ])('a %s link lists only its members', (collectionTag, count) => {
