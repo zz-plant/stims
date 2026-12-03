@@ -7,6 +7,8 @@ type FullscreenHostElement = HTMLElement & {
   webkitRequestFullscreen?: () => Promise<void> | void;
 };
 
+type StandaloneNavigator = Navigator & { standalone?: boolean };
+
 const FULLSCREEN_CHANGE_EVENTS = [
   'fullscreenchange',
   'webkitfullscreenchange',
@@ -68,4 +70,48 @@ export async function toggleElementFullscreen(
   }
 
   return false;
+}
+
+/**
+ * Whether this browser can put a page element in full screen at all.
+ *
+ * Safari on iPhone has no element full screen: only a `<video>` can go full
+ * screen there, so `requestFullscreen` and its webkit twin are both missing.
+ * That is different from an embed whose iframe lacks `allow="fullscreen"`,
+ * where the method exists but the request is refused; this asks only the
+ * first question, so the copy can stop promising what the device cannot do.
+ */
+export function canRequestFullscreen(doc: Document = document) {
+  const root = doc.documentElement as FullscreenHostElement;
+  return (
+    typeof root.requestFullscreen === 'function' ||
+    typeof root.webkitRequestFullscreen === 'function'
+  );
+}
+
+/** Whether the page runs as an app added to the Home Screen. */
+export function isStandaloneDisplay(win: Window = window) {
+  return (
+    (win.navigator as StandaloneNavigator).standalone === true ||
+    win.matchMedia?.('(display-mode: standalone)').matches === true
+  );
+}
+
+/**
+ * What to say when a full screen request did nothing. On a phone with no
+ * element full screen the one way to lose the browser bars is to add Stims
+ * to the Home Screen (the manifest asks for standalone display), so say
+ * that, or that it is already done. Anywhere else, such as an embed that
+ * does not allow full screen, the plain message stands.
+ */
+export function fullscreenUnavailableMessage(
+  doc: Document = document,
+  win: Window = window,
+) {
+  if (canRequestFullscreen(doc)) {
+    return 'This browser cannot go full screen here.';
+  }
+  return isStandaloneDisplay(win)
+    ? 'Stims is already using the whole screen.'
+    : 'This browser cannot go full screen. Add Stims to your Home Screen to play it without the browser bars.';
 }

@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import { noteActionUse } from '../../core/services/action-telemetry.ts';
+import { canRequestFullscreen } from '../fullscreen.ts';
 import { pulseHaptic } from '../haptics.ts';
 
 const WHEEL_DEBOUNCE_MS = 400;
@@ -441,7 +442,11 @@ export function useStageGesture({
             pulseHaptic([10, 20, 10], hapticsEnabled);
             noteActionUse('toggle-fullscreen', 'gesture');
             toggleFullscreenRef.current?.();
-            statusRef.current?.('Full screen toggled.');
+            // Without element full screen (Safari on iPhone) the toggle
+            // explains why nothing happened; "toggled" would contradict it.
+            if (canRequestFullscreen(document)) {
+              statusRef.current?.('Full screen toggled.');
+            }
             return;
           }
           lastTapTimeRef.current = now;

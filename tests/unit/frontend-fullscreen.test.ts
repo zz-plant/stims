@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import {
+  canRequestFullscreen,
+  fullscreenUnavailableMessage,
   getFullscreenElement,
   subscribeToFullscreenChange,
   toggleElementFullscreen,
@@ -97,5 +99,63 @@ describe('frontend fullscreen helpers', () => {
     document.dispatchEvent(new Event('fullscreenchange'));
     document.dispatchEvent(new Event('webkitfullscreenchange'));
     expect(calls).toBe(2);
+  });
+
+  describe('a phone with no page full screen (Safari on iPhone)', () => {
+    // Safari on iPhone only lets a <video> go full screen, so both request
+    // methods are missing from every other element.
+    const asIPhone = () => {
+      const root = document.documentElement;
+      trackRestore(replaceProperty(root, 'requestFullscreen', undefined));
+      trackRestore(replaceProperty(root, 'webkitRequestFullscreen', undefined));
+    };
+    const windowWith = (standalone: boolean) =>
+      ({
+        navigator: { standalone },
+        matchMedia: () => ({ matches: false }),
+      }) as unknown as Window;
+
+    test('is told apart from a browser that has either request method', () => {
+      asIPhone();
+      expect(canRequestFullscreen(document)).toBe(false);
+
+      trackRestore(
+        replaceProperty(
+          document.documentElement,
+          'webkitRequestFullscreen',
+          async () => {},
+        ),
+      );
+      expect(canRequestFullscreen(document)).toBe(true);
+    });
+
+    test('points to the Home Screen instead of only saying it failed', () => {
+      asIPhone();
+      expect(fullscreenUnavailableMessage(document, windowWith(false))).toBe(
+        'This browser cannot go full screen. Add Stims to your Home Screen to play it without the browser bars.',
+      );
+    });
+
+    test('says the screen is already whole once added to the Home Screen', () => {
+      asIPhone();
+      expect(fullscreenUnavailableMessage(document, windowWith(true))).toBe(
+        'Stims is already using the whole screen.',
+      );
+    });
+
+    test('keeps the plain message where the request exists but was refused', () => {
+      // An embed whose iframe does not allow full screen has the method; the
+      // Home Screen would not help there.
+      trackRestore(
+        replaceProperty(
+          document.documentElement,
+          'requestFullscreen',
+          async () => {},
+        ),
+      );
+      expect(fullscreenUnavailableMessage(document, windowWith(false))).toBe(
+        'This browser cannot go full screen here.',
+      );
+    });
   });
 });
