@@ -168,6 +168,31 @@ describe('experience manifest format', () => {
     }
   });
 
+  test('hostile values are refused with a reason, never thrown on', () => {
+    const hostile = { toString: null };
+    const raw = {
+      ...rawGarden(),
+      source: { id: hostile, revision: sourceRevisionOf('x') },
+    };
+    expect(errorsFor(raw).join(' ')).toContain('Unknown scene an object');
+    const json = JSON.stringify(raw);
+    expect(() => parseExperienceManifestJson(json)).not.toThrow();
+    const modulated = {
+      ...rawGarden(),
+      modulators: [
+        { target: 'hue', source: { kind: hostile }, depth: 0.1 },
+        {
+          target: 'hue',
+          source: { kind: 'lfo', shape: hostile, hz: 0.1 },
+          depth: 0.1,
+        },
+      ],
+    };
+    const errors = errorsFor(modulated).join(' ');
+    expect(errors).toContain('slow oscillators only');
+    expect(errors).toContain('smooth shapes');
+  });
+
   test('modulators name declared smooth controls with slow, smooth shapes only', () => {
     const withModulator = (modulator: unknown) => ({
       ...rawGarden(),

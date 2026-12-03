@@ -49,7 +49,7 @@ A flat grey frame has an edge density of 0: that is a measurement. It has no sym
 
 ## The evidence record
 
-A record is versioned on its own (`evidenceVersion: 1`) and names the metric algorithm (`perceptual-metrics/1`). It records:
+A record is versioned on its own (`evidenceVersion: 1`) and names the metric algorithm (`perceptual-metrics/2`, since flow coherence became per moment). It records:
 
 - **Subject:** the preset id, the content hash of its bundled source (the same revision experience manifests use) and, if one ran, the configuration's id and token.
 - **Scenario:** driver, seed and audio (none, synthetic, or synthetic with beats).

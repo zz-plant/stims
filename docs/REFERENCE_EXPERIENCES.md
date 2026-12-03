@@ -8,7 +8,7 @@ Three first-party scenes for issue [#1789](https://github.com/zz-plant/stims/iss
 | Harmonic Garden | [stims-harmonic-garden.milk](../public/milkdrop-presets/stims-harmonic-garden.milk) | Up to four rotated Lissajous figures as fine additive custom waves, with a half-life trail          |
 | Living Geometry | [stims-living-geometry.milk](../public/milkdrop-presets/stims-living-geometry.milk) | Gray-Scott reaction-diffusion in the warp feedback shader, seeded by a slow drifting perturbation   |
 
-The declared controls, with labels, units, bounds, defaults and response curves, live in [reference-experiences.ts](../src/js/milkdrop/reference-experiences.ts). The editor's Tune pane uses those bounds for these scenes instead of its generic range. Every bound is also clamped inside the preset's own `per_frame` code, so a hand edit can't push a scene past it.
+The declared controls, with labels, units, bounds, defaults and response curves, live in [reference-experiences.ts](../src/js/milkdrop/reference-experiences.ts). The editor's Tune pane uses those bounds and curves for these scenes instead of its generic linear range. Every bound is also clamped inside the preset's own `per_frame` code, so a hand edit can't push a scene past it.
 
 ## What is simulated and what is only inspired
 
@@ -20,7 +20,7 @@ None of them claims physical realism beyond that.
 
 ## Controls
 
-Speed changes only the phase rate in every scene, so detail and density stay put. Density (Harmonic Garden's filament count) and scale don't change speed. Integer controls (harmonic ratios, symmetry, density) snap to whole numbers. Scale and trail half-life use a log curve, so the middle of the fader is 1x.
+Speed changes only the phase rate in every scene, so detail and density stay put. Density (Harmonic Garden's filament count) and scale don't change speed. Integer controls (harmonic ratios, symmetry, density) snap to whole numbers. Scale and trail half-life use a log curve, so equal travel on the fader is an equal ratio and its middle is the geometric mean of the bounds (1x for Liquid Light's scale).
 
 Controls the issue lists that a scene doesn't support yet are left out rather than offered as dials that do nothing:
 

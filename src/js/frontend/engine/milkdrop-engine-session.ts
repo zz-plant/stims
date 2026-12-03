@@ -36,9 +36,12 @@ import {
   decodeExperienceManifest,
   type ExperienceManifest,
   encodeExperienceManifest,
+  serializeExperienceManifest,
 } from '../../milkdrop/experience-manifest.ts';
 import {
+  clampControlValue,
   findReferenceExperience,
+  type ReferenceExperience,
   readExperienceControls,
 } from '../../milkdrop/reference-experiences.ts';
 import type { createMilkdropExperience } from '../../milkdrop/runtime.ts';
@@ -396,6 +399,27 @@ export function createMilkdropEngineAdapter() {
     | { ok: false; message: string };
 
   /**
+   * Declared control values as the running scene has them. Live controls
+   * (MIDI, the canvas inspector) write the VM without touching the source,
+   * so the VM is read first and the source fills any gap.
+   */
+  const readLiveControls = (
+    scene: ReferenceExperience,
+    source: string,
+  ): Record<string, number> => {
+    const values = readExperienceControls(scene, source);
+    for (const control of scene.controls) {
+      const live =
+        experience?.getBaseLiveField?.(control.variable) ??
+        experience?.getLiveField?.(control.variable);
+      if (typeof live === 'number' && Number.isFinite(live)) {
+        values[control.variable] = clampControlValue(control, live);
+      }
+    }
+    return values;
+  };
+
+  /**
    * The configuration the stage is showing now: the playing configuration
    * if there is one (re-saved under the session's driver and seed),
    * otherwise the scene's current control values with no modulators.
@@ -434,7 +458,7 @@ export function createMilkdropEngineAdapter() {
       parameters:
         playing?.source.id === scene.id
           ? playing.parameters
-          : readExperienceControls(scene, current),
+          : readLiveControls(scene, current),
       modulators: playing?.source.id === scene.id ? playing.modulators : [],
       constraints: playing?.source.id === scene.id ? playing.constraints : {},
     });
@@ -462,11 +486,22 @@ export function createMilkdropEngineAdapter() {
       seed: manifest.seed,
       reducedMotion: visualSessionReducedMotion,
     });
-    if (experience.getStateSnapshot().activePresetId !== manifest.source.id) {
-      releasePlaybackHold();
-      void experience.selectPreset(manifest.source.id).then(() => emit());
-    }
+    // Load the scene again even when it is already on stage, so the
+    // restore starts from the scene's initial state rather than whatever
+    // the running one has grown into.
+    releasePlaybackHold();
     const status = configurationPlayer.load(manifest);
+    void experience.selectPreset(manifest.source.id).then(() => {
+      // A same-scene reload clears the values the configuration already
+      // wrote, so write its starting values again for the held preview.
+      if (configurationPlayer.getActive() === manifest) {
+        configurationPlayer.advance(
+          visualSession.getClock()?.snapshot().time ?? 0,
+        );
+        visualSession.refreshStill();
+      }
+      emit();
+    });
     emit();
     return status;
   };
@@ -716,14 +751,21 @@ export function createMilkdropEngineAdapter() {
     ): Promise<ConfigurationResult<{ id: string; name: string }>> {
       const current = await describeCurrentConfiguration(name);
       if (!current.ok) return current;
+      const savedAt = Date.now();
       saveConfiguration(
         current.manifest.title ?? current.manifest.id,
         current.manifest,
-        Date.now(),
+        savedAt,
       );
-      // Read it back: a full or blocked store drops the write silently.
+      // Read it back: a full or blocked store drops the write silently,
+      // and an earlier save under the same id would still be found.
       const saved = findSavedConfiguration(current.manifest.id);
-      return saved
+      const stored =
+        saved !== null &&
+        saved.savedAt === savedAt &&
+        serializeExperienceManifest(saved.manifest) ===
+          serializeExperienceManifest(current.manifest);
+      return stored
         ? { ok: true, id: saved.manifest.id, name: saved.name }
         : {
             ok: false,
