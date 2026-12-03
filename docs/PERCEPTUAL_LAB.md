@@ -25,7 +25,7 @@ Frames are reduced to an analysis grid at most 64 samples wide, of WCAG relative
 | `spatialFineness`     | share of gradient energy at the finest of three scales, 0 to 1 | no frame has any structure                  |
 | `symmetry`            | best correlation with a mirror or half-turn, 0 to 1            | no frame has a pattern                      |
 | `flowMagnitude`       | frame widths per second                                        | too little texture to track                 |
-| `flowCoherence`       | 0 (every way) to 1 (all one way)                               | nothing moves                               |
+| `flowCoherence`       | 0 (every way) to 1 (all one way at each moment)                | nothing moves                               |
 | `flowRotation`        | -1 to 1, positive is clockwise                                 | nothing moves                               |
 | `recurrence`          | best return to an earlier state, 0 to 1                        | the capture is too short, or has no pattern |
 | `spectralEntropy`     | 0 (one rhythm) to 1 (noise)                                    | overall brightness never changes            |
@@ -72,6 +72,7 @@ The metrics are checked against synthetic fixtures whose true values are known (
 
 - a still grey frame measures zero change and zero edges, and leaves structure-dependent dimensions unknown;
 - a uniform drift reads at its true speed, coherent and without rotation;
+- a drift that reverses direction stays coherent, because coherence is measured at each moment;
 - a turning pattern reads as clockwise rotation with little net drift;
 - a 10 Hz flicker changes fast with one dominant rhythm, and flash-guard rates it high;
 - frame-by-frame noise has high spectral entropy and no persistence;
