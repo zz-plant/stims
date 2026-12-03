@@ -88,8 +88,13 @@ function fakeExperience(options: { original: string | null }) {
   const listeners = new Set<() => void>();
   const state = { activePresetId: null as string | null };
   const fields: Record<string, number>[] = [];
+  // The VM's per-frame base, as setLiveField leaves it.
+  const live = new Map<string, number>();
+  const selections: string[] = [];
   return {
     fields,
+    live,
+    selections,
     state,
     controller: {
       subscribe: (listener: () => void) => {
@@ -118,13 +123,18 @@ function fakeExperience(options: { original: string | null }) {
       }),
       setLiveField: (variable: string, value: number) => {
         fields.push({ [variable]: value });
+        live.set(variable, value);
       },
+      getBaseLiveField: (variable: string) => live.get(variable),
       getOriginalPresetSource: async () => options.original,
       getActiveCompiledPreset: () =>
         state.activePresetId
           ? { source: { id: state.activePresetId, raw: bundled } }
           : null,
       selectPreset: async (id: string) => {
+        selections.push(id);
+        // Loading a preset gives the VM fresh state.
+        live.clear();
         state.activePresetId = id;
         for (const listener of listeners) listener();
       },
@@ -312,6 +322,75 @@ describe('engine session with an experience configuration', () => {
       seed: 99,
     });
     expect(engine.loadSavedExperienceConfiguration('gone')).toBe(false);
+    engine.dispose();
+  });
+
+  test('restoring the scene on stage reloads it, then writes the starting values', async () => {
+    const original = manifest();
+    const { engine, experience } = await mount(
+      encodeExperienceManifest(original),
+    );
+    const saved = await engine.saveExperienceConfiguration('Evening coral');
+    expect(saved.ok).toBe(true);
+    engine.startVisualMotion();
+    experience.selections.length = 0;
+    expect(engine.loadSavedExperienceConfiguration('evening-coral')).toBe(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(experience.selections).toEqual([SCENE_ID]);
+    // The reload cleared the VM; the configuration's value is back on it.
+    expect(experience.live.get('growth')).toBe(0.05);
+    engine.dispose();
+  });
+
+  test('saving captures a control moved live, not the value in the source', async () => {
+    const { engine } = await mount(null, { visualDriver: 'autonomous' });
+    engine.startVisualMotion();
+    const scene = living as NonNullable<typeof living>;
+    const growth = scene.controls.find((c) => c.variable === 'growth');
+    if (!growth) throw new Error('Living Geometry declares no growth');
+    const moved = growth.min + (growth.max - growth.min) * 0.25;
+    engine.updateFieldLive('growth', moved);
+    const link = await engine.getExperienceConfigurationLink();
+    if (!link.ok) throw new Error(link.message);
+    const decoded = decodeExperienceManifest(link.token);
+    if (!decoded.ok) throw new Error(decoded.errors.join('\n'));
+    expect(decoded.manifest.parameters.growth).toBeCloseTo(moved, 6);
+    engine.dispose();
+  });
+
+  test('an overwrite the store refuses is reported as not saved', async () => {
+    const { engine } = await mount(null, { visualDriver: 'autonomous' });
+    engine.startVisualMotion();
+    expect((await engine.saveExperienceConfiguration('Evening coral')).ok).toBe(
+      true,
+    );
+    // Changed settings under the same name, and a store that refuses them:
+    // the earlier entry is still there, but it isn't what was asked for.
+    engine.updateFieldLive('growth', 0.06);
+    const real = globalThis.localStorage;
+    const full = {
+      getItem: (key: string) => real.getItem(key),
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+      removeItem: (key: string) => real.removeItem(key),
+    };
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: full,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      const again = await engine.saveExperienceConfiguration('Evening coral');
+      expect(again.ok).toBe(false);
+    } finally {
+      Object.defineProperty(globalThis, 'localStorage', {
+        value: real,
+        configurable: true,
+        writable: true,
+      });
+    }
     engine.dispose();
   });
 
