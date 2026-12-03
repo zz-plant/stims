@@ -35,7 +35,7 @@ Living Geometry's pattern lives in the feedback buffer. Pausing holds it, and re
 
 ## Flash, contrast and motion
 
-**These scenes are unmeasured.** No flash audit has run on them, so the catalog carries no `sensoryProfile` for them and the interface shows them as unmeasured, never vetted. The live flash governor is reactive mitigation, not a guarantee.
+**These scenes are unmeasured on real graphics hardware.** The only flash audits so far ran in software rendering (below), so the catalog carries no `sensoryProfile` for them and the interface shows them as unmeasured, never vetted. The live flash governor is reactive mitigation, not a guarantee.
 
 They are built to be calm: each Luminance control is capped at 0.7, nothing cuts or resets, and every change is a smooth function of a slowly growing phase. That is design intent, not evidence. To measure them on a computer with a browser:
 
@@ -50,6 +50,10 @@ To describe what each scene does to the image, the perceptual lab's capture runs
 ```sh
 bun run lab:perceptual-capture -- --ids=stims-liquid-light,stims-harmonic-garden,stims-living-geometry --out=reference-perceptual.json
 ```
+
+On a machine that can't download Playwright's browser, run `bun run lab:cloud-browser` first ([perceptual lab](./PERCEPTUAL_LAB.md#on-a-machine-without-playwrights-browser)).
+
+**First runs, in software (2026-12-03).** All three commands above ran on a cloud machine with the cloud browser (Chromium 158, SwiftShader software WebGL, 1200x675 drawing buffer). Neither audit found a flash in any scene at 60 or 30 fps, and the perceptual capture screened all three as `none`. Liquid Light and Harmonic Garden rendered as designed. Living Geometry did not: no reaction-diffusion pattern grew in the first 30 seconds, only the seed's trail, so its 5-second results describe a nearly black frame (mean luminance 0.003) and say nothing about the pattern. Whether that is software rendering or the chemistry stalling in the feedback buffer isn't known yet. These are SwiftShader's results, not a graphics card's, so the catalog still carries no `sensoryProfile` for the scenes until a real device has been compared; the [self-check page](./PERCEPTUAL_LAB.md#on-a-real-device-the-self-check-page) makes that comparison on any device.
 
 The audit at the defaults is the first step. Boundaries and sampled combinations of the controls still need their own runs, and so do transitions between scenes.
 

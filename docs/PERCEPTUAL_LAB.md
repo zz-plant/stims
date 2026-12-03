@@ -94,9 +94,23 @@ bun run lab:perceptual-capture -- --ids=stims-liquid-light,stims-harmonic-garden
 
 The defaults are the three reference scenes, 60 fps, 5 seconds after 1.5 seconds of warm-up, and a 960x540 viewport. `--beat-pulse` adds a 2 Hz beat to the signal, `--fps`, `--seconds` and `--warmup` change the timeline, and `--scale` sets the reduction below. The output holds one record per scene and is written after every scene, so an interrupted run keeps what it measured. A record that fails its own check counts as a failed capture, and any failure exits 1.
 
-Full-size frames are too large to carry out of the page at this rate, so each frame is reduced 4x in the page first, averaging in linear light ([perceptual-capture.ts](../src/js/core/perceptual-capture.ts)). That is still well above the 64-sample analysis grid, so the metrics are unaffected, but the record's flash result is a screening at the reduced size and says so. `lab:flash-audit`, which reads every frame at full size, stays the flash authority. `--scale=1` keeps full size at a large cost in memory.
+Full-size frames are too large to carry out of the page at this rate, so each frame is reduced 4x in the page first, averaging in linear light ([perceptual-capture.ts](../src/js/core/perceptual-capture.ts)). That is still well above the 64-sample analysis grid, so the metrics are unaffected, but the record's flash result is a screening at the reduced size, and its limitations name the size the scene rendered at and the size it was measured at. `lab:flash-audit`, which reads every frame at full size, stays the flash authority. `--scale=1` keeps full size at a large cost in memory.
+
+### On a machine without Playwright's browser
+
+`playwright install` downloads Chromium from a server that sandboxed cloud machines often can't reach, while the npm registry usually works. `bun run lab:cloud-browser` installs a pinned headless Chromium build (`@sparticuz/chromium`, which ships inside its npm package) into `.cache/cloud-browser/`, outside the app's dependencies, then launches it and prints its WebGL renderer. Linux x64 only.
+
+The capture and the flash audit then find a browser in this order ([lab-browser.ts](../scripts/lab-browser.ts)): `STIMS_CHROMIUM_PATH` if set, Playwright's Chromium if installed, then the cloud browser. Both record which one ran, its version and its WebGL renderer in their output's `browser` field.
+
+The cloud browser renders WebGL in software (SwiftShader). That changes how long a frame takes, not what the scene computes: every frame is rendered a fixed step of fake time after the last, and the test signal is a function of that same clock, so a slow renderer sees the same timeline and the same audio as a graphics card. Two cloud runs of the same scene give identical records. What software rendering can change is the pixels themselves, through precision and texture filtering, so a cloud record is the scene as SwiftShader draws it until a real graphics card has been compared.
+
+### On a real device: the self-check page
+
+`/selfcheck/` (noindex, linked from nowhere) measures the reference scenes in whatever browser opens it, a phone included. It loads each scene in a hidden same-origin frame with the render hook on, renders both passes on the same fake clock, and builds the records with the same code as the command ([perceptual-self-check.ts](../src/js/selfcheck/perceptual-self-check.ts)). Frames are reduced to about 300 pixels wide whatever the screen's density, which matches the command's 4x on the cloud render. The scene is never shown, so the check flashes nothing on screen. The report has the command's output format, with the device's user agent and graphics renderer in `browser`, and can be copied or saved. `?seconds=` from 1 to 30 changes the run length.
+
+In the cloud browser, the page and the command give the same record for the same scene and timeline, apart from the last digit or two of some uncertainties, because the page computes the metrics in the browser's JavaScript engine and the command in Bun's.
 
 ## Not done yet
 
-- **Running the capture.** The command was written on a machine that could not download the browser, so it has not been run. Neither the reference experiences nor any legacy scene has been characterized, and no catalog entry carries a `perceptual` summary yet. Nothing yet merges records into the catalog.
+- **Real-device captures.** The three reference scenes have been captured only in software rendering on a cloud machine ([results](./REFERENCE_EXPERIENCES.md#flash-contrast-and-motion)); no legacy scene has been characterized, and no catalog entry carries a `perceptual` summary yet. Nothing yet merges records into the catalog.
 - **Search in the app.** The catalog carries the summary through every projection, and the filter and sort helpers are tested, but Browse has no perceptual filter yet.

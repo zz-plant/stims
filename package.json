@@ -142,6 +142,7 @@
     "lab:edit-eval": "bun run scripts/preset-lab-edit-eval.ts",
     "lab:flash-audit": "bun run scripts/analyze-preset-flash.ts",
     "lab:perceptual-capture": "bun run scripts/lab-perceptual-capture.ts",
+    "lab:cloud-browser": "bun run scripts/setup-cloud-browser.ts",
     "lab:llm-answer": "bun run scripts/preset-lab-llm-answer.ts",
     "lab:decisions": "bun run scripts/preset-lab-decisions.ts",
     "catalog:decisions": "bun run scripts/preset-lab-decisions.ts --catalog",

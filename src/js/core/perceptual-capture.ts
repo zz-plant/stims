@@ -14,8 +14,15 @@
  * rows over: readPixels returns them bottom row first, and the lab expects
  * the top row first, so that drift and rotation keep their direction.
  *
- * Pure, and loaded by the page from the dev server as well as by tests.
+ * The same module renders a pass (`captureScenePass`) and turns a pair of
+ * passes into record options, so the capture command and the self-check page
+ * (selfcheck/) measure a scene the same way.
+ *
+ * Loaded by the page from the dev server as well as by tests.
  */
+
+import type { CharacterizeOptions } from './perceptual-evidence.ts';
+import type { PerceptualCapture } from './perceptual-metrics.ts';
 
 const SRGB_TO_LINEAR = (() => {
   const table = new Float64Array(256);
@@ -100,4 +107,163 @@ export function reduceFrame(
     }
   }
   return { width: outWidth, height: outHeight, rgba };
+}
+
+/** The agent render hook's options that a capture uses. */
+export interface CaptureStepOptions {
+  frames: number;
+  deltaMs: number;
+  startTime?: number;
+  beatPulse?: boolean;
+  referenceAudio?: 'silence';
+}
+
+/** `window.__STIMS_AGENT_RENDER_FRAMES__`: renders frames on a fake clock. */
+export type CaptureStep = (options: CaptureStepOptions) => unknown;
+
+export interface ScenePassOptions {
+  /** Frames to keep, after the warm-up. */
+  frames: number;
+  warmupFrames: number;
+  deltaMs: number;
+  /** Overlay the engine's 2 Hz beat on its synthetic signal. */
+  beatPulse: boolean;
+  /** Digital silence in place of the synthetic signal. */
+  silent: boolean;
+  /** Reduction factor for `reduceFrame`. */
+  factor: number;
+}
+
+export interface ScenePass {
+  /** Size of the kept frames. */
+  width: number;
+  height: number;
+  /** Size the scene rendered at, before reduction. */
+  sourceWidth: number;
+  sourceHeight: number;
+  frames: Uint8ClampedArray[];
+}
+
+/**
+ * Render one pass of a scene and keep its reduced frames.
+ *
+ * Every frame is rendered `deltaMs` of simulated time after the last, however
+ * long it really takes, so a software renderer on a slow machine sees the
+ * same timeline as a graphics card. The synthetic signal is a function of
+ * that same clock, so the audio is the same on every run too. `startTime: 0`
+ * resets the clock, the preset's VM and the feedback buffers first, so a
+ * pass doesn't depend on what the page drew before it.
+ *
+ * Runs in the page that holds the scene: the capture command calls it
+ * through Playwright, the self-check page calls it directly.
+ */
+export function captureScenePass(
+  step: CaptureStep,
+  gl: WebGLRenderingContext | WebGL2RenderingContext,
+  options: ScenePassOptions,
+): ScenePass {
+  const { frames, warmupFrames, deltaMs, beatPulse, silent, factor } = options;
+  // Silence has to be asked for on every call: a call without it refills
+  // the synthetic signal.
+  const audio: Pick<CaptureStepOptions, 'beatPulse' | 'referenceAudio'> = silent
+    ? { referenceAudio: 'silence' }
+    : { beatPulse };
+  step({ frames: Math.max(1, warmupFrames), deltaMs, startTime: 0, ...audio });
+
+  const sourceWidth = gl.drawingBufferWidth;
+  const sourceHeight = gl.drawingBufferHeight;
+  const pixels = new Uint8Array(sourceWidth * sourceHeight * 4);
+  const kept: Uint8ClampedArray[] = [];
+  let width = 0;
+  let height = 0;
+  for (let f = 0; f < frames; f += 1) {
+    step({ frames: 1, deltaMs, ...audio });
+    gl.readPixels(
+      0,
+      0,
+      sourceWidth,
+      sourceHeight,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      pixels,
+    );
+    const reduced = reduceFrame(pixels, sourceWidth, sourceHeight, {
+      factor,
+      bottomUp: true,
+    });
+    width = reduced.width;
+    height = reduced.height;
+    kept.push(reduced.rgba);
+  }
+  return { width, height, sourceWidth, sourceHeight, frames: kept };
+}
+
+/**
+ * The whole-number reduction that brings a frame closest to `targetWidth`
+ * without going under it, so captures from screens of different sizes and
+ * pixel densities are measured on grids of about the same size.
+ */
+export function reductionFactorFor(
+  sourceWidth: number,
+  targetWidth: number,
+): number {
+  if (!(sourceWidth > 0) || !(targetWidth > 0)) {
+    throw new Error(
+      `Widths must be positive; got ${sourceWidth} and ${targetWidth}.`,
+    );
+  }
+  return Math.max(1, Math.floor(sourceWidth / targetWidth));
+}
+
+/** What a capture's record says about how its frames were made. */
+export function captureLimitations(pass: {
+  width: number;
+  height: number;
+  sourceWidth: number;
+  sourceHeight: number;
+}): string[] {
+  if (pass.width === pass.sourceWidth && pass.height === pass.sourceHeight) {
+    return [];
+  }
+  return [
+    `Rendered at ${pass.sourceWidth}x${pass.sourceHeight} and reduced in linear light to ${pass.width}x${pass.height} before measuring. The flash result is a screening at that size; lab:flash-audit, which reads full-size frames, is the flash authority.`,
+  ];
+}
+
+/** What `characterizeCapture` needs for one scene's pair of passes. */
+export function sceneCharacterizeOptions(input: {
+  presetId: string;
+  /** `sourceRevisionOf` the scene's bundled .milk text. */
+  sourceRevision: string;
+  pass: ScenePass;
+  silentPass: ScenePass;
+  deltaMs: number;
+  beatPulse: boolean;
+  warmupSeconds: number;
+  measuredAt: string;
+}): CharacterizeOptions {
+  const toCapture = (pass: ScenePass): PerceptualCapture => ({
+    width: pass.width,
+    height: pass.height,
+    deltaMs: input.deltaMs,
+    frames: pass.frames,
+  });
+  return {
+    capture: toCapture(input.pass),
+    silentCapture: toCapture(input.silentPass),
+    subject: {
+      presetId: input.presetId,
+      sourceRevision: input.sourceRevision,
+    },
+    scenario: {
+      driver: 'audio',
+      seed: 0,
+      audio: input.beatPulse ? 'synthetic-beats' : 'synthetic',
+    },
+    renderer: 'webgl',
+    warmupSeconds: input.warmupSeconds,
+    governor: 'off',
+    measuredAt: input.measuredAt,
+    limitations: captureLimitations(input.pass),
+  };
 }

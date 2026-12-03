@@ -17,6 +17,7 @@ const rollupInputs = {
   index: path.resolve(rootDir, 'index.html'),
   certify: path.resolve(rootDir, 'certify/index.html'),
   performance: path.resolve(rootDir, 'performance/index.html'),
+  selfcheck: path.resolve(rootDir, 'selfcheck/index.html'),
 };
 
 function audioWorkletTransform() {
@@ -59,7 +60,7 @@ function audioWorkletTransform() {
 // this extends the same treatment to Vite's own output so both follow one
 // convention instead of one being deferred and the other not. Scoped to the
 // main app entry only (crossorigin is the marker Vite's own injected links
-// carry that the hand-authored ones don't) — certify/performance are plain
+// carry that the hand-authored ones don't) — certify/performance/selfcheck are plain
 // content pages with no splash-covered boot sequence to protect.
 function deferAppShellStylesheets() {
   return {

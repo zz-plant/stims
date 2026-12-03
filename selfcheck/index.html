@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Stims Perceptual Self-Check</title>
+    <link rel="stylesheet" href="/src/css/fonts.css" />
+    <style>
+      /* The swatchbook palette (DESIGN.md), kept local like certify/: this
+         tool page does not load the app's tokens. */
+      :root {
+        --ink: #ecece7;
+        --muted: #a3a29c;
+        --line: rgba(236, 236, 231, 0.14);
+        --cool: #ffb21a;
+        --bg: #0a0a09;
+        --panel: #0f0f0e;
+        --radius: 6px;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Pathway Extreme', system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        padding: 24px 16px;
+        line-height: 1.5;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        display: grid;
+        gap: 18px;
+      }
+      h1 { font-size: 1.5rem; }
+      p, .muted { color: var(--muted); font-size: 0.95rem; }
+      .panel {
+        display: grid;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+      }
+      fieldset { border: 0; display: grid; gap: 8px; }
+      legend {
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      label { display: flex; gap: 8px; align-items: center; }
+      input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--cool); }
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+      button {
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.05);
+        color: inherit;
+        font: inherit;
+        padding: 10px 16px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      button:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.3); }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      button:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 2px solid var(--cool);
+        outline-offset: 2px;
+      }
+      #selfcheck-run { border-color: var(--cool); color: var(--cool); font-weight: 700; }
+      .table-wrap { overflow-x: auto; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+        font-size: 0.85rem;
+      }
+      th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+      th { color: var(--muted); font-weight: 700; }
+      textarea {
+        width: 100%;
+        min-height: 220px;
+        background: #000;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 10px;
+        font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+        font-size: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="selfcheck">
+      <header>
+        <h1>Perceptual self-check</h1>
+        <p>
+          Measures the reference scenes in this browser, on this device's graphics, the same way
+          the lab's capture command does: each scene runs on a fixed clock with fixed test audio,
+          so a slow device sees the same timeline as a fast one. The scenes render in a hidden frame
+          and are never shown here, so running the check flashes nothing on screen. It reads nothing
+          from your device beyond the graphics renderer's name and the browser's user agent, and it
+          sends nothing anywhere; the report stays on this page until you copy or save it.
+        </p>
+      </header>
+
+      <section class="panel" aria-labelledby="selfcheck-setup-title">
+        <h2 id="selfcheck-setup-title" class="muted">Setup</h2>
+        <p id="selfcheck-device">Graphics: checking…</p>
+        <fieldset id="selfcheck-scenes">
+          <legend>Scenes</legend>
+        </fieldset>
+        <p class="muted">
+          Each scene takes 5 seconds of scene time per pass and two passes. On a phone that can be
+          a minute or more per scene, and the page may stop responding while a pass runs.
+        </p>
+        <div class="actions">
+          <button type="button" id="selfcheck-run">Run the check</button>
+        </div>
+        <p id="selfcheck-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="selfcheck-results-title">
+        <h2 id="selfcheck-results-title" class="muted">Results</h2>
+        <div class="table-wrap">
+          <table id="selfcheck-table" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Scene</th>
+                <th scope="col">Flash screen</th>
+                <th scope="col">Mean luminance</th>
+                <th scope="col">Flow</th>
+                <th scope="col">Audio dependence</th>
+                <th scope="col">Grid</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <label for="selfcheck-json" class="muted">Report (the capture command's format)</label>
+        <textarea id="selfcheck-json" readonly spellcheck="false"></textarea>
+        <div class="actions">
+          <button type="button" id="selfcheck-copy" disabled>Copy report</button>
+          <button type="button" id="selfcheck-download" disabled>Save report</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/js/selfcheck/perceptual-self-check.ts"></script>
+  </body>
+</html>

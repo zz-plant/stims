@@ -109,8 +109,8 @@
 
 import { writeFileSync } from 'node:fs';
 import { analyzeFlashEvents, type FlashAnalysis } from 'flash-guard';
-import { chromium } from 'playwright';
 import { ensureDevServer } from './dev-server.ts';
+import { launchLabChromium, READ_WEBGL_RENDERER } from './lab-browser.ts';
 
 const DEFAULT_COUNT = 50;
 const DEFAULT_PORT = 5199;
@@ -367,8 +367,26 @@ async function main() {
   );
 
   const devServer = await ensureDevServer(args.port);
-  const browser = await chromium.launch({ headless: args.headless });
+  const launched = await launchLabChromium({ headless: args.headless });
+  const { browser } = launched;
   const ctx = await browser.newContext({ viewport: args.viewport });
+  // Which browser and WebGL renderer measured these frames: a SwiftShader
+  // run on a cloud machine is not a graphics card, and the file says so.
+  const browserInfo = {
+    source: launched.source,
+    version: browser.version(),
+    webglRenderer: await ctx
+      .newPage()
+      .then(async (probe) => {
+        const renderer = await probe.evaluate(READ_WEBGL_RENDERER);
+        await probe.close();
+        return renderer;
+      })
+      .catch(() => 'unknown'),
+  };
+  console.log(
+    `Browser: ${browserInfo.source} Chromium ${browserInfo.version}, WebGL ${browserInfo.webglRenderer}`,
+  );
 
   const reports: PresetFlashReport[] = [];
   // catalog:merge-flash stamps each profile's measuredAt with this, so the
@@ -389,7 +407,7 @@ async function main() {
     try {
       writeFileSync(
         args.out,
-        `${JSON.stringify({ generatedAt, fps: args.fps, summary: { partial: true, analysed: reports.length }, reports }, null, 2)}\n`,
+        `${JSON.stringify({ generatedAt, fps: args.fps, browser: browserInfo, summary: { partial: true, analysed: reports.length }, reports }, null, 2)}\n`,
       );
     } catch {
       // A failed intermediate write must not abort the run; the final write
@@ -1074,7 +1092,7 @@ async function main() {
 
   writeFileSync(
     args.out,
-    `${JSON.stringify({ generatedAt, fps: args.fps, summary, reports }, null, 2)}\n`,
+    `${JSON.stringify({ generatedAt, fps: args.fps, browser: browserInfo, summary, reports }, null, 2)}\n`,
   );
 
   console.log('\n─── summary ───');

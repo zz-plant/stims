@@ -32,6 +32,7 @@ const targets = [
   'certify',
   'milkdrop/index.html',
   'performance/index.html',
+  'selfcheck/index.html',
   'public/manifest.json',
   'public/test-audio-controls-harness.html',
   '.vscode/settings.json',
