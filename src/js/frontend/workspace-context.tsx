@@ -199,7 +199,9 @@ export function coarseEngineSnapshotEqual(
     prev.autoplay === snap.autoplay &&
     prev.transitionMode === snap.transitionMode &&
     prev.blendDuration === snap.blendDuration &&
-    prev.visualSession === snap.visualSession
+    prev.visualSession === snap.visualSession &&
+    prev.experienceConfiguration === snap.experienceConfiguration &&
+    prev.configurableScene === snap.configurableScene
   );
 }
 

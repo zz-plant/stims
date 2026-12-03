@@ -2,7 +2,10 @@ import { describe, expect, mock, test } from 'bun:test';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { VisualSessionState } from '../../src/js/core/visual-session.ts';
-import { VisualSessionControls } from '../../src/js/frontend/VisualSessionControls.tsx';
+import {
+  VisualSessionControls,
+  type VisualSessionControlsProps,
+} from '../../src/js/frontend/VisualSessionControls.tsx';
 
 /**
  * What a viewer sees in a session without sound: the preview names that
@@ -18,7 +21,10 @@ const base: VisualSessionState = {
   reducedMotionDefault: false,
 };
 
-function render(session: VisualSessionState | null) {
+function render(
+  session: VisualSessionState | null,
+  extra: Partial<VisualSessionControlsProps> = {},
+) {
   (
     globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -34,7 +40,9 @@ function render(session: VisualSessionState | null) {
   document.body.append(container);
   const root = createRoot(container);
   act(() => {
-    root.render(createElement(VisualSessionControls, { session, ...handlers }));
+    root.render(
+      createElement(VisualSessionControls, { session, ...handlers, ...extra }),
+    );
   });
   const buttons = () =>
     [...container.querySelectorAll('button')].map((b) => b.textContent);
@@ -103,5 +111,94 @@ describe('visual session controls', () => {
     const view = render(null);
     expect(view.container.innerHTML).toBe('');
     view.cleanup();
+  });
+
+  describe('experience configurations', () => {
+    function configurable(saved = [{ id: 'evening', name: 'Evening' }]) {
+      let stored = [...saved];
+      const extra = {
+        configurableScene: 'Living Geometry',
+        listSavedConfigurations: () => stored,
+        onSaveConfiguration: mock(async (name: string) => {
+          stored = [{ id: 'new', name }, ...stored];
+          return true;
+        }),
+        onCopyConfigurationLink: mock(() => {}),
+        onLoadConfiguration: mock((_id: string) => {}),
+      };
+      return { extra, view: render(base, extra) };
+    }
+
+    test('a reference scene offers save, share and its saved settings', () => {
+      const { extra, view } = configurable();
+      expect(view.buttons()).toContain('Save settings');
+      view.press('Copy link');
+      expect(extra.onCopyConfigurationLink).toHaveBeenCalledTimes(1);
+      view.press('Restore');
+      expect(extra.onLoadConfiguration).toHaveBeenCalledWith('evening');
+      view.cleanup();
+    });
+
+    test('saving asks for a name and lists the new configuration', async () => {
+      const { extra, view } = configurable([]);
+      expect(view.buttons()).not.toContain('Restore');
+      view.press('Save settings');
+      const input = view.container.querySelector('input');
+      expect(input?.value).toBe('Living Geometry');
+      const form = view.container.querySelector('form');
+      await act(async () => {
+        form?.dispatchEvent(
+          new Event('submit', { bubbles: true, cancelable: true }),
+        );
+      });
+      expect(extra.onSaveConfiguration).toHaveBeenCalledWith('Living Geometry');
+      expect(view.buttons()).toContain('Restore');
+      expect(view.container.querySelector('option')?.textContent).toBe(
+        'Living Geometry',
+      );
+      view.cleanup();
+    });
+
+    test('other presets offer no configuration controls', () => {
+      const view = render(base, {
+        configurableScene: null,
+        onSaveConfiguration: async () => true,
+        onCopyConfigurationLink: () => {},
+        onLoadConfiguration: () => {},
+      });
+      expect(view.buttons()).toEqual(['Start', 'Still', 'Exit']);
+      view.cleanup();
+    });
+
+    test('a refused configuration says why', () => {
+      const view = render(base, {
+        configuration: {
+          state: 'error',
+          message:
+            'This configuration was saved for a different revision of Living Geometry, so it was not applied.',
+        },
+      });
+      expect(view.container.textContent).toContain('so it was not applied');
+      view.cleanup();
+    });
+
+    test('a playing configuration names itself and any ceiling it cannot meet', () => {
+      const view = render(base, {
+        configuration: {
+          state: 'active',
+          id: 'evening',
+          title: 'Evening',
+          sceneTitle: 'Living Geometry',
+          unmetCeilings: [
+            "Living Geometry can't be dimmed below 0.2 brightness.",
+          ],
+        },
+      });
+      expect(view.container.textContent).toContain(
+        '“Evening” on Living Geometry.',
+      );
+      expect(view.container.textContent).toContain("can't be dimmed below");
+      view.cleanup();
+    });
   });
 });

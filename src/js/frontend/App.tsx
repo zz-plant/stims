@@ -137,6 +137,7 @@ import { getSyncSessionState, subscribeSyncSession } from './sync-session.ts';
 import { installUnsavedEditsGuard } from './unsaved-edits-guard.ts';
 import {
   buildRemixShareUrl,
+  buildSceneConfigShareUrl,
   decodePresetCodeFromHash,
   REMIX_URL_FAILED,
 } from './url-state.ts';
@@ -1609,7 +1610,53 @@ function StimsWorkspaceAppShell() {
             onMove={() => engine.setVisualDriver('autonomous')}
             onExit={() => {
               engine.stopVisualSession();
-              ui.commitRoute((current) => ({ ...current, visualDriver: null }));
+              ui.commitRoute((current) => ({
+                ...current,
+                visualDriver: null,
+                sceneConfig: null,
+              }));
+            }}
+            configuration={engineSnapshot?.experienceConfiguration ?? null}
+            configurableScene={engineSnapshot?.configurableScene ?? null}
+            listSavedConfigurations={engine.listSavedExperienceConfigurations}
+            onSaveConfiguration={(name) =>
+              engine.saveExperienceConfiguration(name).then((result) => {
+                if (!result) return false;
+                ui.setStatusMessage(
+                  result.ok
+                    ? `Saved “${result.name}” on this device.`
+                    : result.message,
+                );
+                return result.ok;
+              })
+            }
+            onCopyConfigurationLink={() => {
+              void engine.getExperienceConfigurationLink().then((result) => {
+                if (!result) return;
+                if (!result.ok) {
+                  ui.setStatusMessage(result.message);
+                  return;
+                }
+                const url = buildSceneConfigShareUrl(window.location.href, {
+                  presetId: result.presetId,
+                  driver: result.driver,
+                  token: result.token,
+                });
+                void navigator.clipboard.writeText(url).then(
+                  () => ui.setStatusMessage('Link to these settings copied.'),
+                  () =>
+                    ui.setStatusMessage(
+                      'Could not reach the clipboard, so the link was not copied.',
+                    ),
+                );
+              });
+            }}
+            onLoadConfiguration={(id) => {
+              if (!engine.loadSavedExperienceConfiguration(id)) {
+                ui.setStatusMessage(
+                  'That saved configuration is no longer on this device.',
+                );
+              }
             }}
           />
         )}

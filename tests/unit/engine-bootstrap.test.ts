@@ -8,6 +8,7 @@ const route = (
   audioSource: null,
   previewMode: false,
   visualDriver: null,
+  sceneConfig: null,
   ...overrides,
 });
 
@@ -21,6 +22,12 @@ describe('engine bootstrap decision', () => {
     expect(
       decideEngineBootstrap(route({ visualDriver: 'autonomous' }), false),
     ).toBe('immediate');
+  });
+
+  test('a configuration link boots like a session link', () => {
+    expect(decideEngineBootstrap(route({ sceneConfig: 'x1~abc' }), false)).toBe(
+      'immediate',
+    );
   });
 
   test('a visual-session link does not wait for idle like attract mode', () => {

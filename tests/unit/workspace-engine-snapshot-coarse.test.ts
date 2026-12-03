@@ -70,6 +70,8 @@ const CHANGED_VALUES: { [K in keyof EngineSnapshot]: EngineSnapshot[K] } = {
     touchInput: false,
     reducedMotionDefault: false,
   },
+  experienceConfiguration: { state: 'error', message: 'Refused.' },
+  configurableScene: 'Living Geometry',
 };
 
 describe('coarseEngineSnapshotEqual', () => {

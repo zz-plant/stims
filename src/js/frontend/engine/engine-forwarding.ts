@@ -45,6 +45,11 @@ const FORWARDED = {
   startVisualMotion: { fallback: false },
   stopVisualSession: { fallback: undefined },
   setVisualDriver: { fallback: false },
+  saveExperienceConfiguration: { fallback: null, async: true },
+  getExperienceConfigurationLink: { fallback: null, async: true },
+  listSavedExperienceConfigurations: { fallback: [] },
+  loadSavedExperienceConfiguration: { fallback: false },
+  clearExperienceConfiguration: { fallback: undefined },
 } as const satisfies Record<string, { fallback: unknown; async?: boolean }>;
 
 type ForwardedName = keyof typeof FORWARDED & keyof MilkdropEngineAdapter;
