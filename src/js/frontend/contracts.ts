@@ -43,6 +43,11 @@ export type LaunchIntent = {
   seed?: number | null;
   /** Open still regardless of the requested driver. */
   reducedMotion?: boolean;
+  /**
+   * An experience configuration link token (`?config=`), opaque here: the
+   * engine decodes it, checks it and restores the session it describes.
+   */
+  configurationToken?: string | null;
 };
 
 export type SessionRouteState = {
@@ -61,6 +66,8 @@ export type SessionRouteState = {
   sharedSet?: string | null;
   /** Autonomous visual session driver from ?driver= */
   visualDriver?: VisualDriverParam | null;
+  /** Experience configuration link token from ?config= (#1790). */
+  sceneConfig?: string | null;
   /** Semantic landing context retained while Browse shows its real filter. */
   discovery?: SemanticDiscoveryRoute;
 };

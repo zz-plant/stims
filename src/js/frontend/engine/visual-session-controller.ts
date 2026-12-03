@@ -22,7 +22,9 @@
  */
 import {
   createSimulationClock,
+  observeSimulationClock,
   type SimulationClock,
+  type SimulationTick,
 } from '../../core/simulation-clock.ts';
 import type { ToyRuntimeInstance } from '../../core/toy-runtime.ts';
 import {
@@ -77,12 +79,21 @@ export interface VisualSessionController {
 export function createVisualSessionController({
   getRuntime,
   onChange,
+  onAdvance,
 }: {
   getRuntime: () => RuntimeSurface | null;
   onChange?: (state: VisualSessionState | null) => void;
+  /**
+   * Called each time the runtime advances the session's clock (a frame or a
+   * held Step), before the frame is computed. Never called while paused.
+   */
+  onAdvance?: (tick: SimulationTick) => void;
 }): VisualSessionController {
   let session: VisualSession | null = null;
   let clock: SimulationClock | null = null;
+  // What the runtime is given: the clock itself, or the clock with the
+  // advance listener attached.
+  let attachedClock: SimulationClock | null = null;
   let unsubscribe: (() => void) | null = null;
   let rendererReady = false;
 
@@ -100,8 +111,8 @@ export function createVisualSessionController({
       runtime?.setSceneSignal?.('synthetic');
       return;
     }
-    if (!clock) return;
-    runtime?.attachSimulationClock?.(clock);
+    if (!clock || !attachedClock) return;
+    runtime?.attachSimulationClock?.(attachedClock);
     // 'synthetic' would feed the idle preview's decorative sine spectrum,
     // which is exactly the fake soundtrack a session must never show.
     runtime?.setSceneSignal?.('absent');
@@ -136,6 +147,9 @@ export function createVisualSessionController({
       session = createVisualSession(options);
       clock = createSimulationClock({ seed: session.getState().seed });
       clock.pause();
+      attachedClock = onAdvance
+        ? observeSimulationClock(clock, onAdvance)
+        : clock;
       unsubscribe = session.subscribe((state) => {
         if (state.phase === 'stopped') {
           finish();
@@ -159,6 +173,7 @@ export function createVisualSessionController({
       const state = act((current) => current.stop());
       session = null;
       clock = null;
+      attachedClock = null;
       onChange?.(null);
       return state;
     },

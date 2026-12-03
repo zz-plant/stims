@@ -144,4 +144,30 @@ describe('visual session controller and a late renderer', () => {
     controller.noteRendererReady(true);
     expect(record.steps).toBe(3);
   });
+
+  test('onAdvance hears every frame the runtime advances, and nothing else', () => {
+    const { record, runtime } = fakeRuntime();
+    const times: number[] = [];
+    const controller = createVisualSessionController({
+      getRuntime: () => runtime,
+      onAdvance: (tick) => times.push(tick.time),
+    });
+    controller.begin({ driver: 'autonomous', seed: 3 });
+    const attached = record.clock;
+    if (!attached) throw new Error('no clock attached');
+    // The controller still reports the session's own clock.
+    expect(controller.getClock()?.seed).toBe(3);
+    expect(attached.seed).toBe(3);
+    // Pausing, resuming and reading the clock are not advances.
+    attached.snapshot();
+    expect(times).toEqual([]);
+    controller.start();
+    attached.tick(0);
+    attached.tick(16);
+    attached.step();
+    expect(times).toHaveLength(3);
+    expect(times[2]).toBeGreaterThan(times[0] ?? 0);
+    controller.stop();
+    expect(record.clock).toBeNull();
+  });
 });

@@ -506,6 +506,7 @@ export function useWorkspaceSessionState({
         audioSource: routeState.audioSource,
         previewMode: routeState.previewMode,
         visualDriver: routeState.visualDriver,
+        sceneConfig: routeState.sceneConfig,
       },
       attractModeEnabled,
     );
@@ -556,6 +557,7 @@ export function useWorkspaceSessionState({
     routeState.audioSource,
     routeState.previewMode,
     routeState.visualDriver,
+    routeState.sceneConfig,
     attractModeEnabled,
     setStatusMessage,
   ]);

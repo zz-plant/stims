@@ -236,3 +236,38 @@ export function createSimulationClock(
     },
   };
 }
+
+/**
+ * The same clock, with a listener told about every tick and step that
+ * reaches it. The frame loop only advances an unpaused clock (or a held
+ * Step), so the listener runs exactly when the scene does: while the clock
+ * is paused it is never called, and work that hangs off it stops too.
+ */
+export function observeSimulationClock(
+  clock: SimulationClock,
+  onAdvance: (tick: SimulationTick) => void,
+): SimulationClock {
+  return {
+    get seed() {
+      return clock.seed;
+    },
+    fixedStepMs: clock.fixedStepMs,
+    tick(wallNowMs) {
+      const tick = clock.tick(wallNowMs);
+      onAdvance(tick);
+      return tick;
+    },
+    step(deltaMs) {
+      const tick = clock.step(deltaMs);
+      onAdvance(tick);
+      return tick;
+    },
+    pause: () => clock.pause(),
+    resume: () => clock.resume(),
+    isPaused: () => clock.isPaused(),
+    noteDiscontinuity: () => clock.noteDiscontinuity(),
+    reset: (seed) => clock.reset(seed),
+    random: () => clock.random(),
+    snapshot: () => clock.snapshot(),
+  };
+}
