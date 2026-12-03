@@ -1,3 +1,7 @@
+import {
+  getHardwareSignals,
+  getObservedRefreshRate,
+} from './device-profile.ts';
 import { isLivePerformanceModeActive } from './live-performance-mode.ts';
 import { isRecordingActive } from './services/recording-state.ts';
 import {
@@ -231,6 +235,86 @@ export function getPowerSavingFrameCapHz(): number | null {
     default:
       return null;
   }
+}
+
+/**
+ * Frame ceiling a phone or tablet runs at when nothing else caps it.
+ *
+ * The adaptive quality controller already budgets every mobile session at 60Hz
+ * (`estimateFrameBudgetMs`), but the loop itself presented at panel rate, so a
+ * 120Hz phone that is charging, or one in a browser with no Battery API
+ * (Safari, Firefox), drew twice the frames the budget was sized for. That is
+ * double the GPU work for each step of quality, and on a phone it is also
+ * heat: sustained 120Hz throttles within minutes, after which the controller
+ * walks quality down to fit the slower chip.
+ *
+ * Only exact multiples of 60 qualify. On a 90Hz or 144Hz panel a 60Hz gate
+ * cannot land on evenly spaced vsyncs (90Hz alternates 22ms and 11ms gaps),
+ * which reads as judder, so those keep presenting at panel rate.
+ */
+export const MOBILE_DEFAULT_FRAME_CAP_HZ = 60;
+
+export type FrameCapInputs = {
+  /** The power-saver ceiling: `getPowerSavingFrameCapHz()`. */
+  powerSavingCapHz: number | null;
+  /** Agent mode, live performance mode or a recording: never capped. */
+  exempt: boolean;
+  /** The user turned power saving off, which also asks for panel rate. */
+  powerSaverOff: boolean;
+  isMobile: boolean;
+  /** Measured presentation rate, `null` until sampled. */
+  observedRefreshHz: number | null;
+};
+
+export function resolveFrameCapHz({
+  powerSavingCapHz,
+  exempt,
+  powerSaverOff,
+  isMobile,
+  observedRefreshHz,
+}: FrameCapInputs): number | null {
+  if (exempt) {
+    return null;
+  }
+  if (powerSavingCapHz !== null) {
+    return powerSavingCapHz;
+  }
+  if (
+    !isMobile ||
+    powerSaverOff ||
+    observedRefreshHz === null ||
+    observedRefreshHz <= MOBILE_DEFAULT_FRAME_CAP_HZ ||
+    observedRefreshHz % MOBILE_DEFAULT_FRAME_CAP_HZ !== 0
+  ) {
+    return null;
+  }
+  return MOBILE_DEFAULT_FRAME_CAP_HZ;
+}
+
+/**
+ * Frame ceiling the animation loops gate on: the power-saver cap, or on a
+ * high-refresh phone the mobile default. Code that needs to know whether the
+ * user is *saving power* (to discount slow cadence, say) should keep asking
+ * `getPowerSavingFrameCapHz`, because the mobile default matches the 60Hz
+ * budget the quality controller already uses there.
+ */
+export function getFrameCapHz(): number | null {
+  let isMobile = false;
+  try {
+    isMobile = getHardwareSignals().isMobile;
+  } catch {
+    isMobile = false;
+  }
+  return resolveFrameCapHz({
+    powerSavingCapHz: getPowerSavingFrameCapHz(),
+    exempt:
+      isAgentModeDocument() ||
+      isLivePerformanceModeActive() ||
+      isRecordingActive(),
+    powerSaverOff: getPowerSaverMode() === 'off',
+    isMobile,
+    observedRefreshHz: getObservedRefreshRate(),
+  });
 }
 
 /**
