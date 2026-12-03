@@ -1,6 +1,6 @@
 # Perceptual characterization lab
 
-Issue [#1791](https://github.com/zz-plant/stims/issues/1791) asks for a way to describe what a scene does to the image, measured the same way every time, so scenes can be compared and searched by properties rather than by name. This is the first part: the metrics, the evidence record and the catalog copy. Capturing real scenes is not done yet (see [Not done yet](#not-done-yet)).
+Issue [#1791](https://github.com/zz-plant/stims/issues/1791) asks for a way to describe what a scene does to the image, measured the same way every time, so scenes can be compared and searched by properties rather than by name. It has the metrics, the evidence record, the catalog copy and a command that captures real scenes in a browser. No real scene has been captured yet (see [Not done yet](#not-done-yet)).
 
 The metrics live in [perceptual-metrics.ts](../src/js/core/perceptual-metrics.ts) and the record in [perceptual-evidence.ts](../src/js/core/perceptual-evidence.ts).
 
@@ -84,8 +84,19 @@ The metrics are checked against synthetic fixtures whose true values are known (
 
 The same frames always give the same record. Two captures that differ only in sensor noise agree within 0.02 on the stable dimensions. Each record carries a split-half uncertainty, and `repeatSpread` reports the spread of repeated runs.
 
+## Capturing a scene
+
+[lab-perceptual-capture.ts](../scripts/lab-perceptual-capture.ts) renders scenes in Chromium on the same deterministic timeline as the flash audit: a fixed time step, from a reset clock and reset feedback buffers, so a scene captures the same way every run. Each scene is captured twice at the same seed and length, once driven by the engine's synthetic signal and once in digital silence, and the pair gives the record its audio dependence.
+
+```sh
+bun run lab:perceptual-capture -- --ids=stims-liquid-light,stims-harmonic-garden,stims-living-geometry --out=reference-perceptual.json
+```
+
+The defaults are the three reference scenes, 60 fps, 5 seconds after 1.5 seconds of warm-up, and a 960x540 viewport. `--beat-pulse` adds a 2 Hz beat to the signal, `--fps`, `--seconds` and `--warmup` change the timeline, and `--scale` sets the reduction below. The output holds one record per scene and is written after every scene, so an interrupted run keeps what it measured. A record that fails its own check counts as a failed capture, and any failure exits 1.
+
+Full-size frames are too large to carry out of the page at this rate, so each frame is reduced 4x in the page first, averaging in linear light ([perceptual-capture.ts](../src/js/core/perceptual-capture.ts)). That is still well above the 64-sample analysis grid, so the metrics are unaffected, but the record's flash result is a screening at the reduced size and says so. `lab:flash-audit`, which reads every frame at full size, stays the flash authority. `--scale=1` keeps full size at a large cost in memory.
+
 ## Not done yet
 
-- **Capturing real scenes.** The metrics take RGBA frames; wiring them into the deterministic capture in [analyze-preset-flash.ts](../scripts/analyze-preset-flash.ts) (fixed timeline, reset state, synthetic audio) needs a browser, and none was available when this was built. So the reference experiences and a legacy subset have not been characterized, and no catalog entry carries a `perceptual` summary yet.
+- **Running the capture.** The command was written on a machine that could not download the browser, so it has not been run. Neither the reference experiences nor any legacy scene has been characterized, and no catalog entry carries a `perceptual` summary yet. Nothing yet merges records into the catalog.
 - **Search in the app.** The catalog carries the summary through every projection, and the filter and sort helpers are tested, but Browse has no perceptual filter yet.
-- **Paired audio captures.** Audio dependence needs a silent capture of the same scene and seed beside the audio-driven one.

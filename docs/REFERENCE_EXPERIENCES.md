@@ -45,6 +45,12 @@ bun run lab:flash-audit -- --ids=stims-liquid-light,stims-harmonic-garden,stims-
 bun run catalog:merge-flash -- --in=reference-flash.json --in=reference-flash-30.json
 ```
 
+To describe what each scene does to the image, the perceptual lab's capture runs on the same three:
+
+```sh
+bun run lab:perceptual-capture -- --ids=stims-liquid-light,stims-harmonic-garden,stims-living-geometry --out=reference-perceptual.json
+```
+
 The audit at the defaults is the first step. Boundaries and sampled combinations of the controls still need their own runs, and so do transitions between scenes.
 
 ## Backends and limits
