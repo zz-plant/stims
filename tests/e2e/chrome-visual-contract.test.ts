@@ -728,6 +728,71 @@ chromeTest(
 );
 
 chromeTest(
+  'the editor has fingertip-sized buttons and 16px text on a touch screen, so iOS Safari does not zoom on focus',
+  async () => {
+    // The editor was laid out for a mouse: Undo, Redo and the actions menu
+    // were 30x30 on a phone, and its fields were 11 to 13px, so tapping the
+    // describe box or a modulation select made iOS Safari zoom the page in.
+    // The code editor is a contenteditable and zooms the same way. A phone
+    // held sideways is wider than 768px, so it is measured too; a mouse
+    // keeps the dense sizes.
+    const measure = async (options: Parameters<Browser['newPage']>[0]) => {
+      const page = await (browser as Browser).newPage(options);
+      try {
+        await page.goto(`${server?.url}/?agent=true&panel=editor`, {
+          waitUntil: 'domcontentloaded',
+        });
+        await page.waitForSelector('.stims-editor__btn--icon', {
+          timeout: 30000,
+        });
+        await page.waitForSelector('.stims-editor__code .cm-content', {
+          timeout: 30000,
+        });
+        return await page.evaluate(() => {
+          const px = (el: Element | null) =>
+            el ? Number.parseFloat(getComputedStyle(el).fontSize) : Number.NaN;
+          const fields = [
+            '.stims-editor-describe__input',
+            '.stims-editor__mod-select',
+            '.stims-editor__inspect-filter',
+            '.stims-editor__version-name',
+          ].map((selector) => px(document.querySelector(selector)));
+          const icon = document
+            .querySelector('.stims-editor__btn--icon')
+            ?.getBoundingClientRect();
+          return {
+            fields,
+            code: px(document.querySelector('.stims-editor__code .cm-content')),
+            iconW: icon?.width ?? 0,
+            iconH: icon?.height ?? 0,
+          };
+        });
+      } finally {
+        await page.close();
+      }
+    };
+
+    const touch = { isMobile: true, hasTouch: true };
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 844, height: 390 },
+    ]) {
+      const phone = await measure({ viewport, ...touch });
+      expect(phone.fields.every((size) => size >= 16)).toBe(true);
+      expect(phone.code).toBeGreaterThanOrEqual(16);
+      expect(phone.iconW).toBeGreaterThanOrEqual(44);
+      expect(phone.iconH).toBeGreaterThanOrEqual(44);
+    }
+
+    const desktop = await measure({ viewport: { width: 1280, height: 900 } });
+    expect(desktop.fields.every((size) => size < 16)).toBe(true);
+    expect(desktop.code).toBeLessThan(16);
+    expect(desktop.iconH).toBeLessThan(44);
+  },
+  90000,
+);
+
+chromeTest(
   "what's new: chart labels sit on the type floor and Try it reaches 44px on a touch screen",
   async () => {
     // Static pages do not load tokens.css, and check:css-scale reads only

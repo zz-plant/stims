@@ -2372,3 +2372,55 @@ button.stims-editor__shader-diag:focus-visible {
   opacity: 0.85;
   white-space: pre-wrap;
 }
+
+/* ── Touch screens ────────────────────────────────────────────────── */
+
+/* The toolbar, its overflow menu and the problems row were sized for a
+   mouse: 30px buttons left Undo, Redo and the actions menu at 30x30 on a
+   phone, under the 44px a fingertip needs. The toolbar already wraps, so
+   the taller buttons take a second row rather than running off the side. */
+@media (pointer: coarse) {
+  .stims-editor__btn,
+  .stims-editor__menu-item,
+  .stims-editor__problems-toggle {
+    min-height: 44px;
+  }
+
+  .stims-editor__btn--icon {
+    min-width: 44px;
+  }
+}
+
+/* iOS Safari zooms the page into any field under 16px when it takes focus,
+   and leaves it zoomed. The editor's class rules set its fields at 11 to
+   13px, which outranks base.css's 16px for bare inputs, so tapping the
+   describe box or a modulation select yanked the panel in. Same rule as
+   .ctl-field in chrome.css: narrow screens and touch screens at any width,
+   since a phone held sideways is up to 932px wide. A mouse keeps the dense
+   size. Ranges, ticks and swatches have no text to zoom into. */
+@media (width < 768px), (pointer: coarse) {
+  .stims-editor
+    :is(
+      input:not(
+        [type="range"],
+        [type="checkbox"],
+        [type="radio"],
+        [type="color"],
+        [type="file"]
+      ),
+      select,
+      textarea
+    ),
+  .stims-editor-describe :is(input, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* The code editor is a contenteditable, which iOS zooms into the same way.
+   Only touch screens get the larger code: a narrow desktop window does not
+   zoom, and there the extra columns matter more. */
+@media (pointer: coarse) {
+  .stims-editor .stims-editor__code .cm-editor {
+    font-size: 16px;
+  }
+}
