@@ -1,0 +1,85 @@
+[preset00]
+// Stims - Liquid Light (reference experience, revision 1)
+// Light through a slowly moving liquid surface: a height field built from
+// two drifting noise layers, refracted per color channel, focused into
+// caustics by the surface's curvature. Silent by design: no line here reads
+// audio, so the scene is the same with or without sound.
+// Physically inspired, not simulated: the caustic term is the analytic
+// small-curvature approximation (brightness ~ 1 / |1 + k * laplacian(h)|),
+// not ray-traced light transport. See docs/REFERENCE_EXPERIENCES.md.
+fRating=5
+fDecay=1
+fGammaAdj=1
+fWaveAlpha=0
+fWaveScale=1
+nWaveMode=0
+bWaveThick=0
+bMaximizeWaveColor=0
+bTexWrap=1
+zoom=1
+rot=0
+cx=0.5
+cy=0.5
+dx=0
+dy=0
+sx=1
+sy=1
+warp=0
+wave_r=0
+wave_g=0
+wave_b=0
+wave_x=0.5
+wave_y=0.5
+ob_a=0
+ib_a=0
+mv_a=0
+// Declared controls (bounds, units and curves: src/js/milkdrop/reference-experiences.ts).
+per_frame_init_1=speed=0.25;
+per_frame_init_2=turbulence=0.5;
+per_frame_init_3=refraction=0.5;
+per_frame_init_4=dispersion=0.35;
+per_frame_init_5=scale=1;
+per_frame_init_6=caustics=0.6;
+per_frame_init_7=luminance=0.45;
+per_frame_init_8=ph=0;
+per_frame_init_9=lt=time;
+// Phase accumulates speed, so a speed change keeps the current picture and
+// only changes how fast it evolves. A stall advances at most 0.1 s.
+per_frame_1=ph=ph+min(1,max(0,speed))*min(0.1,max(0,time-lt));
+per_frame_2=lt=time;
+per_frame_3=q1=ph;
+per_frame_4=q2=min(1,max(0,turbulence));
+per_frame_5=q3=min(1,max(0,refraction));
+per_frame_6=q4=min(1,max(0,dispersion));
+per_frame_7=q5=min(2,max(0.5,scale));
+per_frame_8=q6=min(1,max(0.1,caustics));
+per_frame_9=q7=min(0.7,max(0.1,luminance));
+[warp_shader]
+// The picture is computed fresh each frame in the comp shader; the
+// feedback buffer only carries a dark ground.
+ret = vec3(0.0);
+[comp_shader]
+vec2 p = uv - vec2(0.5, 0.5);
+p.x *= texsize.x / texsize.y;
+float s = 0.18 / q5;
+vec2 o1 = vec2(q1 * 0.031, q1 * 0.017);
+vec2 o2 = vec2(-q1 * 0.023, q1 * 0.029);
+float e = 0.006;
+float hc = texture2D(sampler_noise_hq, p * s + o1).x + q2 * texture2D(sampler_noise_hq, p * s * 2.1 + o2).y;
+float hx = texture2D(sampler_noise_hq, (p + vec2(e, 0.0)) * s + o1).x + q2 * texture2D(sampler_noise_hq, (p + vec2(e, 0.0)) * s * 2.1 + o2).y;
+float hxm = texture2D(sampler_noise_hq, (p - vec2(e, 0.0)) * s + o1).x + q2 * texture2D(sampler_noise_hq, (p - vec2(e, 0.0)) * s * 2.1 + o2).y;
+float hy = texture2D(sampler_noise_hq, (p + vec2(0.0, e)) * s + o1).x + q2 * texture2D(sampler_noise_hq, (p + vec2(0.0, e)) * s * 2.1 + o2).y;
+float hym = texture2D(sampler_noise_hq, (p - vec2(0.0, e)) * s + o1).x + q2 * texture2D(sampler_noise_hq, (p - vec2(0.0, e)) * s * 2.1 + o2).y;
+vec2 grad = vec2(hx - hxm, hy - hym) / (2.0 * e);
+float lap = (hx + hxm + hy + hym - 4.0 * hc) / (e * e);
+float k = 0.004 * q3 * q6;
+float kr = k * (1.0 - 0.3 * q4);
+float kb = k * (1.0 + 0.3 * q4);
+float cr = clamp(1.0 / max(0.35, abs(1.0 + kr * lap)), 0.0, 2.2);
+float cg = clamp(1.0 / max(0.35, abs(1.0 + k * lap)), 0.0, 2.2);
+float cb = clamp(1.0 / max(0.35, abs(1.0 + kb * lap)), 0.0, 2.2);
+// A soft shadow under steep slopes, and a deep-water ground color.
+float shade = 1.0 - 0.25 * clamp(length(grad) * 0.02 * q3, 0.0, 1.0);
+vec3 ground = vec3(0.05, 0.16, 0.22);
+vec3 light = vec3(cr * 0.85, cg * 0.95, cb);
+ret = clamp((ground + 0.32 * light) * shade * q7 * 1.25, 0.0, 1.0);

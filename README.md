@@ -39,7 +39,7 @@ MilkDrop presets are 20 years old and still look incredible. Butterchurn and pro
 
 </div>
 
-- **Play** a 1,787-preset catalog of the originals, curated picks first. Presets stay `.milk` files: there is no conversion step, and export gives you `.milk` back.
+- **Play** a 1,790-preset catalog of the originals plus three first-party reference scenes, curated picks first. Presets stay `.milk` files: there is no conversion step, and export gives you `.milk` back.
 - **Edit while it plays**, as MilkDrop 2 let you. The source opens in an editor with completions and compiler diagnostics; `zoom`, `warp`, `rot` and `decay` are sliders. When an equation drives one, the slider and the code that sets it name the audio that reaches it (`eq · bass`, `zoom=… ← bass`), read from the equations.
 - **Point it at anything:** a browser tab, a YouTube link, your microphone, a local file, or the built-in demo loop.
 - **Send a link.** The address bar is the session, and whoever opens it needs nothing installed: every bundled preset's code fits in the link — edits and remix lineage included — and one click turns the sound on.
@@ -61,13 +61,14 @@ Butterchurn and projectM are the renderers most people embed or run today. Stims
 | **Flashing safety** | Flash audit against WCAG 2.3.1, live governor, brightness ceiling and motion dampener | None built in           | None built in               |
 | **Finding presets** | Search, collections, previews, favorites, history, links                              | Up to the host app      | Playlist files              |
 
-**How close to MilkDrop is it?** A CI test compiles all 1,750 presets in the bundled Butterchurn pack — a different population from the 1,787-preset catalog above — for both WebGL2 and WebGPU. None is unsupported on either, and 1,578 run with no approximation on both; the other 172 approximate a shader on WebGPU or use a name the expression VM doesn't know ([the test](./tests/corpus/butterchurn-corpus-support.test.ts)). Matching projectM pixel for pixel is a stricter check, made one preset at a time against native projectM captures, and it covers only a few presets so far ([results](./src/data/milkdrop-parity/measured-results.json), [method](./docs/MILKDROP_PROJECTM_PARITY_PLAN.md)). If a preset looks wrong, [report it](#help-out); that is the most useful help there is.
+**How close to MilkDrop is it?** A CI test compiles all 1,750 presets in the bundled Butterchurn pack — a different population from the 1,790-preset catalog above — for both WebGL2 and WebGPU. None is unsupported on either, and 1,578 run with no approximation on both; the other 172 approximate a shader on WebGPU or use a name the expression VM doesn't know ([the test](./tests/corpus/butterchurn-corpus-support.test.ts)). Matching projectM pixel for pixel is a stricter check, made one preset at a time against native projectM captures, and it covers only a few presets so far ([results](./src/data/milkdrop-parity/measured-results.json), [method](./docs/MILKDROP_PROJECTM_PARITY_PLAN.md)). If a preset looks wrong, [report it](#help-out); that is the most useful help there is.
 
 The [full comparison](./docs/learn/milkdrop-vs-butterchurn-projectm.md) says which one to pick for what.
 
 ## What's new here
 
 Playing MilkDrop presets in a browser isn't new: Butterchurn did it first. Neither is the live editor, which brings back what MilkDrop 2 had built in. These three are:
+
 - **Per-pixel equations run on the GPU.** On WebGPU, per-pixel and custom-wave equations compile into the shader and run for every vertex at once; that covers 1,094 of the 1,102 catalog presets with per-pixel code. Butterchurn and projectM run them on the CPU, one grid point at a time. Seeded differential fuzz tests hold the GPU, the JIT and the interpreter to the same results. Their first runs found 18 shipped preset blocks the JIT couldn't compile and divergent results in 32% of GPU-lowered programs.
 - **Fidelity is measured against native projectM.** Both renderers are stepped on a fixed clock, and a difference counts only when it exceeds that preset's own run-to-run noise. Every result is published per preset, passing or not ([scoreboard](./docs/MILKDROP_PROJECTM_PARITY_PLAN.md#current-scoreboard)), and promotion refuses a reference that a blank frame would pass.
 - **The corpus is analysed as programs.** `bun run lab:dataflow` reads which audio reaches each control and each drawn program from the equations alone, and the editor shows the same reading beside each slider. In 73 of 2,679 presets, the audio reaches nothing on screen. Used as training data, the corpus shows presets behave as threshold programs: gradient-boosted trees beat every network tried, and 41% of memoryless audio-driven controls come back as exact equations from their behaviour ([findings](./docs/guides/training-models.md)).
@@ -150,6 +151,7 @@ bun run build         # production bundle
 ## Help out
 
 The most useful things, roughly in order of effort:
+
 - **Tell us when a preset looks wrong.** Use Share to preserve edited source, then include the link, browser, backend, audio source, and steps to reproduce. A matching MilkDrop or projectM screenshot helps compare output: [report a preset that renders wrong](https://github.com/zz-plant/stims/issues/new?template=preset-renders-wrong.yml).
 - **Share presets and finds** in [Discussions](https://github.com/zz-plant/stims/discussions): a preset you wrote or restored, a collection worth curating, a song that makes one sing. [The remix thread](https://github.com/zz-plant/stims/discussions/1341) collects one-equation edits of a featured preset.
 - **Send code.** Start with [CONTRIBUTING.md](./CONTRIBUTING.md); [docs/ONBOARDING.md](./docs/ONBOARDING.md) maps the codebase and says which parts are hard. The [good first issues](https://github.com/zz-plant/stims/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are scoped small on purpose. Compatibility changes should bring a test and its evidence.
@@ -163,10 +165,11 @@ For recording or streaming, start with [the OBS setup recipe](./docs/OBS.md). It
 ## Acknowledgments and lineage
 
 Stims depends on work by:
+
 - **Ryan Geiss**, who wrote MilkDrop, the Winamp plugin, and the per-frame and per-pixel equation language presets are written in.
 - **Jordan Berg (`jberg`) and the Butterchurn contributors**, who first ran MilkDrop presets in WebGL and whose preset parsing Stims learned from.
 - **Carmelo Piccione, Mischa Spiegelmock, and the projectM maintainers**, whose C++ implementation is the reference Stims measures itself against.
-- **The MilkDrop preset authors**, who wrote the 1,787 presets in the catalog. The most-credited handles in the shipped catalog, counting every appearance in an accretive credit chain rather than only solo bylines, are _Geiss, Flexi, Martin, Rovastar, Eo.S., Stahlregen, Unchained, fiShbRaiN, Phat, Aderrasi, Shifter, Zylot, ORB, suksma, Cope, Goody, and Krash_ — alongside roughly 120 more.
+- **The MilkDrop preset authors**, who wrote 1,787 of the 1,790 presets in the catalog (the other three are first-party Stims scenes). The most-credited handles in the shipped catalog, counting every appearance in an accretive credit chain rather than only solo bylines, are _Geiss, Flexi, Martin, Rovastar, Eo.S., Stahlregen, Unchained, fiShbRaiN, Phat, Aderrasi, Shifter, Zylot, ORB, suksma, Cope, Goody, and Krash_ — alongside roughly 120 more.
 - **Nullsoft**, whose Winamp is where MilkDrop ran.
 
 Stims is an independent implementation. MilkDrop, Butterchurn, and projectM are credited as creative and technical lineage; no official affiliation is implied. See [Lineage and Credits](./docs/LINEAGE_AND_CREDITS.md).

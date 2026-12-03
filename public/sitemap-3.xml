@@ -5160,6 +5160,39 @@
     </image:image>
   </url>
   <url>
+    <loc>https://toil.fyi/?preset=stims-liquid-light</loc>
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://toil.fyi/milkdrop-presets/previews/stims-liquid-light.png</image:loc>
+      <image:title>Stims - Liquid Light | Stims</image:title>
+      <image:caption>Stims - Liquid Light by Stims, a MilkDrop preset running live in the browser on Stims.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://toil.fyi/?preset=stims-harmonic-garden</loc>
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://toil.fyi/milkdrop-presets/previews/stims-harmonic-garden.png</image:loc>
+      <image:title>Stims - Harmonic Garden | Stims</image:title>
+      <image:caption>Stims - Harmonic Garden by Stims, a MilkDrop preset running live in the browser on Stims.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://toil.fyi/?preset=stims-living-geometry</loc>
+    <lastmod>2026-07-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>https://toil.fyi/milkdrop-presets/previews/stims-living-geometry.png</image:loc>
+      <image:title>Stims - Living Geometry | Stims</image:title>
+      <image:caption>Stims - Living Geometry by Stims, a MilkDrop preset running live in the browser on Stims.</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://toil.fyi/?preset=cotc-suksma-passive-probabilistic-roaming-coin-gods</loc>
     <lastmod>2026-07-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -10965,39 +10998,6 @@
       <image:loc>https://toil.fyi/milkdrop-presets/previews/cotc-suksma-apparitions-tear-at-your-b.png</image:loc>
       <image:title>suksma - apparitions tear at your b | Stims</image:title>
       <image:caption>suksma - apparitions tear at your b by suksma, a MilkDrop preset running live in the browser on Stims.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://toil.fyi/?preset=cotc-suksma-var-eos-geiss-goody-god-parasite-dissonance-palms-your-soul</loc>
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <image:image>
-      <image:loc>https://toil.fyi/milkdrop-presets/previews/cotc-suksma-var-eos-geiss-goody-god-parasite-dissonance-palms-your-soul.png</image:loc>
-      <image:title>suksma + var eos geiss goody - god parasite dissonance palms your soul | Stims</image:title>
-      <image:caption>suksma + var eos geiss goody - god parasite dissonance palms your soul by suksma + Eo.S. + Geiss + Goody, a MilkDrop preset running live in the browser on Stims.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://toil.fyi/?preset=cotc-custom1</loc>
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <image:image>
-      <image:loc>https://toil.fyi/milkdrop-presets/previews/cotc-custom1.png</image:loc>
-      <image:title>custom1 | Stims</image:title>
-      <image:caption>custom1, a MilkDrop preset running live in the browser on Stims.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://toil.fyi/?preset=cotc-royal-mashup-381</loc>
-    <lastmod>2026-07-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <image:image>
-      <image:loc>https://toil.fyi/milkdrop-presets/previews/cotc-royal-mashup-381.png</image:loc>
-      <image:title>$$$ Royal - Mashup (381) | Stims</image:title>
-      <image:caption>$$$ Royal - Mashup (381) by $$$ Royal, a MilkDrop preset running live in the browser on Stims.</image:caption>
     </image:image>
   </url>
 </urlset>

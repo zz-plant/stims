@@ -1,4 +1,7 @@
 import { afterAll, beforeAll, describe, expect, mock, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import { EditorPanel } from '../../src/js/milkdrop/overlay/editor-panel.ts';
 
 /**
@@ -108,6 +111,38 @@ describe('editor panel preset parameter knobs', () => {
       '[data-knob="speed"] input',
     );
     expect(Number(input?.value)).toBeCloseTo(0.5, 5);
+    panel.dispose();
+  });
+  test('a reference experience shows its declared labels and bounds', () => {
+    const source = readFileSync(
+      join(
+        import.meta.dir,
+        '../../public/milkdrop-presets/stims-living-geometry.milk',
+      ),
+      'utf8',
+    );
+    const compiled = compileMilkdropPresetSource(source, {
+      id: 'stims-living-geometry',
+    });
+    const { panel } = mount('title=T\n');
+    panel.setSessionState({
+      source,
+      diagnostics: [],
+      latestCompiled: compiled,
+      activeCompiled: compiled,
+      dirty: false,
+    });
+    const row = panel.element.querySelector<HTMLElement>(
+      '[data-knob="growth"]',
+    );
+    expect(row?.querySelector('label')?.textContent).toBe('Growth');
+    const input = row?.querySelector<HTMLInputElement>('input');
+    expect(input?.min).toBe('0.02');
+    expect(input?.max).toBe('0.06');
+    const order = panel.element.querySelector<HTMLInputElement>(
+      '[data-knob="order"] input',
+    );
+    expect(order?.max).toBe('0.07');
     panel.dispose();
   });
 });

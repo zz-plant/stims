@@ -58,6 +58,7 @@ const COLLECTION_TAG_LABEL_MAP: Record<string, string> = {
   'collection:cream-of-the-crop': 'Cream of the Crop',
   'collection:classic-milkdrop': 'Classic MilkDrop',
   'collection:rovastar-and-collaborators': 'Rovastar and collaborators',
+  'collection:stims': 'Stims reference experiences',
 };
 
 /**
