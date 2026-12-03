@@ -42,7 +42,7 @@ import {
 
 export const PERCEPTUAL_EVIDENCE_VERSION = 1;
 /** Bump whenever any metric's definition changes. */
-export const PERCEPTUAL_ALGORITHM_VERSION = 'perceptual-metrics/1';
+export const PERCEPTUAL_ALGORITHM_VERSION = 'perceptual-metrics/2';
 
 export type MetricEvidence =
   | {
