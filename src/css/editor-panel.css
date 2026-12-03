@@ -2375,19 +2375,33 @@ button.stims-editor__shader-diag:focus-visible {
 
 /* ── Touch screens ────────────────────────────────────────────────── */
 
-/* The toolbar, its overflow menu and the problems row were sized for a
-   mouse: 30px buttons left Undo, Redo and the actions menu at 30x30 on a
-   phone, under the 44px a fingertip needs. The toolbar already wraps, so
-   the taller buttons take a second row rather than running off the side. */
+/* The toolbar was sized for a mouse: Undo, Redo and the actions menu were
+   30x30 on a phone, under the 44px a fingertip needs.
+
+   The hit area grows, not the buttons. Making them 44px tall pushed the
+   sheet's Tune tab off a 390x844 phone (the sheet is a fixed column that
+   keeps eight lines of code first), so the face stays 30px and an invisible
+   ::after makes the pressable area 44px tall: 8px past the 28px padding box
+   at each end, which the toolbar's 8px padding and the 6px gap between its
+   rows absorb (the same move as the browse grid's Save and Queue stars). Width costs no height, so the icon buttons do get
+   wider. The overflow menu floats over the sheet, so its rows simply grow. */
 @media (pointer: coarse) {
-  .stims-editor__btn,
-  .stims-editor__menu-item,
-  .stims-editor__problems-toggle {
-    min-height: 44px;
+  .stims-editor__btn {
+    position: relative;
+  }
+
+  .stims-editor__btn::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
   }
 
   .stims-editor__btn--icon {
     min-width: 44px;
+  }
+
+  .stims-editor__menu-item {
+    min-height: 44px;
   }
 }
 
@@ -2397,7 +2411,10 @@ button.stims-editor__shader-diag:focus-visible {
    describe box or a modulation select yanked the panel in. Same rule as
    .ctl-field in chrome.css: narrow screens and touch screens at any width,
    since a phone held sideways is up to 932px wide. A mouse keeps the dense
-   size. Ranges, ticks and swatches have no text to zoom into. */
+   size. Ranges, ticks and swatches have no text to zoom into.
+
+   The code editor stays at its own size: --ed-code-floor reserves eight
+   lines at --text-sm, and 16px code showed seven in that space. */
 @media (width < 768px), (pointer: coarse) {
   .stims-editor
     :is(
@@ -2412,15 +2429,6 @@ button.stims-editor__shader-diag:focus-visible {
       textarea
     ),
   .stims-editor-describe :is(input, textarea) {
-    font-size: 16px;
-  }
-}
-
-/* The code editor is a contenteditable, which iOS zooms into the same way.
-   Only touch screens get the larger code: a narrow desktop window does not
-   zoom, and there the extra columns matter more. */
-@media (pointer: coarse) {
-  .stims-editor .stims-editor__code .cm-editor {
     font-size: 16px;
   }
 }

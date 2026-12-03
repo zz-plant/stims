@@ -731,14 +731,16 @@ chromeTest(
 );
 
 chromeTest(
-  'the editor has fingertip-sized buttons and 16px text on a touch screen, so iOS Safari does not zoom on focus',
+  'the editor has fingertip-sized buttons and 16px fields on a touch screen, so iOS Safari does not zoom on focus',
   async () => {
     // The editor was laid out for a mouse: Undo, Redo and the actions menu
     // were 30x30 on a phone, and its fields were 11 to 13px, so tapping the
     // describe box or a modulation select made iOS Safari zoom the page in.
-    // The code editor is a contenteditable and zooms the same way. A phone
-    // held sideways is wider than 768px, so it is measured too; a mouse
-    // keeps the dense sizes.
+    // The buttons' hit area grows past their 30px face rather than the face
+    // itself, which kept the sheet's Tune tab on a 390x844 phone (see
+    // open-one-up.test.ts); a press 6px above or below the face still lands
+    // on the button. A phone held sideways is wider than 768px, so it is
+    // measured too; a mouse keeps the dense sizes.
     const measure = async (options: Parameters<Browser['newPage']>[0]) => {
       const page = await (browser as Browser).newPage(options);
       try {
@@ -746,9 +748,6 @@ chromeTest(
           waitUntil: 'domcontentloaded',
         });
         await page.waitForSelector('.stims-editor__btn--icon', {
-          timeout: 30000,
-        });
-        await page.waitForSelector('.stims-editor__code .cm-content', {
           timeout: 30000,
         });
         return await page.evaluate(() => {
@@ -760,14 +759,21 @@ chromeTest(
             '.stims-editor__inspect-filter',
             '.stims-editor__version-name',
           ].map((selector) => px(document.querySelector(selector)));
-          const icon = document
-            .querySelector('.stims-editor__btn--icon')
-            ?.getBoundingClientRect();
+          const icon = document.querySelector('.stims-editor__btn--icon');
+          icon?.scrollIntoView({ block: 'center' });
+          const box = icon?.getBoundingClientRect();
+          const hits = (y: number) =>
+            Boolean(
+              box &&
+                icon?.contains(
+                  document.elementFromPoint(box.left + box.width / 2, y),
+                ),
+            );
           return {
             fields,
-            code: px(document.querySelector('.stims-editor__code .cm-content')),
-            iconW: icon?.width ?? 0,
-            iconH: icon?.height ?? 0,
+            iconW: box?.width ?? 0,
+            reachAbove: box ? hits(box.top - 6) : false,
+            reachBelow: box ? hits(box.bottom + 6) : false,
           };
         });
       } finally {
@@ -782,15 +788,15 @@ chromeTest(
     ]) {
       const phone = await measure({ viewport, ...touch });
       expect(phone.fields.every((size) => size >= 16)).toBe(true);
-      expect(phone.code).toBeGreaterThanOrEqual(16);
       expect(phone.iconW).toBeGreaterThanOrEqual(44);
-      expect(phone.iconH).toBeGreaterThanOrEqual(44);
+      expect(phone.reachAbove).toBe(true);
+      expect(phone.reachBelow).toBe(true);
     }
 
     const desktop = await measure({ viewport: { width: 1280, height: 900 } });
     expect(desktop.fields.every((size) => size < 16)).toBe(true);
-    expect(desktop.code).toBeLessThan(16);
-    expect(desktop.iconH).toBeLessThan(44);
+    expect(desktop.iconW).toBeLessThan(44);
+    expect(desktop.reachAbove).toBe(false);
   },
   90000,
 );
