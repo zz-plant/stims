@@ -32,8 +32,19 @@ Research data lives under its own `stims:research:` keys, one entry per study, a
 
 Participant codes are random per study, made on the device, and linked to nothing else.
 
+## The export
+
+[research-export.ts](../src/js/milkdrop/research-export.ts) builds what the participant may choose to save ([tests](../tests/unit/research-export.test.ts)). It is three files:
+
+- `<protocol>-<participant>.jsonl`: one line for the study, then one per trial (condition, level, who controlled it, status, answers timed from stimulus onset, exposure as context), one per comfort-control event, and one per matched property with its measured value per condition.
+- `<set id>.json`: the stimulus set, so a researcher re-renders each stimulus from its record rather than receiving video.
+- `stims-study-export-v1.schema.json`: what each line type holds, so analysis doesn't need Stims installed.
+
+The export carries no audio, no frames, no account or device identifiers, and no clock time beyond the day of consent. Environment is two coarse fields, device kind and orientation, each from a fixed list; anything else passed in is dropped. The preview shows each file's text, and the save writes exactly that text as UTF-8.
+
+Delete all removes everything the device holds for a study. An export the participant already saved is theirs.
+
 ## Not done yet
 
-- The export: versioned JSONL with a preview that matches the saved file, and delete all from the export screen.
 - Templates for H1 to H7, run end to end against a scripted participant.
 - The screen itself, and wiring comfort controls to the live engine.
