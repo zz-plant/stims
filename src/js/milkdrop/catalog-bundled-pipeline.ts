@@ -111,6 +111,7 @@ function toBundledCatalogEntries(document: BundledCatalogDocument) {
         // because each layer builds a fresh object instead of spreading.
         quality: entry.quality,
         sensoryProfile: entry.sensoryProfile,
+        perceptual: entry.perceptual,
       }));
 }
 

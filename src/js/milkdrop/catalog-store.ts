@@ -112,6 +112,7 @@ export function createMilkdropCatalogStore({
                 // compiled projection has no way to derive them.
                 quality: entry.quality,
                 sensoryProfile: entry.sensoryProfile,
+                perceptual: entry.perceptual,
                 bundledFile: entry.file,
                 historyIndex,
                 certification: entry.certification ?? 'bundled',

@@ -120,6 +120,7 @@ export function toCatalogEntry(
     preview?: boolean;
     quality?: MilkdropCatalogEntry['quality'];
     sensoryProfile?: MilkdropCatalogEntry['sensoryProfile'];
+    perceptual?: MilkdropCatalogEntry['perceptual'];
   } = {},
 ): MilkdropCatalogEntry {
   const semanticSupport =
@@ -143,6 +144,7 @@ export function toCatalogEntry(
     // this projection replaced the manifest one.
     quality: options.quality,
     sensoryProfile: options.sensoryProfile,
+    perceptual: options.perceptual,
     derivedFrom: source.derivedFrom,
     origin: source.origin,
     tags: Array.from(
@@ -211,6 +213,7 @@ export function toUnavailableBundledCatalogEntry(
     // saw an entry.
     quality: entry.quality,
     sensoryProfile: entry.sensoryProfile,
+    perceptual: entry.perceptual,
     isFavorite: Boolean(meta?.favorite),
     rating: meta?.rating ?? 0,
     lastOpenedAt: meta?.lastOpenedAt,
@@ -379,6 +382,7 @@ export function toBundledCatalogEntryFromManifest(
     similarity: entry.similarity,
     quality: entry.quality,
     sensoryProfile: entry.sensoryProfile,
+    perceptual: entry.perceptual,
     isFavorite: Boolean(meta?.favorite),
     rating: meta?.rating ?? 0,
     lastOpenedAt: meta?.lastOpenedAt,
