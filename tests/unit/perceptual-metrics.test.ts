@@ -98,6 +98,19 @@ const drift = toAnalysisSequence(
   capture(60, 30, (x, y, t) => grey(texture(x - DRIFT_SPEED * SIZE * t, y))),
 );
 
+describe('an empty capture', () => {
+  test('is refused rather than measured', () => {
+    expect(() =>
+      toAnalysisSequence({
+        width: SIZE,
+        height: SIZE,
+        deltaMs: 33,
+        frames: [],
+      }),
+    ).toThrow('at least one frame');
+  });
+});
+
 describe('a still grey frame', () => {
   test('measures zero change and zero edges, and leaves the rest unknown', () => {
     expect(value(meanLuminance(still))).toBeCloseTo(0.214, 2);
@@ -135,6 +148,20 @@ describe('motion', () => {
     expect(value(flow.flowMagnitude)).toBeLessThan(DRIFT_SPEED * 1.25);
     expect(value(flow.flowCoherence)).toBeGreaterThan(0.9);
     expect(Math.abs(value(flow.flowRotation))).toBeLessThan(0.2);
+  });
+
+  test('a drift that reverses direction is still coherent at every instant', () => {
+    // Out one second, back the next: the blocks always move together, so
+    // reversing over time must not read as incoherent motion.
+    const there = (t: number) => (t <= 1 ? t : 2 - t);
+    const swing = toAnalysisSequence(
+      capture(60, 30, (x, y, t) =>
+        grey(texture(x - DRIFT_SPEED * SIZE * there(t), y)),
+      ),
+    );
+    const flow = flowMetrics(estimateFlow(swing));
+    expect(value(flow.flowMagnitude)).toBeGreaterThan(DRIFT_SPEED * 0.6);
+    expect(value(flow.flowCoherence)).toBeGreaterThan(0.9);
   });
 
   test('a still texture is tracked and reads as still, with no direction', () => {

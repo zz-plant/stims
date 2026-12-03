@@ -149,6 +149,11 @@ export function toAnalysisSequence(
   if (!(capture.deltaMs > 0)) {
     throw new Error('A capture needs a positive frame interval.');
   }
+  // An empty capture has nothing to measure, and its flash analysis would
+  // report "no flashing" without having seen a frame.
+  if (capture.frames.length === 0) {
+    throw new Error('A capture needs at least one frame.');
+  }
   return {
     frames: capture.frames.map((frame) =>
       toAnalysisFrame(frame, capture.width, capture.height, gridWidth),
@@ -552,8 +557,7 @@ export function estimateFlow(seq: AnalysisSequence): FlowField | null {
   if (blocks.length === 0) return null;
   const cx = width / 2;
   const cy = height / 2;
-  let sumVx = 0;
-  let sumVy = 0;
+  let sumAligned = 0;
   let sumSpeed = 0;
   let sumTangential = 0;
   let sumRadialSpeed = 0;
@@ -562,6 +566,11 @@ export function estimateFlow(seq: AnalysisSequence): FlowField | null {
   for (let t = stride; t < seq.frames.length; t += stride) {
     const a = (seq.frames[t - stride] as AnalysisFrame).luminance;
     const b = (seq.frames[t] as AnalysisFrame).luminance;
+    // Coherence is spatial: whether the blocks move together at one instant.
+    // It is summed per frame pair, so a scene that reverses direction over
+    // time still reads as coherent.
+    let pairVx = 0;
+    let pairVy = 0;
     for (const block of blocks) {
       considered += 1;
       let blockMean = 0;
@@ -618,8 +627,8 @@ export function estimateFlow(seq: AnalysisSequence): FlowField | null {
       }
       tracked += 1;
       const speed = Math.hypot(vx, vy);
-      sumVx += vx;
-      sumVy += vy;
+      pairVx += vx;
+      pairVy += vy;
       sumSpeed += speed;
       const rx = block.x + FLOW_BLOCK / 2 - cx;
       const ry = block.y + FLOW_BLOCK / 2 - cy;
@@ -629,6 +638,7 @@ export function estimateFlow(seq: AnalysisSequence): FlowField | null {
         sumRadialSpeed += speed;
       }
     }
+    sumAligned += Math.hypot(pairVx, pairVy);
   }
   if (considered === 0) return null;
   const trackedShare = tracked / considered;
@@ -636,7 +646,7 @@ export function estimateFlow(seq: AnalysisSequence): FlowField | null {
   const secondsPerStep = stride * seq.dt;
   return {
     magnitude: sumSpeed / tracked / width / secondsPerStep,
-    coherence: sumSpeed > TINY ? Math.hypot(sumVx, sumVy) / sumSpeed : 0,
+    coherence: sumSpeed > TINY ? sumAligned / sumSpeed : 0,
     rotation: sumRadialSpeed > TINY ? sumTangential / sumRadialSpeed : 0,
     trackedShare,
   };

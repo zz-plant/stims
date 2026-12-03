@@ -94,6 +94,12 @@ describe('evidence records', () => {
     expect(parsed.record).toEqual(record);
   });
 
+  test('an empty capture makes no record, so it cannot claim a clean flash audit', () => {
+    expect(() =>
+      characterizeCapture(options({ capture: { ...flat, frames: [] } })),
+    ).toThrow('at least one frame');
+  });
+
   test('measured dimensions carry a split-half uncertainty', () => {
     const record = characterizeCapture(options());
     const motion = record.metrics.flowMagnitude;
