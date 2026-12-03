@@ -37,6 +37,15 @@ function readJson(name: string) {
   };
 }
 
+const PERCEPTUAL_FIXTURE = {
+  evidenceVersion: 1,
+  algorithmVersion: 'perceptual-metrics/1',
+  measuredAt: '2026-12-03T00:00:00.000Z',
+  sourceRevision: 'fnv1a64-0123456789abcdef',
+  dimensions: { flowMagnitude: { value: 0.04, uncertainty: 0.01 } },
+  flashAudit: { riskLevel: 'none', peakFlashesPerSecond: 0 },
+} as const;
+
 const FULL_FIXTURE: MilkdropCatalogEntry = {
   id: 'test-preset',
   title: 'Test Preset',
@@ -117,6 +126,7 @@ const FULL_FIXTURE: MilkdropCatalogEntry = {
     maxLuminanceDelta: 0.2,
     measuredAt: '2026-08-19T00:00:00.000Z',
   },
+  perceptual: PERCEPTUAL_FIXTURE,
   preview: false,
 } as unknown as MilkdropCatalogEntry;
 
@@ -132,6 +142,24 @@ describe('mapRuntimeCatalogEntry field-survival contract', () => {
     expect(mapped.sensoryProfile?.flashRiskLevel).toBe('high');
     expect(mapped.sensoryProfile?.maxTransitionsPerSecondEstimate).toBe(5);
     expect(mapped.sensoryProfile?.meanLuminance).toBe(0.4);
+  });
+
+  test('perceptual lab measurements survive every projection', () => {
+    expect(mapRuntimeCatalogEntry(FULL_FIXTURE).perceptual).toEqual(
+      PERCEPTUAL_FIXTURE,
+    );
+    const manifestEntry = {
+      id: 'manifest-preset',
+      title: 'Manifest Preset',
+      file: '/milkdrop-presets/manifest-preset.milk',
+      perceptual: PERCEPTUAL_FIXTURE,
+    };
+    expect(
+      toBundledCatalogEntryFromManifest(manifestEntry, null, -1).perceptual,
+    ).toEqual(PERCEPTUAL_FIXTURE);
+    expect(
+      toUnavailableBundledCatalogEntry(manifestEntry, null, -1).perceptual,
+    ).toEqual(PERCEPTUAL_FIXTURE);
   });
 
   test('visual certification survives', () => {

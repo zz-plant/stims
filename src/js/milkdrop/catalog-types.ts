@@ -11,6 +11,7 @@ import type {
   MilkdropVisualCertification,
   MilkdropVisualEvidenceTier,
 } from 'milkdrop-toolchain/src/common-types.ts';
+import type { PerceptualSummary } from '../core/perceptual-evidence.ts';
 import type { PresetSensoryProfile } from '../core/sensory-profile.ts';
 import type { VisualFidelityTier } from './catalog-store-analysis.ts';
 
@@ -35,6 +36,11 @@ export type MilkdropPresetMeasurements = {
     };
   };
   sensoryProfile?: PresetSensoryProfile;
+  /**
+   * Perceptual lab measurements (#1791). A dimension absent here was not
+   * measured; it is unknown, never 0.
+   */
+  perceptual?: PerceptualSummary;
 };
 
 export type MilkdropBundledCatalogEntry = MilkdropPresetMeasurements & {

@@ -82,6 +82,7 @@ export type EngineAudioRequest =
       cropTarget?: Element | null;
     };
 
+import type { PerceptualSummary } from '../core/perceptual-evidence.ts';
 /**
  * Computed (not authored) flash/luminance-volatility summary for one preset,
  * produced by `bun run lab:flash-risk -- --preset <id>` — see
@@ -135,6 +136,8 @@ export type PresetCatalogEntry = {
   fidelityTier?: VisualFidelityTier;
   visualCertification?: MilkdropVisualCertification;
   sensoryProfile?: PresetSensoryProfile;
+  /** Perceptual lab measurements; an absent dimension is unknown, not 0. */
+  perceptual?: PerceptualSummary;
   /** Offline quality scoring; the browse row reads measuredReactivity. */
   quality?: {
     score?: number;

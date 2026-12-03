@@ -1,0 +1,90 @@
+# Perceptual characterization lab
+
+Issue [#1791](https://github.com/zz-plant/stims/issues/1791) asks for a way to describe what a scene does to the image, measured the same way every time, so scenes can be compared and searched by properties rather than by name. This is the first part: the metrics, the evidence record and the catalog copy. Capturing real scenes is not done yet (see [Not done yet](#not-done-yet)).
+
+The metrics live in [perceptual-metrics.ts](../src/js/core/perceptual-metrics.ts) and the record in [perceptual-evidence.ts](../src/js/core/perceptual-evidence.ts).
+
+## What it does not claim
+
+The dimensions describe the image. They make no claim about comfort, calm, focus or any effect on a person, and there is no composite score. How a combination of these feels differs between people, and nothing here has been tested on anyone. A scene with low motion and low contrast is not "calmer"; it is a scene with low motion and low contrast.
+
+Flash results are a screening against WCAG 2.3.1 thresholds, not a medical determination, and they hold only for the conditions they were captured under.
+
+## Dimensions
+
+Frames are reduced to an analysis grid at most 64 samples wide, of WCAG relative luminance and a simple opponent chroma pair, before anything is measured. Each dimension is its own axis.
+
+| Dimension             | Unit or range                                                  | Unknown when                                |
+| --------------------- | -------------------------------------------------------------- | ------------------------------------------- |
+| `meanLuminance`       | relative luminance, 0 to 1                                     | no frames                                   |
+| `luminanceSpread`     | 95th minus 5th percentile, 0 to 1                              | no frames                                   |
+| `rmsContrast`         | standard deviation in a frame, 0 to 0.5                        | no frames                                   |
+| `luminanceChangeRate` | mean absolute change per second                                | fewer than 2 frames                         |
+| `chromaticVolatility` | mean chroma change per second                                  | fewer than 2 frames                         |
+| `edgeDensity`         | share of neighbour pairs over 0.05, 0 to 1                     | no frames                                   |
+| `spatialFineness`     | share of gradient energy at the finest of three scales, 0 to 1 | no frame has any structure                  |
+| `symmetry`            | best correlation with a mirror or half-turn, 0 to 1            | no frame has a pattern                      |
+| `flowMagnitude`       | frame widths per second                                        | too little texture to track                 |
+| `flowCoherence`       | 0 (every way) to 1 (all one way)                               | nothing moves                               |
+| `flowRotation`        | -1 to 1, positive is clockwise                                 | nothing moves                               |
+| `recurrence`          | best return to an earlier state, 0 to 1                        | the capture is too short, or has no pattern |
+| `spectralEntropy`     | 0 (one rhythm) to 1 (noise)                                    | overall brightness never changes            |
+| `abruptness`          | 0 (change spread evenly) to 1 (one cut)                        | nothing changes                             |
+| `persistence`         | seconds until a frame stops resembling itself                  | no frame has a pattern                      |
+| `audioDependence`     | 0 to 1                                                         | there is no paired silent capture           |
+
+Persistence can outlast the capture. It is then recorded as a lower bound (`bound: "atLeast"`), not as a value.
+
+Motion is block matching between frames 0.1 s apart, with sub-sample refinement. Blocks without texture are skipped, not read as still.
+
+## Unknown is never zero
+
+A flat grey frame has an edge density of 0: that is a measurement. It has no symmetry or spatial frequency at all: those are `unknown`, with a reason. The record, the catalog copy and the search helpers all keep this distinction.
+
+- The catalog copy (`PerceptualSummary`) holds only measured dimensions. A missing one is unknown.
+- `matchDimension` and `matchRanges` answer `inside`, `outside` or `unknown`. A missing dimension against "at most 0.1" is unknown, not inside.
+- `filterByPerceptualRanges` leaves unknown entries out unless asked to include them, and never counts them as inside.
+- `sortByDimension` puts unmeasured entries last in either direction.
+- A lower bound is placed only where it can be: at least 4 s is inside "at least 2 s", outside "at most 3 s", and unknown against "at least 6 s".
+
+## The evidence record
+
+A record is versioned on its own (`evidenceVersion: 1`) and names the metric algorithm (`perceptual-metrics/1`). It records:
+
+- **Subject:** the preset id, the content hash of its bundled source (the same revision experience manifests use) and, if one ran, the configuration's id and token.
+- **Scenario:** driver, seed and audio (none, synthetic, or synthetic with beats).
+- **Capture:** renderer, viewport, frame rate, warm-up, duration, frame count and analysis grid.
+- **Metrics:** every dimension, each measured with a split-half uncertainty or unknown with a reason.
+- **Flash:** flash-guard's analysis and classification, and the range it was tested over.
+- **Limitations:** plain statements of what the record does not show. Every record carries the standard ones; a capture adds its own, such as a missing silent pair.
+
+Parsing is strict. Unknown fields anywhere are refused, not dropped, so a record can't carry the viewer's comfort settings, saved configuration names, viewing history or anything inferred about a person. The record holds none of those to begin with.
+
+## Flash
+
+Flash classification stays in `flash-guard`, so the audit, the Browse filter and the live governor share one definition. A record keeps flash-guard's counts and risk level beside the metrics.
+
+A capture taken with the live governor running records mitigated output. It is marked `governor: "on"`, says so in its limitations, and never appears as `flashAudit` in the catalog copy. The governor is reactive mitigation, not a guarantee, and its output is not evidence that a scene is safe.
+
+## Validity and repeatability
+
+The metrics are checked against synthetic fixtures whose true values are known ([perceptual-metrics.test.ts](../tests/unit/perceptual-metrics.test.ts)):
+
+- a still grey frame measures zero change and zero edges, and leaves structure-dependent dimensions unknown;
+- a uniform drift reads at its true speed, coherent and without rotation;
+- a turning pattern reads as clockwise rotation with little net drift;
+- a 10 Hz flicker changes fast with one dominant rhythm, and flash-guard rates it high;
+- frame-by-frame noise has high spectral entropy and no persistence;
+- a hue cycle at constant luminance moves colour, not luminance;
+- one cut is abrupt and an even drift is not;
+- a cycling pattern recurs and noise does not;
+- a mirrored pattern is symmetric and noise is not;
+- fine texture moving slowly and broad shapes moving fast differ in opposite directions on detail and speed, so no single number ranks them.
+
+The same frames always give the same record. Two captures that differ only in sensor noise agree within 0.02 on the stable dimensions. Each record carries a split-half uncertainty, and `repeatSpread` reports the spread of repeated runs.
+
+## Not done yet
+
+- **Capturing real scenes.** The metrics take RGBA frames; wiring them into the deterministic capture in [analyze-preset-flash.ts](../scripts/analyze-preset-flash.ts) (fixed timeline, reset state, synthetic audio) needs a browser, and none was available when this was built. So the reference experiences and a legacy subset have not been characterized, and no catalog entry carries a `perceptual` summary yet.
+- **Search in the app.** The catalog carries the summary through every projection, and the filter and sort helpers are tested, but Browse has no perceptual filter yet.
+- **Paired audio captures.** Audio dependence needs a silent capture of the same scene and seed beside the audio-driven one.
