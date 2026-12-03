@@ -88,6 +88,7 @@ export const RESEARCH_EXPORT_SCHEMA = {
       stimuli: 'Ids of stimulus records in the set file.',
       control: 'self, external (replayed inputs) or none.',
       yokedFrom: 'For an external trial, the trial whose inputs it replayed.',
+      task: 'The light concurrent task shown with the trial, or null.',
       status:
         'complete, skipped or stopped. Only complete trials are answered in full.',
       responses: 'question, value and atMs since stimulus onset.',
@@ -171,6 +172,7 @@ export function buildStudyExport(options: {
       stimuli: result.stimuli,
       control: result.control,
       yokedFrom: trial?.yokedFrom ?? null,
+      task: trial?.task ?? null,
       status: result.status,
       responses: result.responses.map((r) => ({
         question: r.question,

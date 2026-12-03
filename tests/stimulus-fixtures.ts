@@ -136,3 +136,38 @@ export function readyStimulusSet(
     ],
   };
 }
+
+/**
+ * A ready set with one condition per level, each presenting its own stimulus
+ * (or, with `shared`, all presenting the same one), matched on `matched`.
+ * Every stimulus drifts at the same speed, so every dimension matches.
+ */
+export function designedStimulusSet(
+  levels: string[],
+  matched: StimulusSet['matched'][number]['dimension'][],
+  options: { shared?: boolean; manipulated?: string } = {},
+): StimulusSet {
+  const stimuli = options.shared
+    ? [readyStimulus(1)]
+    : levels.map((_, i) => readyStimulus(i + 1));
+  return {
+    version: 1,
+    id: 'designed-set',
+    title: 'A designed set',
+    manipulated: options.manipulated ?? 'The design variable',
+    matched: matched.map((dimension) => ({
+      dimension,
+      tolerance: { kind: 'relative', value: 0.05 },
+    })),
+    ceiling: { maxBrightness: 0.7 },
+    stimuli,
+    conditions: levels.map((level, i) => ({
+      id: `c${i + 1}`,
+      label: level,
+      level,
+      stimuli: [
+        stimulusRecordId(stimuli[options.shared ? 0 : i] as StimulusRecord),
+      ],
+    })),
+  };
+}
