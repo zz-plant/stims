@@ -130,6 +130,11 @@ export function createMilkdropEngineAdapter() {
   });
 
   const emit = () => {
+    // The renderer attaches asynchronously; a held preview whose first
+    // stationary frame went out before it was ready gets another now.
+    visualSession.noteRendererReady(
+      experience?.getStateSnapshot().rendererReady ?? false,
+    );
     const next = buildEngineSnapshot({
       experience,
       runtime,
@@ -166,6 +171,17 @@ export function createMilkdropEngineAdapter() {
     // A preset switch must not start motion the viewer has not started: an
     // autonomous session that is previewing or paused keeps its hold.
     if (visualSession.wantsHold()) visualSession.reapply();
+  };
+
+  /**
+   * Ordinary audio playback takes over from an autonomous session. Called
+   * only once the audio source has actually started, so a refused
+   * microphone or a failed capture leaves the session as it was. Stopping
+   * the session detaches its clock, its silent signal and its hold, so the
+   * audio loop drives the picture instead of playing over a frozen frame.
+   */
+  const handOverToAudio = () => {
+    if (visualSession.getState()) visualSession.stop();
   };
 
   const isVisualSessionPaused = () => {
@@ -474,6 +490,7 @@ export function createMilkdropEngineAdapter() {
           clearMilkdropCapturedVideoStream();
         }
         await activeRuntime.startAudio('sample');
+        handOverToAudio();
         audioActive = true;
         audioSource = 'demo';
         setAudioActive(true, 'demo');
@@ -488,6 +505,7 @@ export function createMilkdropEngineAdapter() {
           clearMilkdropCapturedVideoStream();
         }
         await activeRuntime.startAudio({ stream: request.stream });
+        handOverToAudio();
         audioActive = true;
         audioSource = 'file';
         setAudioActive(true, 'file');
@@ -509,6 +527,7 @@ export function createMilkdropEngineAdapter() {
               }
             : 'microphone',
         );
+        handOverToAudio();
         audioActive = true;
         audioSource = 'microphone';
         setAudioActive(true, 'microphone');
@@ -535,6 +554,7 @@ export function createMilkdropEngineAdapter() {
         stream: request.stream,
         stopStreamOnCleanup: true,
       });
+      handOverToAudio();
       audioActive = true;
       audioSource = request.source;
       setAudioActive(true, request.source);

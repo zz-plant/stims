@@ -57,6 +57,15 @@ export interface VisualSessionController {
   setAudioModulation(enabled: boolean): VisualSessionState | null;
   /** Render one more stationary frame while held (a preset finished loading). */
   refreshStill(): boolean;
+  /**
+   * Report whether the renderer can draw yet. The preview's first stationary
+   * frame is queued when the session begins, but a slow renderer or WebGPU
+   * adapter can still be attaching then, and the frame loop drops a frame it
+   * has nothing to draw with. When the renderer becomes ready while the
+   * picture is held, one more stationary frame is queued so the preview (or a
+   * Still session) is never left blank.
+   */
+  noteRendererReady(ready: boolean): boolean;
   /** Re-apply the session to the runtime (after it remounts or a hold was released). */
   reapply(): void;
   getState(): VisualSessionState | null;
@@ -75,6 +84,7 @@ export function createVisualSessionController({
   let session: VisualSession | null = null;
   let clock: SimulationClock | null = null;
   let unsubscribe: (() => void) | null = null;
+  let rendererReady = false;
 
   const wantsHold = () => {
     const state = session?.getState();
@@ -160,6 +170,13 @@ export function createVisualSessionController({
 
     refreshStill() {
       if (!wantsHold()) return false;
+      return getRuntime()?.stepHeldFrame?.() ?? false;
+    },
+
+    noteRendererReady(ready) {
+      const becameReady = ready && !rendererReady;
+      rendererReady = ready;
+      if (!becameReady || !wantsHold()) return false;
       return getRuntime()?.stepHeldFrame?.() ?? false;
     },
 

@@ -103,3 +103,45 @@ describe('visual session controller', () => {
     expect(changes.at(-1)).toBeNull();
   });
 });
+
+describe('visual session controller and a late renderer', () => {
+  test('a held preview gets another still frame once the renderer is ready', () => {
+    const { record, runtime } = fakeRuntime();
+    const controller = createVisualSessionController({
+      getRuntime: () => runtime,
+    });
+    controller.noteRendererReady(false);
+    controller.begin({ driver: 'still' });
+    // The first stationary frame went out before anything could draw it.
+    expect(record.steps).toBe(1);
+    expect(controller.noteRendererReady(false)).toBe(false);
+    expect(controller.noteRendererReady(true)).toBe(true);
+    expect(record.steps).toBe(2);
+    // Only the transition queues a frame; repeats do not advance the still.
+    expect(controller.noteRendererReady(true)).toBe(false);
+    expect(record.steps).toBe(2);
+  });
+
+  test('a running session is not stepped when the renderer arrives', () => {
+    const { record, runtime } = fakeRuntime();
+    const controller = createVisualSessionController({
+      getRuntime: () => runtime,
+    });
+    controller.begin({ driver: 'autonomous' });
+    controller.start();
+    expect(controller.noteRendererReady(true)).toBe(false);
+    expect(record.steps).toBe(1);
+  });
+
+  test('a renderer rebuilt during a held preview refreshes it again', () => {
+    const { record, runtime } = fakeRuntime();
+    const controller = createVisualSessionController({
+      getRuntime: () => runtime,
+    });
+    controller.begin({ driver: 'autonomous' });
+    controller.noteRendererReady(true);
+    controller.noteRendererReady(false);
+    controller.noteRendererReady(true);
+    expect(record.steps).toBe(3);
+  });
+});
