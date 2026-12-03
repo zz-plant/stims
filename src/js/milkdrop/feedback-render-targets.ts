@@ -15,6 +15,15 @@ export type FeedbackRenderTargetOptions = {
   resolutionScale: number;
   useHalfFloatFeedback: boolean;
   samples: number;
+  /**
+   * Give the target a depth attachment. Only the target the MilkDrop scene's
+   * geometry is drawn into needs one. Every other feedback target is written
+   * by single fullscreen-quad passes with depth testing off, where a depth
+   * attachment does nothing but get cleared and stored each pass: memory
+   * traffic that tile-based phone GPUs and integrated laptop GPUs pay for
+   * and that changes no pixel.
+   */
+  depthBuffer: boolean;
 };
 
 export function createWebGLFeedbackRenderTarget(
@@ -38,6 +47,7 @@ export function createFeedbackRenderTarget(
     resolutionScale,
     useHalfFloatFeedback,
     samples,
+    depthBuffer,
   }: FeedbackRenderTargetOptions,
 ): RenderTarget {
   const scaledWidth = Math.max(1, Math.round(width * resolutionScale));
@@ -46,6 +56,7 @@ export function createFeedbackRenderTarget(
     minFilter: LinearFilter,
     magFilter: LinearFilter,
     anisotropy: 4,
+    depthBuffer,
     ...(useHalfFloatFeedback
       ? {
           type: HalfFloatType,

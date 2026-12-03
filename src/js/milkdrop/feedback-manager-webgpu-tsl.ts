@@ -3926,23 +3926,48 @@ class WebGPUMilkdropFeedbackManager
         }
       });
     }
+    // The scene's geometry is the one draw that tests depth; every other
+    // target takes fullscreen-quad passes only.
     this.sceneTarget = createFeedbackRenderTarget(
       width,
       height,
       this.sceneResolutionScale,
+      { depthBuffer: true },
     );
+    const fullscreenPassOnly = { depthBuffer: false };
     this.targets = [
-      createFeedbackRenderTarget(width, height, this.feedbackResolutionScale),
-      createFeedbackRenderTarget(width, height, this.feedbackResolutionScale),
+      createFeedbackRenderTarget(
+        width,
+        height,
+        this.feedbackResolutionScale,
+        fullscreenPassOnly,
+      ),
+      createFeedbackRenderTarget(
+        width,
+        height,
+        this.feedbackResolutionScale,
+        fullscreenPassOnly,
+      ),
     ];
     this.displayTargets = [
-      createFeedbackRenderTarget(width, height, this.feedbackResolutionScale),
-      createFeedbackRenderTarget(width, height, this.feedbackResolutionScale),
+      createFeedbackRenderTarget(
+        width,
+        height,
+        this.feedbackResolutionScale,
+        fullscreenPassOnly,
+      ),
+      createFeedbackRenderTarget(
+        width,
+        height,
+        this.feedbackResolutionScale,
+        fullscreenPassOnly,
+      ),
     ];
     this.blurTarget = createFeedbackRenderTarget(
       width,
       height,
       this.feedbackResolutionScale,
+      fullscreenPassOnly,
     );
 
     const uniforms = createCompositeUniforms(
@@ -4107,7 +4132,9 @@ class WebGPUMilkdropFeedbackManager
     const { width, height } = this.readTarget;
     let target = this.savedFrameTargets[this.savedFrameIndex];
     if (!target) {
-      target = createFeedbackRenderTarget(width, height, 1);
+      target = createFeedbackRenderTarget(width, height, 1, {
+        depthBuffer: false,
+      });
       this.savedFrameTargets[this.savedFrameIndex] = target;
     } else if (target.width !== width || target.height !== height) {
       target.setSize(width, height);
@@ -4175,7 +4202,9 @@ class WebGPUMilkdropFeedbackManager
   }
 
   protected createScratchTarget(like: RenderTarget): RenderTarget {
-    const scratch = createFeedbackRenderTarget(like.width, like.height, 1);
+    const scratch = createFeedbackRenderTarget(like.width, like.height, 1, {
+      depthBuffer: false,
+    });
     if (like.texture.type !== HalfFloatType) {
       scratch.texture.type = like.texture.type;
     }

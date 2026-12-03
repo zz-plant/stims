@@ -384,15 +384,27 @@ export function getSharedMilkdropAuxTextures() {
   } satisfies Record<AuxTextureName | 'video', Texture>;
 }
 
+/**
+ * @param depthBuffer Only the scene target, where the preset's geometry is
+ *   drawn, tests depth. Every other feedback target takes single
+ *   fullscreen-quad passes, so a depth attachment there is cleared and stored
+ *   every pass for nothing: memory traffic that tile-based phone GPUs and
+ *   integrated GPUs pay for, and that changes no pixel. Pipeline warm-up
+ *   compiles the composite against the write target and submits it into a
+ *   display target, so those two must agree on depth for the warm pipeline to
+ *   be the one used.
+ */
 export function createFeedbackRenderTarget(
   width: number,
   height: number,
   resolutionScale: number,
+  { depthBuffer }: { depthBuffer: boolean },
 ) {
   const profile = WEBGPU_MILKDROP_BACKEND_BEHAVIOR.feedbackProfile;
   const scaledWidth = Math.max(1, Math.round(width * resolutionScale));
   const scaledHeight = Math.max(1, Math.round(height * resolutionScale));
   const target = new RenderTarget(scaledWidth, scaledHeight, {
+    depthBuffer,
     minFilter: LinearFilter,
     magFilter: LinearFilter,
     type: WEBGPU_MILKDROP_BACKEND_BEHAVIOR.useHalfFloatFeedback

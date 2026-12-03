@@ -11,6 +11,7 @@ describe('milkdrop feedback render targets', () => {
       resolutionScale: 0.5,
       useHalfFloatFeedback: true,
       samples: 4,
+      depthBuffer: false,
     });
 
     expect(target.width).toBe(7);
@@ -28,6 +29,7 @@ describe('milkdrop feedback render targets', () => {
       resolutionScale: 1,
       useHalfFloatFeedback: false,
       samples: 0,
+      depthBuffer: false,
     });
 
     expect(target.texture.type).toBe(UnsignedByteType);
@@ -40,6 +42,7 @@ describe('milkdrop feedback render targets', () => {
       resolutionScale: 1,
       useHalfFloatFeedback: false,
       samples: 2,
+      depthBuffer: true,
     });
     expect(webglTarget.width).toBe(100);
     expect(webglTarget.height).toBe(50);
@@ -50,6 +53,7 @@ describe('milkdrop feedback render targets', () => {
       resolutionScale: 0.5,
       useHalfFloatFeedback: true,
       samples: 0,
+      depthBuffer: false,
     });
     expect(webgpuTarget.width).toBe(50);
     expect(webgpuTarget.height).toBe(25);
