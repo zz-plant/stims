@@ -13,10 +13,25 @@
  * capture command uses, whatever the device's speed. The scene is never shown
  * on screen, so running the check doesn't flash anything at the viewer.
  *
+ * The frame is driven through the app's agent control surface
+ * (`__stims_agent`): it says when the engine and catalog are ready, selects
+ * each scene, and confirms the scene has rendered. The page touches the
+ * frame's DOM only to find the stage canvas it reads pixels from.
+ *
+ * The frame shares this browser's saved settings. The page doesn't override
+ * them: a link can only make the stage calmer, never undo a comfort setting
+ * someone chose, and a measurement page is no exception. Instead, a setting
+ * that changes what the scene renders is named on the page and in each
+ * record's limitations, so the record isn't mistaken for a default render.
+ *
  * The report has the capture command's output shape, with `browser` saying
  * which device and graphics renderer made it.
  */
 
+import {
+  type AccessibilityPreference,
+  getActiveAccessibilityPreference,
+} from '../core/accessibility-preferences.ts';
 import {
   type CaptureStep,
   captureScenePass,
@@ -27,6 +42,12 @@ import {
   characterizeCapture,
   type PerceptualEvidenceRecord,
 } from '../core/perceptual-evidence.ts';
+import {
+  DEFAULT_SENSORY_MOOD_KNOBS,
+  getSensoryMoodKnobs,
+  type SensoryMoodKnobs,
+} from '../core/services/sensory-translation.ts';
+import type { AgentGlobal } from '../frontend/agent-state.ts';
 import { sourceRevisionOf } from '../milkdrop/experience-manifest.ts';
 import { REFERENCE_EXPERIENCES } from '../milkdrop/reference-experiences.ts';
 
@@ -106,6 +127,53 @@ export function summarizeRecord(record: PerceptualEvidenceRecord): {
   };
 }
 
+/**
+ * The settings that change what a scene renders, one phrase each;
+ * empty when this browser renders the way the capture command does. Stage
+ * brightness and the flash governor are left out: they act on the presented
+ * canvas, after the pixels this check reads.
+ */
+export function changedSettings(
+  accessibility: Pick<AccessibilityPreference, 'freezeFrame' | 'motionScale'>,
+  knobs: Pick<SensoryMoodKnobs, 'predictability' | 'breathingCadenceSeconds'>,
+): string[] {
+  const changed: string[] = [];
+  if (accessibility.freezeFrame) changed.push('freeze frame is on');
+  if (accessibility.motionScale < 1) {
+    changed.push(
+      `camera motion is at ${Math.round(accessibility.motionScale * 100)}%`,
+    );
+  }
+  if (knobs.predictability !== DEFAULT_SENSORY_MOOD_KNOBS.predictability) {
+    changed.push(`predictability is ${knobs.predictability}`);
+  }
+  if (
+    knobs.breathingCadenceSeconds !==
+    DEFAULT_SENSORY_MOOD_KNOBS.breathingCadenceSeconds
+  ) {
+    changed.push(
+      knobs.breathingCadenceSeconds === null
+        ? 'breathing cadence is off'
+        : `breathing cadence is ${knobs.breathingCadenceSeconds} s`,
+    );
+  }
+  return changed;
+}
+
+/** `changedSettings` as a record limitation, or null when there are none. */
+export function settingsLimitation(changed: readonly string[]): string | null {
+  if (changed.length === 0) return null;
+  return `Rendered with this browser's settings, which change the scene: ${changed.join('; ')}. The capture command renders with the defaults, so this record is not directly comparable with its records.`;
+}
+
+/** `changedSettings` for this browser. Reads settings; changes none. */
+function currentChangedSettings(): string[] {
+  return changedSettings(
+    getActiveAccessibilityPreference(),
+    getSensoryMoodKnobs(),
+  );
+}
+
 function readWebglRenderer(): string {
   const gl = document.createElement('canvas').getContext('webgl');
   if (!gl) return 'no WebGL';
@@ -126,21 +194,26 @@ export function describeDevice(): SelfCheckDevice {
   };
 }
 
-function waitFor<T>(
-  check: () => T | null | undefined | false,
+/**
+ * Wait for the frame to install a global. The app's control surface can't
+ * announce itself across frames, so this one wait polls; everything after it
+ * goes through the control surface.
+ */
+function waitForGlobal<T>(
+  read: () => T | undefined,
   timeoutMs: number,
   what: string,
 ): Promise<T> {
   const deadline = performance.now() + timeoutMs;
   return new Promise((resolve, reject) => {
     const tick = () => {
-      let value: T | null | undefined | false;
+      let value: T | undefined;
       try {
-        value = check();
+        value = read();
       } catch {
-        value = null;
+        value = undefined;
       }
-      if (value) {
+      if (value !== undefined) {
         resolve(value);
       } else if (performance.now() > deadline) {
         reject(new Error(`Timed out waiting for ${what}.`));
@@ -152,10 +225,30 @@ function waitFor<T>(
   });
 }
 
+/** `agent.waitFor` with a message that says what didn't happen. */
+async function agentWait(
+  agent: AgentGlobal,
+  predicate: Parameters<AgentGlobal['waitFor']>[0],
+  timeoutMs: number,
+  what: string,
+): Promise<void> {
+  try {
+    await agent.waitFor(predicate, timeoutMs);
+  } catch {
+    const error = agent.getState().lastError;
+    throw new Error(
+      `Timed out waiting for ${what}.${error ? ` Last error: ${error}` : ''}`,
+    );
+  }
+}
+
 /** Let the page paint the status line between long synchronous passes. */
 const breathe = () => new Promise((resolve) => setTimeout(resolve, 50));
 
-type HookWindow = Window & { __STIMS_AGENT_RENDER_FRAMES__?: CaptureStep };
+type SceneWindow = Window & {
+  __STIMS_AGENT_RENDER_FRAMES__?: CaptureStep;
+  __stims_agent?: AgentGlobal;
+};
 
 function stageCanvas(doc: Document): HTMLCanvasElement | null {
   const canvases = [...doc.querySelectorAll('canvas')].sort(
@@ -188,12 +281,22 @@ export async function runSelfCheck(
   frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${settings.frameWidth}px;height:${settings.frameHeight}px;border:0;`;
   host.append(frame);
 
+  const limitation = settingsLimitation(currentChangedSettings());
+
   try {
     onProgress('Starting the app in a hidden frame…');
     frame.src = sceneUrl(presetIds[0]);
-    const win = () => frame.contentWindow as HookWindow | null;
-    await waitFor(
-      () => typeof win()?.__STIMS_AGENT_RENDER_FRAMES__ === 'function',
+    const win = () => frame.contentWindow as SceneWindow | null;
+    const agent = await waitForGlobal(
+      () => win()?.__stims_agent,
+      BOOT_TIMEOUT_MS,
+      'the app to start',
+    );
+    // Presets can only be selected once the catalog has loaded, which lands
+    // after the engine is ready.
+    await agentWait(
+      agent,
+      (s) => s.engineReady && s.catalogSize > 0,
       BOOT_TIMEOUT_MS,
       'the app to start',
     );
@@ -208,19 +311,21 @@ export async function runSelfCheck(
         }
         const source = await response.text();
 
-        win()?.postMessage({ type: 'toil:load_preset', presetId }, '*');
-        const canvas = await waitFor(
-          () => {
-            const doc = frame.contentDocument;
-            if (!doc) return null;
-            const active = doc
-              .querySelector('#stims-main')
-              ?.getAttribute('data-active-preset-id');
-            return active === presetId ? stageCanvas(doc) : null;
-          },
+        const selected = await agent.run('select-preset', { id: presetId });
+        if (!selected.ok) {
+          throw new Error(selected.error ?? "The app didn't select it.");
+        }
+        // A rendered frame of this preset, not only its selection: the
+        // shader verdict is null until the first frame after a load.
+        await agentWait(
+          agent,
+          (s) => s.presetId === presetId && s.appliedShaderExecution !== null,
           SWAP_TIMEOUT_MS,
-          `${presetId} to load`,
+          `${presetId} to render`,
         );
+        const doc = frame.contentDocument;
+        const canvas = doc ? stageCanvas(doc) : null;
+        if (!canvas) throw new Error('No stage canvas to read from.');
         const gl = (canvas.getContext('webgl2') ??
           canvas.getContext('webgl')) as
           | WebGL2RenderingContext
@@ -253,19 +358,24 @@ export async function runSelfCheck(
           silent: true,
         });
 
+        const options = sceneCharacterizeOptions({
+          presetId,
+          sourceRevision: sourceRevisionOf(source),
+          pass,
+          silentPass,
+          deltaMs,
+          beatPulse: false,
+          warmupSeconds: settings.warmupSeconds,
+          measuredAt: new Date().toISOString(),
+        });
         records.push(
-          characterizeCapture(
-            sceneCharacterizeOptions({
-              presetId,
-              sourceRevision: sourceRevisionOf(source),
-              pass,
-              silentPass,
-              deltaMs,
-              beatPulse: false,
-              warmupSeconds: settings.warmupSeconds,
-              measuredAt: new Date().toISOString(),
-            }),
-          ),
+          characterizeCapture({
+            ...options,
+            limitations: [
+              ...(options.limitations ?? []),
+              ...(limitation ? [limitation] : []),
+            ],
+          }),
         );
       } catch (err) {
         failures.push({
@@ -338,7 +448,12 @@ export function mountSelfCheck(root: Document = document): void {
 
   const seconds = secondsFromQuery(location.search);
   const info = describeDevice();
-  device.textContent = `Graphics: ${info.webglRenderer}. Pixel ratio ${info.devicePixelRatio}.`;
+  const changed = currentChangedSettings();
+  device.textContent = `Graphics: ${info.webglRenderer}. Pixel ratio ${info.devicePixelRatio}.${
+    changed.length > 0
+      ? ` Your settings change the scenes (${changed.join('; ')}), so the report will say so. For a report that compares with the lab's, set them back to their defaults in the app's settings first.`
+      : ''
+  }`;
 
   for (const experience of REFERENCE_EXPERIENCES) {
     const label = root.createElement('label');

@@ -1,16 +1,19 @@
 /**
  * The perceptual self-check page's pure parts (#1791): the URL that boots a
  * scene with the render hook, the run length its address may ask for, the
- * reduction that keeps grids the same size across screens, and the table's
- * summary of a record.
+ * reduction that keeps grids the same size across screens, the table's
+ * summary of a record, and the settings a record must say changed the scene.
  */
 import { describe, expect, test } from 'bun:test';
 import { reductionFactorFor } from '../../src/js/core/perceptual-capture.ts';
 import type { PerceptualEvidenceRecord } from '../../src/js/core/perceptual-evidence.ts';
+import { DEFAULT_SENSORY_MOOD_KNOBS } from '../../src/js/core/services/sensory-translation.ts';
 import {
+  changedSettings,
   SELF_CHECK_SETTINGS,
   sceneUrl,
   secondsFromQuery,
+  settingsLimitation,
   summarizeRecord,
 } from '../../src/js/selfcheck/perceptual-self-check.ts';
 
@@ -71,5 +74,37 @@ describe('summarizeRecord', () => {
       audioDependence: 'unknown',
       grid: '64x36',
     });
+  });
+});
+
+describe('changedSettings', () => {
+  const defaults = { freezeFrame: false, motionScale: 1 };
+
+  test('is empty for the settings the capture command renders with', () => {
+    expect(changedSettings(defaults, DEFAULT_SENSORY_MOOD_KNOBS)).toEqual([]);
+    expect(settingsLimitation([])).toBeNull();
+  });
+
+  test('names each setting that changes the scene', () => {
+    const changed = changedSettings(
+      { freezeFrame: true, motionScale: 0.4 },
+      {
+        predictability: DEFAULT_SENSORY_MOOD_KNOBS.predictability + 0.25,
+        breathingCadenceSeconds: 8,
+      },
+    );
+    expect(changed).toHaveLength(4);
+    expect(changed[1]).toBe('camera motion is at 40%');
+    const line = settingsLimitation(changed);
+    expect(line).toContain('not directly comparable');
+    // The evidence format caps each statement at 400 characters.
+    expect(line?.length).toBeLessThanOrEqual(400);
+  });
+
+  test('ignores settings that act after the pixels are read', () => {
+    // Stage brightness and the flash governor filter the presented canvas,
+    // so they are not inputs here; only motion and the mood dials are.
+    const dimmed = { ...DEFAULT_SENSORY_MOOD_KNOBS, overloadCeiling: 0.5 };
+    expect(changedSettings(defaults, dimmed)).toEqual([]);
   });
 });
