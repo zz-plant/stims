@@ -127,9 +127,13 @@ type MenuItem = {
 /** Which rows the open menu is showing. */
 type MenuView = 'all' | 'share';
 
-/** Below this the menu is one column; matches StageControls.module.css. */
+/**
+ * The compact bar, and with it the one-column menu; matches
+ * StageControls.module.css. A phone held sideways is 640-930px wide, but
+ * only about 375px tall, and the full bar left its title a few letters.
+ */
 const SINGLE_COLUMN_MENU_QUERY =
-  '(max-width: 639px), (horizontal-viewport-segments: 2)';
+  '(max-width: 639px), (horizontal-viewport-segments: 2), (pointer: coarse) and (max-height: 500px)';
 
 /**
  * Controls the bar shows from 640px up, next to the button that opens the
