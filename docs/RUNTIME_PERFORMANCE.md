@@ -7,6 +7,7 @@ backend, or machine does not establish universal FPS or visual-fidelity claims.
 
 The certification-corpus performance runner records both delivered cadence and
 work performed inside each frame:
+
 - average and median delivered FPS;
 - average, median, and p95 cadence;
 - average and p95 frame work;
@@ -55,6 +56,7 @@ refuses the baseline, which holds dev-server numbers.
 ## Fixed-tier comparison contract
 
 Before/after comparisons must hold these inputs constant:
+
 1. Preset, audio source, viewport, renderer profile, and browser build.
 2. Adaptive-quality step via `--lock-quality-step`.
 3. Warmup and capture windows.
@@ -156,6 +158,7 @@ blend buffers are the idea on file, after item 1 shows what remains.
 ## Deliberate boundaries
 
 Each of these was measured or reasoned through and left as is. Re-open one only with the evidence it names.
+
 - **Queue-write speedups need no adoption; linear canvas colour spaces and
   transient colour targets stay out.** See
   [the 2026-11-04 decisions](#2026-11-04-webgpu-platform-features-1541). Re-open
@@ -208,6 +211,7 @@ The JIT now skips the redundant mirror while preserving explicit environment
 writes for `q` registers and buffer targets.
 
 Measurement setup:
+
 - Host: Apple M1 Max, 64 GB RAM.
 - Browser path: Chromium with native WebGPU; no fallback.
 - Viewport: 1280×720.
@@ -232,6 +236,7 @@ establish the same percentage for every preset, device, renderer, or display.
 ## 2026-08-24 startup and deploy-build result
 
 Measured on the same checkout and machine:
+
 - Cold Chromium production load, three fresh contexts, service workers
   blocked, 4× CPU throttle, 150 ms latency, and 200,000 bytes/s downstream:
   median `shell-rendered` improved from 2,288.4 ms to 2,120.7 ms, while
@@ -296,6 +301,7 @@ Two changes to the CPU JIT, aimed at the per-point/per-vertex hot path that
 the shifter-glassworms-flare profile attributes ~68% of non-idle JavaScript to
 (anonymous JIT bodies plus TurboFan-inlined bodies attributed to
 `runProgram`):
+
 - **Inlined RNG.** `rand()`/`randint()` drew through a per-call closure
   (`vm.ts` `nextRandom`). The VM now passes its RNG state as a mutable cell
   and the compiled body advances the LCG in place — one cell load on entry,
@@ -316,6 +322,7 @@ the shifter-glassworms-flare profile attributes ~68% of non-idle JavaScript to
 
 Evidence, all on this host (SwiftShader; timing numbers are INDICATIVE ONLY,
 never a hardware claim):
+
 - `lab:replay --record` on unchanged code, then replay after both changes:
   240 frames of `shifter-glassworms-flare` verified **bit-for-bit** — the RNG
   sequence and every cached read are semantically identical.
@@ -344,6 +351,7 @@ was the outstanding item for both changes; the measured result follows.
 Measured on the same machine as the 2026-10-11 spot-check, with the runner
 itself (`perf:certification-corpus --no-headless`, real WebGPU,
 `timingMode: gpu-phase-timestamps`, quality step 1 locked, three trials):
+
 - Before (main, 2026-10-11 corpus sweep): `shifter-glassworms-flare`
   **median 5.24 ms** average frame work.
 - After (this change): **median 4.51 ms** (trials 4.41 / 4.51 / 4.72;
@@ -366,6 +374,7 @@ by trace and mesh digests. Measured with the same hardware protocol as the
 2026-10-11 spot-check (runner, `--no-headless`, real WebGPU, quality step 1
 locked, three trials), on `eos-apocalypse` (references few per-pixel
 built-ins):
+
 - Before (main, 2026-10-11 corpus sweep): median 4.14 ms average frame work
   (trials 3.78 / 4.14 / 4.49).
 - After: **median 3.77 ms** (trials 3.37 / 3.77 / 4.18) — the entire
@@ -387,12 +396,12 @@ Reduce flashing, on by default, cost up to 25 fps at 6x CPU throttle, and the fr
 
 Host: Apple M1 Max, headless Chromium, production build, 1280x720, demo audio, CDP 6x throttle. `bun run lab:flash-sampler-bench -- --delivered` prints this table, walking one page through the stages in A-B-B-A order. Each cell is two 6-second windows.
 
-| Backend | Preset | Reduce flashing off | Before | After | Main-thread ms per reply, before → after |
-| --- | --- | --- | --- | --- | --- |
-| WebGL | `martin-journey-into-space` | 60, 60 | 45, 47 | 60, 60 | 9.02 → 0.03 |
-| WebGL | `martin-dune-racer` | 60, 60 | 49, 51 | 60, 56 | 9.42 → 0.01 |
-| WebGPU | `martin-journey-into-space` | 60, 59 | 43, 39 | 60, 60 | not measured → 0.04 |
-| WebGPU | `martin-dune-racer` | 60, 60 | 51, 51 | 60, 60 | not measured → 0.02 |
+| Backend | Preset                      | Reduce flashing off | Before | After  | Main-thread ms per reply, before → after |
+| ------- | --------------------------- | ------------------- | ------ | ------ | ---------------------------------------- |
+| WebGL   | `martin-journey-into-space` | 60, 60              | 45, 47 | 60, 60 | 9.02 → 0.03                              |
+| WebGL   | `martin-dune-racer`         | 60, 60              | 49, 51 | 60, 56 | 9.42 → 0.01                              |
+| WebGPU  | `martin-journey-into-space` | 60, 59              | 43, 39 | 60, 60 | not measured → 0.04                      |
+| WebGPU  | `martin-dune-racer`         | 60, 60              | 51, 51 | 60, 60 | not measured → 0.02                      |
 
 Before the move, capture alone held 60 fps, and so did a worker readback with its result discarded (60, 60 on three rows and 60, 57 on the other), which is what located the cost. Skipping the filter write did not help on WebGL (46, 43 and 49, 51), and these presets made no filter writes in those windows.
 
@@ -437,12 +446,12 @@ position once per preset.
 Times are median trial means in milliseconds, with min–max in brackets.
 Positive percentages indicate a reduction from the same preset's baseline.
 
-| Preset | Baseline | Local promotion | Frame hoisting | Vertex caching |
-| --- | ---: | ---: | ---: | ---: |
-| `shifter-glassworms-flare` | 10.09 [9.25–10.46] | 6.57 [6.23–7.22], +34.9% | 8.66 [8.39–8.91], +14.2% | 9.25 [9.08–9.54], +8.3% |
-| `eos-glowsticks-v2-03-music` | 11.70 [11.35–12.99] | 7.21 [6.74–7.47], +38.4% | 11.80 [11.67–11.99], -0.9% | 12.27 [11.67–12.76], -4.9% |
-| `shifter-curlique` | 7.14 [6.30–7.44] | 6.97 [6.34–7.16], +2.4% | 6.28 [5.99–7.06], +12.1% | 7.13 [6.48–7.54], +0.2% |
-| `martin-the-bridge-of-khazad-dum` | 9.61 [9.16–11.47] | 10.34 [8.95–10.75], -7.6% | 10.36 [10.09–12.12], -7.9% | 9.90 [8.88–11.87], -3.0% |
+| Preset                            |            Baseline |           Local promotion |             Frame hoisting |             Vertex caching |
+| --------------------------------- | ------------------: | ------------------------: | -------------------------: | -------------------------: |
+| `shifter-glassworms-flare`        |  10.09 [9.25–10.46] |  6.57 [6.23–7.22], +34.9% |   8.66 [8.39–8.91], +14.2% |    9.25 [9.08–9.54], +8.3% |
+| `eos-glowsticks-v2-03-music`      | 11.70 [11.35–12.99] |  7.21 [6.74–7.47], +38.4% | 11.80 [11.67–11.99], -0.9% | 12.27 [11.67–12.76], -4.9% |
+| `shifter-curlique`                |    7.14 [6.30–7.44] |   6.97 [6.34–7.16], +2.4% |   6.28 [5.99–7.06], +12.1% |    7.13 [6.48–7.54], +0.2% |
+| `martin-the-bridge-of-khazad-dum` |   9.61 [9.16–11.47] | 10.34 [8.95–10.75], -7.6% | 10.36 [10.09–12.12], -7.9% |   9.90 [8.88–11.87], -3.0% |
 
 **Local promotion cleared the 15% gate** on Glassworms and Glowsticks. The
 reduction was at least 31% in every round on both presets. Curlique's 2.4%
@@ -483,7 +492,7 @@ difference:
 Each local is stored back once, through the statement path's own store, when
 the call ends. The env, locals, state and register bank therefore hold the
 same values after every call as before. Of the 10,307 program blocks in the
-1,787-preset catalog, 8,846 promote at least one variable. Each per-point body
+catalog when it held 1,787 presets, 8,846 promote at least one variable. Each per-point body
 of `shifter-glassworms-flare` promotes 28, where the spike picked 21 by hand.
 
 **Output.** Old and new JIT gave the same values on every preset in the
@@ -510,19 +519,19 @@ runner rejected its trials and 11 presets remain.
 Simulation phase, median of three trials in milliseconds, with min–max in
 brackets:
 
-| Preset | Before | After | Change |
-| --- | ---: | ---: | ---: |
-| `schglasmia-danqueer` | 25.70 [25.64–26.87] | 18.13 [17.31–18.55] | −29.5% |
-| `eos-glowsticks-v2-03-music` | 12.25 [11.88–12.31] | 8.59 [8.11–8.84] | −29.9% |
-| `shifter-glassworms-flare` | 9.74 [9.14–10.08] | 7.06 [6.94–7.37] | −27.6% |
-| `flexi-age-of-shading-chaos` | 14.11 [13.35–14.38] | 10.32 [9.98–10.43] | −26.9% |
-| `eos-apocalypse` | 20.09 [19.92–20.47] | 15.08 [14.93–15.29] | −24.9% |
-| `shifter-digi` | 22.22 [21.82–22.27] | 16.90 [16.03–17.66] | −24.0% |
-| `martin-the-bridge-of-khazad-dum` | 10.31 [9.73–10.41] | 9.24 [9.09–9.52] | −10.4% |
-| `eos-phat-magnetosphere-13-pulsar` | 7.34 [7.23–7.54] | 6.72 [6.38–6.82] | −8.4% |
-| `krash-rovastar-cerebral-demons-stars` | 11.04 [10.95–12.18] | 10.27 [10.04–10.82] | −7.1% |
-| `martin-journey-into-space` | 6.13 [5.90–6.52] | 5.96 [5.90–6.29] | −2.7% |
-| `shifter-curlique` | 6.93 [6.86–7.32] | 7.08 [6.86–7.17] | +2.2% |
+| Preset                                 |              Before |               After | Change |
+| -------------------------------------- | ------------------: | ------------------: | -----: |
+| `schglasmia-danqueer`                  | 25.70 [25.64–26.87] | 18.13 [17.31–18.55] | −29.5% |
+| `eos-glowsticks-v2-03-music`           | 12.25 [11.88–12.31] |    8.59 [8.11–8.84] | −29.9% |
+| `shifter-glassworms-flare`             |   9.74 [9.14–10.08] |    7.06 [6.94–7.37] | −27.6% |
+| `flexi-age-of-shading-chaos`           | 14.11 [13.35–14.38] |  10.32 [9.98–10.43] | −26.9% |
+| `eos-apocalypse`                       | 20.09 [19.92–20.47] | 15.08 [14.93–15.29] | −24.9% |
+| `shifter-digi`                         | 22.22 [21.82–22.27] | 16.90 [16.03–17.66] | −24.0% |
+| `martin-the-bridge-of-khazad-dum`      |  10.31 [9.73–10.41] |    9.24 [9.09–9.52] | −10.4% |
+| `eos-phat-magnetosphere-13-pulsar`     |    7.34 [7.23–7.54] |    6.72 [6.38–6.82] |  −8.4% |
+| `krash-rovastar-cerebral-demons-stars` | 11.04 [10.95–12.18] | 10.27 [10.04–10.82] |  −7.1% |
+| `martin-journey-into-space`            |    6.13 [5.90–6.52] |    5.96 [5.90–6.29] |  −2.7% |
+| `shifter-curlique`                     |    6.93 [6.86–7.32] |    7.08 [6.86–7.17] |  +2.2% |
 
 The median reduction is 24.0%, against the issue's 15% gate. The six presets
 with the heaviest per-point or per-pixel code in the sample each lost 24–30%,
@@ -542,12 +551,12 @@ Each item in [#1541](https://github.com/zz-plant/stims/issues/1541) gets a decis
 here, and none adopts a feature or changes the renderer. The depth prototype
 described below has not been run.
 
-| Feature | Decision | Reason |
-| --- | --- | --- |
-| Faster `writeBuffer`/`writeTexture` (Chrome 144) | Nothing to adopt; close | Queue writes take under 1% of a frame on the default path |
-| Transient attachments (Chrome 146) | No colour target qualifies; depth only, after trying no depth at all | Transient textures cannot be sampled |
-| `srgb-linear` / `display-p3-linear` (Chrome 155–156) | Do not adopt | Accurate output changes nothing visible; a linear canvas changes every preset's brightness |
-| Subgroup size control (Chrome 151) | Not adopted | Only serves `gpuComputeVM`, which stays off (see the table below) |
+| Feature                                              | Decision                                                             | Reason                                                                                     |
+| ---------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Faster `writeBuffer`/`writeTexture` (Chrome 144)     | Nothing to adopt; close                                              | Queue writes take under 1% of a frame on the default path                                  |
+| Transient attachments (Chrome 146)                   | No colour target qualifies; depth only, after trying no depth at all | Transient textures cannot be sampled                                                       |
+| `srgb-linear` / `display-p3-linear` (Chrome 155–156) | Do not adopt                                                         | Accurate output changes nothing visible; a linear canvas changes every preset's brightness |
+| Subgroup size control (Chrome 151)                   | Not adopted                                                          | Only serves `gpuComputeVM`, which stays off (see the table below)                          |
 
 ### Upload measurement
 
@@ -557,11 +566,11 @@ between 07:07 and 07:28, with each run starting only once the 1-minute load
 average was under 6. Five runs per build, alternating builds; the figures are
 the median across runs of each run's median and p95.
 
-| Build | Load at start | Load at end |
-| --- | --- | --- |
-| Chromium 149.0.7827.55 (full browser, new headless) | 4.96–5.39 | 4.21–6.99 |
-| Chromium 156.0.8078.4 (full browser, new headless) | 4.21–5.60 | 4.45–7.68 |
-| Chromium 156.0.8078.4 (Playwright's default headless shell) | 4.34–5.66 | 4.96–12.16 |
+| Build                                                       | Load at start | Load at end |
+| ----------------------------------------------------------- | ------------- | ----------- |
+| Chromium 149.0.7827.55 (full browser, new headless)         | 4.96–5.39     | 4.21–6.99   |
+| Chromium 156.0.8078.4 (full browser, new headless)          | 4.21–5.60     | 4.45–7.68   |
+| Chromium 156.0.8078.4 (Playwright's default headless shell) | 4.34–5.66     | 4.96–12.16  |
 
 The shell runs are the control: their results match the full 156 browser, so the
 differences below come from the Chromium version, not the headless mode.
@@ -575,12 +584,12 @@ depending on data size. They show how much of a frame is left for it to affect.
 **The default render path.** The real WebGPU renderer at 1280×720, step 0, demo
 audio, 8 windows of 120 frames in each of 5 runs:
 
-| Preset | Build | Writes per frame | Bytes per frame | Write time, ms per frame (p50 / p95) | Cadence, ms (p50 / p95) |
-| --- | --- | --- | --- | --- | --- |
-| `eos-apocalypse` | 149 | 45.9 | 282 KB | 0.039 / 0.048 | 8.46 / 10.50 |
-| `eos-apocalypse` | 156 | 45.6 | 282 KB | 0.133 / 0.143 | 16.67 / 22.93 |
-| `shifter-curlique` | 149 | 17.9 | 125 KB | 0.018 / 0.025 | 8.34 / 13.58 |
-| `shifter-curlique` | 156 | 16.8 | 125 KB | 0.073 / 0.086 | 16.67 / 20.97 |
+| Preset             | Build | Writes per frame | Bytes per frame | Write time, ms per frame (p50 / p95) | Cadence, ms (p50 / p95) |
+| ------------------ | ----- | ---------------- | --------------- | ------------------------------------ | ----------------------- |
+| `eos-apocalypse`   | 149   | 45.9             | 282 KB          | 0.039 / 0.048                        | 8.46 / 10.50            |
+| `eos-apocalypse`   | 156   | 45.6             | 282 KB          | 0.133 / 0.143                        | 16.67 / 22.93           |
+| `shifter-curlique` | 149   | 17.9             | 125 KB          | 0.018 / 0.025                        | 8.34 / 13.58            |
+| `shifter-curlique` | 156   | 16.8             | 125 KB          | 0.073 / 0.086                        | 16.67 / 20.97           |
 
 That is at most 0.8% of a 16.7 ms frame. Neither preset made a `writeTexture`
 call while measured. A 2× change to this cost is under 0.07 ms a frame, which
@@ -592,15 +601,15 @@ so the cadence columns are not a comparison of frame work.
 **The compute VM round trip.** `syncState` + dispatch + readback, 200 iterations
 per run. Off by default.
 
-| Program (compiled statements) | CPU JIT µs | GPU ms, 2026-08-22 | GPU ms, 149 (p50 / p95) | GPU ms, 156 (p50 / p95) | GPU ms, 156 shell (p50 / p95) | `syncState` µs, 149 → 156 (p50 / p95) |
-| --- | --- | --- | --- | --- | --- | --- |
-| `cotc-eos-phat-fractical-dancer-light-in-the-distance` (13) | 0.08 | 0.9 | 0.86 / 1.96 | 0.88 / 2.01 | 0.81 / 1.82 | 5 / 15 → 5 / 15 |
-| `flexi-geiss-infused-with-the-spiral-heavy-oil-mix-nz-rapery` (49) | 0.23 | 1.1 | 0.84 / 1.48 | 0.84 / 1.44 | 0.78 / 1.29 | 5 / 10 → 5 / 10 |
-| `flexi-amandio-c-organic-random-mashup` (111) | 0.75 | 0.9 | 0.83 / 1.19 | 0.80 / 1.22 | 0.75 / 1.09 | 0 / 10 → 0 / 5 |
-| `flexi-alien-fish-pond` (21, guest memory) | 0.08 | 8.0 | **6.30 / 7.60** | **3.05 / 3.55** | 3.01 / 3.62 | **3035 / 3220 → 245 / 280** |
-| `cotc-va-ultramix2-208-1` (10) | 0.05 | – | 0.77 / 1.10 | 0.73 / 1.01 | 0.72 / 0.95 | 0 / 5 → 0 / 10 |
-| `cotc-flexi-bdrv-ultramix-05-alien-complex-mix-not-roaring-at-all` (27) | 0.12 | – | 0.76 / 0.94 | 0.77 / 1.00 | 0.71 / 1.11 | 0 / 5 → 0 / 5 |
-| `cotc-the-ng-flexi-bdrv-ultramix-05-alien-complex-mix-underground` (27) | 0.14 | – | 0.82 / 1.71 | 0.76 / 1.13 | 0.71 / 0.89 | 5 / 10 → 0 / 5 |
+| Program (compiled statements)                                           | CPU JIT µs | GPU ms, 2026-08-22 | GPU ms, 149 (p50 / p95) | GPU ms, 156 (p50 / p95) | GPU ms, 156 shell (p50 / p95) | `syncState` µs, 149 → 156 (p50 / p95) |
+| ----------------------------------------------------------------------- | ---------- | ------------------ | ----------------------- | ----------------------- | ----------------------------- | ------------------------------------- |
+| `cotc-eos-phat-fractical-dancer-light-in-the-distance` (13)             | 0.08       | 0.9                | 0.86 / 1.96             | 0.88 / 2.01             | 0.81 / 1.82                   | 5 / 15 → 5 / 15                       |
+| `flexi-geiss-infused-with-the-spiral-heavy-oil-mix-nz-rapery` (49)      | 0.23       | 1.1                | 0.84 / 1.48             | 0.84 / 1.44             | 0.78 / 1.29                   | 5 / 10 → 5 / 10                       |
+| `flexi-amandio-c-organic-random-mashup` (111)                           | 0.75       | 0.9                | 0.83 / 1.19             | 0.80 / 1.22             | 0.75 / 1.09                   | 0 / 10 → 0 / 5                        |
+| `flexi-alien-fish-pond` (21, guest memory)                              | 0.08       | 8.0                | **6.30 / 7.60**         | **3.05 / 3.55**         | 3.01 / 3.62                   | **3035 / 3220 → 245 / 280**           |
+| `cotc-va-ultramix2-208-1` (10)                                          | 0.05       | –                  | 0.77 / 1.10             | 0.73 / 1.01             | 0.72 / 0.95                   | 0 / 5 → 0 / 10                        |
+| `cotc-flexi-bdrv-ultramix-05-alien-complex-mix-not-roaring-at-all` (27) | 0.12       | –                  | 0.76 / 0.94             | 0.77 / 1.00             | 0.71 / 1.11                   | 0 / 5 → 0 / 5                         |
+| `cotc-the-ng-flexi-bdrv-ultramix-05-alien-complex-mix-underground` (27) | 0.14       | –                  | 0.82 / 1.71             | 0.76 / 1.13             | 0.71 / 0.89                   | 5 / 10 → 0 / 5                        |
 
 Without guest memory the round trip is 0.7–0.9 ms on every build and `syncState`
 is at the timer's resolution, so the wait for the GPU is the whole cost. Run-to-run
@@ -611,15 +620,15 @@ is still about 38,000× the CPU JIT. `gpuComputeVM` stays off.
 **Bare queue writes.** In µs per write, with the call alone and the call plus
 `onSubmittedWorkDone`:
 
-| Write | 149 call (p50 / p95) | 149 done (p50 / p95) | 156 call (p50 / p95) | 156 done (p50 / p95) |
-| --- | --- | --- | --- | --- |
-| `writeBuffer` 256 B | 0.12 / 0.20 | 0.94 / 5.08 | 0.23 / 0.33 | 1.11 / 1.82 |
-| `writeBuffer` 4 KiB | 0.21 / 0.74 | 1.91 / 311 | 1.50 / 2.15 | 2.87 / 43.4 |
-| `writeBuffer` 64 KiB | 1.72 / 6.88 | 15.3 / 68.4 | 21.6 / 26.4 | 28.3 / 64.1 |
-| `writeBuffer` 1 MiB | 25 / 35 | 220 / 1130 | 343 / 381 | 524 / 870 |
-| `writeBuffer` 4 MiB | 1460 / 1600 | 3005 / 6155 | 115 / 175 | 835 / 4935 |
-| `writeTexture` 4 KiB | 0.70 / 0.88 | 7.32 / 20.6 | 2.11 / 2.38 | 10.8 / 22.3 |
-| `writeTexture` 4 MiB | 1445 / 1570 | 2825 / 6125 | 120 / 195 | 1390 / 30090 |
+| Write                | 149 call (p50 / p95) | 149 done (p50 / p95) | 156 call (p50 / p95) | 156 done (p50 / p95) |
+| -------------------- | -------------------- | -------------------- | -------------------- | -------------------- |
+| `writeBuffer` 256 B  | 0.12 / 0.20          | 0.94 / 5.08          | 0.23 / 0.33          | 1.11 / 1.82          |
+| `writeBuffer` 4 KiB  | 0.21 / 0.74          | 1.91 / 311           | 1.50 / 2.15          | 2.87 / 43.4          |
+| `writeBuffer` 64 KiB | 1.72 / 6.88          | 15.3 / 68.4          | 21.6 / 26.4          | 28.3 / 64.1          |
+| `writeBuffer` 1 MiB  | 25 / 35              | 220 / 1130           | 343 / 381            | 524 / 870            |
+| `writeBuffer` 4 MiB  | 1460 / 1600          | 3005 / 6155          | 115 / 175            | 835 / 4935           |
+| `writeTexture` 4 KiB | 0.70 / 0.88          | 7.32 / 20.6          | 2.11 / 2.38          | 10.8 / 22.3          |
+| `writeTexture` 4 MiB | 1445 / 1570          | 2825 / 6125          | 120 / 195            | 1390 / 30090         |
 
 So the write path did change between these builds, and not in one direction. On
 156, writes up to 1 MiB cost 2–14× more at the call and 1.2–2.4× more to complete,
@@ -642,22 +651,22 @@ Both 149 and 156 reject a transient texture that is also sampled, and a transien
 colour attachment that stores. Every colour intermediate on the WebGPU path
 (`feedback-manager-webgpu-tsl.ts`) is read by a later pass:
 
-| Target | Read by |
-| --- | --- |
-| `sceneTarget` | The feedback blend and composite, as the fresh geometry |
-| `targets[0]`, `targets[1]` | The next frame's warp (`previousTex`) and the composite (`internalTex`) |
+| Target                                   | Read by                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------ |
+| `sceneTarget`                            | The feedback blend and composite, as the fresh geometry                  |
+| `targets[0]`, `targets[1]`               | The next frame's warp (`previousTex`) and the composite (`internalTex`)  |
 | `displayTargets[0]`, `displayTargets[1]` | The present pass (`currentTex`) and the afterimage (`displayHistoryTex`) |
-| `blurTarget` | The vertical blur pass and the `blur1`–`blur3` samplers |
-| `savedFrameTargets` | The preset-switch dissolve |
+| `blurTarget`                             | The vertical blur pass and the `blur1`–`blur3` samplers                  |
+| `savedFrameTargets`                      | The preset-switch dissolve                                               |
 
 **The candidate is the depth attachment of `displayTargets`.** Every feedback
 target also carries a `depth24plus` texture, because `createFeedbackRenderTarget`
 leaves `depthBuffer` at three's default. All of them clear and store it each pass:
 
-| Preset | Render passes per frame | Depth textures alive | About (at 4 bytes a texel) |
-| --- | --- | --- | --- |
-| `eos-apocalypse` | 3 at 1280×720, plus present | 5 at 1280×720 | 18 MB |
-| `shifter-curlique` | 2 at 2000×1125 and 1 at 1280×720, plus present | 4 at 2000×1125 and 1 at 1280×720 | 40 MB |
+| Preset             | Render passes per frame                        | Depth textures alive             | About (at 4 bytes a texel) |
+| ------------------ | ---------------------------------------------- | -------------------------------- | -------------------------- |
+| `eos-apocalypse`   | 3 at 1280×720, plus present                    | 5 at 1280×720                    | 18 MB                      |
+| `shifter-curlique` | 2 at 2000×1125 and 1 at 1280×720, plus present | 4 at 2000×1125 and 1 at 1280×720 | 40 MB                      |
 
 The display target is the one to try first: it runs every frame, draws one
 fullscreen quad (`compositeScene`), and is never fed back, so a mistake would last
@@ -701,10 +710,10 @@ screen without tone mapping or an encode, and the feedback loop's decay and
 blending are defined on those same numbers. A preset's 1.0 means "the display's
 full value", not a light level. Three outputs follow from that:
 
-| Choice | What changes on a P3 display |
-| --- | --- |
-| Accurate: treat the numbers as sRGB and convert | Nothing. The browser already does this for today's sRGB canvas. |
-| Reinterpret: treat the numbers as P3 | Saturated colours get more saturated, in every preset. Greys stay put. A preset's pure red becomes P3 red. This looks vivid, but it is a new look rather than accuracy. |
+| Choice                                              | What changes on a P3 display                                                                                                                                                                                                                                                                                                                                         |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Accurate: treat the numbers as sRGB and convert     | Nothing. The browser already does this for today's sRGB canvas.                                                                                                                                                                                                                                                                                                      |
+| Reinterpret: treat the numbers as P3                | Saturated colours get more saturated, in every preset. Greys stay put. A preset's pure red becomes P3 red. This looks vivid, but it is a new look rather than accuracy.                                                                                                                                                                                              |
 | Linear canvas: `srgb-linear` or `display-p3-linear` | Every preset brightens, because display-referred numbers are read as light. The earlier output encode took `geiss-game-of-life` from about 14 to about 49 mean luminance. Cancelling it in the present pass gets the same picture back for double the canvas memory (`rgba16float`). Moving the feedback loop itself into linear would change every preset's trails. |
 
 So colour-accurate output buys nothing here, and the only visible option is an art
@@ -727,13 +736,13 @@ colours through the comp shader, read back at the canvas centre on 156 with the
 flag forced on and `(color-gamut: p3)` stubbed, since headless reports `false`:
 
 | Comp shader `ret` | Flag off (both backends) | Flag on, WebGPU | Flag on, WebGL (`display-p3`) |
-| --- | --- | --- | --- |
-| 1, 0, 0 | 241, 0, 0 | **178, 0, 0** | 242, 0, 0 (clipped) |
-| 0, 1, 0 | 0, 241, 0 | **56, 241, 29** | 0, 241, 0 (clipped) |
-| 0, 0, 1 | 0, 0, 241 | **4, 0, 218** | 0, 0, 241 (clipped) |
-| 1, 0, 1 | 255, 0, 255 | **192, 0, 226** | 255, 0, 255 (clipped) |
-| 0.5, 0.5, 0.5 | 180, 180, 180 | 178, 180, 182 | 180, 180, 180 |
-| 0.6, 0.2, 0.2 | 197, 114, 114 | 174, 109, 113 | 211, 109, 112 |
+| ----------------- | ------------------------ | --------------- | ----------------------------- |
+| 1, 0, 0           | 241, 0, 0                | **178, 0, 0**   | 242, 0, 0 (clipped)           |
+| 0, 1, 0           | 0, 241, 0                | **56, 241, 29** | 0, 241, 0 (clipped)           |
+| 0, 0, 1           | 0, 0, 241                | **4, 0, 218**   | 0, 0, 241 (clipped)           |
+| 1, 0, 1           | 255, 0, 255              | **192, 0, 226** | 255, 0, 255 (clipped)         |
+| 0.5, 0.5, 0.5     | 180, 180, 180            | 178, 180, 182   | 180, 180, 180                 |
+| 0.6, 0.2, 0.2     | 197, 114, 114            | 174, 109, 113   | 211, 109, 112                 |
 
 WebGL reinterprets, so a dull red gains saturation. The screenshot is sRGB, so
 colours outside it clip there and how they look on a P3 panel has not been checked
@@ -776,11 +785,11 @@ quality step (2) locked, default comfort settings. Each trial used a fresh
 browser context, waited 2.5 s, then read the runtime tracker's mean over its
 last 120 frames. Rounds rotated condition order. Medians in milliseconds:
 
-| Backend, CPU throttle | Presets × trials | Render before → after | Frame work before → after | Delivered fps before → after |
-| --- | --- | --- | --- | --- |
-| WebGL, 6× | 11 × 3 | 21.9–24.3 → 2.3–3.8 (−84 to −90%) | 29.0–49.5 → 8.5–29.5 (−40 to −70%) | 17–27 → 27–58 |
-| WebGPU, 6× | 3 × 4 | 21.8–23.9 → 4.1–5.5 (−76 to −83%) | 24.9–37.9 → 7.0–20.3 (−47 to −74%) | 21–30 → 34–60 |
-| WebGL, 1× | 3 × 4 | 3.0–3.1 → 0.3–0.4 (−88 to −90%) | 4.1–6.1 → 1.4–3.2 (−48 to −67%) | 60 → 60 |
+| Backend, CPU throttle | Presets × trials | Render before → after             | Frame work before → after          | Delivered fps before → after |
+| --------------------- | ---------------- | --------------------------------- | ---------------------------------- | ---------------------------- |
+| WebGL, 6×             | 11 × 3           | 21.9–24.3 → 2.3–3.8 (−84 to −90%) | 29.0–49.5 → 8.5–29.5 (−40 to −70%) | 17–27 → 27–58                |
+| WebGPU, 6×            | 3 × 4            | 21.8–23.9 → 4.1–5.5 (−76 to −83%) | 24.9–37.9 → 7.0–20.3 (−47 to −74%) | 21–30 → 34–60                |
+| WebGL, 1×             | 3 × 4            | 3.0–3.1 → 0.3–0.4 (−88 to −90%)   | 4.1–6.1 → 1.4–3.2 (−48 to −67%)    | 60 → 60                      |
 
 The WebGL 6× sample is `shifter-glassworms-flare`,
 `eos-glowsticks-v2-03-music`, `shifter-curlique`,

@@ -485,6 +485,7 @@ export function createMilkdropExperience({
       autoplay,
       transitionMode,
       blendDuration,
+      rendererReady: adapter !== null,
     };
   };
 

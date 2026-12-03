@@ -88,11 +88,11 @@ import {
   createVersionStore,
   type VersionStorage,
 } from '../named-versions.ts';
+import { findPresetKnobs, formatKnobValue } from '../preset-knobs.ts';
 import {
-  findPresetKnobs,
-  formatKnobValue,
-  type PresetKnob,
-} from '../preset-knobs.ts';
+  type DescribedKnob,
+  describePresetKnobs,
+} from '../reference-experiences.ts';
 import {
   compatibilityCategoryLabel,
   getPrimaryDegradationReason,
@@ -2850,8 +2850,15 @@ export class EditorPanel {
   private paintKnobs(source: string) {
     const wrap = this.knobsWrap;
     if (!wrap) return;
-    const knobs = findPresetKnobs(source);
-    const signature = knobs.map((k) => `${k.name}@${k.line}`).join('|');
+    // A reference experience declares its controls' labels and bounds.
+    const knobs = describePresetKnobs(
+      this.lastPresetId,
+      findPresetKnobs(source),
+    );
+    // The preset id keys it too: declared labels and bounds follow it.
+    const signature = `${this.lastPresetId}:${knobs
+      .map((k) => `${k.name}@${k.line}`)
+      .join('|')}`;
     if (signature === this.knobsSignature) {
       for (const knob of knobs) {
         const entry = this.knobInputs.get(knob.name);
@@ -2874,14 +2881,16 @@ export class EditorPanel {
     for (const knob of knobs) wrap.appendChild(this.renderKnob(knob));
   }
 
-  private renderKnob(knob: PresetKnob): HTMLElement {
+  private renderKnob(knob: DescribedKnob): HTMLElement {
     const row = document.createElement('div');
     row.className = 'stims-editor__slider';
     row.dataset.knob = knob.name;
     const label = document.createElement('label');
     label.className = 'stims-editor__slider-label';
-    label.textContent = knob.name;
-    label.title = `per_frame_init, line ${knob.line}`;
+    label.textContent = knob.label ?? knob.name;
+    label.title = knob.description
+      ? `${knob.description} (${knob.unit}; ${knob.name}, line ${knob.line})`
+      : `per_frame_init, line ${knob.line}`;
     const display = document.createElement('span');
     display.className = 'stims-editor__slider-value';
     display.textContent = formatKnobValue(knob.value);
@@ -2892,9 +2901,12 @@ export class EditorPanel {
     input.className = 'stims-editor__slider-input';
     input.min = String(knob.min);
     input.max = String(knob.max);
-    input.step = String((knob.max - knob.min) / 500);
+    input.step = String(knob.step ?? (knob.max - knob.min) / 500);
     input.value = String(knob.value);
-    input.setAttribute('aria-label', `Preset parameter ${knob.name}`);
+    input.setAttribute(
+      'aria-label',
+      `Preset parameter ${knob.label ?? knob.name}`,
+    );
     input.addEventListener('input', () => {
       const value = Number(formatKnobValue(Number.parseFloat(input.value)));
       display.textContent = formatKnobValue(value);

@@ -152,6 +152,11 @@ export interface MilkdropExperienceSnapshot {
   autoplay: boolean;
   transitionMode: 'blend' | 'cut';
   blendDuration: number;
+  /**
+   * A renderer adapter is attached, so a frame can actually be drawn.
+   * Optional so hand-built snapshots in tests need not mention it.
+   */
+  rendererReady?: boolean;
 }
 
 /**

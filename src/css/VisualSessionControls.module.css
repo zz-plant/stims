@@ -1,0 +1,52 @@
+/* A session without sound: the viewer's controls for it. Shares the toast
+   family's geometry so it stacks with the other notices above the dock. */
+.controls {
+  /* Positioning lives on .stims-shell__toast-stack. */
+  display: grid;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--stims-panel-strong);
+  border: 1px solid var(--stims-line-strong);
+  border-left: 1px solid var(--stims-cool);
+  box-shadow: var(--stims-shadow);
+  color: var(--stims-ink);
+  font-family: var(--font-family-base);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.status {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.action {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--stims-line-strong);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--stims-ink-strong);
+  font: inherit;
+  cursor: pointer;
+}
+
+.action:hover {
+  background: var(--stims-panel);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--stims-accent);
+  outline-offset: 2px;
+}
+
+.primary {
+  border-color: var(--stims-cool);
+}

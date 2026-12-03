@@ -92,3 +92,18 @@ describe('url-params', () => {
     expect(normalizeCollectionTag(null)).toBe(null);
   });
 });
+
+describe('visual session driver', () => {
+  it('reads ?driver= for a session without sound', () => {
+    expect(parseURLParams('?driver=touch').routing.visualDriver).toBe('touch');
+    expect(parseURLParams('?driver=STILL').routing.visualDriver).toBe('still');
+    expect(parseURLParams('?driver=silent').routing.visualDriver).toBe(
+      'autonomous',
+    );
+  });
+
+  it('ignores an unknown or missing driver', () => {
+    expect(parseURLParams('?driver=audio').routing.visualDriver).toBeNull();
+    expect(parseURLParams('').routing.visualDriver).toBeNull();
+  });
+});

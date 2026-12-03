@@ -61,6 +61,15 @@ const CHANGED_VALUES: { [K in keyof EngineSnapshot]: EngineSnapshot[K] } = {
   autoplay: true,
   transitionMode: 'cut',
   blendDuration: 5,
+  visualSession: {
+    driver: 'autonomous',
+    phase: 'running',
+    seed: 7,
+    audioOutput: 'none',
+    audioModulation: false,
+    touchInput: false,
+    reducedMotionDefault: false,
+  },
 };
 
 describe('coarseEngineSnapshotEqual', () => {

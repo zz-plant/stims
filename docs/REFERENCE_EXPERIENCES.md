@@ -1,0 +1,63 @@
+# Reference perceptual experiences
+
+Three first-party scenes for issue [#1789](https://github.com/zz-plant/stims/issues/1789): nonverbal environments that keep moving inside stable rules, with no audio needed. They are ordinary bundled MilkDrop presets, so any MilkDrop engine can read them, and each one is credited and versioned in its header.
+
+| Scene           | Source                                                                              | Technique                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Liquid Light    | [stims-liquid-light.milk](../public/milkdrop-presets/stims-liquid-light.milk)       | A drifting noise height field lit by an analytic caustic approximation, with per-channel dispersion |
+| Harmonic Garden | [stims-harmonic-garden.milk](../public/milkdrop-presets/stims-harmonic-garden.milk) | Up to four rotated Lissajous figures as fine additive custom waves, with a half-life trail          |
+| Living Geometry | [stims-living-geometry.milk](../public/milkdrop-presets/stims-living-geometry.milk) | Gray-Scott reaction-diffusion in the warp feedback shader, seeded by a slow drifting perturbation   |
+
+The declared controls, with labels, units, bounds, defaults and response curves, live in [reference-experiences.ts](../src/js/milkdrop/reference-experiences.ts). The editor's Tune pane uses those bounds for these scenes instead of its generic range. Every bound is also clamped inside the preset's own `per_frame` code, so a hand edit can't push a scene past it.
+
+## What is simulated and what is only inspired
+
+- **Liquid Light** simulates caustic focusing to first order: brightness follows 1/|1 + k·laplacian(h)| for each colour channel, with a slightly different k per channel for dispersion. The surface itself is noise, not a fluid, and the shadows are slope shading.
+- **Harmonic Garden** computes true Lissajous curves and a true exponential trail: the decay per frame is set from the half-life and the frame rate, so a 2-second half-life is 2 seconds at 30 or 60 fps. The glow is additive blending, not optics.
+- **Living Geometry** runs an explicit Euler step of the Gray-Scott model each frame, with the two chemicals in the red and green channels. The colour is a palette over the second chemical, and Persistence is an extra decay outside the model.
+
+None of them claims physical realism beyond that.
+
+## Controls
+
+Speed changes only the phase rate in every scene, so detail and density stay put. Density (Harmonic Garden's filament count) and scale don't change speed. Integer controls (harmonic ratios, symmetry, density) snap to whole numbers. Scale and trail half-life use a log curve, so the middle of the fader is 1x.
+
+Controls the issue lists that a scene doesn't support yet are left out rather than offered as dials that do nothing:
+
+- Liquid Light: pointer disturbance. Touch input isn't wired into autonomous sessions yet ([#1788](https://github.com/zz-plant/stims/issues/1788)).
+- Living Geometry: advection.
+
+## Determinism and silence
+
+Each scene's motion comes from its own phase, accumulated from the frame time and clamped to at most 0.1 s per frame, so a stall can't make it lurch. With no audio, the scenes read silence and still move. [The tests](../tests/unit/reference-experiences.test.ts) run each one in the VM with no analyser and check that two runs match exactly, that a speed ramp keeps the phase continuous, and that the declared controls are exactly the ones the source exposes.
+
+Living Geometry's pattern lives in the feedback buffer. Pausing holds it, and resuming carries on from the same frame.
+
+## Flash, contrast and motion
+
+**These scenes are unmeasured.** No flash audit has run on them, so the catalog carries no `sensoryProfile` for them and the interface shows them as unmeasured, never vetted. The live flash governor is reactive mitigation, not a guarantee.
+
+They are built to be calm: each Luminance control is capped at 0.7, nothing cuts or resets, and every change is a smooth function of a slowly growing phase. That is design intent, not evidence. To measure them on a computer with a browser:
+
+```sh
+bun run lab:flash-audit -- --ids=stims-liquid-light,stims-harmonic-garden,stims-living-geometry --out=reference-flash.json
+bun run lab:flash-audit -- --ids=stims-liquid-light,stims-harmonic-garden,stims-living-geometry --fps=30 --out=reference-flash-30.json
+bun run catalog:merge-flash -- --in=reference-flash.json --in=reference-flash-30.json
+```
+
+The audit at the defaults is the first step. Boundaries and sampled combinations of the controls still need their own runs, and so do transitions between scenes.
+
+## Backends and limits
+
+- All three use only standard MilkDrop features: custom waves, a custom shape, and warp and composite shaders. The bundled catalog marks them as supported on WebGL and WebGPU at the `partial` fidelity class until a reference capture is measured.
+- Living Geometry depends on the warp shader owning the feedback buffer. The WebGPU safe path can route feedback shaders differently, so it needs checking on both backends before anyone relies on it.
+- Liquid Light and Living Geometry sample the feedback and noise textures several times per pixel. Mobile quality scaling lowers the feedback resolution, which coarsens their detail. Timing and quality on a phone (390×844) haven't been measured yet.
+- No captures or clips exist yet, for the same reason as the flash audit.
+
+## Capability gaps
+
+Before any native material or spatial simulation ([#1792](https://github.com/zz-plant/stims/issues/1792)):
+
+- **One state texture.** Living Geometry fits two chemicals into one feedback buffer. A model with more state, or with advection on top of reaction, needs more than one persistent state texture.
+- **No true volume.** Scattering, translucent planes and thin-film interference (Opalescent Matter, Chromatic Architecture) need depth or 3D surfaces that the feedback pipeline doesn't have.
+- **Field Lines and Perpetual Resolution** aren't attempted yet. They should be tried first with custom waves and the existing particle field renderer before anything new is proposed.

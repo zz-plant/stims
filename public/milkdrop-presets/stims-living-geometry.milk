@@ -1,0 +1,113 @@
+[preset00]
+// Stims - Living Geometry (reference experience, revision 1)
+// A Gray-Scott reaction-diffusion field carried in the feedback buffer:
+// red holds (1 - U), green holds V. A small soft seed drifts across the
+// field and perturbs it within declared bounds, so the pattern grows and
+// branches without hard cuts or resets. Silent by design: nothing here
+// reads audio. Speed scales the integration step, so it changes how fast
+// the pattern evolves without changing its spatial scale.
+// Physically inspired: a two-species chemical model on an 8-bit or float
+// feedback buffer, not a calibrated chemistry simulation.
+fRating=5
+fDecay=1
+fGammaAdj=1
+fWaveAlpha=0
+fWaveScale=1
+nWaveMode=0
+bWaveThick=0
+bMaximizeWaveColor=0
+bTexWrap=1
+zoom=1
+rot=0
+cx=0.5
+cy=0.5
+dx=0
+dy=0
+sx=1
+sy=1
+warp=0
+wave_r=0
+wave_g=0
+wave_b=0
+wave_x=0.5
+wave_y=0.5
+ob_a=0
+ib_a=0
+mv_a=0
+// Declared controls (bounds, units and curves: src/js/milkdrop/reference-experiences.ts).
+per_frame_init_1=speed=0.8;
+per_frame_init_2=growth=0.037;
+per_frame_init_3=order=0.06;
+per_frame_init_4=diffusion=2;
+per_frame_init_5=scale=1;
+per_frame_init_6=persistence=0.85;
+per_frame_init_7=perturbation=0.4;
+per_frame_init_8=luminance=0.5;
+per_frame_init_9=ph=0;
+per_frame_init_10=lt=time;
+per_frame_1=ph=ph+min(0.1,max(0,time-lt));
+per_frame_2=lt=time;
+per_frame_3=q1=min(1,max(0.1,speed));
+per_frame_4=q2=min(0.06,max(0.02,growth));
+per_frame_5=q3=min(0.07,max(0.045,order));
+per_frame_6=q4=min(4,max(1.5,diffusion));
+per_frame_7=q5=min(2,max(0.75,scale));
+per_frame_8=q6=min(1,max(0,persistence));
+per_frame_9=q7=min(0.7,max(0.1,luminance));
+per_frame_10=q8=min(1,max(0,perturbation));
+per_frame_11=q9=ph;
+shapecode_0_enabled=1
+shapecode_0_sides=24
+shapecode_0_additive=1
+shapecode_0_thickOutline=0
+shapecode_0_textured=0
+shapecode_0_x=0.5
+shapecode_0_y=0.5
+shapecode_0_rad=0.02
+shapecode_0_ang=0
+shapecode_0_r=0
+shapecode_0_g=1
+shapecode_0_b=0
+shapecode_0_a=0.2
+shapecode_0_r2=0
+shapecode_0_g2=0
+shapecode_0_b2=0
+shapecode_0_a2=0
+shapecode_0_border_r=0
+shapecode_0_border_g=0
+shapecode_0_border_b=0
+shapecode_0_border_a=0
+// The seed wanders on a slow closed path; perturbation bounds its strength.
+shape_0_per_frame1=x=0.5+0.3*sin(q9*0.071);
+shape_0_per_frame2=y=0.5+0.3*sin(q9*0.053+1.3);
+shape_0_per_frame3=a=0.25*q8;
+[warp_shader]
+vec2 px = texsize.zw * q5;
+vec3 c = texture2D(sampler_main, uv).rgb;
+vec3 n = texture2D(sampler_main, uv + vec2(0.0, px.y)).rgb;
+vec3 s = texture2D(sampler_main, uv - vec2(0.0, px.y)).rgb;
+vec3 e = texture2D(sampler_main, uv + vec2(px.x, 0.0)).rgb;
+vec3 w = texture2D(sampler_main, uv - vec2(px.x, 0.0)).rgb;
+float u = 1.0 - c.r;
+float v = c.g;
+float lapU = 4.0 * c.r - (n.r + s.r + e.r + w.r);
+float lapV = (n.g + s.g + e.g + w.g) - 4.0 * v;
+float du = 0.2;
+float dv = du / q4;
+float uvv = u * v * v;
+float u2 = u + q1 * (du * lapU - uvv + q2 * (1.0 - u));
+float v2 = v + q1 * (dv * lapV + uvv - (q2 + q3) * v);
+// Persistence: how long grown structure lasts before the field renews it.
+v2 *= mix(0.992, 1.0, q6);
+ret = vec3(1.0 - clamp(u2, 0.0, 1.0), clamp(v2, 0.0, 1.0), 0.0);
+[comp_shader]
+vec3 c = texture2D(sampler_main, uv).rgb;
+float v = clamp(c.g * 2.5, 0.0, 1.0);
+float edge = clamp(abs(texture2D(sampler_blur1, uv).g - c.g) * 6.0, 0.0, 1.0);
+vec3 low = vec3(0.04, 0.06, 0.1);
+vec3 mid = vec3(0.2, 0.45, 0.42);
+vec3 high = vec3(0.85, 0.78, 0.55);
+vec3 col = mix(low, mid, smoothstep(0.0, 0.5, v));
+col = mix(col, high, smoothstep(0.5, 1.0, v));
+col += vec3(0.08, 0.1, 0.12) * edge;
+ret = clamp(col * q7 * 1.3, 0.0, 1.0);

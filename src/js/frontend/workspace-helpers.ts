@@ -13,6 +13,8 @@ import {
   describeQualityPresetImpact,
   type QualityPreset,
 } from '../core/settings-panel.ts';
+import { parseURLParams } from '../core/url-params.ts';
+import { detectReducedMotion } from '../core/visual-session.ts';
 import {
   creditedHandles,
   creditsHandle,
@@ -56,6 +58,7 @@ const COLLECTION_TAG_LABEL_MAP: Record<string, string> = {
   'collection:cream-of-the-crop': 'Cream of the Crop',
   'collection:classic-milkdrop': 'Classic MilkDrop',
   'collection:rovastar-and-collaborators': 'Rovastar and collaborators',
+  'collection:stims': 'Stims reference experiences',
 };
 
 /**
@@ -1003,7 +1006,51 @@ export function buildLaunchIntent(routeState: SessionRouteState): LaunchIntent {
     audioSource: routeState.audioSource,
     agentMode: routeState.agentMode,
     previewMode: routeState.previewMode,
+    visualDriver: routeState.visualDriver ?? null,
+    seed: routeState.visualDriver ? readSessionSeed() : null,
+    reducedMotion: routeState.visualDriver ? detectReducedMotion() : false,
   };
+}
+
+/**
+ * When the engine boots for a route:
+ * - `none`: nothing asked for visuals and attract mode is off;
+ * - `on-intent`: only attract mode wants them, which is decorative and waits
+ *   for the visitor's first gesture or a grace period;
+ * - `immediate`: an embed, or a visual-session link with no preset (there is
+ *   no launch page to wait for);
+ * - `after-launch-paint`: a deep-linked preset or audio source, which waits
+ *   for the launch page that names it to paint.
+ *
+ * A visual-session link (`?driver=`) is real launch intent, like a preset or
+ * an audio source. It must boot even where attract mode is off (low-power
+ * devices, reduced motion), or the viewer who asked for a stationary preview
+ * gets the ordinary home page instead.
+ */
+export type EngineBootstrap =
+  | 'none'
+  | 'on-intent'
+  | 'immediate'
+  | 'after-launch-paint';
+
+export function decideEngineBootstrap(
+  routeState: Pick<
+    SessionRouteState,
+    'presetId' | 'audioSource' | 'previewMode' | 'visualDriver'
+  >,
+  attractModeEnabled: boolean,
+): EngineBootstrap {
+  const visualDriver = routeState.visualDriver ?? null;
+  if (routeState.presetId || routeState.audioSource) {
+    return routeState.previewMode ? 'immediate' : 'after-launch-paint';
+  }
+  if (visualDriver) return 'immediate';
+  return attractModeEnabled ? 'on-intent' : 'none';
+}
+
+function readSessionSeed(): number | null {
+  if (typeof window === 'undefined') return null;
+  return parseURLParams().seed;
 }
 
 export function getSettingsPresetOptions() {

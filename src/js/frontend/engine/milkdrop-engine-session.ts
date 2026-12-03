@@ -25,6 +25,7 @@ import {
 } from '../../core/settings-panel.ts';
 import { createRendererQualityManager } from '../../core/toy-quality.ts';
 import type { ToyRuntimeInstance } from '../../core/toy-runtime.ts';
+import type { AutonomousDriver } from '../../core/visual-session.ts';
 import { requestMilkdropCollectionSelection } from '../../milkdrop/collection-intent.ts';
 import type { createMilkdropExperience } from '../../milkdrop/runtime.ts';
 import { recordStatusMessage } from '../agent-state.ts';
@@ -41,6 +42,7 @@ import {
 import { toFileList } from './file-list.ts';
 import { waitForRuntime } from './runtime-wait.ts';
 import { createVideoExportRuntime } from './video-export-runtime.ts';
+import { createVisualSessionController } from './visual-session-controller.ts';
 
 type RuntimeFactories = {
   createMilkdropExperience: typeof import('../../milkdrop/runtime.ts').createMilkdropExperience;
@@ -119,18 +121,37 @@ export function createMilkdropEngineAdapter() {
     getRuntime: () => runtime,
   });
 
+  // Autonomous visual sessions (`?driver=`): a stage with no audio
+  // transport, its own clock and an explicit start. See
+  // core/visual-session.ts.
+  const visualSession = createVisualSessionController({
+    getRuntime: () => runtime,
+    onChange: () => emit(),
+  });
+
   const emit = () => {
+    // The renderer attaches asynchronously; a held preview whose first
+    // stationary frame went out before it was ready gets another now.
+    visualSession.noteRendererReady(
+      experience?.getStateSnapshot().rendererReady ?? false,
+    );
     const next = buildEngineSnapshot({
       experience,
       runtime,
       audioActive,
       audioSource,
-      playbackPaused,
+      playbackPaused: playbackPaused || isVisualSessionPaused(),
       audioEndedAt,
+      visualSession: visualSession.getState(),
       previousSnapshot: lastSnapshot,
     });
     if (next === lastSnapshot) {
       return;
+    }
+    // A preset that finished loading during a held preview gets one fresh
+    // stationary frame, or the still would show the one it replaced.
+    if (next.activePresetId !== lastSnapshot.activePresetId) {
+      visualSession.refreshStill();
     }
     lastSnapshot = next;
     subscribers.forEach((subscriber) => subscriber(lastSnapshot));
@@ -143,9 +164,29 @@ export function createMilkdropEngineAdapter() {
    * which the user would otherwise watch load into a frozen frame.
    */
   const releasePlaybackHold = () => {
-    if (!playbackPaused) return;
-    playbackPaused = false;
-    runtime?.setFrameHold?.(false);
+    if (playbackPaused) {
+      playbackPaused = false;
+      runtime?.setFrameHold?.(false);
+    }
+    // A preset switch must not start motion the viewer has not started: an
+    // autonomous session that is previewing or paused keeps its hold.
+    if (visualSession.wantsHold()) visualSession.reapply();
+  };
+
+  /**
+   * Ordinary audio playback takes over from an autonomous session. Called
+   * only once the audio source has actually started, so a refused
+   * microphone or a failed capture leaves the session as it was. Stopping
+   * the session detaches its clock, its silent signal and its hold, so the
+   * audio loop drives the picture instead of playing over a frozen frame.
+   */
+  const handOverToAudio = () => {
+    if (visualSession.getState()) visualSession.stop();
+  };
+
+  const isVisualSessionPaused = () => {
+    const state = visualSession.getState();
+    return state?.phase === 'paused';
   };
 
   const performStopAudio = async () => {
@@ -184,6 +225,7 @@ export function createMilkdropEngineAdapter() {
   };
 
   const disposeRuntime = () => {
+    visualSession.stop();
     if (typeof window !== 'undefined') {
       delete window.__STIMS_AGENT_RENDER_FRAMES__;
     }
@@ -298,6 +340,14 @@ export function createMilkdropEngineAdapter() {
       if (intent.collectionTag) {
         experience.setActiveCollectionTag(intent.collectionTag);
       }
+      if (intent.visualDriver && !intent.audioSource) {
+        // Opens on a stationary preview; motion waits for startVisualMotion.
+        visualSession.begin({
+          driver: intent.visualDriver,
+          seed: intent.seed ?? null,
+          reducedMotion: intent.reducedMotion ?? false,
+        });
+      }
       if (intent.panel) {
         // openTab is a no-op the runtime keeps only so the experience surface
         // stays uniform — the shell owns panel routing. Its hand-written tab
@@ -360,6 +410,14 @@ export function createMilkdropEngineAdapter() {
      * there is no stage. Returns the state actually applied.
      */
     setPlaybackPaused(paused: boolean): boolean {
+      const visual = visualSession.getState();
+      if (runtime && visual && visual.phase !== 'stopped' && !audioActive) {
+        // A silent session pauses too: the clock, feedback and modulators
+        // all hold, and resume carries on from the same frame.
+        const next = paused ? visualSession.pause() : visualSession.resume();
+        emit();
+        return next?.phase === 'paused';
+      }
       if (!runtime || !audioActive) {
         return false;
       }
@@ -378,10 +436,40 @@ export function createMilkdropEngineAdapter() {
 
     /** Render one frame while the picture is held (the editor's Step). */
     stepPlaybackFrame(): boolean {
-      if (!runtime || !playbackPaused) {
+      if (!runtime || !(playbackPaused || isVisualSessionPaused())) {
         return false;
       }
       return runtime.stepHeldFrame?.() ?? false;
+    },
+
+    /** Begin motion in an autonomous session that is showing its preview. */
+    startVisualMotion(): boolean {
+      const next = visualSession.start();
+      emit();
+      return next?.phase === 'running';
+    },
+
+    /**
+     * Leave the autonomous session. The stage returns to the ordinary idle
+     * preview; nothing sounds and no audio context was ever created.
+     */
+    stopVisualSession() {
+      visualSession.stop();
+      emit();
+    },
+
+    /**
+     * Change who drives an autonomous session (autonomous, touch, still)
+     * without resetting the visual field or the clock.
+     */
+    setVisualDriver(driver: AutonomousDriver): boolean {
+      const next = visualSession.setDriver(driver);
+      emit();
+      return next?.driver === driver;
+    },
+
+    getVisualSessionClock() {
+      return visualSession.getClock()?.snapshot() ?? null;
     },
 
     async setAudioSource(request: EngineAudioRequest) {
@@ -402,6 +490,7 @@ export function createMilkdropEngineAdapter() {
           clearMilkdropCapturedVideoStream();
         }
         await activeRuntime.startAudio('sample');
+        handOverToAudio();
         audioActive = true;
         audioSource = 'demo';
         setAudioActive(true, 'demo');
@@ -416,6 +505,7 @@ export function createMilkdropEngineAdapter() {
           clearMilkdropCapturedVideoStream();
         }
         await activeRuntime.startAudio({ stream: request.stream });
+        handOverToAudio();
         audioActive = true;
         audioSource = 'file';
         setAudioActive(true, 'file');
@@ -437,6 +527,7 @@ export function createMilkdropEngineAdapter() {
               }
             : 'microphone',
         );
+        handOverToAudio();
         audioActive = true;
         audioSource = 'microphone';
         setAudioActive(true, 'microphone');
@@ -463,6 +554,7 @@ export function createMilkdropEngineAdapter() {
         stream: request.stream,
         stopStreamOnCleanup: true,
       });
+      handOverToAudio();
       audioActive = true;
       audioSource = request.source;
       setAudioActive(true, request.source);
