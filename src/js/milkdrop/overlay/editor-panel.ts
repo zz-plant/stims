@@ -92,6 +92,9 @@ import { findPresetKnobs, formatKnobValue } from '../preset-knobs.ts';
 import {
   type DescribedKnob,
   describePresetKnobs,
+  knobInputRange,
+  knobInputValue,
+  knobValueFromInput,
 } from '../reference-experiences.ts';
 import {
   compatibilityCategoryLabel,
@@ -2863,7 +2866,8 @@ export class EditorPanel {
       for (const knob of knobs) {
         const entry = this.knobInputs.get(knob.name);
         if (!entry || entry.input === document.activeElement) continue;
-        entry.input.value = String(knob.value);
+        entry.input.value = String(knobInputValue(knob, knob.value));
+        entry.input.setAttribute('aria-valuetext', formatKnobValue(knob.value));
         entry.display.textContent = formatKnobValue(knob.value);
       }
       return;
@@ -2899,16 +2903,24 @@ export class EditorPanel {
     const input = document.createElement('input');
     input.type = 'range';
     input.className = 'stims-editor__slider-input';
-    input.min = String(knob.min);
-    input.max = String(knob.max);
-    input.step = String(knob.step ?? (knob.max - knob.min) / 500);
-    input.value = String(knob.value);
+    // A declared response curve maps the fader's travel, so a log control
+    // gives equal travel to equal ratios (its midpoint is the geometric mean).
+    const range = knobInputRange(knob);
+    input.min = String(range.min);
+    input.max = String(range.max);
+    input.step = String(range.step);
+    input.value = String(knobInputValue(knob, knob.value));
+    input.setAttribute('aria-valuetext', formatKnobValue(knob.value));
     input.setAttribute(
       'aria-label',
       `Preset parameter ${knob.label ?? knob.name}`,
     );
     input.addEventListener('input', () => {
-      const value = Number(formatKnobValue(Number.parseFloat(input.value)));
+      const value = Number(
+        formatKnobValue(
+          knobValueFromInput(knob, Number.parseFloat(input.value)),
+        ),
+      );
       display.textContent = formatKnobValue(value);
       input.setAttribute('aria-valuetext', formatKnobValue(value));
       this.callbacks.onLiveFieldChange?.(knob.name, value);

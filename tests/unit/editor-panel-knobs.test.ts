@@ -145,4 +145,39 @@ describe('editor panel preset parameter knobs', () => {
     expect(order?.max).toBe('0.07');
     panel.dispose();
   });
+
+  test('a control with a log curve moves by ratio, with its midpoint at the geometric mean', () => {
+    const source = readFileSync(
+      join(
+        import.meta.dir,
+        '../../public/milkdrop-presets/stims-liquid-light.milk',
+      ),
+      'utf8',
+    );
+    const compiled = compileMilkdropPresetSource(source, {
+      id: 'stims-liquid-light',
+    });
+    const { panel, onLiveFieldChange } = mount('title=T\n');
+    panel.setSessionState({
+      source,
+      diagnostics: [],
+      latestCompiled: compiled,
+      activeCompiled: compiled,
+      dirty: false,
+    });
+    const input = panel.element.querySelector<HTMLInputElement>(
+      '[data-knob="scale"] input',
+    ) as HTMLInputElement;
+    // Spatial scale runs 0.5 to 2 on a log curve; 1 sits halfway.
+    expect(input.min).toBe('0');
+    expect(input.max).toBe('1');
+    input.value = '0.5';
+    input.dispatchEvent(new Event('input'));
+    expect(onLiveFieldChange).toHaveBeenLastCalledWith('scale', 1);
+    expect(input.getAttribute('aria-valuetext')).toBe('1');
+    input.value = '1';
+    input.dispatchEvent(new Event('input'));
+    expect(onLiveFieldChange).toHaveBeenLastCalledWith('scale', 2);
+    panel.dispose();
+  });
 });

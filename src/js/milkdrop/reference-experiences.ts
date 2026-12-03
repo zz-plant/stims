@@ -467,6 +467,45 @@ export interface DescribedKnob extends PresetKnob {
   unit?: string;
   step?: number;
   description?: string;
+  /** The declared control, whose response curve the fader follows. */
+  control?: ExperienceControl;
+}
+
+/** Whether a knob's fader moves along a curve rather than its raw value. */
+function curvedControl(knob: DescribedKnob): ExperienceControl | null {
+  const control = knob.control;
+  return control && control.curve === 'log' && control.min > 0 && !control.step
+    ? control
+    : null;
+}
+
+/**
+ * The fader position for a knob's value: a value for a linear knob, a
+ * position from 0 to 1 for a knob with a declared response curve.
+ */
+export function knobInputValue(knob: DescribedKnob, value: number): number {
+  const control = curvedControl(knob);
+  return control ? controlPositionOf(control, value) : value;
+}
+
+/** The value a fader position stands for: the inverse of knobInputValue. */
+export function knobValueFromInput(knob: DescribedKnob, input: number): number {
+  const control = curvedControl(knob);
+  return control ? controlValueAt(control, input) : input;
+}
+
+/** The fader's range and step: 0 to 1 for a curved knob, else its bounds. */
+export function knobInputRange(knob: DescribedKnob): {
+  min: number;
+  max: number;
+  step: number;
+} {
+  if (curvedControl(knob)) return { min: 0, max: 1, step: 1 / 500 };
+  return {
+    min: knob.min,
+    max: knob.max,
+    step: knob.step ?? (knob.max - knob.min) / 500,
+  };
 }
 
 /**
@@ -494,6 +533,7 @@ export function describePresetKnobs(
       unit: control.unit,
       step: control.step,
       description: control.description,
+      control,
     };
   });
 }
