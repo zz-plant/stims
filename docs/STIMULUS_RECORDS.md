@@ -46,6 +46,6 @@ The rest of #1793 builds on these formats and is still to come:
 
 - **Verification by re-rendering** (`lab:stimulus-verify`): replaying each record and comparing per-frame state digests needs a browser.
 - **Authoring**: generating an H1 set whose variants match on motion energy needs real measurements to search against.
-- **The protocol runner**: consent, per-trial responses, skip, stop and withdrawal, with local bounded storage kept apart from all telemetry.
+- **The protocol runner**: the state machine and storage are in [RESEARCH_PROTOCOLS.md](RESEARCH_PROTOCOLS.md); its screen is still to come.
 - **Protocol templates** for H1 to H7.
 - **Export and delete**: the JSONL export with a preview that matches the saved file, and delete all.
