@@ -1,0 +1,105 @@
+import { describe, expect, test } from 'bun:test';
+import type { SimulationClock } from '../../src/js/core/simulation-clock.ts';
+import type { SceneSignal } from '../../src/js/core/toy-runtime.ts';
+import { createVisualSessionController } from '../../src/js/frontend/engine/visual-session-controller.ts';
+
+/** A stand-in runtime that records what the controller asks of it. */
+function fakeRuntime() {
+  const record = {
+    held: false,
+    steps: 0,
+    signal: 'synthetic' as SceneSignal,
+    clock: null as SimulationClock | null,
+  };
+  return {
+    record,
+    runtime: {
+      setFrameHold: (held: boolean) => {
+        record.held = held;
+      },
+      stepHeldFrame: () => {
+        if (!record.held) return false;
+        record.steps += 1;
+        return true;
+      },
+      isFrameHeld: () => record.held,
+      setSceneSignal: (signal: SceneSignal) => {
+        record.signal = signal;
+      },
+      attachSimulationClock: (clock: SimulationClock | null) => {
+        record.clock = clock;
+      },
+    },
+  };
+}
+
+describe('visual session controller', () => {
+  test('a new session holds one stationary frame on silence', () => {
+    const { record, runtime } = fakeRuntime();
+    const controller = createVisualSessionController({
+      getRuntime: () => runtime,
+    });
+    const state = controller.begin({ driver: 'autonomous', seed: 4 });
+    expect(state.phase).toBe('preview');
+    expect(record).toMatchObject({ held: true, steps: 1, signal: 'absent' });
+    expect(record.clock).toBe(controller.getClock());
+    expect(controller.getClock()?.isPaused()).toBe(true);
+    expect(controller.getClock()?.seed).toBe(4);
+  });
+
+  test('start releases the hold and runs the clock; pause holds both', () => {
+    const { record, runtime } = fakeRuntime();
+    const controller = createVisualSessionController({
+      getRuntime: () => runtime,
+    });
+    controller.begin({});
+    controller.start();
+    expect(record.held).toBe(false);
+    expect(controller.getClock()?.isPaused()).toBe(false);
+    controller.pause();
+    expect(record.held).toBe(true);
+    expect(controller.getClock()?.isPaused()).toBe(true);
+    expect(controller.wantsHold()).toBe(true);
+  });
+
+  test('the scene stays on silence even when modulation is switched on', () => {
+    const { record, runtime } = fakeRuntime();
+    const controller = createVisualSessionController({
+      getRuntime: () => runtime,
+    });
+    controller.begin({});
+    controller.start();
+    controller.setAudioModulation(true);
+    expect(record.signal).toBe('absent');
+  });
+
+  test('refreshStill draws one more frame only while held', () => {
+    const { record, runtime } = fakeRuntime();
+    const controller = createVisualSessionController({
+      getRuntime: () => runtime,
+    });
+    controller.begin({});
+    expect(controller.refreshStill()).toBe(true);
+    expect(record.steps).toBe(2);
+    controller.start();
+    expect(controller.refreshStill()).toBe(false);
+  });
+
+  test('stop hands the runtime back to its ordinary drivers', () => {
+    const { record, runtime } = fakeRuntime();
+    const changes: Array<string | null> = [];
+    const controller = createVisualSessionController({
+      getRuntime: () => runtime,
+      onChange: (state) => changes.push(state?.phase ?? null),
+    });
+    controller.begin({});
+    controller.stop();
+    expect(record).toMatchObject({
+      held: false,
+      signal: 'synthetic',
+      clock: null,
+    });
+    expect(controller.getState()).toBeNull();
+    expect(changes.at(-1)).toBeNull();
+  });
+});

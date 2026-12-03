@@ -43,7 +43,20 @@ describe('frontend url state', () => {
       youtubeVideoId: null,
       youtubeStartSeconds: null,
       sharedSet: null,
+      visualDriver: null,
     });
+  });
+
+  test('round-trips the driver of a session without sound', () => {
+    const state = readSessionRouteState('https://toil.fyi/?driver=touch');
+    expect(state.visualDriver).toBe('touch');
+    expect(buildSessionRouteSearch(state, {}).driver).toBe('touch');
+    expect(
+      buildSessionRouteSearch(
+        { ...state, visualDriver: null },
+        { driver: 'touch' },
+      ).driver,
+    ).toBeUndefined();
   });
 
   test('reads and round-trips a shared set URL parameter', () => {

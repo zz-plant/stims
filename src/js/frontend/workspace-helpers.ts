@@ -13,6 +13,8 @@ import {
   describeQualityPresetImpact,
   type QualityPreset,
 } from '../core/settings-panel.ts';
+import { parseURLParams } from '../core/url-params.ts';
+import { detectReducedMotion } from '../core/visual-session.ts';
 import {
   creditedHandles,
   creditsHandle,
@@ -1002,7 +1004,15 @@ export function buildLaunchIntent(routeState: SessionRouteState): LaunchIntent {
     audioSource: routeState.audioSource,
     agentMode: routeState.agentMode,
     previewMode: routeState.previewMode,
+    visualDriver: routeState.visualDriver ?? null,
+    seed: routeState.visualDriver ? readSessionSeed() : null,
+    reducedMotion: routeState.visualDriver ? detectReducedMotion() : false,
   };
+}
+
+function readSessionSeed(): number | null {
+  if (typeof window === 'undefined') return null;
+  return parseURLParams().seed;
 }
 
 export function getSettingsPresetOptions() {

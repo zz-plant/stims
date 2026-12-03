@@ -49,7 +49,21 @@ export interface RoutingURLParams {
    * a shared ordered queue.
    */
   sharedSet: string | null;
+  /**
+   * `?driver=autonomous|touch|still`: open an autonomous visual session
+   * (core/visual-session.ts) instead of an audio one. The link chooses the
+   * driver only; motion still waits for an explicit start, and a link with
+   * `?audio=` keeps its ordinary audio session.
+   */
+  visualDriver: VisualDriverParam | null;
 }
+
+export type VisualDriverParam = 'autonomous' | 'touch' | 'still';
+const VALID_VISUAL_DRIVERS = new Set<VisualDriverParam>([
+  'autonomous',
+  'touch',
+  'still',
+]);
 
 export interface PerformanceURLParams {
   maxPixelRatio: number | null;
@@ -379,6 +393,9 @@ export function parseURLParams(
       })(),
       syncRoom: get('sync')?.trim() || null,
       sharedSet: get('set')?.trim() || null,
+      visualDriver: normalizeEnum(get('driver'), VALID_VISUAL_DRIVERS, {
+        silent: 'autonomous',
+      }),
     },
     renderer,
     corpus: get('corpus')?.trim() || null,

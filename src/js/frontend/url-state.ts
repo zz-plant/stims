@@ -38,6 +38,7 @@ const SESSION_ROUTE_SEARCH_KEYS = [
   'yt',
   't',
   'set',
+  'driver',
 ] as const;
 
 export function readSessionRouteStateFromSearch(
@@ -59,6 +60,7 @@ export function readSessionRouteStateFromSearch(
     youtubeVideoId: parsed.routing.youtubeVideoId,
     youtubeStartSeconds: parsed.routing.youtubeStartSeconds,
     sharedSet: parsed.routing.sharedSet,
+    visualDriver: parsed.routing.visualDriver,
   };
 }
 
@@ -147,6 +149,9 @@ export function buildSessionRouteSearch(
   }
   if (state.sharedSet) {
     nextSearch.set = state.sharedSet;
+  }
+  if (state.visualDriver) {
+    nextSearch.driver = state.visualDriver;
   }
 
   return nextSearch;
