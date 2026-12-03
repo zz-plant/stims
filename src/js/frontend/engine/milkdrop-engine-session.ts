@@ -17,6 +17,10 @@
  * Add capability by widening the adapter's vocabulary deliberately, not by
  * importing engine internals into a component.
  */
+import {
+  getActiveAccessibilityPreference,
+  subscribeToAccessibilityPreference,
+} from '../../core/accessibility-preferences.ts';
 import { setAudioActive, setCurrentToy } from '../../core/agent-api.ts';
 import { markPerformanceMutation } from '../../core/performance-revision.ts';
 import {
@@ -27,6 +31,16 @@ import { createRendererQualityManager } from '../../core/toy-quality.ts';
 import type { ToyRuntimeInstance } from '../../core/toy-runtime.ts';
 import type { AutonomousDriver } from '../../core/visual-session.ts';
 import { requestMilkdropCollectionSelection } from '../../milkdrop/collection-intent.ts';
+import {
+  createExperienceManifest,
+  decodeExperienceManifest,
+  type ExperienceManifest,
+  encodeExperienceManifest,
+} from '../../milkdrop/experience-manifest.ts';
+import {
+  findReferenceExperience,
+  readExperienceControls,
+} from '../../milkdrop/reference-experiences.ts';
 import type { createMilkdropExperience } from '../../milkdrop/runtime.ts';
 import { recordStatusMessage } from '../agent-state.ts';
 import type {
@@ -39,6 +53,16 @@ import {
   createEmptyEngineSnapshot,
   type EngineSnapshot,
 } from './engine-snapshot.ts';
+import {
+  type ActiveSceneSource,
+  createExperienceConfigurationPlayer,
+  type ExperienceConfigurationStatus,
+} from './experience-configuration-player.ts';
+import {
+  findSavedConfiguration,
+  readSavedConfigurations,
+  saveConfiguration,
+} from './experience-configurations.ts';
 import { toFileList } from './file-list.ts';
 import { waitForRuntime } from './runtime-wait.ts';
 import { createVideoExportRuntime } from './video-export-runtime.ts';
@@ -107,6 +131,9 @@ export function createMilkdropEngineAdapter() {
   let audioEndedAt: number | null = null;
   let unsubscribeExperience: (() => void) | null = null;
   let lastSnapshot: EngineSnapshot = createEmptyEngineSnapshot();
+  // Whether the device asked for reduced motion when this session's link
+  // opened; a restored configuration honours it the same way.
+  let visualSessionReducedMotion = false;
   const subscribers = new Set<(snapshot: EngineSnapshot) => void>();
   const videoExportRuntime = createVideoExportRuntime({
     getToy: () => runtime?.toy ?? null,
@@ -124,17 +151,113 @@ export function createMilkdropEngineAdapter() {
   // Autonomous visual sessions (`?driver=`): a stage with no audio
   // transport, its own clock and an explicit start. See
   // core/visual-session.ts.
+  // Experience configurations (#1790, `?config=`): a saved or shared
+  // starting state for a reference scene, played by the session clock.
+  let sceneSource: ActiveSceneSource | null = null;
+  let sceneSourceFor: string | null = null;
+  let emitting = false;
+  const configurationPlayer = createExperienceConfigurationPlayer({
+    getActiveSource: () => sceneSource,
+    setField: (variable, value) => experience?.setLiveField?.(variable, value),
+    getPersonalCeilings: () => ({
+      // Stage brightness stays on the rendered output; only reduce flashing
+      // also changes what a configuration may do.
+      maxBrightness: null,
+      reduceFlashing: getActiveAccessibilityPreference().reduceFlashing,
+    }),
+    onStatusChange: () => emit(),
+  });
+  const unsubscribeComfort = subscribeToAccessibilityPreference(() =>
+    configurationPlayer.refreshCeilings(),
+  );
+
   const visualSession = createVisualSessionController({
     getRuntime: () => runtime,
     onChange: () => emit(),
+    // Modulation runs only when the session clock advances, so a paused,
+    // previewing or stopped session does no modulation work.
+    onAdvance: (tick) => configurationPlayer.advance(tick.time),
   });
 
+  /**
+   * Read the bundled source of the preset on stage once per preset, so a
+   * configuration's revision is checked against the shipped scene rather
+   * than the editor's draft. Other presets need no text: no configuration
+   * can name them.
+   */
+  const trackSceneSource = () => {
+    const id = experience?.getStateSnapshot().activePresetId ?? null;
+    if (id === sceneSourceFor) return;
+    sceneSourceFor = id;
+    sceneSource = null;
+    if (!id || !experience) return;
+    if (!findReferenceExperience(id)) {
+      sceneSource = { id, raw: null };
+      return;
+    }
+    void experience
+      .getOriginalPresetSource()
+      .catch(() => null)
+      .then((raw) => {
+        if (sceneSourceFor !== id) return;
+        sceneSource = { id, raw };
+        emit();
+      });
+  };
+
+  const syncConfiguration = () => {
+    if (!visualSession.getState()) {
+      // Stopping the session, or audio taking over, ends the configuration.
+      configurationPlayer.clear();
+      return;
+    }
+    trackSceneSource();
+    if (configurationPlayer.sync()) {
+      // Write the starting values now so a held preview shows them, rather
+      // than the scene's defaults, before motion starts.
+      configurationPlayer.advance(
+        visualSession.getClock()?.snapshot().time ?? 0,
+      );
+      visualSession.refreshStill();
+    }
+  };
+
+  const configurableScene = () => {
+    const state = visualSession.getState();
+    if (!state || state.phase === 'stopped' || audioActive) return null;
+    const id = experience?.getStateSnapshot().activePresetId;
+    return (id && findReferenceExperience(id)?.title) || null;
+  };
+
+  // A change reported while a snapshot is being built (a configuration
+  // becoming active, a held frame stepping) is folded into one more pass
+  // instead of publishing from the middle of the first.
+  let emitAgain = false;
   const emit = () => {
+    if (emitting) {
+      emitAgain = true;
+      return;
+    }
+    emitting = true;
+    try {
+      let passes = 0;
+      do {
+        emitAgain = false;
+        emitSnapshot();
+        passes += 1;
+      } while (emitAgain && passes < 3);
+    } finally {
+      emitting = false;
+    }
+  };
+
+  const emitSnapshot = () => {
     // The renderer attaches asynchronously; a held preview whose first
     // stationary frame went out before it was ready gets another now.
     visualSession.noteRendererReady(
       experience?.getStateSnapshot().rendererReady ?? false,
     );
+    syncConfiguration();
     const next = buildEngineSnapshot({
       experience,
       runtime,
@@ -143,6 +266,8 @@ export function createMilkdropEngineAdapter() {
       playbackPaused: playbackPaused || isVisualSessionPaused(),
       audioEndedAt,
       visualSession: visualSession.getState(),
+      experienceConfiguration: configurationPlayer.getStatus(),
+      configurableScene: configurableScene(),
       previousSnapshot: lastSnapshot,
     });
     if (next === lastSnapshot) {
@@ -226,6 +351,9 @@ export function createMilkdropEngineAdapter() {
 
   const disposeRuntime = () => {
     visualSession.stop();
+    configurationPlayer.clear();
+    sceneSource = null;
+    sceneSourceFor = null;
     if (typeof window !== 'undefined') {
       delete window.__STIMS_AGENT_RENDER_FRAMES__;
     }
@@ -253,6 +381,96 @@ export function createMilkdropEngineAdapter() {
     emit();
   };
 
+  /** A configuration id from a name: lowercase letters, digits, hyphens. */
+  const configurationIdFrom = (name: string) =>
+    name
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 64)
+      .replace(/-+$/g, '') || 'configuration';
+
+  type ConfigurationResult<T> =
+    | ({ ok: true } & T)
+    | { ok: false; message: string };
+
+  /**
+   * The configuration the stage is showing now: the playing configuration
+   * if there is one (re-saved under the session's driver and seed),
+   * otherwise the scene's current control values with no modulators.
+   */
+  const describeCurrentConfiguration = async (
+    name: string,
+  ): Promise<ConfigurationResult<{ manifest: ExperienceManifest }>> => {
+    const state = visualSession.getState();
+    const presetId = experience?.getStateSnapshot().activePresetId ?? null;
+    const scene = presetId ? findReferenceExperience(presetId) : null;
+    if (!experience || !state || state.phase === 'stopped' || !scene) {
+      return {
+        ok: false,
+        message:
+          'Open one of the reference scenes without sound to save its configuration.',
+      };
+    }
+    const original = await experience.getOriginalPresetSource();
+    if (!original) {
+      return {
+        ok: false,
+        message: `${scene.title}'s bundled source couldn't be read, so there is nothing to save.`,
+      };
+    }
+    const playing = configurationPlayer.getActive();
+    const current =
+      experience.getActiveCompiledPreset()?.source.raw ?? original;
+    const title = name.trim().slice(0, 100) || scene.title;
+    const built = createExperienceManifest({
+      id: configurationIdFrom(title),
+      title,
+      experience: scene,
+      source: original,
+      driver: state.driver,
+      seed: state.seed,
+      parameters:
+        playing?.source.id === scene.id
+          ? playing.parameters
+          : readExperienceControls(scene, current),
+      modulators: playing?.source.id === scene.id ? playing.modulators : [],
+      constraints: playing?.source.id === scene.id ? playing.constraints : {},
+    });
+    return built.ok
+      ? { ok: true, manifest: built.manifest }
+      : {
+          ok: false,
+          message:
+            built.errors[0] ?? "This scene's settings couldn't be saved.",
+        };
+  };
+
+  /**
+   * Restore a configuration's declared starting state: its scene, a fresh
+   * session clock with its seed, and a stationary preview. Motion waits for
+   * Start, as with any session link.
+   */
+  const restoreConfiguration = (
+    manifest: ExperienceManifest,
+  ): ExperienceConfigurationStatus | null => {
+    if (!experience || audioActive) return null;
+    visualSession.stop();
+    visualSession.begin({
+      driver: manifest.driver,
+      seed: manifest.seed,
+      reducedMotion: visualSessionReducedMotion,
+    });
+    if (experience.getStateSnapshot().activePresetId !== manifest.source.id) {
+      releasePlaybackHold();
+      void experience.selectPreset(manifest.source.id).then(() => emit());
+    }
+    const status = configurationPlayer.load(manifest);
+    emit();
+    return status;
+  };
+
   return {
     isMounted() {
       return Boolean(runtime && experience && container);
@@ -267,6 +485,14 @@ export function createMilkdropEngineAdapter() {
 
       const myToken = ++mountToken;
       container = nextContainer;
+      // A configuration link restores its own scene, driver and seed. One
+      // that can't be read is refused with a reason, and the rest of the
+      // link (preset, driver) still opens as it would without it.
+      const linked = intent.configurationToken
+        ? decodeExperienceManifest(intent.configurationToken)
+        : null;
+      const linkedManifest = linked?.ok ? linked.manifest : null;
+      visualSessionReducedMotion = intent.reducedMotion ?? false;
       if (intent.collectionTag) {
         requestMilkdropCollectionSelection(intent.collectionTag);
       }
@@ -282,7 +508,8 @@ export function createMilkdropEngineAdapter() {
           presets: DEFAULT_QUALITY_PRESETS,
           storageKey: QUALITY_STORAGE_KEY,
         },
-        initialPresetId: intent.presetId ?? undefined,
+        initialPresetId:
+          intent.presetId ?? linkedManifest?.source.id ?? undefined,
         previewMode: Boolean(intent.previewMode),
         // Every runtime status, repeats included: the snapshot keeps only
         // the latest, and the toast skips some ("WebGPU rollout flags…").
@@ -340,7 +567,18 @@ export function createMilkdropEngineAdapter() {
       if (intent.collectionTag) {
         experience.setActiveCollectionTag(intent.collectionTag);
       }
-      if (intent.visualDriver && !intent.audioSource) {
+      if (linked && !intent.audioSource) {
+        // Opens on a stationary preview like any session link; motion still
+        // waits for startVisualMotion.
+        visualSession.begin({
+          driver: linkedManifest?.driver ?? intent.visualDriver ?? 'autonomous',
+          seed: linkedManifest?.seed ?? intent.seed ?? null,
+          reducedMotion: intent.reducedMotion ?? false,
+        });
+        if (intent.configurationToken) {
+          configurationPlayer.loadToken(intent.configurationToken);
+        }
+      } else if (intent.visualDriver && !intent.audioSource) {
         // Opens on a stationary preview; motion waits for startVisualMotion.
         visualSession.begin({
           driver: intent.visualDriver,
@@ -363,6 +601,7 @@ export function createMilkdropEngineAdapter() {
 
     dispose() {
       disposeRuntime();
+      unsubscribeComfort();
       subscribers.clear();
     },
 
@@ -466,6 +705,82 @@ export function createMilkdropEngineAdapter() {
       const next = visualSession.setDriver(driver);
       emit();
       return next?.driver === driver;
+    },
+
+    /**
+     * Save what the stage is showing as a named configuration on this
+     * device. Only the configuration is stored, never comfort settings.
+     */
+    async saveExperienceConfiguration(
+      name: string,
+    ): Promise<ConfigurationResult<{ id: string; name: string }>> {
+      const current = await describeCurrentConfiguration(name);
+      if (!current.ok) return current;
+      saveConfiguration(
+        current.manifest.title ?? current.manifest.id,
+        current.manifest,
+        Date.now(),
+      );
+      // Read it back: a full or blocked store drops the write silently.
+      const saved = findSavedConfiguration(current.manifest.id);
+      return saved
+        ? { ok: true, id: saved.manifest.id, name: saved.name }
+        : {
+            ok: false,
+            message:
+              "This device's storage refused the configuration, so it wasn't saved.",
+          };
+    },
+
+    /** A link token for what the stage is showing now. */
+    async getExperienceConfigurationLink(): Promise<
+      ConfigurationResult<{
+        presetId: string;
+        driver: ExperienceManifest['driver'];
+        token: string;
+      }>
+    > {
+      const playing = configurationPlayer.getActive();
+      const current = await describeCurrentConfiguration(
+        playing?.title ?? playing?.id ?? '',
+      );
+      if (!current.ok) return current;
+      return {
+        ok: true,
+        presetId: current.manifest.source.id,
+        driver: current.manifest.driver,
+        token: encodeExperienceManifest(current.manifest),
+      };
+    },
+
+    /** Configurations saved on this device for the scene on stage. */
+    listSavedExperienceConfigurations(): {
+      id: string;
+      name: string;
+      savedAt: number;
+    }[] {
+      const presetId = experience?.getStateSnapshot().activePresetId ?? null;
+      if (!presetId) return [];
+      return readSavedConfigurations()
+        .filter((entry) => entry.manifest.source.id === presetId)
+        .map((entry) => ({
+          id: entry.manifest.id,
+          name: entry.name,
+          savedAt: entry.savedAt,
+        }));
+    },
+
+    /** Restore a saved configuration's starting state; false if it's gone. */
+    loadSavedExperienceConfiguration(id: string): boolean {
+      const saved = findSavedConfiguration(id);
+      if (!saved) return false;
+      return restoreConfiguration(saved.manifest) !== null;
+    },
+
+    /** Stop playing the configuration; the scene keeps its current look. */
+    clearExperienceConfiguration() {
+      configurationPlayer.clear();
+      emit();
     },
 
     getVisualSessionClock() {

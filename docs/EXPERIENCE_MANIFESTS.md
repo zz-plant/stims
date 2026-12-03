@@ -2,7 +2,7 @@
 
 An experience manifest is a portable session configuration for a [reference experience](REFERENCE_EXPERIENCES.md): which scene, which revision of its source, which driver and seed, the chosen control values and a few slow modulators. It is a new, separate format for issue [#1790](https://github.com/zz-plant/stims/issues/1790). It never changes MilkDrop's `.milk` syntax, and the scene itself stays a plain `.milk` file that any MilkDrop engine can read.
 
-The format lives in [experience-manifest.ts](../src/js/milkdrop/experience-manifest.ts), its evaluation in [experience-modulation.ts](../src/js/milkdrop/experience-modulation.ts) and saved configurations in [experience-configurations.ts](../src/js/frontend/engine/experience-configurations.ts).
+The format lives in [experience-manifest.ts](../src/js/milkdrop/experience-manifest.ts), its evaluation in [experience-modulation.ts](../src/js/milkdrop/experience-modulation.ts), saved configurations in [experience-configurations.ts](../src/js/frontend/engine/experience-configurations.ts) and playback on a running session in [experience-configuration-player.ts](../src/js/frontend/engine/experience-configuration-player.ts).
 
 ## Four separate things
 
@@ -93,6 +93,17 @@ When the scene available here has a different revision, or is missing, restoring
 
 Named configurations are saved on the device under one bounded list, like named preset sets. A viewer can save, reload, duplicate, compare and delete them. Only manifests are stored: no comfort settings, viewing history, physiological data or anything inferred about the viewer.
 
+## In a session
+
+A configuration opens in a session without sound, from a link or from the saved list:
+
+- **Links:** `?preset=<scene>&driver=<driver>&config=x1~…`. The link opens a stationary preview with the configuration's driver and seed; motion still waits for Start, as with any session link. A link with only `config` opens its scene. Copy link writes a clean address with just those three parameters, so the sender's comfort settings, room, video and anything else in their address bar never travel. Old links without `config` read and round-trip exactly as before.
+- **Waiting for the scene:** a configuration waits until its scene is on stage, then checks the bundled source against its revision. A different revision, or a scene that isn't available, is refused with a message saying so, and nothing is applied. The check uses the bundled `.milk`, not an editor draft.
+- **The clock:** every declared control is written into the running scene each time the session clock advances, a frame or a held Step, and at no other time. A paused, previewing or stopped session does no modulation work. Stopping the session, audio taking over, moving to another preset or remounting the stage ends the configuration; nothing keeps running.
+- **Saving and restoring:** Save settings stores what the stage shows on this device: the playing configuration, or the scene's current control values with no modulators, under the session's driver and seed. Restore opens a fresh preview with the saved seed.
+- **Comfort:** the viewer's reduce flashing setting applies as soon as it changes, and holds the brightness control steady whatever the configuration says.
+
 ## Not done yet
 
-The format, evaluator and store are complete and tested. Wiring them into a running session (a link parameter, the session clock driving live control values, and a routing panel) is the next step of #1790.
+- A routing panel for adding and editing modulators in the app. Today modulators come from a link or a saved configuration.
+- Keyboard and touch QA, mobile performance and cross-backend checks in a real browser. The checks above run in unit tests; no browser was available to run them on hardware.

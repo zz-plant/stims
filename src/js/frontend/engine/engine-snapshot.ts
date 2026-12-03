@@ -7,6 +7,7 @@ import type {
   MilkdropExperienceSnapshot,
 } from '../../milkdrop/runtime-types.ts';
 import type { AudioSource } from '../contracts.ts';
+import type { ExperienceConfigurationStatus } from './experience-configuration-player.ts';
 
 // Named directly rather than re-derived through
 // `ReturnType<typeof createMilkdropExperience>`: the shell depends on the
@@ -78,6 +79,17 @@ export type EngineSnapshot = {
    * an ordinary audio or idle session. See core/visual-session.ts.
    */
   visualSession: VisualSessionState | null;
+  /**
+   * The experience configuration (#1790) loaded into the autonomous session:
+   * waiting for its scene, playing, or refused with a reason. Null when
+   * none is loaded.
+   */
+  experienceConfiguration: ExperienceConfigurationStatus | null;
+  /**
+   * Title of the reference experience on stage while an autonomous session
+   * can save or share its configuration; null otherwise.
+   */
+  configurableScene: string | null;
 };
 
 export function createEmptyEngineSnapshot(): EngineSnapshot {
@@ -106,6 +118,8 @@ export function createEmptyEngineSnapshot(): EngineSnapshot {
     transitionMode: 'blend',
     blendDuration: 0.3,
     visualSession: null,
+    experienceConfiguration: null,
+    configurableScene: null,
   };
 }
 
@@ -135,7 +149,9 @@ function shallowEqual(a: EngineSnapshot, b: EngineSnapshot): boolean {
     a.autoplay === b.autoplay &&
     a.transitionMode === b.transitionMode &&
     a.blendDuration === b.blendDuration &&
-    a.visualSession === b.visualSession
+    a.visualSession === b.visualSession &&
+    a.experienceConfiguration === b.experienceConfiguration &&
+    a.configurableScene === b.configurableScene
   );
 }
 
@@ -147,6 +163,8 @@ export function buildEngineSnapshot({
   playbackPaused = false,
   audioEndedAt,
   visualSession = null,
+  experienceConfiguration = null,
+  configurableScene = null,
   previousSnapshot,
 }: {
   experience: ExperienceController | null;
@@ -156,6 +174,8 @@ export function buildEngineSnapshot({
   playbackPaused?: boolean;
   audioEndedAt?: number | null;
   visualSession?: VisualSessionState | null;
+  experienceConfiguration?: ExperienceConfigurationStatus | null;
+  configurableScene?: string | null;
   previousSnapshot?: EngineSnapshot | null;
 }): EngineSnapshot {
   const snapshot = experience?.getStateSnapshot();
@@ -184,6 +204,8 @@ export function buildEngineSnapshot({
     transitionMode: snapshot?.transitionMode ?? 'blend',
     blendDuration: snapshot?.blendDuration ?? 0.3,
     visualSession,
+    experienceConfiguration,
+    configurableScene,
   };
   if (previousSnapshot && shallowEqual(next, previousSnapshot)) {
     return previousSnapshot;

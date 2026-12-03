@@ -56,6 +56,23 @@ export interface RoutingURLParams {
    * `?audio=` keeps its ordinary audio session.
    */
   visualDriver: VisualDriverParam | null;
+  /**
+   * `?config=x1~…`: an experience configuration (#1790) as an opaque link
+   * token. Only its shape and length are checked here; the engine decodes
+   * and validates it, and an invalid one is refused with a reason there.
+   */
+  sceneConfig: string | null;
+}
+
+/** Longest `?config=` token read from a link. A valid manifest is far
+ * shorter; anything longer is dropped before it reaches the decoder. */
+export const MAX_SCENE_CONFIG_PARAM_LENGTH = 6000;
+const SCENE_CONFIG_PATTERN = /^[A-Za-z0-9_~-]+$/;
+
+function normalizeSceneConfig(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed || trimmed.length > MAX_SCENE_CONFIG_PARAM_LENGTH) return null;
+  return SCENE_CONFIG_PATTERN.test(trimmed) ? trimmed : null;
 }
 
 export type VisualDriverParam = 'autonomous' | 'touch' | 'still';
@@ -396,6 +413,7 @@ export function parseURLParams(
       visualDriver: normalizeEnum(get('driver'), VALID_VISUAL_DRIVERS, {
         silent: 'autonomous',
       }),
+      sceneConfig: normalizeSceneConfig(get('config')),
     },
     renderer,
     corpus: get('corpus')?.trim() || null,

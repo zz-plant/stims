@@ -1007,7 +1007,11 @@ export function buildLaunchIntent(routeState: SessionRouteState): LaunchIntent {
     previewMode: routeState.previewMode,
     visualDriver: routeState.visualDriver ?? null,
     seed: routeState.visualDriver ? readSessionSeed() : null,
-    reducedMotion: routeState.visualDriver ? detectReducedMotion() : false,
+    reducedMotion:
+      routeState.visualDriver || routeState.sceneConfig
+        ? detectReducedMotion()
+        : false,
+    configurationToken: routeState.sceneConfig ?? null,
   };
 }
 
@@ -1021,7 +1025,7 @@ export function buildLaunchIntent(routeState: SessionRouteState): LaunchIntent {
  * - `after-launch-paint`: a deep-linked preset or audio source, which waits
  *   for the launch page that names it to paint.
  *
- * A visual-session link (`?driver=`) is real launch intent, like a preset or
+ * A visual-session link (`?driver=` or `?config=`) is real launch intent, like a preset or
  * an audio source. It must boot even where attract mode is off (low-power
  * devices, reduced motion), or the viewer who asked for a stationary preview
  * gets the ordinary home page instead.
@@ -1035,7 +1039,7 @@ export type EngineBootstrap =
 export function decideEngineBootstrap(
   routeState: Pick<
     SessionRouteState,
-    'presetId' | 'audioSource' | 'previewMode' | 'visualDriver'
+    'presetId' | 'audioSource' | 'previewMode' | 'visualDriver' | 'sceneConfig'
   >,
   attractModeEnabled: boolean,
 ): EngineBootstrap {
@@ -1043,7 +1047,8 @@ export function decideEngineBootstrap(
   if (routeState.presetId || routeState.audioSource) {
     return routeState.previewMode ? 'immediate' : 'after-launch-paint';
   }
-  if (visualDriver) return 'immediate';
+  // A configuration link opens its own session, so it boots like `?driver=`.
+  if (visualDriver || routeState.sceneConfig) return 'immediate';
   return attractModeEnabled ? 'on-intent' : 'none';
 }
 

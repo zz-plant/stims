@@ -1,5 +1,7 @@
+import { type FormEvent, useId, useState } from 'react';
 import styles from '../../css/VisualSessionControls.module.css';
 import type { VisualSessionState } from '../core/visual-session.ts';
+import type { ExperienceConfigurationStatus } from './engine/experience-configuration-player.ts';
 
 /**
  * Controls for a session without sound (`?driver=autonomous|touch|still`).
@@ -19,6 +21,37 @@ export interface VisualSessionControlsProps {
   onStill: () => void;
   onMove: () => void;
   onExit: () => void;
+  /** The configuration loaded into the session, if any (#1790). */
+  configuration?: ExperienceConfigurationStatus | null;
+  /** Title of the reference scene on stage when it can be saved or shared. */
+  configurableScene?: string | null;
+  /** Configurations saved on this device for the scene on stage. */
+  listSavedConfigurations?: () => readonly SavedConfigurationEntry[];
+  /** Resolves true once the configuration is stored. */
+  onSaveConfiguration?: (name: string) => Promise<boolean>;
+  onCopyConfigurationLink?: () => void;
+  onLoadConfiguration?: (id: string) => void;
+}
+
+export interface SavedConfigurationEntry {
+  id: string;
+  name: string;
+}
+
+export function describeConfiguration(
+  status: ExperienceConfigurationStatus,
+): string {
+  switch (status.state) {
+    case 'pending':
+      return `Opening ${status.sceneTitle} to restore “${status.title}”.`;
+    case 'active':
+      return [
+        `“${status.title}” on ${status.sceneTitle}.`,
+        ...status.unmetCeilings,
+      ].join(' ');
+    case 'error':
+      return status.message;
+  }
 }
 
 export function describeVisualSession(session: VisualSessionState): string {
@@ -49,6 +82,12 @@ export function VisualSessionControls({
   onStill,
   onMove,
   onExit,
+  configuration = null,
+  configurableScene = null,
+  listSavedConfigurations,
+  onSaveConfiguration,
+  onCopyConfigurationLink,
+  onLoadConfiguration,
 }: VisualSessionControlsProps) {
   if (!session || session.phase === 'stopped') {
     return null;
@@ -66,6 +105,14 @@ export function VisualSessionControls({
       <p className={styles.status} role="status" aria-live="polite">
         {describeVisualSession(session)}
       </p>
+      {configuration ? (
+        <p
+          className={styles.status}
+          data-configuration-state={configuration.state}
+        >
+          {describeConfiguration(configuration)}
+        </p>
+      ) : null}
       <div className={styles.actions}>
         {still ? (
           <button
@@ -105,6 +152,128 @@ export function VisualSessionControls({
           Exit
         </button>
       </div>
+      {configurableScene &&
+      onSaveConfiguration &&
+      onCopyConfigurationLink &&
+      onLoadConfiguration ? (
+        <ConfigurationControls
+          // A fresh list (and a closed form) for each scene.
+          key={configurableScene}
+          sceneTitle={configurableScene}
+          listSaved={listSavedConfigurations}
+          onSave={onSaveConfiguration}
+          onCopyLink={onCopyConfigurationLink}
+          onLoad={onLoadConfiguration}
+        />
+      ) : null}
     </section>
+  );
+}
+
+/**
+ * Save, share and restore configurations of the reference scene on stage.
+ * Saving keeps them on this device; a link carries only the configuration,
+ * never comfort settings.
+ */
+function ConfigurationControls({
+  sceneTitle,
+  listSaved,
+  onSave,
+  onCopyLink,
+  onLoad,
+}: {
+  sceneTitle: string;
+  listSaved?: () => readonly SavedConfigurationEntry[];
+  onSave: (name: string) => Promise<boolean>;
+  onCopyLink: () => void;
+  onLoad: (id: string) => void;
+}) {
+  const [saved, setSaved] = useState(() => listSaved?.() ?? []);
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState(sceneTitle);
+  const [selected, setSelected] = useState('');
+  const nameId = useId();
+  const savedId = useId();
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void onSave(name).then((stored) => {
+      if (!stored) return;
+      setNaming(false);
+      setSaved(listSaved?.() ?? []);
+    });
+  };
+
+  const chosen = selected || saved[0]?.id || '';
+
+  return (
+    <div className={styles.configuration}>
+      {naming ? (
+        <form className={styles.actions} onSubmit={submit}>
+          <label className={styles.label} htmlFor={nameId}>
+            Name
+          </label>
+          <input
+            id={nameId}
+            className={styles.field}
+            value={name}
+            maxLength={100}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <button
+            type="submit"
+            className={`${styles.action} ${styles.primary}`}
+          >
+            Save
+          </button>
+          <button
+            type="button"
+            className={styles.action}
+            onClick={() => setNaming(false)}
+          >
+            Cancel
+          </button>
+        </form>
+      ) : (
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.action}
+            onClick={() => setNaming(true)}
+          >
+            Save settings
+          </button>
+          <button type="button" className={styles.action} onClick={onCopyLink}>
+            Copy link
+          </button>
+        </div>
+      )}
+      {saved.length > 0 ? (
+        <div className={styles.actions}>
+          <label className={styles.label} htmlFor={savedId}>
+            Saved
+          </label>
+          <select
+            id={savedId}
+            className={styles.field}
+            value={chosen}
+            onChange={(event) => setSelected(event.target.value)}
+          >
+            {saved.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className={styles.action}
+            onClick={() => chosen && onLoad(chosen)}
+          >
+            Restore
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }

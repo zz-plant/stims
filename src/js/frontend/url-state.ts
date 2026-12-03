@@ -11,7 +11,11 @@
 import { deflateSync, strFromU8, strToU8 } from 'fflate';
 import { embedLineageFields } from 'milkdrop-toolchain/src/preset-lineage-fields.ts';
 import { resolveSemanticRoute } from '../../../functions/discover-slugs.ts';
-import { normalizeCollectionTag, parseURLParams } from '../core/url-params.ts';
+import {
+  normalizeCollectionTag,
+  parseURLParams,
+  type VisualDriverParam,
+} from '../core/url-params.ts';
 import type { MilkdropPresetLineageRef } from '../milkdrop/types.ts';
 import { boundedInflate } from '../utils/bounded-inflate.ts';
 import type {
@@ -39,6 +43,7 @@ const SESSION_ROUTE_SEARCH_KEYS = [
   't',
   'set',
   'driver',
+  'config',
 ] as const;
 
 export function readSessionRouteStateFromSearch(
@@ -61,6 +66,7 @@ export function readSessionRouteStateFromSearch(
     youtubeStartSeconds: parsed.routing.youtubeStartSeconds,
     sharedSet: parsed.routing.sharedSet,
     visualDriver: parsed.routing.visualDriver,
+    sceneConfig: parsed.routing.sceneConfig,
   };
 }
 
@@ -152,6 +158,9 @@ export function buildSessionRouteSearch(
   }
   if (state.visualDriver) {
     nextSearch.driver = state.visualDriver;
+  }
+  if (state.sceneConfig) {
+    nextSearch.config = state.sceneConfig;
   }
 
   return nextSearch;
@@ -258,6 +267,32 @@ export function buildRemixShareUrl(
     throw new Error(REMIX_URL_TOO_LONG);
   }
   return result;
+}
+
+/**
+ * A link to an experience configuration (#1790): the scene, its driver and
+ * the configuration token, on a clean URL. Nothing else from the sender's
+ * address is carried: no comfort settings, no room, no video, no history.
+ * The seed travels inside the configuration.
+ */
+export function buildSceneConfigShareUrl(
+  input: string | URL,
+  {
+    presetId,
+    driver,
+    token,
+  }: { presetId: string; driver: VisualDriverParam; token: string },
+): string {
+  const url = new URL(
+    '/',
+    typeof input === 'string'
+      ? new URL(input, 'https://toil.fyi')
+      : new URL(input.toString()),
+  );
+  url.searchParams.set('preset', presetId);
+  url.searchParams.set('driver', driver);
+  url.searchParams.set('config', token);
+  return url.toString();
 }
 
 export function decodePresetCodeFromHash(

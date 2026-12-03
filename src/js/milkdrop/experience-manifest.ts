@@ -612,7 +612,7 @@ export function checkManifestSource(
     return {
       ok: false,
       reason: 'revision',
-      message: `This configuration was saved for a different revision of ${title}. It may not look the same.`,
+      message: `This configuration was saved for a different revision of ${title}, so it was not applied.`,
     };
   }
   return { ok: true };

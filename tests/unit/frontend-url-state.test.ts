@@ -4,6 +4,7 @@ import {
   buildCanonicalUrl,
   buildPresetCodeHash,
   buildRemixShareUrl,
+  buildSceneConfigShareUrl,
   buildSessionRouteSearch,
   decodePresetCodeFromHash,
   MAX_REMIX_URL_LENGTH,
@@ -44,6 +45,7 @@ describe('frontend url state', () => {
       youtubeStartSeconds: null,
       sharedSet: null,
       visualDriver: null,
+      sceneConfig: null,
     });
   });
 
@@ -57,6 +59,69 @@ describe('frontend url state', () => {
         { driver: 'touch' },
       ).driver,
     ).toBeUndefined();
+  });
+
+  test('round-trips an experience configuration link', () => {
+    const state = readSessionRouteState(
+      'https://toil.fyi/?preset=stims-living-geometry&driver=autonomous&config=x1~abc_DEF-123',
+    );
+    expect(state.sceneConfig).toBe('x1~abc_DEF-123');
+    expect(buildSessionRouteSearch(state, {}).config).toBe('x1~abc_DEF-123');
+    // Leaving the session drops it from the address.
+    expect(
+      buildSessionRouteSearch({ ...state, sceneConfig: null }, {}).config,
+    ).toBeUndefined();
+  });
+
+  test('a malformed or oversized configuration parameter is dropped', () => {
+    for (const config of [
+      'x1~<script>',
+      'x1~has space',
+      `x1~${'a'.repeat(6001)}`,
+      '',
+    ]) {
+      const url = new URL('https://toil.fyi/');
+      url.searchParams.set('config', config);
+      expect(readSessionRouteState(url.toString()).sceneConfig).toBeNull();
+    }
+  });
+
+  test('existing links are unchanged by the configuration parameter', () => {
+    for (const href of [
+      'https://toil.fyi/?preset=signal-bloom&audio=demo',
+      'https://toil.fyi/?driver=still&seed=4',
+      'https://toil.fyi/?set=s1~testpayload&brightness=0.6',
+    ]) {
+      const search = parsePlainSearch(new URL(href).search);
+      const rebuilt = buildSessionRouteSearch(
+        readSessionRouteState(href),
+        search,
+      );
+      // Same parameters and values; the route keys are written in their
+      // own order, as before.
+      expect(rebuilt).toEqual(search);
+    }
+  });
+
+  test('a configuration share link carries only the scene, driver and configuration', () => {
+    const url = new URL(
+      buildSceneConfigShareUrl(
+        'https://toil.fyi/editor?brightness=0.4&motion=0.2&reduceFlashing=1&sync=room-1&yt=dQw4w9WgXcQ&seed=9#code=abc',
+        {
+          presetId: 'stims-living-geometry',
+          driver: 'touch',
+          token: 'x1~abc',
+        },
+      ),
+    );
+    expect(url.pathname).toBe('/');
+    expect(url.hash).toBe('');
+    expect([...url.searchParams.keys()].sort()).toEqual([
+      'config',
+      'driver',
+      'preset',
+    ]);
+    expect(url.searchParams.get('config')).toBe('x1~abc');
   });
 
   test('reads and round-trips a shared set URL parameter', () => {
