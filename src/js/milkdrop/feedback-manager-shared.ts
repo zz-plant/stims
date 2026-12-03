@@ -1166,11 +1166,14 @@ class SharedMilkdropFeedbackManager
       resolutionScale: this.sceneResolutionScale,
       useHalfFloatFeedback: behavior.useHalfFloatFeedback,
       samples: this.profile.samples,
+      // The scene's geometry is the one draw here that tests depth.
+      depthBuffer: true,
     });
     this.warpTarget = createWebGLFeedbackRenderTarget(width, height, {
       resolutionScale: this.currentFeedbackResolutionScale,
       useHalfFloatFeedback: behavior.useHalfFloatFeedback,
       samples: 1,
+      depthBuffer: false,
     });
     // Half-float regardless of the feedback format: these are coordinates,
     // and 8 bits would quantise them to 1/255 of the frame.
@@ -1178,23 +1181,27 @@ class SharedMilkdropFeedbackManager
       resolutionScale: this.currentFeedbackResolutionScale,
       useHalfFloatFeedback: true,
       samples: 1,
+      depthBuffer: false,
     });
     this.targets = [
       createWebGLFeedbackRenderTarget(width, height, {
         resolutionScale: this.currentFeedbackResolutionScale,
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
         samples: this.profile.samples,
+        depthBuffer: false,
       }),
       createWebGLFeedbackRenderTarget(width, height, {
         resolutionScale: this.currentFeedbackResolutionScale,
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
         samples: this.profile.samples,
+        depthBuffer: false,
       }),
     ];
     this.displayTarget = createWebGLFeedbackRenderTarget(width, height, {
       resolutionScale: this.currentFeedbackResolutionScale,
       useHalfFloatFeedback: behavior.useHalfFloatFeedback,
       samples: this.profile.samples,
+      depthBuffer: false,
     });
     this.blurTargets = [
       createWebGLFeedbackRenderTarget(width, height, {
@@ -1202,18 +1209,21 @@ class SharedMilkdropFeedbackManager
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[0],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
         samples: 1,
+        depthBuffer: false,
       }),
       createWebGLFeedbackRenderTarget(width, height, {
         resolutionScale:
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[1],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
         samples: 1,
+        depthBuffer: false,
       }),
       createWebGLFeedbackRenderTarget(width, height, {
         resolutionScale:
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[2],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
         samples: 1,
+        depthBuffer: false,
       }),
     ];
     this.blurHTargets = [
@@ -1222,18 +1232,21 @@ class SharedMilkdropFeedbackManager
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[0],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
         samples: 1,
+        depthBuffer: false,
       }),
       createWebGLFeedbackRenderTarget(width, height, {
         resolutionScale:
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[1],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
         samples: 1,
+        depthBuffer: false,
       }),
       createWebGLFeedbackRenderTarget(width, height, {
         resolutionScale:
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[2],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
         samples: 1,
+        depthBuffer: false,
       }),
     ];
     const blurVertexShader = `
@@ -1836,6 +1849,7 @@ class SharedMilkdropFeedbackManager
         resolutionScale: 1,
         useHalfFloatFeedback: this.halfFloatFeedback,
         samples: 0,
+        depthBuffer: false,
       });
       this.savedFrameTargets[this.savedFrameIndex] = target;
     } else if (target.width !== width || target.height !== height) {
@@ -1940,6 +1954,7 @@ class SharedMilkdropFeedbackManager
       resolutionScale: 1,
       useHalfFloatFeedback: like.texture.type === HalfFloatType,
       samples: 0,
+      depthBuffer: false,
     });
   }
 

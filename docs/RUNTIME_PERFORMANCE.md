@@ -162,8 +162,8 @@ Each of these was measured or reasoned through and left as is. Re-open one only 
 - **Queue-write speedups need no adoption; linear canvas colour spaces and
   transient colour targets stay out.** See
   [the 2026-11-04 decisions](#2026-11-04-webgpu-platform-features-1541). Re-open
-  transient attachments for a depth-using pass only once removing depth has been
-  tried. Re-add wide gamut (the old flag is gone) only after an eye check on a
+  transient attachments only for `sceneTarget`, the one target that still has
+  depth (the others lost theirs on 2026-12-03). Re-add wide gamut (the old flag is gone) only after an eye check on a
   P3 display.
 - **WebGPU render bundles stay off.** The 2026-10-11 hardware A/B below
   found no cadence effect. Re-evaluate only with a component-level profile
@@ -679,6 +679,18 @@ its place on a pass that still needs depth after that. Which pass that is has no
 been traced: `eos-apocalypse` builds 4 depth-writing pipelines and 8 that only test
 depth, and geometry materials such as `renderer-segment-batching.ts` test without
 writing.
+
+**2026-12-03: depth removed from every fullscreen-pass target.** On both
+backends only `sceneTarget`, where the preset's geometry is drawn, keeps a depth
+attachment. The history, display, blur, warp, saved-frame and scratch targets now
+pass `depthBuffer: false` (13 targets on WebGL, 5 plus saved frames and scratch
+on WebGPU); `tests/unit/milkdrop-feedback-target-depth.test.ts` pins this. Every
+pass into those targets draws fullscreen quads with depth testing off, so no
+pixel should change. Checked on WebGL only, in headless Chromium on SwiftShader:
+before and after captures of `eos-apocalypse`, `rovastar-parallel-universe` and
+`geiss-casino` (60 pumped frames, 640×360, seed 1234) differed by less than two
+captures of the same build did. WebGPU could not be captured there. The scene
+target is now the only place a transient depth attachment could apply.
 
 **What adoption would take, for a pass that keeps depth:**
 
