@@ -1,12 +1,15 @@
 # MCP Server Guide
 
-The repository includes an MCP stdio server at `scripts/mcp-server.ts` and a Cloudflare Worker transport at `scripts/mcp-worker.ts`. The stdio server (`bun run mcp`) is the primary path — it has access to all tools including headless browser automation.
+Stims has two MCP servers:
+
+- **Hosted, read-only:** `https://toil.fyi/mcp`. Streamable HTTP, no sign-in. It serves the tools marked "Hosted" below (documentation and the preset catalog). Handler: `scripts/mcp-http.ts`, mounted on the site Worker by `functions/mcp.ts`, so it deploys with the site.
+- **Local, full:** `bun run mcp` (`scripts/mcp-server.ts`, stdio). Every tool, including the headless browser session and automation tools.
 
 ## Tool Categories
 
 For end-user flows, see the [user guide](./USER_GUIDE.md). The [docs index](./README.md) distinguishes current references from plans and historical evidence. Use [Testing](./TESTING.md) when choosing a quality-gate profile.
 
-### Documentation & Commands (Worker + Stdio)
+### Documentation & Commands (Hosted + Stdio)
 
 | Tool                      | Input                                        | Output                                                        |
 | ------------------------- | -------------------------------------------- | ------------------------------------------------------------- |
@@ -19,7 +22,7 @@ For end-user flows, see the [user guide](./USER_GUIDE.md). The [docs index](./RE
 
 The repo's former workflow files were folded into the skills in October 2026. Both tools still accept `kind: "workflow"` and answer it with a pointer to the skill that replaced each workflow.
 
-### Preset Catalog (Worker + Stdio)
+### Preset Catalog (Hosted + Stdio)
 
 All tools fetch the live catalog from `https://toil.fyi/milkdrop-presets/catalog.json` — no local server needed.
 
@@ -299,11 +302,42 @@ The server connects over stdio. Claude Code starts it from the repository's `.mc
 
 Session tools drive a browser the server launches. To act on the tab a person already has open on `bun run dev`, use the [live channel](./agents/browser-automation.md#on-the-tab-you-are-watching-the-live-channel) instead.
 
-## Worker Deployment (Alternative Transport)
+## Hosted endpoint (toil.fyi/mcp)
 
-The Cloudflare Worker at `scripts/mcp-worker.ts` serves the Worker-compatible tools (documentation + preset catalog) over HTTP/SSE and WebSocket. It does not support session tools or automation.
+`https://toil.fyi/mcp` serves the documentation and catalog tools over streamable HTTP. It needs no account, key or OAuth step.
 
-See `wrangler.mcp.jsonc` for configuration.
+**Add it to a client:**
+
+- Claude (web or desktop): Settings → Connectors → Add custom connector, URL `https://toil.fyi/mcp`.
+- ChatGPT: in developer mode, add a connector with the same URL and no authentication.
+- Claude Code: `claude mcp add --transport http stims https://toil.fyi/mcp`.
+- Anything else that speaks streamable HTTP: point it at the URL. 2026-07-28 and 2025-era clients both work; 2025-era traffic is served statelessly, so `GET` and `DELETE` answer `405`.
+
+**What it will not do:** start a browser, run checks, call a model or write anything. The session, performance, decision and automation tools are stdio-only, and the paid `/api/*` model routes are not reachable through it.
+
+**Limits** (`scripts/mcp-http.ts`), because the endpoint is public and unauthenticated:
+
+| Limit | Value | Why |
+| --- | --- | --- |
+| Request body | 64 KB (`413` above it) | Real tool calls are under 1 KB. |
+| Requests per visitor | 60 a minute, keyed on `cf-connecting-ip` (`429` with `Retry-After`) | Bounds CPU per caller. Counted in each isolate's memory, so it is a brake rather than a global quota; no binding or storage is involved. |
+| Catalog reads | Parsed once per isolate every 5 minutes, through the site's `ASSETS` binding | `catalog.json` is about 2.5 MB; reading it per call would spend most of the CPU budget. |
+| Subscription streams | 16 open per isolate | Nothing here needs them. |
+
+Every tool is a read, so a determined caller can cost CPU time and nothing else. If that ever matters, a Cloudflare rate-limiting rule on `/mcp` is the next step, and it needs no code change.
+
+**Test it locally:** `bun run site:dev`, then
+
+```bash
+curl -s -X POST http://localhost:8787/mcp \
+  -H 'content-type: application/json' \
+  -H 'accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+The site bundle has no `nodejs_compat` flag, so nothing the endpoint imports may use `node:` modules: a top-level `node:` import would stop the whole site Worker loading. Markdown sources are imported `with { type: 'text' }` for the same reason; Bun and the Pages Functions bundler both honour it.
+
+**Registry listing:** the endpoint can be listed in the official MCP Registry as a remote server (`io.github.zz-plant/stims`, transport `streamable-http`, URL above). Publishing is a manual, public step (`mcp-publisher login github` then `mcp-publisher publish` with a `server.json`) and is not done by any script here.
 
 ## Optional decision models
 

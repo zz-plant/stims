@@ -10,9 +10,9 @@ Static, crawlable guides live under https://toil.fyi/learn/: the ten-track autho
 https://toil.fyi/presets/ links every indexable preset page, A–Z, and every `/discover/<slug>` and `/author/<slug>` page. Each hub page lists every preset in its collection, and each preset page links its `.milk` file.
 
 ## MCP integration
-The repository provides two MCP server implementations:
-1. **Stdio server (`scripts/mcp-server.ts`)**: Run via `bun run mcp`. Full session control through a headless Playwright browser session (`start_agent_session`, `session_capture_frame`, `session_tweak`, `session_vibe`, `run_quality_gate`).
-2. **Cloudflare Worker server (`scripts/mcp-worker.ts`)**: Serves documentation, catalog lookups, preset descriptions, and launch URLs over HTTP/SSE and WebSockets when you deploy it yourself (`wrangler.mcp.jsonc`). It is not hosted on toil.fyi, and it has no session or automation tools.
+Stims has two MCP servers:
+1. **Hosted endpoint (`https://toil.fyi/mcp`)**: Streamable HTTP, no sign-in. Add it to an MCP client (for example as a custom connector in Claude or ChatGPT) by that URL. Read-only: documentation, catalog search, preset descriptions, audio-reactivity scores and launch URLs. No session or automation tools. Rate-limited per visitor.
+2. **Stdio server (`scripts/mcp-server.ts`)**: Run via `bun run mcp` from a clone. Everything the hosted endpoint has, plus session control through a headless Playwright browser (`start_agent_session`, `session_capture_frame`, `session_tweak`, `session_vibe`, `run_quality_gate`).
 
 ## Preset catalog schema
 The live catalog at `https://toil.fyi/milkdrop-presets/catalog.json` contains entries with the following properties:

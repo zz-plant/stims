@@ -13,7 +13,7 @@ The numeric coverage and model-training results above are dated measurements; se
 ## Core links and resources
 - **Live visualizer**: https://toil.fyi/
 - **Full agent documentation**: https://toil.fyi/llms-full.txt
-- **MCP server (stdio)**: run `bun run mcp` from a clone of the repository; setup is in https://github.com/zz-plant/stims/blob/main/docs/MCP_SERVER.md
+- **MCP server**: hosted read-only endpoint at https://toil.fyi/mcp (streamable HTTP, no sign-in; add it to an MCP client by URL). For live session control, run `bun run mcp` from a clone of the repository; setup is in https://github.com/zz-plant/stims/blob/main/docs/MCP_SERVER.md
 - **Preset catalog**: https://toil.fyi/milkdrop-presets/catalog.json
 - **Every preset page, A–Z, with author and collection pages**: https://toil.fyi/presets/
 - **Play, edit, and share guide**: https://github.com/zz-plant/stims/blob/main/docs/USER_GUIDE.md
@@ -24,7 +24,7 @@ The numeric coverage and model-training results above are dated measurements; se
 - **Markdown source endpoints**: each guide under /learn/ is also at its URL with a `.md` suffix (for example https://toil.fyi/learn/reference.md), and the same URL answers an `Accept: text/markdown` request with that markdown. /whats-new/ has the same pair at https://toil.fyi/whats-new.md.
 - **API catalog (RFC 9727)**: https://toil.fyi/.well-known/api-catalog — a linkset naming the machine-readable resources on this host.
 - **Agent authentication**: https://toil.fyi/auth.md — there is none; every surface is public.
-- **MCP server card**: https://toil.fyi/.well-known/mcp/server-card.json — the MCP server itself is not hosted here; it runs over stdio from a repository clone (see MCP server above).
+- **MCP server card**: https://toil.fyi/.well-known/mcp/server-card.json — names the hosted endpoint at https://toil.fyi/mcp and the stdio server (see MCP server above).
 - **Agent Skills index**: https://toil.fyi/.well-known/agent-skills/index.json — SKILL.md instructions for embedding and driving the visualizer, with sha256 digests.
 - **OpenAPI contracts**: https://toil.fyi/openapi.json — the /api/* routes below.
 

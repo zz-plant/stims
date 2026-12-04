@@ -232,8 +232,8 @@ export default defineConfig({
       },
       {
         when: ['mcp', 'model context protocol', 'agent tooling', 'ai server'],
-        run: ['mcp', 'mcp:check'],
-        note: 'mcp starts the local MCP server for AI agents; mcp:check validates its Worker deployment config.',
+        run: ['mcp'],
+        note: 'mcp starts the local MCP server for AI agents; the hosted read-only endpoint at https://toil.fyi/mcp ships with the site (functions/mcp.ts).',
       },
       {
         when: [
