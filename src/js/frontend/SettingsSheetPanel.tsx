@@ -378,8 +378,8 @@ function SensoryMoodSection() {
             Overall intensity
           </label>
           <span className="ctl-row__hint" id="sensory-overload-ceiling-hint">
-            One dial for brightness, motion and contrast swings together. Turn
-            it down to calm the stage while the music plays on.
+            One dial for brightness and motion together. Turn it down to calm
+            the stage while the music plays on.
           </span>
         </span>
         <input
@@ -404,8 +404,8 @@ function SensoryMoodSection() {
             Predictability
           </label>
           <span className="ctl-row__hint" id="sensory-predictability-hint">
-            Turn it up to smooth sudden jumps and favour steady, repeating
-            motion over flicker.
+            Turn it up to smooth sudden jumps in movement, so the picture eases
+            into each change instead of snapping.
           </span>
         </span>
         <input

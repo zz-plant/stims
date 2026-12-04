@@ -16,7 +16,6 @@ import {
   MAX_OVERLOAD_CEILING,
   MAX_PREDICTABILITY,
   MIN_BREATHING_CADENCE_SECONDS,
-  MIN_CONTRAST_SCALE,
   MIN_OVERLOAD_CEILING,
   MIN_PREDICTABILITY,
   MIN_SMOOTHING_ALPHA,
@@ -118,44 +117,39 @@ describe('Sensory translation: clamping & sanitization', () => {
 });
 
 describe('Sensory translation: mathematical translation', () => {
-  test('translateOverloadCeiling maps overload ceiling to brightness, motion, and contrast', () => {
+  test('translateOverloadCeiling maps overload ceiling to brightness and motion', () => {
     // Default / full setting (1.0)
     const full = translateOverloadCeiling(1.0);
     expect(full.brightnessCeiling).toBe(1.0);
     expect(full.motionDampener).toBe(1.0);
-    expect(full.contrastShift).toBe(1.0);
 
     // Maximum dampening setting (0.0)
     const zero = translateOverloadCeiling(0.0);
     expect(zero.brightnessCeiling).toBe(MIN_STAGE_BRIGHTNESS);
     expect(zero.motionDampener).toBe(0.0);
-    expect(zero.contrastShift).toBe(MIN_CONTRAST_SCALE);
 
     // Mid setting (0.5)
     const mid = translateOverloadCeiling(0.5);
     expect(mid.brightnessCeiling).toBeCloseTo(0.3 + 0.7 * 0.5, 6);
     expect(mid.motionDampener).toBe(0.5);
-    expect(mid.contrastShift).toBeCloseTo(0.6 + 0.4 * 0.5, 6);
+    // Both outputs reach the stage: the brightness channel and the dampener.
+    expect(Object.keys(mid)).toEqual(['brightnessCeiling', 'motionDampener']);
   });
 
-  test('translatePredictability scales low-pass alpha, noise attenuation, and harmonic bias', () => {
+  test('translatePredictability scales the low-pass alpha and nothing else', () => {
     // Zero predictability (raw rapid step jumps allowed)
     const low = translatePredictability(0.0);
     expect(low.smoothingAlpha).toBe(1.0); // instant response, no low-pass lag
-    expect(low.noiseScale).toBe(1.0); // full random noise
-    expect(low.harmonicBias).toBe(0.0);
 
-    // Maximum predictability (1.0) (heavy smoothing, cyclic rhythm)
+    // Maximum predictability (1.0) (heavy smoothing)
     const high = translatePredictability(1.0);
     expect(high.smoothingAlpha).toBe(MIN_SMOOTHING_ALPHA); // heavy low-pass filtering
-    expect(high.noiseScale).toBe(0.0); // noise fully suppressed
-    expect(high.harmonicBias).toBe(1.0); // maximum periodic bias
 
     // Mid setting (0.5)
     const mid = translatePredictability(0.5);
     expect(mid.smoothingAlpha).toBeCloseTo(1.0 - 0.95 * 0.5, 6);
-    expect(mid.noiseScale).toBe(0.5);
-    expect(mid.harmonicBias).toBe(0.5);
+    // Every output the dial computes is one the frame loop reads.
+    expect(Object.keys(mid)).toEqual(['smoothingAlpha']);
   });
 
   test('applyPredictabilityFilter dampens step jumps according to predictability', () => {
@@ -253,10 +247,7 @@ describe('Sensory translation: service & subscription lifecycle', () => {
     const frame = service.translate(0, 1.0);
     expect(frame.brightnessCeiling).toBe(1.0);
     expect(frame.motionDampener).toBe(1.0);
-    expect(frame.contrastShift).toBe(1.0);
     expect(frame.smoothingAlpha).toBeCloseTo(1.0 - 0.95 * 0.5, 6);
-    expect(frame.noiseScale).toBe(0.5);
-    expect(frame.harmonicBias).toBe(0.5);
     expect(frame.breathingExpansionFactor).toBe(0);
     expect(frame.effectiveBrightness).toBe(1.0);
   });

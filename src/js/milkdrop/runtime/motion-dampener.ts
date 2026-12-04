@@ -198,26 +198,138 @@ export function applyBreathingExpansion(
   return frameState;
 }
 
-/** The preset's per-frame q variables, the range the smoothing filter owns. */
+/** The preset's per-frame q variables, smoothed alongside the motion. */
 const Q_VARIABLE_COUNT = 32;
 
-const predictabilityPrevious = new WeakMap<object, Record<string, number>>();
+/**
+ * The per-frame motion variables the feedback pass reads by name. Centres
+ * (`cx`/`cy`) position the transform rather than move it, so they are left
+ * out, as the dampener leaves them out.
+ */
+const MOTION_VARIABLE_NAMES = Object.keys(WARP_VARIABLE_IDENTITY);
+
+const FIELD_TRANSFORM_KEYS = [
+  'zoom',
+  'zoomExponent',
+  'rotation',
+  'warp',
+  'scaleX',
+  'scaleY',
+  'translateX',
+  'translateY',
+] as const;
+
+const SHADER_CONTROL_KEYS = [
+  'zoom',
+  'rotation',
+  'offsetX',
+  'offsetY',
+  'warpScale',
+] as const;
 
 /**
- * Smooth sudden jumps in the preset's q-variables according to the
- * predictability dial. A low-pass filter blends each q value toward its
- * new target instead of stepping instantly, favouring steady rhythmic
- * motion over random flicker. Composes with motion dampening (which
- * overlays warp transforms) by wrapping the variables object in its own
- * proxy, leaving the underlying VM state untouched.
+ * Shader-control values that mean "no override, use the preset's own
+ * transform": the feedback composite falls back to the preset when a control
+ * sits exactly here. Easing toward one would never land on it exactly, so a
+ * released gesture would keep masking the preset.
+ */
+const SHADER_CONTROL_PASSTHROUGH: Partial<
+  Record<(typeof SHADER_CONTROL_KEYS)[number], number>
+> = { zoom: 1, rotation: 0, offsetX: 0, offsetY: 0 };
+
+/** What the filter last showed, per seam, for one VM. */
+interface PredictabilityHistory {
+  values: Record<string, number>;
+  positions?: Float32Array;
+  sampleUvs?: Float32Array;
+}
+
+const predictabilityHistory = new WeakMap<object, PredictabilityHistory>();
+
+/** One low-pass step for a named value; first sighting passes through. */
+function lowPass(
+  history: Record<string, number>,
+  key: string,
+  value: unknown,
+  alpha: number,
+): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  const prev = history[key];
+  const smoothed =
+    prev !== undefined && Number.isFinite(prev)
+      ? prev + alpha * (value - prev)
+      : value;
+  history[key] = smoothed;
+  return smoothed;
+}
+
+function lowPassObject<K extends string>(
+  history: Record<string, number>,
+  prefix: string,
+  target: Partial<Record<K, number>> | null | undefined,
+  keys: readonly K[],
+  alpha: number,
+  passthrough: Partial<Record<K, number>> = {},
+): void {
+  if (!target) return;
+  for (const key of keys) {
+    if (passthrough[key] !== undefined && target[key] === passthrough[key]) {
+      // Leave the sentinel exact and forget the run, so the next override
+      // starts fresh instead of easing out of a stale value.
+      delete history[prefix + key];
+      continue;
+    }
+    const smoothed = lowPass(history, prefix + key, target[key], alpha);
+    if (smoothed !== undefined) target[key] = smoothed;
+  }
+}
+
+/** Low-pass a vertex array in place against what it showed last frame. */
+function lowPassArray(
+  previous: Float32Array | undefined,
+  current: Float32Array,
+  alpha: number,
+): Float32Array {
+  // A changed mesh density is a new lattice: start its history afresh.
+  if (!previous || previous.length !== current.length) {
+    return Float32Array.from(current);
+  }
+  for (let index = 0; index < current.length; index += 1) {
+    const value = current[index] ?? 0;
+    const prev = previous[index] ?? value;
+    const smoothed = Number.isFinite(value)
+      ? prev + alpha * (value - prev)
+      : prev;
+    current[index] = smoothed;
+    previous[index] = smoothed;
+  }
+  return previous;
+}
+
+/**
+ * Smooth sudden frame-to-frame jumps according to the predictability dial.
+ * A low-pass filter eases each value toward its new target instead of
+ * stepping to it, on two kinds of thing:
+ *
+ *   - the preset's q1–q32, which its shaders read for colour and shape;
+ *   - its camera and field motion, through the same four seams the motion
+ *     dampener scales (see the top of this file): the CPU warp mesh, the
+ *     GPU mesh and motion-vector transforms, the uniform-driven shader
+ *     controls, and the warp variables the feedback pass reads by name.
+ *
+ * A jump is smoothed whatever drives it, a preset's `rand()` or a beat; the
+ * preset's own code is not rewritten. Composes with motion dampening, which
+ * runs after it: the variables are wrapped in a proxy, leaving the VM's
+ * state untouched, and the mutable per-frame objects are written in place
+ * as the dampener writes them.
  */
 export function applyPredictabilitySmoothing(
   frameState: MilkdropFrameState,
   predictability: number,
 ): MilkdropFrameState {
-  const { smoothingAlpha } = translatePredictability(predictability);
+  const { smoothingAlpha: alpha } = translatePredictability(predictability);
   // alpha === 1.0 means no smoothing (instant response); skip the proxy.
-  if (smoothingAlpha >= 0.999) {
+  if (alpha >= 0.999) {
     return frameState;
   }
 
@@ -228,25 +340,70 @@ export function applyPredictabilitySmoothing(
 
   // Key the history on the underlying variables object. This runs before
   // motion dampening, so the key is the stable VM proxy, not the per-frame
-  // dampening proxy — otherwise the history would reset every frame.
-  let previous = predictabilityPrevious.get(variables);
-  if (!previous) {
-    previous = {};
-    predictabilityPrevious.set(variables, previous);
+  // dampening proxy — otherwise the history would reset every frame. A new
+  // preset brings a new VM, so a cut starts with no history and is left to
+  // the transition, not smeared across it.
+  let history = predictabilityHistory.get(variables);
+  if (!history) {
+    history = { values: {} };
+    predictabilityHistory.set(variables, history);
   }
+  const { values } = history;
 
-  // Snapshot once per frame: the feedback pass reads the same q variables for
+  // Snapshot once per frame: the feedback pass reads the same variables for
   // composite and warp uniforms, and advancing the filter per read would make
   // those passes disagree.
   const snapshot: Record<string, number> = {};
   for (let index = 1; index <= Q_VARIABLE_COUNT; index += 1) {
     const key = `q${index}`;
-    const value = (variables as Record<string, number>)[key];
-    if (typeof value !== 'number' || !Number.isFinite(value)) continue;
-    const prevValue = Number.isFinite(previous[key]) ? previous[key] : value;
-    const smoothed = prevValue + smoothingAlpha * (value - prevValue);
-    previous[key] = smoothed;
-    snapshot[key] = smoothed;
+    const smoothed = lowPass(values, key, variables[key], alpha);
+    if (smoothed !== undefined) snapshot[key] = smoothed;
+  }
+  for (const key of MOTION_VARIABLE_NAMES) {
+    const smoothed = lowPass(values, `var:${key}`, variables[key], alpha);
+    if (smoothed !== undefined) snapshot[key] = smoothed;
+  }
+
+  const { warpField, gpuGeometry, post } = frameState;
+  if (warpField?.positions) {
+    history.positions = lowPassArray(
+      history.positions,
+      warpField.positions,
+      alpha,
+    );
+  }
+  if (warpField?.sampleUvs) {
+    history.sampleUvs = lowPassArray(
+      history.sampleUvs,
+      warpField.sampleUvs,
+      alpha,
+    );
+  }
+  lowPassObject(
+    values,
+    'mesh:',
+    gpuGeometry?.meshField,
+    FIELD_TRANSFORM_KEYS,
+    alpha,
+  );
+  lowPassObject(
+    values,
+    'vectors:',
+    gpuGeometry?.motionVectorField,
+    FIELD_TRANSFORM_KEYS,
+    alpha,
+  );
+  if (post) {
+    const warp = lowPass(values, 'post:warp', post.warp, alpha);
+    if (warp !== undefined) post.warp = warp;
+    lowPassObject(
+      values,
+      'controls:',
+      post.shaderControls,
+      SHADER_CONTROL_KEYS,
+      alpha,
+      SHADER_CONTROL_PASSTHROUGH,
+    );
   }
 
   frameState.variables = overlayFrameVariables(variables, (prop) =>

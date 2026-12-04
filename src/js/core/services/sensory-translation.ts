@@ -3,9 +3,13 @@
  *
  * Exposes three physical dials:
  *  1. `overloadCeiling` (0.0 to 1.0, default 1.0): dynamically scales the maximum stage brightness
- *     ceiling, dampens rapid camera and field motion, and softens contrast swings.
- *  2. `predictability` (0.0 to 1.0, default 0.5): scales a low-pass filter on equation variable
- *     step jumps and attenuates random noise, promoting steady cyclic harmonic motion.
+ *     ceiling and dampens camera and field motion toward rest. It has no contrast stage: a CSS
+ *     `contrast()` below 1 lifts black toward grey, brightening dark scenes behind the flash
+ *     governor's back, and a highlight-only curve would need an SVG filter on the stage.
+ *  2. `predictability` (0.0 to 1.0, default 0.5): scales a low-pass filter on frame-to-frame
+ *     jumps, both in the preset's q-variables and in its camera and field motion (zoom,
+ *     rotation, offset, warp, stretch), so changes ease in instead of stepping. It smooths
+ *     whatever drives a jump, random or not; it does not rewrite the preset's own `rand()`.
  *  3. `breathingCadenceSeconds` (number | null, selectable 4s - 12s, default null): generates a
  *     continuous sinusoidal LFO factor (0.02 * sin(2 * PI * t / T)) to subtly pace visual expansion
  *     with an adjustable breathing cadence.
@@ -42,9 +46,6 @@ export const MAX_BREATHING_CADENCE_SECONDS = 12.0;
 /** Default LFO amplitude for breathing expansion (2% modulation) */
 export const DEFAULT_BREATHING_LFO_AMPLITUDE = 0.02;
 
-/** Minimum contrast scale at full overload dampening (softens contrast without blacking out) */
-export const MIN_CONTRAST_SCALE = 0.6;
-
 /** Heavy filtering low-pass alpha when predictability is at maximum (1.0) */
 export const MIN_SMOOTHING_ALPHA = 0.05;
 
@@ -63,14 +64,14 @@ export interface SetSensoryKnobsOptions {
 export interface SensoryMoodKnobs {
   /**
    * Overload ceiling (0.0 to 1.0, default 1.0).
-   * Dynamically scales stage brightness ceiling, motion dampener, and contrast swings.
+   * Dynamically scales the stage brightness ceiling and the motion dampener.
    */
   overloadCeiling: number;
 
   /**
    * Predictability (0.0 to 1.0, default 0.5).
-   * Scales a low-pass filter on equation step jumps and random noise,
-   * promoting harmonic cyclic rhythm.
+   * Scales a low-pass filter on frame-to-frame jumps in the preset's
+   * q-variables and its camera and field motion.
    */
   predictability: number;
 
@@ -94,17 +95,14 @@ export interface OverloadTranslation {
   brightnessCeiling: number;
   /** Motion dampener scale (0.0 to 1.0) */
   motionDampener: number;
-  /** Contrast swing multiplier (0.6 to 1.0) */
-  contrastShift: number;
 }
 
 export interface PredictabilityTranslation {
-  /** Low-pass filter smoothing coefficient (0.05 to 1.0) */
+  /**
+   * Low-pass filter smoothing coefficient (0.05 to 1.0), applied once a frame
+   * to q1–q32 and to the camera and field transform. 1 passes jumps through.
+   */
   smoothingAlpha: number;
-  /** Random noise attenuation multiplier (0.0 to 1.0) */
-  noiseScale: number;
-  /** Weight promoting harmonic periodic cycles (0.0 to 1.0) */
-  harmonicBias: number;
 }
 
 export interface SensoryModulationFrame {
@@ -112,14 +110,8 @@ export interface SensoryModulationFrame {
   brightnessCeiling: number;
   /** Motion scale factor (0.0 to 1.0) */
   motionDampener: number;
-  /** Contrast swing scale factor (0.6 to 1.0) */
-  contrastShift: number;
-  /** Filter smoothing coefficient for equation variables (0.05 to 1.0) */
+  /** Filter smoothing coefficient for q-variables and motion (0.05 to 1.0) */
   smoothingAlpha: number;
-  /** Random noise scaling factor (0.0 to 1.0) */
-  noiseScale: number;
-  /** Harmonic cyclic bias weight (0.0 to 1.0) */
-  harmonicBias: number;
   /** Continuous sinusoidal breathing expansion LFO (-0.02 to +0.02, or 0 if disabled) */
   breathingExpansionFactor: number;
   /** Composed stage brightness strictly respecting downstream flash governor clamp */
@@ -172,13 +164,10 @@ export function translateOverloadCeiling(
   const brightnessCeiling =
     MIN_STAGE_BRIGHTNESS + (1.0 - MIN_STAGE_BRIGHTNESS) * overload;
   const motionDampener = overload;
-  const contrastShift =
-    MIN_CONTRAST_SCALE + (1.0 - MIN_CONTRAST_SCALE) * overload;
 
   return {
     brightnessCeiling,
     motionDampener,
-    contrastShift,
   };
 }
 
@@ -190,15 +179,8 @@ export function translatePredictability(
   // At predictability=1 (maximum smoothing), alpha=MIN_SMOOTHING_ALPHA (0.05).
   const smoothingAlpha =
     MIN_SMOOTHING_ALPHA + (1.0 - MIN_SMOOTHING_ALPHA) * (1.0 - pred);
-  // At predictability=1, random noise is fully attenuated (0.0) in favor of cyclic harmonic rhythm.
-  const noiseScale = 1.0 - pred;
-  const harmonicBias = pred;
 
-  return {
-    smoothingAlpha,
-    noiseScale,
-    harmonicBias,
-  };
+  return { smoothingAlpha };
 }
 
 export function applyPredictabilityFilter(
@@ -421,10 +403,7 @@ export class SensoryTranslationService {
     return {
       brightnessCeiling: overload.brightnessCeiling,
       motionDampener: overload.motionDampener,
-      contrastShift: overload.contrastShift,
       smoothingAlpha: pred.smoothingAlpha,
-      noiseScale: pred.noiseScale,
-      harmonicBias: pred.harmonicBias,
       breathingExpansionFactor,
       effectiveBrightness,
     };
