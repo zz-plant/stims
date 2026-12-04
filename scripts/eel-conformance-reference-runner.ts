@@ -34,6 +34,7 @@ import type {
   MilkdropCompiledStatement,
   MilkdropProgramBlock,
 } from 'milkdrop-toolchain/src/common-types.ts';
+import { toMilkdropBufferIndex } from 'milkdrop-toolchain/src/compiler/eel-function-table.ts';
 import {
   evaluateMilkdropExpression,
   parseMilkdropStatement,
@@ -123,9 +124,11 @@ function runExpressionTier(
     const raw = evaluateMilkdropExpression(statement.expression, env, helpers);
     const value = Number.isFinite(raw) ? raw : 0;
     if (statement.target === 'megabuf' || statement.target === 'gmegabuf') {
-      const index = statement.targetExpression
-        ? evaluateMilkdropExpression(statement.targetExpression, env, helpers)
-        : 0;
+      const index = toMilkdropBufferIndex(
+        statement.targetExpression
+          ? evaluateMilkdropExpression(statement.targetExpression, env, helpers)
+          : 0,
+      );
       (statement.target === 'megabuf'
         ? helpers.megabufWrite
         : helpers.gmegabufWrite)(index, value);

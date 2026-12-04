@@ -30,6 +30,7 @@ const CASE_KEYS = new Set([
   'expectedGmegabuf',
   'note',
   'status',
+  'scope',
   'section',
 ]);
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -84,6 +85,13 @@ export function validateCaseShape(specCase: EelConformanceCase): string[] {
       `${id}: status "${specCase.status}" is not pinned|provisional`,
     );
   }
+  if (
+    specCase.scope !== undefined &&
+    specCase.scope !== 'ns-eel2' &&
+    specCase.scope !== 'extension'
+  ) {
+    problems.push(`${id}: scope "${specCase.scope}" is not ns-eel2|extension`);
+  }
   return problems;
 }
 
@@ -105,7 +113,9 @@ export function main(argv: string[]): number {
       console.log(`${pad('section', width)}cases  provisional  description`);
       let total = 0;
       let provisional = 0;
+      let extension = 0;
       for (const group of groups) {
+        extension += group.cases.filter((c) => c.scope === 'extension').length;
         const p = group.cases.filter((c) => c.status === 'provisional').length;
         total += group.cases.length;
         provisional += p;
@@ -114,7 +124,7 @@ export function main(argv: string[]): number {
         );
       }
       console.log(
-        `\n${total} cases in ${groups.length} sections, ${provisional} provisional`,
+        `\n${total} cases in ${groups.length} sections, ${provisional} provisional, ${extension} beyond ns-eel2 (scope: extension)`,
       );
       return 0;
     }
@@ -129,7 +139,10 @@ export function main(argv: string[]): number {
       for (const group of selected) {
         console.log(`${group.section}`);
         for (const c of group.cases) {
-          const tag = c.status === 'provisional' ? '  [provisional]' : '';
+          const tag = [
+            c.status === 'provisional' ? '  [provisional]' : '',
+            c.scope === 'extension' ? '  [extension]' : '',
+          ].join('');
           console.log(`  ${c.id}${tag}`);
           console.log(`      ${c.name}`);
         }

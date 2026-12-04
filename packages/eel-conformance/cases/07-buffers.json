@@ -1,7 +1,7 @@
 {
   "$schema": "../schema.json",
   "section": "buffers",
-  "description": "megabuf and gmegabuf guest memory: indexing, truncation, bounds, and separation. Both buffers hold 1048576 f32 slots and start zero-filled.",
+  "description": "megabuf and gmegabuf guest memory: indexing (with ns-eel2's 1e-5 index epsilon), truncation, bounds, and separation. Both buffers hold 1048576 f32 slots and start zero-filled.",
   "cases": [
     {
       "id": "store-and-load",
@@ -26,14 +26,23 @@
     {
       "id": "negative-index-reads-zero",
       "name": "a negative index reads as 0",
-      "program": ["x = megabuf(-1)"],
-      "expected": { "x": 0 }
+      "program": ["x = megabuf(-2)"],
+      "expected": { "x": 0 },
+      "note": "Index -1 is the exception: it lands on slot 0 (see negative-index-write-dropped). Every index below -1 misses and reads 0."
     },
     {
       "id": "negative-index-write-dropped",
-      "name": "a write to a negative index is dropped, not an error",
-      "program": ["megabuf(-1) = 9", "x = megabuf(-1)"],
-      "expected": { "x": 0 }
+      "name": "index -1 lands in slot 0; a write below -1 is dropped",
+      "program": [
+        "megabuf(-1) = 9",
+        "x = megabuf(-1)",
+        "y = megabuf(0)",
+        "megabuf(-2) = 5",
+        "z = megabuf(-2)"
+      ],
+      "expected": { "x": 9, "y": 9, "z": 0 },
+      "expectedMegabuf": { "0": 9 },
+      "note": "Pinned by the ns-eel2 source (WACUP/vis_milk2@de9625a), as recorded in docs/ns-eel2-source-audit.md: ns-eel2 normalizes a buffer index by adding 1e-5 before truncating toward zero, so -1 becomes trunc(-0.99999) = 0, and only then rejects negatives. eel-wasm reproduces the rule in _getBufferIndex and calls it a subtle bug in MilkDrop's EEL. The same epsilon makes an index a hair under an integer land on it. The id names the reading this case pinned until 2026-12-04 (the -1 write dropped, x = 0) and is kept stable."
     },
     {
       "id": "out-of-range-write-dropped",

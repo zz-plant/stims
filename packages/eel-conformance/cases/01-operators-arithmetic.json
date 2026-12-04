@@ -41,13 +41,15 @@
       "name": "mod()/fmod() is a float remainder, unlike the % operator",
       "program": ["x = mod(-7.5, 3)", "y = mod(7.5, 2)", "z = fmod(7.5, 2)"],
       "expected": { "x": -1.5, "y": 1.5, "z": 1.5 },
-      "note": "Same trunc-toward-zero sign rule as %, but without truncating the operands."
+      "note": "Extension: ns-eel2 registers neither mod() nor fmod(); its only remainder is the % operator, which truncates both operands. projectM-family engines add the float form, and this case pins it. Same trunc-toward-zero sign rule as %, but without truncating the operands.",
+      "scope": "extension"
     },
     {
       "id": "mod-fn-by-zero",
       "name": "mod() by zero yields 0",
       "program": ["x = mod(5, 0)"],
-      "expected": { "x": 0 }
+      "expected": { "x": 0 },
+      "scope": "extension"
     },
     {
       "id": "pow-real",
@@ -60,7 +62,8 @@
       "name": "^ overflow clamps to 0, not Infinity",
       "program": ["x = 10 ^ 5000"],
       "expected": { "x": 0 },
-      "note": "The finite clamp applies to the operator result, not only at the store."
+      "note": "Extension: ns-eel2 and modern EEL2 both call the raw C pow(), so 10^5000 is Infinity there. This pins this platform's finite clamp on the operator result, which keeps one overflow from poisoning a variable for the preset's lifetime.",
+      "scope": "extension"
     },
     {
       "id": "pow-negative-base-integral",

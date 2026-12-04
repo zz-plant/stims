@@ -121,6 +121,7 @@ describe('schema and type agree', () => {
         'expectedGmegabuf',
         'note',
         'status',
+        'scope',
       ].sort(),
     );
     expect(schema.definitions.case.required.sort()).toEqual(

@@ -52,6 +52,8 @@ export {
   EEL_UNARY_OPERATORS,
   evaluateEelCall,
   getEelFunctionSpec,
+  MILKDROP_EEL_BUFFER_INDEX_EPSILON,
+  toMilkdropBufferIndex,
   toMilkdropInt,
 } from './compiler/eel-function-table.ts';
 export { createMilkdropIr } from './compiler/ir.ts';

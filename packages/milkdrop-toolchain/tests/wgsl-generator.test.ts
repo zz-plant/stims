@@ -141,10 +141,10 @@ describe('wgsl expression generation', () => {
     ).toBe('select(0.0f, 1.0f, signals.vol >= 0)');
     expect(
       buildWgslExpressionString(binary('==', ident('enabled'), literal(1))),
-    ).toBe('select(0.0f, 1.0f, state.enabled == 1)');
+    ).toBe('select(0.0f, 1.0f, abs(state.enabled - 1) <= 0.00001f)');
     expect(
       buildWgslExpressionString(binary('!=', ident('mode'), literal(0))),
-    ).toBe('select(0.0f, 1.0f, state.mode != 0)');
+    ).toBe('select(1.0f, 0.0f, abs(state.mode - 0) <= 0.00001f)');
   });
 
   test('binary logical', () => {

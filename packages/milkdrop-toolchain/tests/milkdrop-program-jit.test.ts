@@ -4,6 +4,7 @@ import {
   advanceEelRng,
   type EelRngCell,
   MILKDROP_EEL_CLOSE_FACTOR,
+  toMilkdropBufferIndex,
 } from '../src/compiler/eel-function-table.ts';
 import { compileMilkdropPresetSource } from '../src/compiler.ts';
 import {
@@ -109,7 +110,7 @@ function executeStatement(
       statement.target === 'megabuf'
         ? MILKDROP_MEGABUF_SIZE
         : MILKDROP_GMEGABUF_SIZE;
-    const normalized = Math.trunc(targetIndex ?? 0);
+    const normalized = toMilkdropBufferIndex(targetIndex ?? 0);
     if (normalized >= 0 && normalized < size) {
       buffer[normalized] = value;
     }

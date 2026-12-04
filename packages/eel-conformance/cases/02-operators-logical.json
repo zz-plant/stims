@@ -31,9 +31,14 @@
     },
     {
       "id": "equality-operator-is-exact",
-      "name": "the == operator is exact float equality",
-      "program": ["x = (0.1 + 0.2) == 0.3"],
-      "expected": { "x": 0 }
+      "name": "the == operator uses the close factor (1e-5), exactly like equal()",
+      "program": [
+        "x = (0.1 + 0.2) == 0.3",
+        "y = 1 == 1.1",
+        "z = 0.3 != 0.1 + 0.2"
+      ],
+      "expected": { "x": 1, "y": 0, "z": 0 },
+      "note": "Pinned by the ns-eel2 source (WACUP/vis_milk2@de9625a), as recorded in docs/ns-eel2-source-audit.md: ns-eel2 lowers == to _equal, which compares fabs(a - b) against [g_closefact] (1e-5); != is its negation. Modern EEL2 agrees (FN_EQ / EEL_BC_EQUAL: fabs(a-b) < NSEEL_CLOSEFACTOR) and spells exact comparison as a separate === operator, which MilkDrop 2 does not have. The id names the reading this case pinned until 2026-12-04 (exact equality, x = 0) and is kept stable."
     },
     {
       "id": "equal-fn-uses-close-factor",

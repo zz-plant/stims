@@ -25,7 +25,7 @@ import {
   evaluateEelCall,
   finiteOrZero,
   MILKDROP_EEL_CLOSE_FACTOR,
-  toMilkdropInt,
+  toMilkdropBufferIndex,
 } from './compiler/eel-function-table.ts';
 import { resolveMilkdropIdentifier } from './field-normalization.ts';
 import type {
@@ -148,6 +148,14 @@ function exponentSuffixLength(source: string, position: number) {
     : 0;
 }
 
+/** ns-eel2's `$` constants, with the values its preprocessor substitutes
+ * (`$e` and `$phi` at nine significant digits, as MilkDrop 2 ships them). */
+const EEL_DOLLAR_CONSTANTS: Readonly<Record<string, number>> = {
+  pi: 3.141592653589793,
+  e: 2.71828183,
+  phi: 1.61803399,
+};
+
 function tokenize(source: string, line: number): ParseResult<Token[]> {
   const diagnostics: MilkdropDiagnostic[] = [];
   const tokens: Token[] = [];
@@ -227,6 +235,31 @@ function tokenize(source: string, line: number): ParseResult<Token[]> {
         tokens.push({ type: 'number', value: parsedValue });
       }
       index = end;
+      continue;
+    }
+
+    // ns-eel2's preprocessor expands $pi, $e and $phi to literals before
+    // compiling (case-insensitive), so they are constants, not variables,
+    // and cannot be assigned. Bare pi and e are ordinary variables.
+    if (current === '$') {
+      let end = index + 1;
+      while (end < source.length && isIdentifierPart(source[end])) {
+        end += 1;
+      }
+      const name = source.slice(index + 1, end).toLowerCase();
+      const value = EEL_DOLLAR_CONSTANTS[name];
+      if (value === undefined) {
+        diagnostics.push(
+          createDiagnostic(
+            line,
+            'expr_unexpected_character',
+            `Unknown constant "${source.slice(index, end)}" in expression.`,
+          ),
+        );
+      } else {
+        tokens.push({ type: 'number', value });
+      }
+      index = Math.max(end, index + 1);
       continue;
     }
 
@@ -673,7 +706,7 @@ export function evaluateMilkdropExpression(
             node.left.name.toLowerCase() === 'megabuf'
               ? helpers.megabufWrite
               : helpers.gmegabufWrite;
-          const index = toMilkdropInt(
+          const index = toMilkdropBufferIndex(
             evaluateMilkdropExpression(
               node.left.args[0] ?? { type: 'literal', value: 0 },
               env,

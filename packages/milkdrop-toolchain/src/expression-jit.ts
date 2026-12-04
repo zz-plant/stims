@@ -25,7 +25,9 @@ import {
   EEL_UNARY_OPERATORS,
   type EelRngCell,
   emitEelCallJs,
+  MILKDROP_EEL_BUFFER_INDEX_EPSILON,
   MILKDROP_EEL_CLOSE_FACTOR,
+  toMilkdropBufferIndex,
 } from './compiler/eel-function-table.ts';
 import {
   evaluateMilkdropExpression,
@@ -402,7 +404,7 @@ function compileBufferRead(
   const argument = node.args[0]
     ? compileNode(node.args[0], context, depth + 1)
     : '0';
-  return `(${index} = Math.trunc(${argument}), (${index} >= 0 && ${index} < ${size} ? ${buffer}[${index}] : 0))`;
+  return `(${index} = Math.trunc((${argument}) + ${MILKDROP_EEL_BUFFER_INDEX_EPSILON}), (${index} >= 0 && ${index} < ${size} ? ${buffer}[${index}] : 0))`;
 }
 
 function compileNode(
@@ -501,7 +503,7 @@ function compileNode(
             ? compileNode(node.left.args[0], context, depth + 1)
             : '0';
           const bufferName = buffer === 'megabuf' ? 'mb' : 'gb';
-          return `(${clamped}, ${index} = Math.trunc(${indexSource}), (${index} >= 0 && ${index} < ${size} ? ${bufferName}[${index}] = ${tempVar} : 0), ${tempVar})`;
+          return `(${clamped}, ${index} = Math.trunc((${indexSource}) + ${MILKDROP_EEL_BUFFER_INDEX_EPSILON}), (${index} >= 0 && ${index} < ${size} ? ${bufferName}[${index}] = ${tempVar} : 0), ${tempVar})`;
         }
         // Invalid assignment target, just return rvalue
         return `(${rvalue})`;
@@ -627,7 +629,7 @@ function compileStore(
     const indexSource = statement.targetExpression
       ? compileNode(statement.targetExpression, context)
       : '0';
-    return `${index} = Math.trunc(${indexSource}); if (${index} >= 0 && ${index} < ${size}) { ${buffer}[${index}] = _v; }`;
+    return `${index} = Math.trunc((${indexSource}) + ${MILKDROP_EEL_BUFFER_INDEX_EPSILON}); if (${index} >= 0 && ${index} < ${size}) { ${buffer}[${index}] = _v; }`;
   }
 
   invalidateCseReads(context, target);
@@ -1032,7 +1034,7 @@ function buildInterpretedProgram(
         if (!Number.isFinite(value)) value = 0;
 
         if (statement.target === 'megabuf' || statement.target === 'gmegabuf') {
-          const index = Math.trunc(
+          const index = toMilkdropBufferIndex(
             statement.targetExpression
               ? evaluateMilkdropExpression(
                   statement.targetExpression,

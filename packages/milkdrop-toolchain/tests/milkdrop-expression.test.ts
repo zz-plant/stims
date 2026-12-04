@@ -8,7 +8,8 @@ import {
 describe('milkdrop expression', () => {
   test('supports AVS-style integer math and logical helpers', () => {
     // `|` and `&` operators are bitwise integer ops, while the bor/band/bnot
-    // functions are NS-EEL logical ops returning 0/1.
+    // functions are NS-EEL logical ops returning 0/1. int() is floor(), as in
+    // ns-eel2, so int(-1.8) is -2.
     const parsed = parseMilkdropExpression(
       'int(-1.8) + (5.9 % 4.2) + (5.9 | 2.2) + (7.9 & 3.1) + sqr(1.5) + bor(1, 4) + band(7, 6) + bnot(0)',
       1,
@@ -19,7 +20,7 @@ describe('milkdrop expression', () => {
     if (!parsed.value) {
       throw new Error('Expected expression to parse.');
     }
-    expect(evaluateMilkdropExpression(parsed.value, {})).toBeCloseTo(15.25, 6);
+    expect(evaluateMilkdropExpression(parsed.value, {})).toBeCloseTo(14.25, 6);
   });
 
   test('implements NS-EEL logical bor/band/bnot and operators with the close factor', () => {
@@ -72,9 +73,10 @@ describe('milkdrop expression', () => {
     // against NaNs on negative inputs). They shipped untested; if a perf pass
     // strips a guard again, the suite must fail loudly instead of letting NaN
     // poison the per-frame/per-pixel state.
-    test('sqrt clamps negative radicands to 0 instead of yielding NaN', () => {
-      expect(evaluate('sqrt(-1)')).toBe(0);
-      expect(evaluate('sqrt(-16)')).toBe(0);
+    // sqrt has no NaN to guard: ns-eel2's sqrt is `fabs; fsqrt`.
+    test('sqrt takes the absolute value of a negative radicand', () => {
+      expect(evaluate('sqrt(-1)')).toBe(1);
+      expect(evaluate('sqrt(-16)')).toBe(4);
       expect(evaluate('sqrt(0)')).toBe(0);
       expect(evaluate('sqrt(9)')).toBe(3);
     });
