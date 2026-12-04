@@ -21,6 +21,8 @@
  * not by holding.
  */
 
+import { getActiveAccessibilityPreference } from '../accessibility-preferences.ts';
+
 export type StageUtilityMode = 'normal' | 'blackout' | 'flash';
 
 /** Two presses closer together than this latch the blackout. */
@@ -95,9 +97,19 @@ export function toggleBlackout() {
   setMode('blackout');
 }
 
-/** A flash keydown: white for exactly as long as the key is down. */
+/**
+ * A flash keydown: white for exactly as long as the key is down.
+ *
+ * Refused while Reduce flashing is on. The flash is an overlay above the
+ * canvas, so the flash governor and the brightness ceiling, which both act
+ * on the canvas, cannot dim it: tapping Y would strobe the whole screen
+ * through the protection the visitor turned on, or that a room or stream
+ * link forced on. The check runs on every press, so turning the setting
+ * off makes the next press work.
+ */
 export function handleFlashKeyDown(repeat: boolean) {
   if (repeat) return;
+  if (getActiveAccessibilityPreference().reduceFlashing) return;
   setMode('flash');
 }
 
