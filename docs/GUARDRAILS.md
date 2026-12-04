@@ -705,7 +705,9 @@ only shrink: delete its entry. The usual fixes:
 - "Cannot reassign variable after render completes": an effect-local `let`
   that a later callback reassigns. Hold it in an object, or use an
   `AbortController` for a cancelled flag.
-- "Cannot access refs during render": move the ref write into an effect.
+- "Cannot access refs during render": for a latest-value ref, use
+  `useLatestRef` (frontend/hooks/use-latest-ref.ts); otherwise move the
+  ref access into an effect or an event handler.
 - "Handle Import expressions": move the `import()` to a module-scope loader.
 
 Run it directly: `bun run check:react-compiler`

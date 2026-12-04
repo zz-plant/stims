@@ -7,6 +7,7 @@
  * transition, and the sensory dial actions ease in over a few seconds.
  */
 import { useEffect, useRef, useState } from 'react';
+import { useLatestRef } from './use-latest-ref.ts';
 
 /**
  * Why listening stopped for good. `blocked`: the visitor or the browser
@@ -163,10 +164,8 @@ export function useVoiceVJ(options: VoiceVJOptions): {
     setListening(false);
   };
 
-  const startRef = useRef(start);
-  startRef.current = start;
-  const stopRef = useRef(stop);
-  stopRef.current = stop;
+  const startRef = useLatestRef(start);
+  const stopRef = useLatestRef(stop);
   useEffect(() => {
     if (enabled) startRef.current();
     else stopRef.current();

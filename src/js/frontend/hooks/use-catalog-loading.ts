@@ -9,6 +9,10 @@ import type { PresetCatalogEntry } from '../contracts.ts';
 import { reportLoadStatus } from '../load-status.ts';
 import { mapRuntimeCatalogEntry } from '../workspace-helpers.ts';
 
+// Module scope, because React Compiler cannot compile an `import()` inside a
+// hook (#1540).
+const loadCatalogStoreModule = () => import('../../milkdrop/catalog-store.ts');
+
 const STARTER_CATALOG_URL = '/milkdrop-presets/starter-catalog.json';
 
 async function loadStarterCatalog(): Promise<PresetCatalogEntry[]> {
@@ -75,7 +79,7 @@ export function useCatalogLoading() {
       return catalogStorePromiseRef.current;
     }
 
-    const promise = import('../../milkdrop/catalog-store.ts').then(
+    const promise = loadCatalogStoreModule().then(
       ({ createMilkdropCatalogStore }) => {
         const store = createMilkdropCatalogStore();
         catalogStoreRef.current = store;

@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useRef } from 'react';
 import { noteActionUse } from '../../core/services/action-telemetry.ts';
 import { canRequestFullscreen } from '../fullscreen.ts';
 import { pulseHaptic } from '../haptics.ts';
+import { useLatestRef } from './use-latest-ref.ts';
 
 const WHEEL_DEBOUNCE_MS = 400;
 /** Accumulated Shift+scroll distance that counts as "change the preset". */
@@ -147,22 +148,14 @@ export function useStageGesture({
    */
   onFirstDrag?: () => void;
 }) {
-  const shuffleRef = useRef(handleShufflePreset);
-  shuffleRef.current = handleShufflePreset;
-  const prevRef = useRef(handlePreviousPreset);
-  prevRef.current = handlePreviousPreset;
-  const openBrowseRef = useRef(openBrowse);
-  openBrowseRef.current = openBrowse;
-  const closePanelRef = useRef(closePanel);
-  closePanelRef.current = closePanel;
-  const toggleFavoriteRef = useRef(toggleFavoritePreset);
-  toggleFavoriteRef.current = toggleFavoritePreset;
-  const toggleFullscreenRef = useRef(handleToggleFullscreen);
-  toggleFullscreenRef.current = handleToggleFullscreen;
-  const statusRef = useRef(setStatusMessage);
-  statusRef.current = setStatusMessage;
-  const onFirstDragRef = useRef(onFirstDrag);
-  onFirstDragRef.current = onFirstDrag;
+  const shuffleRef = useLatestRef(handleShufflePreset);
+  const prevRef = useLatestRef(handlePreviousPreset);
+  const openBrowseRef = useLatestRef(openBrowse);
+  const closePanelRef = useLatestRef(closePanel);
+  const toggleFavoriteRef = useLatestRef(toggleFavoritePreset);
+  const toggleFullscreenRef = useLatestRef(handleToggleFullscreen);
+  const statusRef = useLatestRef(setStatusMessage);
+  const onFirstDragRef = useLatestRef(onFirstDrag);
   const lastWheelRef = useRef(0);
   const lastSwipeRef = useRef(0);
   const lastTapTimeRef = useRef(0);

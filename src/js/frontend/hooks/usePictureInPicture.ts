@@ -9,6 +9,7 @@ import {
   isPictureInPictureSupported,
   type PictureInPictureController,
 } from '../../core/services/picture-in-picture-service.ts';
+import { useLatestRef } from './use-latest-ref.ts';
 
 /**
  * Transport the popout window can offer. Supplying these opts into the
@@ -54,8 +55,7 @@ export function usePictureInPicture(
   >(null);
   // The popout's buttons live in another document and are wired once, so they
   // must read the current handlers rather than the ones captured at open.
-  const transportRef = useRef(transport);
-  transportRef.current = transport;
+  const transportRef = useLatestRef(transport);
 
   useEffect(() => {
     if (!supported) return;

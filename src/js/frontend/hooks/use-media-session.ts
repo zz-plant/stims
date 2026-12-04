@@ -28,12 +28,13 @@
  * OS transport through the same control keeps all three in step.
  */
 
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import {
   getActiveFilePlaylist,
   nextFileTrack,
   previousFileTrack,
 } from '../file-audio.ts';
+import { useLatestRef } from './use-latest-ref.ts';
 
 /** The size `scripts/generate-thumbnails.ts` writes previews at. */
 const PREVIEW_ARTWORK_SIZE = '480x270';
@@ -96,20 +97,13 @@ export function useMediaSession({
   // The handlers are rebuilt on most renders of the shell (the workspace
   // provider re-renders every frame while audio plays), and re-registering
   // that often would be pure churn against a platform API.
-  const handlersRef = useRef<MediaSessionHandlers>({
+  const handlersRef = useLatestRef<MediaSessionHandlers>({
     onTogglePlayback,
     onNextPreset,
     onPreviousPreset,
     onStop,
   });
-  handlersRef.current = {
-    onTogglePlayback,
-    onNextPreset,
-    onPreviousPreset,
-    onStop,
-  };
-  const pausedRef = useRef(paused);
-  pausedRef.current = paused;
+  const pausedRef = useLatestRef(paused);
 
   useEffect(() => {
     const session = getMediaSession();
