@@ -13,6 +13,7 @@ import {
   resetAgentStateForTests,
   suggestIds,
 } from '../../src/js/frontend/agent-state.ts';
+import { paletteCommandSystem } from '../test-helpers.ts';
 
 const CORE: AgentCoreSnapshot = {
   engineState: 'live',
@@ -50,12 +51,11 @@ function makeProviders(
   };
   const providers: AgentStateProviders = {
     getSnapshot: () => ({ ...CORE, ...overrides }),
-    getActions: () =>
-      [
-        { id: 'next-preset', label: 'Next preset (random)', run: () => {} },
-        { id: 'previous-preset', label: 'Previous preset', run: () => {} },
-        { id: 'audio-demo', label: 'Demo audio', run: () => {} },
-      ] as never,
+    commands: paletteCommandSystem([
+      { id: 'next-preset', label: 'Next preset (random)', run: () => {} },
+      { id: 'previous-preset', label: 'Previous preset', run: () => {} },
+      { id: 'audio-demo', label: 'Demo audio', run: () => {} },
+    ]),
     getTelemetry: () => ({ fps: 60, quality: null }) as never,
     selectPreset: (id) => calls.selectPreset.push(id),
     resolvePresetId: (candidate) =>
@@ -255,8 +255,9 @@ describe('run(): edit-source', () => {
 describe('run(): the events it caused', () => {
   const installWithAction = (run: () => void) => {
     const { providers } = makeProviders();
-    providers.getActions = () =>
-      [{ id: 'next-preset', label: 'Next preset', run }] as never;
+    providers.commands = paletteCommandSystem([
+      { id: 'next-preset', label: 'Next preset', run },
+    ]);
     cleanup = installAgentStateGlobal(providers);
     const agent = window.__stims_agent;
     if (!agent) throw new Error('global not installed');

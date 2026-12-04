@@ -308,7 +308,7 @@ export function buildAgentBridgeCallbacks({
     // The agent API's own runner. The message bridge restricts external
     // embed callers to reviewed visual actions before reaching this callback.
     // `success` means the action ran; `settled` and `events` say what changed.
-    runAction: async (id, params) => {
+    runAction: async (id, params, options) => {
       const agent =
         typeof window === 'undefined' ? undefined : window.__stims_agent;
       if (!agent) {
@@ -317,7 +317,7 @@ export function buildAgentBridgeCallbacks({
           reason: 'The agent API is not installed yet.',
         };
       }
-      const result = await agent.run(id, params);
+      const result = await agent.run(id, params, options);
       if (!result.ok) {
         return {
           success: false,

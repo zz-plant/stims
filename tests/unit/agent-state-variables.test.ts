@@ -7,6 +7,7 @@ import {
   hasVariableListeners,
   publishVariables,
 } from '../../src/js/milkdrop/variable-probe.ts';
+import { paletteCommandSystem } from '../test-helpers.ts';
 
 /**
  * The agent's window onto a preset's equations. Both calls must resolve from
@@ -23,7 +24,7 @@ describe('__stims_agent variables', () => {
   const install = (): AgentGlobal => {
     dispose = installAgentStateGlobal({
       getSnapshot: () => ({}) as never,
-      getActions: () => [],
+      commands: paletteCommandSystem(),
       getTelemetry: () => ({ fps: 0, quality: null }) as never,
       selectPreset: () => {},
       resolvePresetId: () => null,
