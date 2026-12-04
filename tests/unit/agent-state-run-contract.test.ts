@@ -107,7 +107,7 @@ function install(
   const agent = window.__stims_agent;
   if (!agent)
     throw new Error('installAgentStateGlobal did not install the global');
-  return { agent, calls };
+  return { agent, calls, log: providers.commands.log };
 }
 
 describe('run(): honest results for the targeted verbs', () => {
@@ -159,6 +159,47 @@ describe('run(): honest results for the targeted verbs', () => {
     const result = await agent.run('set-field', { key: 'q7', value: 0.5 });
     expect(result.ok).toBe(true);
     expect(calls.setField).toEqual([['q7', 0.5]]);
+  });
+});
+
+describe('run(): the command log', () => {
+  test('each run is logged with the surface that asked', async () => {
+    const { agent, log } = install();
+    await agent.run('next-preset');
+    await agent.run(
+      'select-preset',
+      { id: 'martin-skywards' },
+      {
+        source: 'webmcp',
+      },
+    );
+    await agent.run('select-preset', { id: 'nope' }, { source: 'mcp' });
+    expect(
+      log.entries().map(({ id, source, ok }) => ({ id, source, ok })),
+    ).toEqual([
+      { id: 'next-preset', source: 'agent', ok: true },
+      { id: 'select-preset', source: 'webmcp', ok: true },
+      { id: 'select-preset', source: 'mcp', ok: false },
+    ]);
+  });
+
+  test('an edit is logged once it has compiled, with its params', async () => {
+    const { agent, log } = install();
+    await agent.run('edit-source', { append: 'zoom=1.2' });
+    expect(log.entries()).toMatchObject([
+      {
+        id: 'edit-source',
+        source: 'agent',
+        ok: true,
+        params: { append: 'zoom=1.2' },
+      },
+    ]);
+  });
+
+  test('an edit with bad params is logged as refused', async () => {
+    const { agent, log } = install();
+    await agent.run('edit-source', {});
+    expect(log.entries()[0]).toMatchObject({ id: 'edit-source', ok: false });
   });
 });
 

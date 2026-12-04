@@ -102,7 +102,7 @@ async function changePreset(
   params?: Record<string, unknown>,
 ) {
   const before = agent.getState();
-  const result = await agent.run(actionId, params);
+  const result = await agent.run(actionId, params, { source: 'webmcp' });
   if (!result.ok) {
     return {
       ok: false,

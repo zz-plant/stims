@@ -178,7 +178,7 @@ export async function switchSessionPreset(
       }
       // select-preset rejects every id until the deferred catalog load lands.
       await agent.waitFor((s) => s.catalogSize > 0, timeoutMs);
-      return agent.run('select-preset', { id: presetId });
+      return agent.run('select-preset', { id: presetId }, { source: 'mcp' });
     },
     { presetId, timeoutMs },
   );

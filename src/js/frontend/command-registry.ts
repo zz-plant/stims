@@ -25,6 +25,12 @@ export type CommandSource =
   | 'voice'
   | 'midi'
   | 'agent'
+  /** The stage dock's buttons. */
+  | 'dock'
+  /** An AI agent in the visitor's browser, through WebMCP tools. */
+  | 'webmcp'
+  /** The local MCP server's live-session tools. */
+  | 'mcp'
   /** A same-origin page over postMessage: live channel, OBS, research bridge. */
   | 'bridge'
   /** An external page embedding Stims. Only REMOTE_COMMAND_IDS may run. */
@@ -36,6 +42,17 @@ export type CommandParams = Record<string, unknown>;
 /** What a command returns when it refuses its params or the current state. */
 export type CommandRejection = { error: string; suggestions?: string[] };
 
+/** What a command returns to hand its caller a result (e.g. editor state). */
+type CommandValue = { value: unknown };
+
+type CommandResult =
+  | CommandRejection
+  | CommandValue
+  | null
+  | undefined
+  // biome-ignore lint/suspicious/noConfusingVoidType: palette rows return void
+  | void;
+
 /**
  * A command. Palette rows (CommandAction) are commands as they stand: the
  * extra fields are for parameterized commands such as the agent verbs.
@@ -45,9 +62,13 @@ export interface Command extends Omit<CommandAction, 'run'> {
   params?: Readonly<Record<string, string>>;
   /** False keeps it out of the replayable log (default true). */
   recordable?: boolean;
+  /**
+   * True when run returns a promise (edit-source waits for the compile).
+   * Such a command runs only through `dispatchAsync`.
+   */
+  async?: boolean;
   /** Runs the command. A returned rejection means nothing changed. */
-  // biome-ignore lint/suspicious/noConfusingVoidType: palette rows return void
-  run: (params?: CommandParams) => CommandRejection | null | undefined | void;
+  run: (params?: CommandParams) => CommandResult | Promise<CommandResult>;
 }
 
 /**
@@ -216,7 +237,7 @@ export function createCommandLog({
 }
 
 type CommandOutcome =
-  | { ok: true }
+  | { ok: true; value?: unknown }
   | {
       ok: false;
       /** unknown: no such command; remote-refused: not for embedding pages;
@@ -238,6 +259,13 @@ export type CommandDispatch = (
   options: DispatchOptions,
 ) => CommandOutcome;
 
+/** Like CommandDispatch, and also runs async commands, awaiting them. */
+export type AsyncCommandDispatch = (
+  id: string,
+  params: CommandParams | undefined,
+  options: DispatchOptions,
+) => Promise<CommandOutcome>;
+
 function cloneParams(
   params: CommandParams | undefined,
 ): CommandParams | undefined {
@@ -250,16 +278,44 @@ function cloneParams(
   }
 }
 
-function createCommandDispatcher({
+function isRejection(result: CommandResult): result is CommandRejection {
+  return typeof result === 'object' && result !== null && 'error' in result;
+}
+
+function toOutcome(result: CommandResult): CommandOutcome {
+  if (isRejection(result)) {
+    return {
+      ok: false,
+      code: 'rejected',
+      error: result.error,
+      ...(result.suggestions ? { suggestions: result.suggestions } : {}),
+    };
+  }
+  if (typeof result === 'object' && result !== null && 'value' in result) {
+    return { ok: true, value: result.value };
+  }
+  return { ok: true };
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function createCommandDispatchers({
   registry,
   log,
 }: {
   registry: CommandRegistry;
   log: CommandLog;
-}): CommandDispatch {
-  return (id, params, { source, group }) => {
-    const command = registry.get(id, group);
-    const record = (outcome: CommandOutcome) => {
+}): { dispatch: CommandDispatch; dispatchAsync: AsyncCommandDispatch } {
+  const recorder =
+    (
+      id: string,
+      params: CommandParams | undefined,
+      source: CommandSource,
+      command: Command | undefined,
+    ) =>
+    (outcome: CommandOutcome): CommandOutcome => {
       log.append({
         id,
         source,
@@ -271,52 +327,79 @@ function createCommandDispatcher({
       return outcome;
     };
 
+  /** The rules that hold before any command runs, whoever asked. */
+  const refusal = (
+    id: string,
+    command: Command | undefined,
+    source: CommandSource,
+  ): CommandOutcome | null => {
     if (!command) {
-      return record({
-        ok: false,
-        code: 'unknown',
-        error: `Unknown command "${id}".`,
-      });
+      return { ok: false, code: 'unknown', error: `Unknown command "${id}".` };
     }
     // The message bridge refuses these before they get here; this keeps the
     // rule true for any other path an embedding page might reach.
     if (source === 'embed' && !isRemoteCommandId(id)) {
-      return record({
+      return {
         ok: false,
         code: 'remote-refused',
         error: `"${id}" is not available to embedding pages.`,
-      });
+      };
     }
+    return null;
+  };
 
-    let rejection: CommandRejection | null | undefined | void;
-    try {
-      rejection = command.run(params);
-    } catch (error) {
-      record({
-        ok: false,
-        code: 'rejected',
-        error: error instanceof Error ? error.message : String(error),
-      });
-      throw error;
-    }
-    if (rejection) {
+  const dispatch: CommandDispatch = (id, params, { source, group }) => {
+    const command = registry.get(id, group);
+    const record = recorder(id, params, source, command);
+    const refused = refusal(id, command, source);
+    if (refused || !command) return record(refused as CommandOutcome);
+    if (command.async) {
       return record({
         ok: false,
         code: 'rejected',
-        error: rejection.error,
-        ...(rejection.suggestions
-          ? { suggestions: rejection.suggestions }
-          : {}),
+        error: `"${id}" runs asynchronously; it can only be run through the agent API.`,
       });
     }
-    return record({ ok: true });
+    let result: CommandResult;
+    try {
+      result = command.run(params) as CommandResult;
+    } catch (error) {
+      record({ ok: false, code: 'rejected', error: errorMessage(error) });
+      throw error;
+    }
+    return record(toOutcome(result));
   };
+
+  // Logged when the command finishes, so an entry's time is its settle time.
+  const dispatchAsync: AsyncCommandDispatch = async (
+    id,
+    params,
+    { source, group },
+  ) => {
+    const command = registry.get(id, group);
+    const record = recorder(id, params, source, command);
+    const refused = refusal(id, command, source);
+    if (refused || !command) return record(refused as CommandOutcome);
+    let result: CommandResult;
+    try {
+      result = await command.run(params);
+    } catch (error) {
+      record({ ok: false, code: 'rejected', error: errorMessage(error) });
+      throw error;
+    }
+    return record(toOutcome(result));
+  };
+
+  return { dispatch, dispatchAsync };
 }
 
 export interface CommandSystem {
   registry: CommandRegistry;
   log: CommandLog;
+  /** Runs a command now. Surfaces with no use for a result call this. */
   dispatch: CommandDispatch;
+  /** Also runs async commands; the agent API calls this. */
+  dispatchAsync: AsyncCommandDispatch;
 }
 
 export function createCommandSystem(
@@ -324,11 +407,7 @@ export function createCommandSystem(
 ): CommandSystem {
   const registry = createCommandRegistry();
   const log = createCommandLog(logOptions);
-  return {
-    registry,
-    log,
-    dispatch: createCommandDispatcher({ registry, log }),
-  };
+  return { registry, log, ...createCommandDispatchers({ registry, log }) };
 }
 
 export interface ReplayReport {
@@ -347,7 +426,7 @@ export interface ReplayReport {
  */
 export function replayCommandLog(
   entries: readonly CommandLogEntry[],
-  dispatch: CommandDispatch,
+  dispatch: CommandDispatch | AsyncCommandDispatch,
   {
     speed = 1,
     schedule = (run, delayMs) => {
@@ -367,7 +446,7 @@ export function replayCommandLog(
     finish = resolve;
   });
 
-  const step = (index: number) => {
+  const step = async (index: number) => {
     if (report.cancelled) return;
     if (index >= queue.length) {
       finish(report);
@@ -376,24 +455,27 @@ export function replayCommandLog(
     const entry = queue[index];
     report.replayed += 1;
     try {
-      const outcome = dispatch(entry.id, entry.params, { source: 'replay' });
+      const outcome = await dispatch(entry.id, entry.params, {
+        source: 'replay',
+      });
       if (!outcome.ok) report.failed.push(entry);
     } catch {
       // The dispatcher has already logged the throw. Count it as failed and
       // carry on, so `done` always settles with a full report.
       report.failed.push(entry);
     }
+    if (report.cancelled) return;
     const next = queue[index + 1];
     if (!next) {
       finish(report);
       return;
     }
     const gap = Math.max(0, next.atMs - entry.atMs) / Math.max(speed, 1e-6);
-    cancelPending = schedule(() => step(index + 1), gap);
+    cancelPending = schedule(() => void step(index + 1), gap);
   };
 
   if (queue.length === 0) finish(report);
-  else cancelPending = schedule(() => step(0), 0);
+  else cancelPending = schedule(() => void step(0), 0);
 
   return {
     done,

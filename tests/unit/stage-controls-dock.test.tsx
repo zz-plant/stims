@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, jest, test } from 'bun:test';
 import { act, createElement } from 'react';
+import {
+  appCommands,
+  COMMAND_GROUPS,
+} from '../../src/js/frontend/app-commands.ts';
 import { createEmptyEngineSnapshot } from '../../src/js/frontend/engine/engine-snapshot.ts';
 import { StageControls } from '../../src/js/frontend/StageControls.tsx';
 import { writeShortcutOverrides } from '../../src/js/frontend/shortcut-registry.ts';
@@ -119,6 +123,51 @@ describe('the folded dock', () => {
     const { rendered } = mountCountingShuffles();
     expect(bar(rendered)?.dataset.visible).toBe('true');
     expect(foldedNext(rendered).hasAttribute('inert')).toBe(true);
+    rendered.dispose();
+  });
+});
+
+describe('the dock runs commands through the registry', () => {
+  afterEach(() => {
+    appCommands.registry.setGroup(COMMAND_GROUPS.palette, []);
+  });
+
+  function press(rendered: ReturnType<typeof mount>, selector: string) {
+    const button = rendered.container.querySelector<HTMLElement>(selector);
+    act(() => {
+      button?.dispatchEvent(new window.Event('click', { bubbles: true }));
+    });
+  }
+
+  test('with the palette registered, Next and Back run its commands and are logged as the dock', () => {
+    const ran: string[] = [];
+    appCommands.registry.setGroup(COMMAND_GROUPS.palette, [
+      {
+        id: 'next-preset',
+        label: 'Next',
+        run: () => {
+          ran.push('next');
+        },
+      },
+      {
+        id: 'previous-preset',
+        label: 'Back',
+        run: () => {
+          ran.push('back');
+        },
+      },
+    ]);
+    const since = appCommands.log.lastSeq();
+    const rendered = mount();
+    press(rendered, 'button[data-action="next-preset"]:not([data-visible])');
+    press(rendered, 'button[data-action="previous-preset"]');
+    expect(ran).toEqual(['next', 'back']);
+    expect(
+      appCommands.log.entries(since).map(({ id, source }) => [id, source]),
+    ).toEqual([
+      ['next-preset', 'dock'],
+      ['previous-preset', 'dock'],
+    ]);
     rendered.dispose();
   });
 });

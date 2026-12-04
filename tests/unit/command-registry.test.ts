@@ -203,6 +203,108 @@ describe('dispatcher', () => {
   });
 });
 
+describe('async commands', () => {
+  const slowEdit = (result: Awaited<ReturnType<Command['run']>>) => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const command: Command = {
+      id: 'edit-source',
+      label: 'Edit',
+      async: true,
+      run: async () => {
+        await gate;
+        return result;
+      },
+    };
+    return { command, release };
+  };
+
+  test('run only through dispatchAsync, which hands back their result', async () => {
+    const commands = createCommandSystem();
+    const { command, release } = slowEdit({ value: { dirty: true } });
+    commands.registry.setGroup('agent-verbs', [command]);
+
+    expect(
+      commands.dispatch('edit-source', {}, { source: 'agent' }),
+    ).toMatchObject({ ok: false, code: 'rejected' });
+
+    const pending = commands.dispatchAsync(
+      'edit-source',
+      { append: 'zoom=1' },
+      { source: 'agent' },
+    );
+    // Logged when it finishes, not when it starts.
+    expect(commands.log.entries().map((e) => e.ok)).toEqual([false]);
+    release();
+    expect(await pending).toEqual({ ok: true, value: { dirty: true } });
+    expect(commands.log.entries()[1]).toMatchObject({
+      id: 'edit-source',
+      ok: true,
+      params: { append: 'zoom=1' },
+    });
+  });
+
+  test('a refusal is reported and logged', async () => {
+    const commands = createCommandSystem();
+    const { command, release } = slowEdit({ error: 'superseded' });
+    commands.registry.setGroup('agent-verbs', [command]);
+    release();
+    expect(
+      await commands.dispatchAsync('edit-source', {}, { source: 'agent' }),
+    ).toMatchObject({ ok: false, code: 'rejected', error: 'superseded' });
+    expect(commands.log.entries()[0]).toMatchObject({ ok: false });
+  });
+
+  test('dispatchAsync runs ordinary commands too, and keeps the embed rule', async () => {
+    const commands = createCommandSystem();
+    const next = counter('next-preset');
+    const share = counter('copy-share-link');
+    commands.registry.setGroup('palette', [next.command, share.command]);
+    expect(
+      await commands.dispatchAsync('next-preset', undefined, {
+        source: 'embed',
+      }),
+    ).toEqual({ ok: true });
+    expect(
+      await commands.dispatchAsync('copy-share-link', undefined, {
+        source: 'embed',
+      }),
+    ).toMatchObject({ ok: false, code: 'remote-refused' });
+    expect(share.calls).toHaveLength(0);
+  });
+
+  test('a replay runs a logged async command again', async () => {
+    const commands = createCommandSystem();
+    const edits: unknown[] = [];
+    commands.registry.setGroup('agent-verbs', [
+      {
+        id: 'edit-source',
+        label: 'Edit',
+        async: true,
+        run: async (params) => {
+          edits.push(params);
+        },
+      },
+    ]);
+    await commands.dispatchAsync(
+      'edit-source',
+      { append: 'a' },
+      {
+        source: 'agent',
+      },
+    );
+    const { done } = replayCommandLog(
+      commands.log.entries(),
+      commands.dispatchAsync,
+      { schedule: (run) => (setTimeout(run, 0), () => {}) },
+    );
+    expect(await done).toMatchObject({ replayed: 1, failed: [] });
+    expect(edits).toEqual([{ append: 'a' }, { append: 'a' }]);
+  });
+});
+
 describe('command log', () => {
   test('stamps each entry against the clock it was given', () => {
     const clock = manualClock();
@@ -290,8 +392,12 @@ describe('replay', () => {
           if (index >= 0) pending.splice(index, 1);
         };
       },
-      runAll() {
-        while (pending.length > 0) pending.shift()?.run();
+      /** Runs each due callback, letting its awaited dispatch finish. */
+      async runAll() {
+        while (pending.length > 0) {
+          pending.shift()?.run();
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
       },
     };
   }
@@ -329,7 +435,7 @@ describe('replay', () => {
       speed: 2,
       schedule: scheduler.schedule.bind(scheduler),
     });
-    scheduler.runAll();
+    await scheduler.runAll();
     const report = await done;
 
     expect(report).toEqual({ replayed: 3, failed: [], cancelled: false });
@@ -352,7 +458,7 @@ describe('replay', () => {
     const { done } = replayCommandLog(entries, target.dispatch, {
       schedule: scheduler.schedule.bind(scheduler),
     });
-    scheduler.runAll();
+    await scheduler.runAll();
     const report = await done;
     expect(report.failed.map((e: CommandLogEntry) => e.id)).toEqual([
       'set-field',
@@ -379,7 +485,7 @@ describe('replay', () => {
     const { done } = replayCommandLog(entries, target.dispatch, {
       schedule: scheduler.schedule.bind(scheduler),
     });
-    scheduler.runAll();
+    await scheduler.runAll();
     const report = await done;
     expect(report.failed.map((e: CommandLogEntry) => e.id)).toEqual([
       'next-preset',
@@ -398,7 +504,7 @@ describe('replay', () => {
       schedule: scheduler.schedule.bind(scheduler),
     });
     replay.cancel();
-    scheduler.runAll();
+    await scheduler.runAll();
     expect(await replay.done).toMatchObject({ replayed: 0, cancelled: true });
     expect(next.calls).toHaveLength(0);
   });

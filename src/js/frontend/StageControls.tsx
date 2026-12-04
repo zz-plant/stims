@@ -45,6 +45,7 @@ import { splitPresetDisplay } from '../milkdrop/preset-credit.ts';
 import { DEFAULT_BLEND_DURATION_SECONDS } from '../milkdrop/runtime/first-run-preset.ts';
 import type { UiIconName } from '../ui/icon-library.ts';
 import { AudioStatusControl } from './AudioStatusControl.tsx';
+import { runPaletteCommand } from './app-commands.ts';
 import { buildCanvasInspectorHooks } from './editor-reveal.ts';
 import { pulseHaptic } from './haptics.ts';
 import {
@@ -612,16 +613,27 @@ export function StageControls({
     };
   }, [signalActivity]);
 
+  // These buttons, the transition rungs and the audio sources do exactly what
+  // their palette rows do, so they run those commands (and are logged); the
+  // inline handler is the fallback for a dock rendered without App.
   const handleShuffle = useCallback(() => {
     signalActivity();
     pulseHaptic(10);
-    void engine.handleShufflePreset();
+    runPaletteCommand(
+      'next-preset',
+      'dock',
+      () => void engine.handleShufflePreset(),
+    );
   }, [engine, signalActivity]);
 
   const handlePrevious = useCallback(() => {
     signalActivity();
     pulseHaptic(10);
-    void engine.handlePreviousPreset();
+    runPaletteCommand(
+      'previous-preset',
+      'dock',
+      () => void engine.handlePreviousPreset(),
+    );
   }, [engine, signalActivity]);
 
   // Nearby is the small step in the wandering trio: Back, Nearby, Surprise
@@ -1109,11 +1121,13 @@ export function StageControls({
                 data-active={String(checked)}
                 onClick={() =>
                   run(() =>
-                    setTransition(
-                      engine,
-                      ui.setStatusMessage,
-                      step.mode,
-                      step.seconds,
+                    runPaletteCommand(transitionActionId(step), 'dock', () =>
+                      setTransition(
+                        engine,
+                        ui.setStatusMessage,
+                        step.mode,
+                        step.seconds,
+                      ),
                     ),
                   )
                 }
@@ -1153,7 +1167,13 @@ export function StageControls({
               data-active={String(
                 engineSnapshot?.audioSource === option.source,
               )}
-              onClick={() => run(() => startAudioSource(engine, option.source))}
+              onClick={() =>
+                run(() =>
+                  runPaletteCommand(`audio-${option.source}`, 'dock', () =>
+                    startAudioSource(engine, option.source),
+                  ),
+                )
+              }
             >
               {option.shortLabel}
             </button>
@@ -1703,7 +1723,11 @@ export function StageControls({
             keepFoldedUntilRef.current =
               performance.now() + KEEP_FOLDED_AFTER_NEXT_MS;
             pulseHaptic(10);
-            void engine.handleShufflePreset();
+            runPaletteCommand(
+              'next-preset',
+              'dock',
+              () => void engine.handleShufflePreset(),
+            );
           }}
         >
           <UiIcon
