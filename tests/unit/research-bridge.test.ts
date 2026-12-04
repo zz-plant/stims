@@ -97,7 +97,11 @@ function installFakePage() {
             const reply = answer(stage, message);
             setTimeout(() => {
               for (const listener of [...windowListeners]) {
-                listener({ source: contentWindow, origin: ORIGIN, data: reply });
+                listener({
+                  source: contentWindow,
+                  origin: ORIGIN,
+                  data: reply,
+                });
               }
             }, 1);
           },
@@ -147,7 +151,12 @@ function answer(stage: FakeStage, message: StageMessage) {
   }
   if (message.type === 'toil:load_preset') {
     stage.presetId = String(message.presetId);
-    return { ...base, type: 'toil:status', success: true, presetId: stage.presetId };
+    return {
+      ...base,
+      type: 'toil:status',
+      success: true,
+      presetId: stage.presetId,
+    };
   }
   return { ...base, type: 'toil:status', success: true };
 }
@@ -261,7 +270,9 @@ describe('runStimsTrial', () => {
 
     const host = page.body.children[0];
     expect(host?.style.visibility).toBe('hidden');
-    expect(host?.find((el) => el.className === 'stims-bridge-footer')).toBeNull();
+    expect(
+      host?.find((el) => el.className === 'stims-bridge-footer'),
+    ).toBeNull();
     expect(run.record(' ')).toBe(false);
   });
 
@@ -339,8 +350,9 @@ describe('summarizeTelemetry', () => {
 describe('jsPsych plugin', () => {
   function fakeJsPsych() {
     const finished: Record<string, unknown>[] = [];
-    let keyCallback: ((info: { key: string; rt: number | null }) => void) | null =
-      null;
+    let keyCallback:
+      | ((info: { key: string; rt: number | null }) => void)
+      | null = null;
     let cancelled = false;
     const jsPsych = {
       finishTrial: (data?: Record<string, unknown>) => {
@@ -427,7 +439,9 @@ describe('jsPsych plugin', () => {
       expect(fake.finished[0]?.status).toBe('completed');
     }
     expect(page.body.children).toHaveLength(1);
-    expect(page.stage.sent.filter((m) => m.type === 'toil:run')).toHaveLength(1);
+    expect(page.stage.sent.filter((m) => m.type === 'toil:run')).toHaveLength(
+      1,
+    );
     expect(
       page.stage.sent.filter((m) => m.type === 'toil:load_preset'),
     ).toHaveLength(2);
