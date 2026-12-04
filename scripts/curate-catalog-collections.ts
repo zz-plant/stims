@@ -40,15 +40,20 @@ type CatalogDocument = {
 /**
  * The classics, one preset each, and the only members of the hall of fame.
  * An author or title rule tagged 1,400 presets (78% of the catalog) as the
- * hall of fame, so the collection filtered almost nothing. The first twelve
- * are the hand-picked Classic MilkDrop set; the last four are the original of
- * each famous title that set did not already cover.
+ * hall of fame, so the collection filtered almost nothing. The list before
+ * the two commented entries is the hand-picked Classic MilkDrop set; the
+ * entries after it are the original of each famous title that set did not
+ * already cover.
+ *
+ * `krash-rovastar-cerebral-demons-stars` was taken out (#1408): it measures
+ * `high` flash risk, and the flash guard has to dim it to a near-black stage
+ * to keep it safe, so featuring it shows new visitors its worst version. It
+ * stays in the catalog and in its other collections.
  */
 export const HALL_OF_FAME = [
   'eos-glowsticks-v2-03-music',
   'rovastar-parallel-universe',
   'eos-phat-cubetrace-v2',
-  'krash-rovastar-cerebral-demons-stars',
   'aderrasi-potion-of-spirits',
   'geiss-casino',
   'shifter-snakeskin',
