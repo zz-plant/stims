@@ -13,7 +13,7 @@
  * Deferred to idle: MIDI init and live performance setup are not needed for
  * first paint and can safely wait until the browser is idle.
  */
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect } from 'react';
 import {
   VIRTUAL_CLAUDE_DEVICE_ID,
   webMidiService,
@@ -35,6 +35,12 @@ import {
 } from '../performance-hardware-controls.ts';
 import { startQueuedCrossfade } from '../workspace-actions.ts';
 import type { WorkspaceContextValue } from '../workspace-context.tsx';
+import { useLatestRef } from './use-latest-ref.ts';
+
+// Module scope, because React Compiler cannot compile an `import()` inside a
+// hook (#1540).
+const loadGamepadSource = () =>
+  import('../../core/services/gamepad-performance-source.ts');
 
 export function usePerformanceHardware({
   engine,
@@ -50,10 +56,8 @@ export function usePerformanceHardware({
    * press time, so it must not capture a stale action list. */
   runPaletteAction: (actionId: string) => boolean;
 }): void {
-  const runPaletteActionRef = useRef(runPaletteAction);
-  runPaletteActionRef.current = runPaletteAction;
-  const engineRef = useRef(engine);
-  engineRef.current = engine;
+  const runPaletteActionRef = useLatestRef(runPaletteAction);
+  const engineRef = useLatestRef(engine);
   // biome-ignore lint/correctness/useExhaustiveDependencies: shell-lifetime hardware wiring reads latest values through refs
   useEffect(() => {
     return deferToIdle(() => {
@@ -131,12 +135,10 @@ export function usePerformanceHardware({
       // as a MIDI controller — it arrives as the `virtual:gamepad` device, so
       // the line above already handles it once it starts injecting.
       let stopGamepad: (() => void) | null = null;
-      void import('../../core/services/gamepad-performance-source.ts').then(
-        (mod) => {
-          if (!mod.isGamepadPerformanceSupported()) return;
-          stopGamepad = mod.startGamepadPerformanceSource(webMidiService);
-        },
-      );
+      void loadGamepadSource().then((mod) => {
+        if (!mod.isGamepadPerformanceSupported()) return;
+        stopGamepad = mod.startGamepadPerformanceSource(webMidiService);
+      });
 
       // Neither of the two lines above used to say anything, so the only way
       // to find out a controller was live was to move one and watch.

@@ -4,6 +4,11 @@ import { encodePresetPreviewImage } from '../../milkdrop/preset-preview.ts';
 import type { EngineSnapshot } from '../engine/engine-snapshot.ts';
 import { createLazyFactory } from '../use-lazy-factory.ts';
 
+// Module scope, because React Compiler cannot compile an `import()` inside a
+// hook (#1540).
+const loadPresetPreviewServiceModule = () =>
+  import('../../milkdrop/runtime/preset-preview-service.ts');
+
 type PreviewControlEngine = {
   pausePreview: () => void;
   resumePreview: () => void;
@@ -37,13 +42,16 @@ export function usePresetPreviews({
   }> | null>(null);
   const requestedIdsRef = useRef<Set<string>>(new Set());
 
-  const ensurePresetPreviewService = useEffectEvent(
+  // The factory is built per call, inside the effect event, rather than once
+  // during render: built during render it hands React Compiler closures over
+  // refs and the compiler skips the hook (#1540). Its state lives in the refs,
+  // so a fresh factory per call behaves the same.
+  const ensurePresetPreviewService = useEffectEvent(() =>
     createLazyFactory({
       name: 'PresetPreviewService',
       factory: async () => {
-        const [{ createMilkdropPresetPreviewService }] = await Promise.all([
-          import('../../milkdrop/runtime/preset-preview-service.ts'),
-        ]);
+        const { createMilkdropPresetPreviewService } =
+          await loadPresetPreviewServiceModule();
 
         const service = createMilkdropPresetPreviewService({
           capturePreview: async (presetId) => {
@@ -109,7 +117,7 @@ export function usePresetPreviews({
       },
       cleanup: (svc) => svc.dispose(),
       isDisposed,
-    }),
+    })(),
   );
 
   useEffect(() => {

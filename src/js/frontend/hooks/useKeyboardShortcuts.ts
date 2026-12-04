@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import {
   escapeIsClaimed,
   isRemoteKeyFromDialog,
@@ -26,6 +26,7 @@ import {
   type ShortcutOverrides,
   shortcutHintFor,
 } from '../shortcut-registry.ts';
+import { useLatestRef } from './use-latest-ref.ts';
 
 /**
  * Notes a keydown this hook acted on, under the palette id of the binding it
@@ -76,26 +77,16 @@ export function useKeyboardShortcuts({
   /** Runs a command-palette action by id — see ShortcutDefinition.paletteActionId. */
   runPaletteAction?: (actionId: string) => void;
 }) {
-  const updatePanelRef = useRef(updatePanel);
-  updatePanelRef.current = updatePanel;
-  const handlePresetSelectionRef = useRef(handlePresetSelection);
-  handlePresetSelectionRef.current = handlePresetSelection;
-  const handleShufflePresetRef = useRef(handleShufflePreset);
-  handleShufflePresetRef.current = handleShufflePreset;
-  const handlePreviousPresetRef = useRef(handlePreviousPreset);
-  handlePreviousPresetRef.current = handlePreviousPreset;
-  const handleTogglePlaybackRef = useRef(handleTogglePlayback);
-  handleTogglePlaybackRef.current = handleTogglePlayback;
-  const handleToggleFullscreenRef = useRef(handleToggleFullscreen);
-  handleToggleFullscreenRef.current = handleToggleFullscreen;
-  const handleVisualSearchRef = useRef(handleVisualSearch);
-  handleVisualSearchRef.current = handleVisualSearch;
-  const toggleFavoritePresetRef = useRef(toggleFavoritePreset);
-  toggleFavoritePresetRef.current = toggleFavoritePreset;
-  const setStatusMessageRef = useRef(setStatusMessage);
-  setStatusMessageRef.current = setStatusMessage;
-  const runPaletteActionRef = useRef(runPaletteAction);
-  runPaletteActionRef.current = runPaletteAction;
+  const updatePanelRef = useLatestRef(updatePanel);
+  const handlePresetSelectionRef = useLatestRef(handlePresetSelection);
+  const handleShufflePresetRef = useLatestRef(handleShufflePreset);
+  const handlePreviousPresetRef = useLatestRef(handlePreviousPreset);
+  const handleTogglePlaybackRef = useLatestRef(handleTogglePlayback);
+  const handleToggleFullscreenRef = useLatestRef(handleToggleFullscreen);
+  const handleVisualSearchRef = useLatestRef(handleVisualSearch);
+  const toggleFavoritePresetRef = useLatestRef(toggleFavoritePreset);
+  const setStatusMessageRef = useLatestRef(setStatusMessage);
+  const runPaletteActionRef = useLatestRef(runPaletteAction);
 
   // Tell the focused-canvas input surface which keys belong to the shell, so
   // it stops swallowing them. Resolved on each lookup rather than captured, so
