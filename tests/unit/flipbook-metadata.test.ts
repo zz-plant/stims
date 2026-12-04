@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { Window } from 'happy-dom';
 import { onRequest } from '../../functions/_middleware.ts';
+import { VIDEO_OG_TYPE } from '../../functions/shared/flipbook-page.ts';
 import { loadPresetFlipbook } from '../../functions/shared/flipbook-store.ts';
 
 const id = 'a'.repeat(64);
@@ -17,7 +18,7 @@ const record = {
   videoReady: true,
 };
 const shell =
-  '<html><head><title>Stims</title><link rel="canonical" href="https://toil.fyi/"><meta property="og:title" content="Stims"><meta property="og:url" content="https://toil.fyi/"><meta property="og:image" content="https://toil.fyi/og/milkdrop.png"><meta name="robots" content="index,follow"></head><body><div id="app"></div></body></html>';
+  '<html><head><title>Stims</title><link rel="canonical" href="https://toil.fyi/"><meta property="og:type" content="website"><meta property="og:title" content="Stims"><meta property="og:url" content="https://toil.fyi/"><meta property="og:image" content="https://toil.fyi/og/milkdrop.png"><meta name="robots" content="index,follow"></head><body><div id="app"></div></body></html>';
 
 function context(path: string, enabled = 'true') {
   const html = () =>
@@ -71,6 +72,9 @@ describe('video share metadata', () => {
     expect(
       doc.querySelector('meta[property="og:image"]')?.getAttribute('content'),
     ).toBe(`https://toil.fyi/api/flipbooks/${id}.jpg`);
+    expect(
+      doc.querySelector('meta[property="og:type"]')?.getAttribute('content'),
+    ).toBe(VIDEO_OG_TYPE);
     expect(doc.querySelectorAll('script')).toHaveLength(1);
     expect(
       JSON.parse(doc.querySelector('script')?.textContent ?? '{}').source,
@@ -89,6 +93,40 @@ describe('video share metadata', () => {
     const missing = context('/');
     missing.env.HOMEPAGE_VIDEO_PRESET = 'missing';
     expect(await (await onRequest(missing)).text()).not.toContain('og:video');
+  });
+
+  test('a preset page with a clip declares itself a video so Discord plays it', async () => {
+    const response = await onRequest(context('/?preset=shifter-curlique'));
+    const window = new Window();
+    window.document.write(await response.text());
+    const doc = window.document;
+    const typeTags = doc.querySelectorAll('meta[property="og:type"]');
+    const types = [...typeTags].map((meta) => meta.getAttribute('content'));
+    expect(types).toEqual([VIDEO_OG_TYPE]);
+    expect(VIDEO_OG_TYPE.startsWith('video.')).toBe(true);
+    const videoTags = ['og:video', 'og:video:url', 'og:video:secure_url'];
+    const videoUrls = videoTags.map((property) => {
+      const meta = doc.querySelector(`meta[property="${property}"]`);
+      return meta?.getAttribute('content');
+    });
+    const mp4 = `https://toil.fyi/api/flipbooks/${id}.mp4`;
+    expect(videoUrls).toEqual([mp4, mp4, mp4]);
+    expect(
+      doc.querySelector('meta[property="og:image"]')?.getAttribute('content'),
+    ).toBeTruthy();
+    await window.happyDOM.close();
+  });
+
+  test('a page without a clip keeps the shell og:type', async () => {
+    const missing = context('/?preset=missing');
+    missing.env.HOMEPAGE_VIDEO_PRESET = 'missing';
+    const window = new Window();
+    window.document.write(await (await onRequest(missing)).text());
+    const doc = window.document;
+    const typeTags = doc.querySelectorAll('meta[property="og:type"]');
+    const types = [...typeTags].map((meta) => meta.getAttribute('content'));
+    expect(types).toEqual(['website']);
+    await window.happyDOM.close();
   });
 
   test('unknown or deleted public links return a real 404', async () => {

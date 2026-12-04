@@ -6,6 +6,9 @@ import {
   type PublishedFlipbook,
 } from './flipbook-store.ts';
 
+/** Open Graph type for a page whose preview is a playable clip. */
+export const VIDEO_OG_TYPE = 'video.other';
+
 export function appendVideoMetadata(
   response: Response,
   clip: PublishedFlipbook,
@@ -21,11 +24,20 @@ export function appendVideoMetadata(
   const url = previewVideoUrl(origin, clip.id)
     .replaceAll('&', '&amp;')
     .replaceAll('"', '&quot;');
+  // Discord drops og:video unless og:type is "video" or "video.*", so a page
+  // that carries a clip stops calling itself a website: the shell's og:type
+  // is removed and the video type is written with the other video tags.
+  // Pages without a clip never reach this rewriter and keep the shell's.
   return new HTMLRewriter()
+    .on('meta[property="og:type"]', {
+      element(el) {
+        el.remove();
+      },
+    })
     .on('head', {
       element(el) {
         el.append(
-          `<meta property="og:video" content="${url}"><meta property="og:video:secure_url" content="${url}"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="${clip.width}"><meta property="og:video:height" content="${clip.height}">`,
+          `<meta property="og:type" content="${VIDEO_OG_TYPE}"><meta property="og:video" content="${url}"><meta property="og:video:url" content="${url}"><meta property="og:video:secure_url" content="${url}"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="${clip.width}"><meta property="og:video:height" content="${clip.height}">`,
           { html: true },
         );
       },
