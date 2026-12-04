@@ -13,6 +13,7 @@ import {
   makePresetEntry,
   makeUiValue,
 } from '../frontend-harness.tsx';
+import { flushTasks } from '../test-helpers.ts';
 
 /**
  * The command palette's action list, built outside the app shell. Labels
@@ -22,6 +23,14 @@ import {
 
 const label = (actions: ReturnType<typeof buildPaletteActions>, id: string) =>
   actions.find((action) => action.id === id)?.label;
+
+/** Resolves once `condition` holds, yielding a task between checks. */
+async function until(condition: () => boolean, maxTasks = 200) {
+  for (let task = 0; task < maxTasks && !condition(); task += 1) {
+    await flushTasks();
+  }
+  expect(condition()).toBe(true);
+}
 
 describe('palette actions', () => {
   test('ids are unique', () => {
@@ -59,8 +68,12 @@ describe('palette actions', () => {
     expect(later).toHaveBeenCalledTimes(1);
   });
 
-  test('the watch HUD action toggles against the stage read at run time', () => {
-    const announce = mock(() => {});
+  test('the watch HUD action toggles against the stage read at run time', async () => {
+    const announce = mock((_message: string) => {});
+    // The HUD module loads on the first toggle, so each run announces once
+    // that import settles.
+    const announced = (message: string) =>
+      until(() => announce.mock.calls.some(([said]) => said === message));
     const stage = document.createElement('div');
     const uiRef = {
       current: {
@@ -71,13 +84,16 @@ describe('palette actions', () => {
     const actions = buildPaletteActions(context({ uiRef }));
 
     actions.find((action) => action.id === 'toggle-watcher-hud')?.run();
-    expect(announce).toHaveBeenCalledWith(
+    await announced(
       'Variable watch HUD on — it plots the variables you pin in Inspect.',
     );
     expect(stage.querySelector('.stims-watch-hud')).not.toBeNull();
+    expect(label(actions, 'toggle-watcher-hud')).toBe(
+      'Hide variable graphs on the stage',
+    );
 
     actions.find((action) => action.id === 'toggle-watcher-hud')?.run();
-    expect(announce).toHaveBeenCalledWith('Variable watch HUD off.');
+    await announced('Variable watch HUD off.');
     expect(stage.querySelector('.stims-watch-hud')).toBeNull();
 
     // Without a running stage the action reports that rather than throwing.
@@ -87,7 +103,7 @@ describe('palette actions', () => {
     buildPaletteActions(context({ uiRef: noStageUiRef }))
       .find((action) => action.id === 'toggle-watcher-hud')
       ?.run();
-    expect(announce).toHaveBeenCalledWith('The stage is not running yet.');
+    await announced('The stage is not running yet.');
   });
 
   test('routed panel actions derive their labels from the panel registry', () => {

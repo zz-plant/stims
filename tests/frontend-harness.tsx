@@ -131,7 +131,6 @@ export function makeEngineValue(
     missingRequestedPreset: false,
     recentPresets: [],
     selectedPreset: null,
-    starterPresets: [],
 
     exportPreset: noop,
     exportUserPresets: async () => 0,

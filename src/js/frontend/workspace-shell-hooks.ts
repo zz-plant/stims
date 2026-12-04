@@ -203,23 +203,19 @@ export function useWorkspaceShellOrchestration({
     [catalogById, activePresetId],
   );
 
-  const starterPresets = useMemo(
-    () => buildStarterPresets(enrichedCatalog),
-    [enrichedCatalog],
-  );
-
   // The deliberate first-run pick wins: it is measured for audio reactivity
   // and brightness (see milkdrop/runtime/first-run-preset.ts). Falling
   // through to catalog order resurfaces eos-glowsticks — the near-black
   // preset that pick exists to replace — exactly on the healed-deep-link and
-  // featured surfaces where a first impression is being made.
+  // featured surfaces where a first impression is being made. The starter
+  // picks scan the whole catalog, so they run only when that pick is absent.
   const featuredPreset = useMemo(
     () =>
       catalogById.get(FIRST_RUN_PRESET_ID) ??
-      starterPresets[0]?.preset ??
+      buildStarterPresets(enrichedCatalog)[0]?.preset ??
       enrichedCatalog[0] ??
       null,
-    [catalogById, starterPresets, enrichedCatalog],
+    [catalogById, enrichedCatalog],
   );
 
   const resolvedRequestedPreset = useMemo(
@@ -295,7 +291,6 @@ export function useWorkspaceShellOrchestration({
       recentPresets,
       runtimeReady,
       selectedPreset,
-      starterPresets,
       stageAnchoredToolOpen: isPanelStageAnchored(routeState.panel),
       updateEditorSource,
     }),
@@ -316,7 +311,6 @@ export function useWorkspaceShellOrchestration({
       routeState.panel,
       runtimeReady,
       selectedPreset,
-      starterPresets,
       updateEditorSource,
     ],
   );

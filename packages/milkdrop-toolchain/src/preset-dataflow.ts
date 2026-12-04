@@ -30,7 +30,9 @@ import type {
   MilkdropExpressionNode,
   MilkdropProgramBlock,
 } from './common-types.ts';
-import { DEFAULT_MILKDROP_STATE } from './compiler.ts';
+// The table itself, not the compiler barrel: the app's swatch graph reads
+// this module on first paint, and the barrel would bring the whole compiler.
+import { DEFAULT_MILKDROP_STATE } from './compiler/default-state.ts';
 import type { MilkdropPresetIR } from './compiler-types.ts';
 import { normalizeProgramAssignmentTarget } from './field-normalization.ts';
 

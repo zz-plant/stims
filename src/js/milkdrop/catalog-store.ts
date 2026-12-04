@@ -16,8 +16,10 @@ import {
 } from './catalog-store-projection';
 import { resolvePresetCatalogEntry } from './preset-id-resolution';
 import type {
+  MilkdropBundledCatalogEntry,
   MilkdropCatalogEntry,
   MilkdropCatalogStore,
+  MilkdropCompiledPreset,
   MilkdropPresetSource,
 } from './types';
 
@@ -32,6 +34,22 @@ const CATALOG_BATCH_TIME_BUDGET_MS = 24;
 
 const yieldToMainThread = () =>
   new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+/**
+ * The last catalog entry built for a bundled preset, with everything it was
+ * built from. The projections read nothing else: the manifest entry and the
+ * compiled preset keep their identity until a reload or a recompile, and only
+ * three fields of the meta record.
+ */
+type BuiltBundledEntry = {
+  manifest: MilkdropBundledCatalogEntry;
+  compiled: MilkdropCompiledPreset | null;
+  favorite: boolean;
+  rating: number | undefined;
+  lastOpenedAt: number | undefined;
+  historyIndex: number;
+  entry: MilkdropCatalogEntry;
+};
 
 function slugify(value: string) {
   return (
@@ -61,6 +79,64 @@ export function createMilkdropCatalogStore({
   const analysis = createCatalogAnalysis({ compilePresetImpl });
 
   let prefetched = false;
+
+  // listPresets runs on every preset change and rebuilt all ~2,700 bundled
+  // entries each time, so every entry came out a new object even when nothing
+  // about it had changed. Downstream that defeated every identity check: the
+  // UI re-mapped the whole catalog on each switch. An unchanged entry is now
+  // the same object as last time.
+  const builtBundledEntries = new Map<string, BuiltBundledEntry>();
+
+  const buildBundledEntry = (
+    manifest: MilkdropBundledCatalogEntry,
+    meta: StoredMetaRecord | null,
+    historyIndex: number,
+  ): MilkdropCatalogEntry => {
+    const compiled = analysis.getCachedCompiled(manifest.id);
+    const favorite = Boolean(meta?.favorite);
+    const rating = meta?.rating;
+    const lastOpenedAt = meta?.lastOpenedAt;
+    const built = builtBundledEntries.get(manifest.id);
+    if (
+      built &&
+      built.manifest === manifest &&
+      built.compiled === compiled &&
+      built.favorite === favorite &&
+      built.rating === rating &&
+      built.lastOpenedAt === lastOpenedAt &&
+      built.historyIndex === historyIndex
+    ) {
+      return built.entry;
+    }
+    const entry = compiled
+      ? toCatalogEntry(compiled.source, compiled, meta, {
+          tags: manifest.tags ?? [],
+          curatedRank: manifest.curatedRank,
+          catalogNumber: manifest.catalogNumber,
+          // Lab measurements live only on the manifest entry; the
+          // compiled projection has no way to derive them.
+          quality: manifest.quality,
+          sensoryProfile: manifest.sensoryProfile,
+          perceptual: manifest.perceptual,
+          bundledFile: manifest.file,
+          historyIndex,
+          certification: manifest.certification ?? 'bundled',
+          corpusTier: manifest.corpusTier ?? 'bundled',
+          preview: manifest.preview,
+          ...getValidatedCatalogOverrides(manifest, compiled),
+        })
+      : toBundledCatalogEntryFromManifest(manifest, meta, historyIndex);
+    builtBundledEntries.set(manifest.id, {
+      manifest,
+      compiled,
+      favorite,
+      rating,
+      lastOpenedAt,
+      historyIndex,
+      entry,
+    });
+    return entry;
+  };
 
   const getHistoryRecord = async () =>
     (await persistence.readMeta(HISTORY_RECORD_ID)) ?? {
@@ -94,38 +170,13 @@ export function createMilkdropCatalogStore({
       for (let i = 0; i < bundled.length; i += 1) {
         const entry = bundled[i];
         try {
-          const meta = metaById.get(entry.id) ?? null;
-          const historyIndex = historyIndexMap.get(entry.id) ?? -1;
-          const cachedCompiled = analysis.getCachedCompiled(entry.id);
-
-          if (cachedCompiled) {
-            const validatedOverrides = getValidatedCatalogOverrides(
+          bundledEntries.push(
+            buildBundledEntry(
               entry,
-              cachedCompiled,
-            );
-            bundledEntries.push(
-              toCatalogEntry(cachedCompiled.source, cachedCompiled, meta, {
-                tags: entry.tags ?? [],
-                curatedRank: entry.curatedRank,
-                catalogNumber: entry.catalogNumber,
-                // Lab measurements live only on the manifest entry; the
-                // compiled projection has no way to derive them.
-                quality: entry.quality,
-                sensoryProfile: entry.sensoryProfile,
-                perceptual: entry.perceptual,
-                bundledFile: entry.file,
-                historyIndex,
-                certification: entry.certification ?? 'bundled',
-                corpusTier: entry.corpusTier ?? 'bundled',
-                preview: entry.preview,
-                ...validatedOverrides,
-              }),
-            );
-          } else {
-            bundledEntries.push(
-              toBundledCatalogEntryFromManifest(entry, meta, historyIndex),
-            );
-          }
+              metaById.get(entry.id) ?? null,
+              historyIndexMap.get(entry.id) ?? -1,
+            ),
+          );
         } catch (error) {
           log.warn(
             `Skipping bundled preset "${entry.id}" (${entry.title}): failed to analyze`,

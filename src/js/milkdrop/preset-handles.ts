@@ -183,10 +183,29 @@ const HANDLE_ALIASES: Record<string, string> = {
   'phat cubetrace': 'phat',
 };
 
+/**
+ * Both readings below are pure functions of the byline, and the app calls them
+ * once per catalog entry each time the catalog changes (thousands of entries,
+ * a few hundred distinct bylines, regex work per call), so the answers are
+ * kept. A session that somehow meets more distinct bylines than this starts
+ * the memo over rather than growing it.
+ */
+const MAX_MEMOISED_BYLINES = 4096;
+const handleKeyMemo = new Map<string, string>();
+const creditedHandlesMemo = new Map<string, readonly string[]>();
+
+function remember<T>(memo: Map<string, T>, key: string, value: T): T {
+  if (memo.size >= MAX_MEMOISED_BYLINES) memo.clear();
+  memo.set(key, value);
+  return value;
+}
+
 /** Resolve a raw fragment to its registry key, following aliases. */
 export function resolveHandleKey(raw: string): string {
+  const known = handleKeyMemo.get(raw);
+  if (known !== undefined) return known;
   const key = normalizeHandleKey(raw);
-  return HANDLE_ALIASES[key] ?? key;
+  return remember(handleKeyMemo, raw, HANDLE_ALIASES[key] ?? key);
 }
 
 /** True when the handle is one the registry knows how to spell. */
@@ -292,7 +311,13 @@ function pushHandle(into: string[], seen: Set<string>, raw: string) {
 export function creditedHandles(authorField?: string): string[] {
   const field = authorField?.trim();
   if (!field) return [];
+  // A copy, so a caller that edits its list cannot edit the memo.
+  const known = creditedHandlesMemo.get(field);
+  if (known) return [...known];
+  return [...remember(creditedHandlesMemo, field, parseCreditedHandles(field))];
+}
 
+function parseCreditedHandles(field: string): string[] {
   const handles: string[] = [];
   const seen = new Set<string>();
 

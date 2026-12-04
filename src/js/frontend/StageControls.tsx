@@ -40,7 +40,7 @@ import {
 import {
   isCanvasInspectorActive,
   toggleCanvasInspectorForSource,
-} from '../milkdrop/overlay/canvas-inspector.ts';
+} from '../milkdrop/overlay/stage-overlays.ts';
 import { splitPresetDisplay } from '../milkdrop/preset-credit.ts';
 import { DEFAULT_BLEND_DURATION_SECONDS } from '../milkdrop/runtime/first-run-preset.ts';
 import type { UiIconName } from '../ui/icon-library.ts';
@@ -920,7 +920,7 @@ export function StageControls({
       actionId: 'toggle-canvas-inspector',
       action: () => {
         const stage = ui.stageRef?.current ?? null;
-        const on = toggleCanvasInspectorForSource(
+        void toggleCanvasInspectorForSource(
           stage,
           engineSnapshot?.currentSource,
           engineSnapshot?.activePresetId,
@@ -930,11 +930,17 @@ export function StageControls({
             readBase: (control) => engine.getBaseFieldLive(control),
             setLive: (control, value) => engine.updateFieldLive(control, value),
           }),
-        );
-        ui.setStatusMessage(
-          on
-            ? 'Inspecting the stage. Click a spot to see what drives it.'
-            : 'Stopped inspecting the stage.',
+        ).then(
+          (on) =>
+            ui.setStatusMessage(
+              on
+                ? 'Inspecting the stage. Click a spot to see what drives it.'
+                : 'Stopped inspecting the stage.',
+            ),
+          () =>
+            ui.setStatusMessage(
+              'Could not load the stage inspector. Reload the page and try again.',
+            ),
         );
       },
       active: isCanvasInspectorActive(),
