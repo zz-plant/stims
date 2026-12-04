@@ -6,7 +6,7 @@ Start with the demo to establish that the picture works, then choose your own au
 
 For a Twitch or other live stream, use a stream link. It shows the picture alone, edge to edge, and only presets the flash audit measured as safe.
 
-1. In OBS, add a **Browser** source with **Local file** off, **Width** `1920`, **Height** `1080` (or your canvas size) and a custom frame rate of `30`.
+1. In OBS, add a **Browser** source with **Local file** off, **Width** `1920`, **Height** `1080` (or your canvas size) and a custom frame rate of `30`. Turn on **Shutdown source when not visible**, so the picture stops using your GPU while its scene is off air; it starts again on the first preset when the scene comes back.
 2. Set the URL to:
 
    ```text
@@ -33,12 +33,12 @@ The canvas is opaque: a MilkDrop frame paints every pixel, so there is no transp
 
 ### Audio for a stream
 
-The stream link reacts to sound Stims can hear, not to what OBS sends to Twitch.
+The stream link reacts to sound Stims can hear, not to what OBS sends to Twitch. OBS cannot hand its own audio sources (desktop audio, a music capture) to a browser source; **Control audio via OBS** only goes the other way, routing the page's sound into the OBS mixer.
 
 - `audio=demo` plays the built-in track. It needs no permission and is the way to check the source works. Tick **Control audio via OBS** on the browser source and mute it in the mixer, so the demo track is not streamed through your desktop audio.
-- `audio=microphone` listens to the computer's default input. To have the picture follow the music you are streaming, set the default input to a loopback device that carries that music (on Windows, VB-Audio Cable or **Stereo Mix**; on macOS, BlackHole), or point a real microphone at your speakers. A stream link asks for the microphone without a click, but **OBS browser sources often refuse microphone access. This has not been verified inside OBS.** If the picture never reacts, use the regular-browser path below with the same `?stream=1` link and capture that window.
+- `audio=microphone` listens to the computer's default input. To have the picture follow the music you are streaming, set the default input to a loopback device that carries that music (on Windows, VB-Audio Cable or **Stereo Mix**; on macOS, BlackHole), or point a real microphone at your speakers. **An OBS browser source has no microphone permission prompt and refuses the microphone by default.** OBS users report it working only after starting OBS with `--use-fake-ui-for-media-stream` (older versions: `--enable-media-stream`) added to the OBS shortcut or command line, and results vary between OBS versions; it has not been verified with Stims. If the picture never reacts, use the regular-browser path below: open the same `?stream=1&audio=microphone` link in Chrome, allow the microphone there, and add that window with a **Window Capture** source. That path is the dependable one for music that follows your stream.
 
-Twitch's own rules on music and on flashing content still apply to what you stream; Stims changes the picture only.
+Twitch has no content label for flashing light, so the safe-preset rule is a courtesy to viewers rather than a box to tick. Twitch's own rules on music still apply to what you stream; Stims changes the picture only.
 
 ## Browser Source: demo scene
 
