@@ -65,11 +65,11 @@ describe('AST constant folding', () => {
     );
   });
 
-  test('reduces identity x + 0', () => {
+  test('reduces identity x - 0', () => {
     const id: MilkdropExpressionNode = { type: 'identifier', name: 'wave_x' };
     const result = foldExpression({
       type: 'binary',
-      operator: '+',
+      operator: '-',
       left: id,
       right: { type: 'literal', value: 0 },
     });
@@ -87,14 +87,14 @@ describe('AST constant folding', () => {
     expect(result).toBe(id);
   });
 
-  test('reduces x * 0 to 0', () => {
+  test('keeps x * 0, whose value is -0 or NaN for some x (#1778)', () => {
     const result = foldExpression({
       type: 'binary',
       operator: '*',
       left: { type: 'identifier', name: 'zoom' },
       right: { type: 'literal', value: 0 },
     });
-    expectLiteral(result, 0);
+    expect(result.type).toBe('binary');
   });
 
   test('does not fold runtime-mutable state', () => {
@@ -241,7 +241,7 @@ describe('AST constant folding', () => {
                 target: 'sample',
                 expression: {
                   type: 'binary',
-                  operator: '+',
+                  operator: '-',
                   left: { type: 'identifier', name: 'sample' },
                   right: { type: 'literal', value: 0 },
                 },
