@@ -269,9 +269,9 @@ export const REFERENCE_EXPERIENCES: readonly ReferenceExperience[] = [
   {
     id: 'stims-living-geometry',
     title: 'Living Geometry',
-    revision: 1,
+    revision: 2,
     technique:
-      'Gray-Scott reaction-diffusion run in the warp feedback shader, with the two chemicals stored in the red and green channels, seeded by a slow drifting perturbation.',
+      'Gray-Scott reaction-diffusion run in the warp feedback shader, with the two chemicals stored in the red and green channels, started from patches scattered over the field and then perturbed by a slow drifting seed.',
     simulated: [
       'Gray-Scott reaction-diffusion: an explicit Euler step of du = Du·lap(u) − u·v² + F(1 − u) and dv = Dv·lap(v) + u·v² − (F + k)v per frame.',
     ],

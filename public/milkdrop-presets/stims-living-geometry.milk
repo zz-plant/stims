@@ -1,9 +1,11 @@
 [preset00]
-// Stims - Living Geometry (reference experience, revision 1)
+// Stims - Living Geometry (reference experience, revision 2)
 // A Gray-Scott reaction-diffusion field carried in the feedback buffer:
-// red holds (1 - U), green holds V. A small soft seed drifts across the
-// field and perturbs it within declared bounds, so the pattern grows and
-// branches without hard cuts or resets. Silent by design: nothing here
+// red holds (1 - U), green holds V. For its first quarter second the scene
+// scatters small patches over the field, the usual Gray-Scott start, and
+// the pattern grows from all of them. A small soft seed then drifts across
+// the field and perturbs it within declared bounds, so the pattern keeps
+// branching without hard cuts or resets. Silent by design: nothing here
 // reads audio. Speed scales the integration step, so it changes how fast
 // the pattern evolves without changing its spatial scale.
 // Physically inspired: a two-species chemical model on an 8-bit or float
@@ -56,6 +58,7 @@ per_frame_8=q6=min(1,max(0,persistence));
 per_frame_9=q7=min(0.7,max(0.1,luminance));
 per_frame_10=q8=min(1,max(0,perturbation));
 per_frame_11=q9=ph;
+per_frame_12=q10=below(ph,0.25);
 shapecode_0_enabled=1
 shapecode_0_sides=24
 shapecode_0_additive=1
@@ -99,6 +102,15 @@ float u2 = u + q1 * (du * lapU - uvv + q2 * (1.0 - u));
 float v2 = v + q1 * (dv * lapV + uvv - (q2 + q3) * v);
 // Persistence: how long grown structure lasts before the field renews it.
 v2 *= mix(0.992, 1.0, q6);
+// Opening seed: for the first quarter second, small patches of the second
+// chemical are scattered over the field (the usual Gray-Scott start), so the
+// pattern grows everywhere instead of only behind the drifting seed, whose
+// steady push holds one spot full and never spreads on its own.
+vec2 cell = floor(uv * texsize.xy / (6.0 * q5));
+float pick = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+float seeded = q10 * step(0.85, pick);
+u2 = mix(u2, 0.5, seeded);
+v2 = mix(v2, 0.25, seeded);
 ret = vec3(1.0 - clamp(u2, 0.0, 1.0), clamp(v2, 0.0, 1.0), 0.0);
 [comp_shader]
 vec3 c = texture2D(sampler_main, uv).rgb;
