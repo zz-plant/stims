@@ -1,5 +1,6 @@
 import { describe, expect, spyOn, test } from 'bun:test';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
+import { translatePredictability } from '../../src/js/core/services/sensory-translation.ts';
 import {
   applyBreathingExpansion,
   applyMotionDampening,
@@ -16,8 +17,8 @@ import { createMilkdropVM } from '../../src/js/milkdrop/vm.ts';
  * every assertion has room to move. `variables` is a Proxy with no set trap,
  * as the VM's is — a write to it must not be what the dampener relies on.
  */
-function buildFrameState(): MilkdropFrameState {
-  const variables = new Proxy(
+function buildFrameState(
+  variables: Record<string, number> = new Proxy(
     {
       zoom: 1.5,
       rot: 0.4,
@@ -29,7 +30,8 @@ function buildFrameState(): MilkdropFrameState {
       q1: 7,
     },
     { set: () => true },
-  );
+  ),
+): MilkdropFrameState {
   // A 2x2 lattice whose every vertex has been pushed away from its source.
   const uvs = new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]);
   const positions = new Float32Array([
@@ -239,5 +241,158 @@ describe('comfort overlays on the VM variables', () => {
     expect(Object.keys(overlaid.variables)).toEqual(
       Object.keys({ ...frame.variables }),
     );
+  });
+});
+
+describe('applyPredictabilitySmoothing', () => {
+  /**
+   * One VM's variables across frames: the filter keys its history on this
+   * object, as it keys on the VM's stable proxy in the frame loop.
+   */
+  function vmVariables(values: Record<string, number>) {
+    const backing = { ...values };
+    const variables = new Proxy(backing, { set: () => true });
+    return {
+      variables,
+      next(update: Record<string, number>) {
+        Object.assign(backing, update);
+      },
+    };
+  }
+
+  test('at predictability 0 every seam passes straight through', () => {
+    const vm = vmVariables({ zoom: 1, rot: 0, q1: 0 });
+    applyPredictabilitySmoothing(buildFrameState(vm.variables), 0);
+    vm.next({ zoom: 2, rot: 1, q1: 10 });
+    const frame = applyPredictabilitySmoothing(
+      buildFrameState(vm.variables),
+      0,
+    );
+    expect(frame.variables).toBe(vm.variables);
+    expect(frame.variables.zoom).toBe(2);
+    expect(frame.gpuGeometry.meshField?.zoom).toBe(1.5);
+  });
+
+  test('eases every motion seam toward its new value, not only q', () => {
+    const predictability = 1;
+    const { smoothingAlpha: alpha } = translatePredictability(predictability);
+    const vm = vmVariables({ zoom: 1, rot: 0, dx: 0, warp: 0, q1: 0, cx: 0.5 });
+
+    // Frame 1 sets the history: everything at rest.
+    const first = buildFrameState(vm.variables);
+    const mesh1 = first.gpuGeometry.meshField;
+    const vectors1 = first.gpuGeometry.motionVectorField;
+    if (!mesh1 || !vectors1) throw new Error('fixture lost its fields');
+    Object.assign(mesh1, { zoom: 1, rotation: 0, translateX: 0 });
+    Object.assign(vectors1, { zoom: 1, rotation: 0 });
+    Object.assign(first.post.shaderControls, { zoom: 1, rotation: 0 });
+    first.post.warp = 0;
+    const restPositions = Float32Array.from(
+      first.warpField?.uvs ?? [],
+      (uv) => uv * 2 - 1,
+    );
+    first.warpField?.positions.set(restPositions);
+    applyPredictabilitySmoothing(first, predictability);
+
+    // Frame 2 jumps every seam at once.
+    vm.next({ zoom: 2, rot: 1, dx: 0.4, warp: 1, q1: 10, cx: 0.9 });
+    const second = applyPredictabilitySmoothing(
+      buildFrameState(vm.variables),
+      predictability,
+    );
+    const eased = (from: number, to: number) => from + alpha * (to - from);
+
+    expect(second.variables.zoom).toBeCloseTo(eased(1, 2), 6);
+    expect(second.variables.rot).toBeCloseTo(eased(0, 1), 6);
+    expect(second.variables.dx).toBeCloseTo(eased(0, 0.4), 6);
+    expect(second.variables.warp).toBeCloseTo(eased(0, 1), 6);
+    expect(second.variables.q1).toBeCloseTo(eased(0, 10), 6);
+    // A centre positions the transform; it is not motion and is not eased.
+    expect(second.variables.cx).toBe(0.9);
+
+    expect(second.gpuGeometry.meshField?.zoom).toBeCloseTo(eased(1, 1.5), 6);
+    expect(second.gpuGeometry.meshField?.rotation).toBeCloseTo(
+      eased(0, 0.4),
+      6,
+    );
+    expect(second.gpuGeometry.motionVectorField?.zoom).toBeCloseTo(
+      eased(1, 1.5),
+      6,
+    );
+    expect(second.post.shaderControls.zoom).toBeCloseTo(eased(1, 1.4), 6);
+    expect(second.post.warp).toBeCloseTo(eased(0, 0.6), 6);
+    // Vertex 0: rest at -1, pushed to -0.5 this frame.
+    expect(second.warpField?.positions[0]).toBeCloseTo(eased(-1, -0.5), 6);
+  });
+
+  test('a new mesh density starts its vertex history afresh', () => {
+    const vm = vmVariables({ zoom: 1 });
+    applyPredictabilitySmoothing(buildFrameState(vm.variables), 1);
+    const frame = buildFrameState(vm.variables);
+    if (!frame.warpField) throw new Error('fixture lost its warp field');
+    const positions = new Float32Array([0.25, 0.25, 0.75, 0.75, 0.1, 0.1]);
+    frame.warpField = { ...frame.warpField, positions };
+    applyPredictabilitySmoothing(frame, 1);
+    expect(Array.from(positions)).toEqual(
+      Array.from(new Float32Array([0.25, 0.25, 0.75, 0.75, 0.1, 0.1])),
+    );
+  });
+
+  // The dial's promise, end to end on a compiled preset: a camera that
+  // jumps at random every frame moves in far smaller steps when the dial is
+  // up. The preset's rand() still runs; only the jumps reaching the stage
+  // are eased.
+  test('turning the dial up shrinks random frame-to-frame camera jumps', () => {
+    const signals = {
+      time: 0,
+      deltaMs: 16.67,
+      frame: 0,
+      fps: 60,
+      aspect: 1,
+      bass: 0.5,
+      mid: 0.5,
+      treb: 0.5,
+      frequencyData: new Uint8Array(64).fill(128),
+      waveformData: new Float32Array(512),
+    } as unknown as MilkdropRuntimeSignals;
+
+    function jumpiness(predictability: number): number {
+      const preset = compileMilkdropPresetSource(
+        [
+          '[preset00]',
+          'per_frame_1=zoom = 0.9 + rand(100) * 0.002;',
+          'per_frame_2=rot = (rand(100) - 50) * 0.002;',
+        ].join('\n'),
+        { id: `jumpy-camera-${predictability}` },
+      );
+      const vm = createMilkdropVM(preset);
+      let total = 0;
+      let previous: { zoom: number; rot: number } | null = null;
+      for (let frame = 0; frame < 120; frame += 1) {
+        const state = applyPredictabilitySmoothing(
+          vm.step({ ...signals, frame, time: frame / 60 }),
+          predictability,
+        );
+        const current = {
+          zoom: state.variables.zoom ?? 1,
+          rot: state.variables.rot ?? 0,
+        };
+        if (previous) {
+          total +=
+            Math.abs(current.zoom - previous.zoom) +
+            Math.abs(current.rot - previous.rot);
+        }
+        previous = current;
+      }
+      return total;
+    }
+
+    const raw = jumpiness(0);
+    const steady = jumpiness(1);
+    expect(raw).toBeGreaterThan(0);
+    expect(steady).toBeLessThan(raw * 0.25);
+    // Ordered along the dial, not just at the ends.
+    expect(jumpiness(0.5)).toBeLessThan(raw);
+    expect(jumpiness(0.5)).toBeGreaterThan(steady);
   });
 });
