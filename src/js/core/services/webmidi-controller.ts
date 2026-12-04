@@ -25,6 +25,31 @@ const MIDI_CLOCK_INTERVAL_WINDOW = MIDI_CLOCK_TICKS_PER_BEAT;
 /** Beats per bar assumed for `barPosition`. MIDI clock carries no meter. */
 const MIDI_CLOCK_BEATS_PER_BAR = 4;
 
+/**
+ * Whether a port is a virtual loopback bus, where whatever is sent to its
+ * output comes straight back on its input: the macOS IAC Driver, loopMIDI
+ * on Windows, and ALSA's Midi Through on Linux. A DAW plays into Stims over
+ * one of these, and nothing Stims sends there can reach a controller's LEDs.
+ *
+ * A port named "Stims" counts too, whatever reports it: the live-set guide
+ * has performers make a virtual port by that name, and some drivers report
+ * a renamed bus with no sign of the driver behind it.
+ */
+export function isLoopbackMidiPort(
+  name: string | null | undefined,
+  manufacturer: string | null | undefined,
+): boolean {
+  const n = (name ?? '').toLowerCase();
+  const m = (manufacturer ?? '').toLowerCase();
+  return (
+    n.startsWith('iac driver') ||
+    n.startsWith('loopmidi') ||
+    n.startsWith('midi through') ||
+    n.includes('stims') ||
+    m === 'tobias erichsen'
+  );
+}
+
 export interface MidiBinding {
   target: string;
   min: number;
@@ -1172,6 +1197,10 @@ export class WebMidiControllerService {
       if (output.name) outputsByName.set(output.name, output);
     }
     for (const input of this.midiAccess.inputs.values()) {
+      // A loopback port's output is its own input: every echoed note would
+      // arrive again as a fresh press, and a pad bound to a command would
+      // fire it over and over. Such a port gets no feedback at all.
+      if (isLoopbackMidiPort(input.name, input.manufacturer)) continue;
       const paired =
         (input.name ? outputsByName.get(input.name) : undefined) ??
         // Some drivers suffix the port direction ("Launchpad MIDI In" vs

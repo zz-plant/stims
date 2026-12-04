@@ -11,6 +11,7 @@ import type {
   MidiBindingMap,
   MidiNoteBindingMap,
 } from '../core/services/webmidi-controller.ts';
+import { padActionTarget } from './midi-pad-actions.ts';
 
 export interface MidiDeviceProfile {
   id: string;
@@ -29,6 +30,55 @@ export interface MidiDeviceProfile {
   match?: string[];
   ccBindings: MidiBindingMap;
   noteBindings?: MidiNoteBindingMap;
+}
+
+/**
+ * The live-set layout a DAW plays into Stims through a port named "Stims".
+ *
+ * CC 20-27 sit in the range MIDI leaves undefined, so a clip's envelopes do
+ * not collide with modulation (1), volume (7) or pan (10), which a DAW may
+ * send on its own. Ranges are the factory profiles' ranges for the same
+ * targets, so a clip written for one controller lands the same here.
+ */
+export const STIMS_LIVE_SET_CC_BINDINGS: MidiBindingMap = {
+  20: { target: 'zoom', min: 0.8, max: 1.3 },
+  21: { target: 'warp', min: 0.0, max: 2.5 },
+  22: { target: 'rot', min: -0.3, max: 0.3 },
+  23: { target: 'decay', min: 0.85, max: 1.0 },
+  24: { target: 'q1', min: 0.0, max: 1.0 },
+  25: { target: 'q2', min: 0.0, max: 1.0 },
+  26: { target: 'q3', min: 0.0, max: 1.0 },
+  27: { target: 'q4', min: 0.0, max: 1.0 },
+  28: { target: 'crossfade', min: 0.0, max: 1.0 },
+};
+
+/**
+ * Notes 36-43 are the first eight pads of an Ableton Drum Rack (C1-G1 in
+ * Live's naming), so a rack or a clip lines up with no remapping.
+ *
+ * Every pad runs a command once on the press. None gates or toggles a field,
+ * and none blacks out the picture: a clip can fire a note on every beat, and
+ * a pad that swung brightness between two ends at that rate would be a
+ * strobe the performer never drew.
+ */
+export const STIMS_LIVE_SET_NOTE_BINDINGS: MidiNoteBindingMap = {
+  36: commandPad('next-preset'),
+  37: commandPad('previous-preset'),
+  38: commandPad('queue-take'),
+  39: commandPad('queue-add'),
+  40: commandPad('wave-mode-next'),
+  41: commandPad('tap-tempo'),
+  42: commandPad('sensory-calm'),
+  43: commandPad('sensory-reset'),
+};
+
+function commandPad(actionId: string) {
+  return {
+    target: padActionTarget(actionId),
+    mode: 'trigger' as const,
+    min: 0,
+    max: 1,
+  };
 }
 
 export const MIDI_CONTROLLER_PROFILES: MidiDeviceProfile[] = [
@@ -113,6 +163,20 @@ export const MIDI_CONTROLLER_PROFILES: MidiDeviceProfile[] = [
       79: { target: 'wave_a', min: 0.0, max: 1.0 },
       72: { target: 'crossfade', min: 0.0, max: 1.0 },
     },
+  },
+  {
+    id: 'stims-live-set-port',
+    name: 'Stims live-set port',
+    manufacturer: 'Virtual',
+    // Not a device: a virtual MIDI port the performer names "Stims" (an IAC
+    // bus on macOS, a loopMIDI port on Windows) so a DAW can play into it.
+    // The name is the opt-in. Matching every IAC bus or loopMIDI port would
+    // hand this layout to ports carrying something else entirely.
+    match: ['stims'],
+    description:
+      'CC 20–27 drive zoom, warp, rotation, decay, and q1–q4, CC 28 the crossfader, and notes 36–43 (C1–G1) run preset and tempo commands.',
+    ccBindings: STIMS_LIVE_SET_CC_BINDINGS,
+    noteBindings: STIMS_LIVE_SET_NOTE_BINDINGS,
   },
   {
     id: 'generic-dj-mixer',

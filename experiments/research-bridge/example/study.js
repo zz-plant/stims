@@ -7,14 +7,23 @@
  * Serve this folder over HTTP (for example `python3 -m http.server` from
  * experiments/research-bridge/) and open /example/.
  */
-import StimsPlugin, { closeStims, preloadStims } from '../jspsych-plugin-stims.js';
+import StimsPlugin, {
+  closeStims,
+  preloadStims,
+} from '../jspsych-plugin-stims.js';
 
-const ratings = await fetch('./flash-ratings.json').then((response) => response.json());
+const ratings = await fetch('./flash-ratings.json').then((response) =>
+  response.json(),
+);
 
 // Calmer than the app's defaults, and the same for every participant. The
 // consent screen names the ceiling.
 const COMFORT = { brightness: 0.8, reduce_flashing: true };
-const SCENES = ['shifter-curlique', 'eos-phat-cubetrace-v2', 'rovastar-mosaics-of-ages'];
+const SCENES = [
+  'shifter-curlique',
+  'eos-phat-cubetrace-v2',
+  'rovastar-mosaics-of-ages',
+];
 const EXPOSURE_MS = 15000;
 
 // Random per run, made here, linked to nothing.
@@ -95,7 +104,10 @@ const questions = {
 
 // A stop, a refusal or a scene that wasn't shown ends the study: each step
 // checks the flag first, so nothing asks the participant to go on.
-const unlessStopped = (step) => ({ timeline: [step], conditional_function: () => !stopped });
+const unlessStopped = (step) => ({
+  timeline: [step],
+  conditional_function: () => !stopped,
+});
 
 const trials = {
   timeline: [unlessStopped(scene), unlessStopped(questions)],
@@ -114,16 +126,23 @@ const debrief = {
       '<p>The study asked how comfortable and how absorbing each pattern was, to compare patterns that differ in shape and motion.</p>',
     ];
     if (notShown.length) {
-      lines.push(`<p>${notShown.length} pattern(s) weren't shown: ${notShown.map((d) => d.reason).join(' ')}</p>`);
+      lines.push(
+        `<p>${notShown.length} pattern(s) weren't shown: ${notShown.map((d) => d.reason).join(' ')}</p>`,
+      );
     }
-    lines.push('<p>Save your answers as a file, or close this page to discard them.</p>');
+    lines.push(
+      '<p>Save your answers as a file, or close this page to discard them.</p>',
+    );
     return `<div class="consent">${lines.join('')}</div>`;
   },
   choices: ['Save my answers', 'Finish without saving'],
   on_finish: (data) => {
     closeStims();
     if (data.response === 0) {
-      jsPsych.data.get().ignore(['telemetry']).localSave('csv', `stims-example-${participant}.csv`);
+      jsPsych.data
+        .get()
+        .ignore(['telemetry'])
+        .localSave('csv', `stims-example-${participant}.csv`);
       jsPsych.data.get().localSave('json', `stims-example-${participant}.json`);
     }
   },

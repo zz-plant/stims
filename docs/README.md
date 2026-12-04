@@ -14,6 +14,7 @@ Start with [the app](https://toil.fyi), the [user guide](./USER_GUIDE.md), or [c
 | Run an unattended screen or sensory room  | [Sensory room setup](./guides/sensory-room.md)                                 |
 | Check how Stims behaves on a foldable     | [Foldable web support](./guides/FOLDABLE_WEB.md)                               |
 | Capture a visual in OBS                   | [OBS setup](./OBS.md)                                                          |
+| Play Stims from Ableton Live or a DAW     | [Live-set MIDI](./guides/live-set-midi.md)                                     |
 | Share the project                         | [Launch material](./LAUNCH.md), [package launch drafts](./PACKAGE_LAUNCHES.md) |
 | Understand project credits                | [Lineage and credits](./LINEAGE_AND_CREDITS.md)                                |
 | Track upstream PRs and proposals          | [Upstream contributions](./UPSTREAM_CONTRIBUTIONS.md)                          |

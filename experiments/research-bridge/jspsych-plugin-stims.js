@@ -59,7 +59,11 @@ const info = {
     /** Map of preset id to flash rating, from fetch-flash-ratings.mjs. */
     flash_ratings: { type: OBJECT, default: null },
     /** Ratings the flash gate accepts. Default: only "none". */
-    accepted_flash_ratings: { type: STRING, array: true, default: SAFE_FLASH_RATINGS.slice() },
+    accepted_flash_ratings: {
+      type: STRING,
+      array: true,
+      default: SAFE_FLASH_RATINGS.slice(),
+    },
     /** Turn the flash gate off. Recorded in the data as skipped. Only for
      * stimuli the researcher has measured some other way. */
     skip_flash_check: { type: BOOL, default: false },
@@ -134,7 +138,10 @@ class StimsPlugin {
           run.stop();
           return;
         }
-        if (recordAll || allowed.some((choice) => api.compareKeys(key, choice))) {
+        if (
+          recordAll ||
+          allowed.some((choice) => api.compareKeys(key, choice))
+        ) {
           run.record(key);
         }
       },

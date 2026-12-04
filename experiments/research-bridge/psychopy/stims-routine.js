@@ -40,7 +40,9 @@ window.stimsReady
   });
 
 // ---- Each Frame ------------------------------------------------------------
-for (const key of psychoJS.eventManager.getKeys({ keyList: ['space', 'escape'] })) {
+for (const key of psychoJS.eventManager.getKeys({
+  keyList: ['space', 'escape'],
+})) {
   if (key === 'escape') {
     window.stimsStopAsked = true;
     window.stimsRun?.stop();
@@ -59,7 +61,10 @@ if (window.stimsRun && !window.stimsRun.ended) {
 }
 const stimsData = window.stimsRun
   ? window.stimsRun.data
-  : { status: 'not_shown', reason: window.stimsFailure ?? 'The bridge did not load.' };
+  : {
+      status: 'not_shown',
+      reason: window.stimsFailure ?? 'The bridge did not load.',
+    };
 for (const [name, value] of Object.entries(stimsData)) {
   psychoJS.experiment.addData(
     `stims_${name}`,
@@ -68,9 +73,15 @@ for (const [name, value] of Object.entries(stimsData)) {
 }
 if (stimsData.status === 'stopped' || window.stimsStopAsked) {
   // Stopping ends the study, as the consent screen promised.
-  window.stimsReady.then(({ bridge }) => bridge.closeSharedStage()).catch(() => {});
-  psychoJS.quit({ message: 'You stopped the study. Thank you for taking part.' });
+  window.stimsReady
+    .then(({ bridge }) => bridge.closeSharedStage())
+    .catch(() => {});
+  psychoJS.quit({
+    message: 'You stopped the study. Thank you for taking part.',
+  });
 }
 
 // ---- End Experiment --------------------------------------------------------
-window.stimsReady.then(({ bridge }) => bridge.closeSharedStage()).catch(() => {});
+window.stimsReady
+  .then(({ bridge }) => bridge.closeSharedStage())
+  .catch(() => {});

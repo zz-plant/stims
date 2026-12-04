@@ -18,7 +18,12 @@ export const SAFE_FLASH_RATINGS = Object.freeze(['none']);
 const REPLY_TYPES = ['toil:status', 'toil:telemetry'];
 
 function isUnit(value) {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= 0 &&
+    value <= 1
+  );
 }
 
 /**
@@ -36,11 +41,13 @@ export function buildEmbedUrl({
   const url = new URL('/', origin);
   url.searchParams.set('embed', 'true');
   if (brightness !== undefined && brightness !== null) {
-    if (!isUnit(brightness)) throw new RangeError('brightness must be a number from 0 to 1.');
+    if (!isUnit(brightness))
+      throw new RangeError('brightness must be a number from 0 to 1.');
     url.searchParams.set('brightness', String(brightness));
   }
   if (motion !== undefined && motion !== null) {
-    if (!isUnit(motion)) throw new RangeError('motion must be a number from 0 to 1.');
+    if (!isUnit(motion))
+      throw new RangeError('motion must be a number from 0 to 1.');
     url.searchParams.set('motion', String(motion));
   }
   if (reduceFlashing) url.searchParams.set('reduceFlashing', '1');
@@ -52,30 +59,55 @@ export function buildEmbedUrl({
  * made with fetch-flash-ratings.mjs, or any object of the same shape). An id
  * that is missing or unmeasured fails: unmeasured is never assumed calm.
  */
-export function checkFlashRating(presetId, ratings, accepted = SAFE_FLASH_RATINGS) {
-  const id = String(presetId ?? '').trim().toLowerCase();
+export function checkFlashRating(
+  presetId,
+  ratings,
+  accepted = SAFE_FLASH_RATINGS,
+) {
+  const id = String(presetId ?? '')
+    .trim()
+    .toLowerCase();
   // Accept the snapshot file as written ({ source, fetchedAt, ratings }) or
   // its bare ratings map.
-  const map = ratings && typeof ratings === 'object' && ratings.ratings ? ratings.ratings : ratings;
-  const entry = map && typeof map === 'object' && Object.hasOwn(map, id) ? map[id] : undefined;
-  const level = typeof entry === 'string' ? entry : entry?.flashRiskLevel ?? null;
+  const map =
+    ratings && typeof ratings === 'object' && ratings.ratings
+      ? ratings.ratings
+      : ratings;
+  const entry =
+    map && typeof map === 'object' && Object.hasOwn(map, id)
+      ? map[id]
+      : undefined;
+  const level =
+    typeof entry === 'string' ? entry : (entry?.flashRiskLevel ?? null);
   if (!level) {
-    return { ok: false, level: null, reason: `No flash measurement for "${id}", so it isn't shown.` };
+    return {
+      ok: false,
+      level: null,
+      reason: `No flash measurement for "${id}", so it isn't shown.`,
+    };
   }
   if (!accepted.includes(level)) {
-    return { ok: false, level, reason: `"${id}" is rated ${level} for flashing, so it isn't shown.` };
+    return {
+      ok: false,
+      level,
+      reason: `"${id}" is rated ${level} for flashing, so it isn't shown.`,
+    };
   }
   return { ok: true, level, reason: null };
 }
 
 /** Mean and minimum frame rate, the backend seen most, and every preset seen. */
 export function summarizeTelemetry(samples) {
-  const fps = samples.map((sample) => sample.fps).filter((value) => Number.isFinite(value));
+  const fps = samples
+    .map((sample) => sample.fps)
+    .filter((value) => Number.isFinite(value));
   const backends = new Map();
   const presets = [];
   for (const sample of samples) {
-    if (sample.backend) backends.set(sample.backend, (backends.get(sample.backend) ?? 0) + 1);
-    if (sample.presetId && !presets.includes(sample.presetId)) presets.push(sample.presetId);
+    if (sample.backend)
+      backends.set(sample.backend, (backends.get(sample.backend) ?? 0) + 1);
+    if (sample.presetId && !presets.includes(sample.presetId))
+      presets.push(sample.presetId);
   }
   let backend = null;
   let most = 0;
@@ -87,7 +119,9 @@ export function summarizeTelemetry(samples) {
   }
   return {
     samples: samples.length,
-    fps_mean: fps.length ? Math.round((fps.reduce((a, b) => a + b, 0) / fps.length) * 10) / 10 : null,
+    fps_mean: fps.length
+      ? Math.round((fps.reduce((a, b) => a + b, 0) / fps.length) * 10) / 10
+      : null,
     fps_min: fps.length ? Math.min(...fps) : null,
     backend,
     preset_ids: presets,
@@ -112,7 +146,12 @@ export class StimsEmbed {
     background = '#000',
   } = {}) {
     this.origin = new URL(origin).origin;
-    this.url = buildEmbedUrl({ origin: this.origin, brightness, motion, reduceFlashing });
+    this.url = buildEmbedUrl({
+      origin: this.origin,
+      brightness,
+      motion,
+      reduceFlashing,
+    });
     this.comfort = {
       brightness: brightness ?? null,
       motion: motion ?? null,
@@ -169,7 +208,8 @@ export class StimsEmbed {
     if (event.source !== this.iframe.contentWindow) return;
     if (event.origin !== this.origin) return;
     const data = event.data;
-    if (!data || typeof data !== 'object' || !REPLY_TYPES.includes(data.type)) return;
+    if (!data || typeof data !== 'object' || !REPLY_TYPES.includes(data.type))
+      return;
     const entry = this.pending.get(data.requestId);
     if (!entry) return;
     this.pending.delete(data.requestId);
@@ -179,7 +219,8 @@ export class StimsEmbed {
 
   /** Posts one command and resolves with its reply. Rejects on timeout. */
   send(message, { timeoutMs = this.timeoutMs } = {}) {
-    if (this.destroyed) return Promise.reject(new Error('The stage was closed.'));
+    if (this.destroyed)
+      return Promise.reject(new Error('The stage was closed.'));
     const target = this.iframe.contentWindow;
     if (!target) return Promise.reject(new Error('The stage has not loaded.'));
     this.nextId += 1;
@@ -187,7 +228,9 @@ export class StimsEmbed {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(requestId);
-        reject(new Error(`No reply to ${message.type} within ${timeoutMs} ms.`));
+        reject(
+          new Error(`No reply to ${message.type} within ${timeoutMs} ms.`),
+        );
       }, timeoutMs);
       this.pending.set(requestId, { resolve, reject, timer });
       target.postMessage({ ...message, requestId }, this.origin);
@@ -201,10 +244,15 @@ export class StimsEmbed {
       const attempt = async () => {
         while (!this.destroyed) {
           try {
-            return await this.send({ type: 'toil:request_telemetry' }, { timeoutMs: pollMs });
+            return await this.send(
+              { type: 'toil:request_telemetry' },
+              { timeoutMs: pollMs },
+            );
           } catch {
             if (Date.now() - started > timeoutMs) {
-              throw new Error(`The stage at ${this.origin} did not answer within ${timeoutMs} ms.`);
+              throw new Error(
+                `The stage at ${this.origin} did not answer within ${timeoutMs} ms.`,
+              );
             }
           }
         }
@@ -232,7 +280,9 @@ export class StimsEmbed {
   }
 
   run(id, params) {
-    return this.send(params ? { type: 'toil:run', id, params } : { type: 'toil:run', id });
+    return this.send(
+      params ? { type: 'toil:run', id, params } : { type: 'toil:run', id },
+    );
   }
 
   telemetry(options) {
@@ -261,7 +311,9 @@ export class StimsEmbed {
             t: Math.round(asked - zero),
             fps: Number.isFinite(reply.fps) ? reply.fps : null,
             backend: reply.backend ?? null,
-            audioEnergy: Number.isFinite(reply.audioEnergy) ? reply.audioEnergy : null,
+            audioEnergy: Number.isFinite(reply.audioEnergy)
+              ? reply.audioEnergy
+              : null,
             presetId: reply.currentPresetId ?? null,
           });
         })
@@ -288,7 +340,9 @@ export class StimsEmbed {
     this.host.style.visibility = 'visible';
     this.host.removeAttribute('aria-hidden');
     return new Promise((resolve) => {
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve(performance.now())));
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => resolve(performance.now())),
+      );
     });
   }
 
@@ -463,17 +517,24 @@ export function runStimsTrial({
   const prepare = async () => {
     if (!data.preset) return 'Give a preset id.';
     const ms = Number(exposureMs);
-    if (!Number.isFinite(ms) || ms < 100) return 'exposureMs must be at least 100.';
+    if (!Number.isFinite(ms) || ms < 100)
+      return 'exposureMs must be at least 100.';
     data.exposure_ms = Math.min(Math.round(ms), MAX_EXPOSURE_MS);
 
     if (skipFlashCheck) {
       data.flash_check = 'skipped';
     } else {
-      const gate = checkFlashRating(data.preset, flashRatings, acceptedFlashRatings);
+      const gate = checkFlashRating(
+        data.preset,
+        flashRatings,
+        acceptedFlashRatings,
+      );
       data.flash_rating = gate.level;
       if (!gate.ok) {
         data.flash_check = 'failed';
-        return flashRatings ? gate.reason : `${gate.reason} Pass flash ratings from fetch-flash-ratings.mjs.`;
+        return flashRatings
+          ? gate.reason
+          : `${gate.reason} Pass flash ratings from fetch-flash-ratings.mjs.`;
       }
       data.flash_check = 'passed';
     }
@@ -486,7 +547,8 @@ export function runStimsTrial({
 
     const loaded = await stage.loadPreset(data.preset);
     if (ended) return null;
-    if (!loaded.success) return loaded.reason ?? 'The stage refused the preset.';
+    if (!loaded.success)
+      return loaded.reason ?? 'The stage refused the preset.';
     if (typeof loaded.presetId === 'string') data.preset = loaded.presetId;
     if (!stage.cutTransitions) {
       // Instant switches from here on: a blend would show the previous
@@ -494,13 +556,15 @@ export function runStimsTrial({
       // its engine only then and would drop the setting before.
       const cut = await stage.run('transition-cut');
       if (ended) return null;
-      if (!cut.success) return `The stage refused instant transitions: ${cut.reason ?? 'no reason given'}.`;
+      if (!cut.success)
+        return `The stage refused instant transitions: ${cut.reason ?? 'no reason given'}.`;
       stage.cutTransitions = true;
     }
     if (fields && Object.keys(fields).length > 0) {
       const applied = await stage.setFields(fields);
       data.fields_applied = Boolean(applied.success);
-      if (!applied.success) return applied.reason ?? 'The stage refused the fields.';
+      if (!applied.success)
+        return applied.reason ?? 'The stage refused the fields.';
     }
 
     await wait(Math.max(0, Number(settleMs) || 0));
@@ -531,7 +595,9 @@ export function runStimsTrial({
       timer = setTimeout(() => end('completed'), data.exposure_ms);
       resolveOnset(onsetAt);
     })
-    .catch((error) => end('not_shown', error instanceof Error ? error.message : String(error)));
+    .catch((error) =>
+      end('not_shown', error instanceof Error ? error.message : String(error)),
+    );
 
   return {
     result,
