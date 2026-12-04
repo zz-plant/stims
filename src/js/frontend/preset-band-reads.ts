@@ -12,7 +12,9 @@
  * light no band: they follow the whole mix, and the graph would lie if it
  * picked one.
  */
-import { DEFAULT_MILKDROP_STATE } from 'milkdrop-toolchain/src/compiler.ts';
+// From the table's own module: the compiler barrel would put the whole
+// compiler on the boot path for one constant.
+import { DEFAULT_MILKDROP_STATE } from 'milkdrop-toolchain/src/compiler/default-state.ts';
 import type { MilkdropPresetIR } from 'milkdrop-toolchain/src/compiler-types.ts';
 import {
   analyzePresetDataflow,

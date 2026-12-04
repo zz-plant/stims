@@ -7,7 +7,6 @@ import type {
 } from './contracts.ts';
 import type { ForwardedEngineActions } from './engine/engine-forwarding.ts';
 import type { EngineSnapshot } from './engine/engine-snapshot.ts';
-import type { StarterPreset } from './workspace-helpers.ts';
 
 /* ── Engine Snapshot (changes every frame) ──────────────────────── */
 
@@ -53,7 +52,6 @@ export interface EngineContextValue extends ForwardedEngineActions {
   missingRequestedPreset: boolean;
   recentPresets: PresetCatalogEntry[];
   selectedPreset: PresetCatalogEntry | null;
-  starterPresets: StarterPreset[];
 
   importPresetFiles: (files: FileList | File[] | null) => Promise<void>;
   requestPresetPreviews: (presetIds: string[]) => Promise<void>;

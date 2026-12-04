@@ -199,6 +199,65 @@ describe('milkdrop catalog store', () => {
     expect(history[0]).toBe('local-shader');
   });
 
+  test('keeps an unchanged bundled entry and rebuilds one that changed', async () => {
+    globalThis.fetch = mock(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/milkdrop-presets/catalog.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            presets: ['steady', 'touched'].map((id, order) => ({
+              id,
+              title: id,
+              author: 'Curated',
+              file: `/milkdrop-presets/${id}.milk`,
+              tags: ['curated'],
+              order,
+            })),
+          }),
+        };
+      }
+      if (url.endsWith('/milkdrop-presets/touched.milk')) {
+        return {
+          ok: true,
+          text: async () => 'title=touched\nvideo_echo=1\n',
+        };
+      }
+      return { ok: false };
+    }) as unknown as typeof fetch;
+
+    const store = createMilkdropCatalogStore({
+      dbName: 'milkdrop-catalog-store-identity-test',
+      catalogUrl: '/milkdrop-presets/catalog.json',
+    });
+    const byId = async () =>
+      new Map((await store.listPresets()).map((entry) => [entry.id, entry]));
+
+    const first = await byId();
+    const again = await byId();
+    expect(again.get('steady')).toBe(first.get('steady'));
+    expect(again.get('touched')).toBe(first.get('touched'));
+
+    await store.setFavorite('touched', true);
+    const favorited = await byId();
+    expect(favorited.get('steady')).toBe(first.get('steady'));
+    expect(favorited.get('touched')).not.toBe(first.get('touched'));
+    expect(favorited.get('touched')?.isFavorite).toBe(true);
+
+    await store.pushHistory('steady');
+    const opened = await byId();
+    expect(opened.get('steady')).not.toBe(first.get('steady'));
+    expect(opened.get('steady')?.historyIndex).toBe(0);
+    expect(opened.get('touched')).toBe(favorited.get('touched'));
+
+    await store.getPresetSource('touched');
+    const compiled = await byId();
+    expect(compiled.get('touched')).not.toBe(favorited.get('touched'));
+    expect(compiled.get('touched')?.featuresUsed).toContain('video-echo');
+    expect(compiled.get('touched')?.isFavorite).toBe(true);
+    expect(compiled.get('steady')).toBe(opened.get('steady'));
+  });
+
   test('falls back to memory storage when indexedDB is unavailable', async () => {
     globalThis.fetch = mock(async (input: RequestInfo | URL) => {
       const url = String(input);
