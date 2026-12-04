@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 68 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 69 changes in progress.
 
 ## Highlights
 
@@ -57,6 +57,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device 
 
 #### Added
 
+- A DAW can play Stims through a virtual MIDI port named Stims (an IAC bus on macOS, a loopMIDI port on Windows). Stims gives that port a fixed layout when it connects: CC 20–27 drive zoom, warp, rotation, decay and q1–q4, CC 28 the crossfader, and notes 36–43, the first eight Drum Rack pads, run preset, queue and tempo commands once on the press. No pad gates, toggles or blacks out the picture. `docs/guides/stims-live-set.mid` is a 16-bar clip that plays the layout, and `docs/guides/live-set-midi.md` sets it up in Ableton Live, with MIDI clock for tempo. Stims sends no LED, fader or clock feedback into a virtual loopback port (an IAC bus, a loopMIDI port, ALSA Midi Through, or any port named Stims), because it would come straight back as input: a pad's own echo fired its command again and again.
 - The README links a 20-second clip with sound, recorded through the Record panel by `scripts/generate-sound-clip.ts`. It and the workflow MP4 are served from `toil.fyi/clips/`: GitHub downloads an MP4 this size from a repository link instead of playing it, so the README's old link never played.
 - `?room=1` turns a visit into a display nobody has to operate, for a sensory room, a waiting area or a projector. It skips the launch page and plays to the demo track, or to the room's microphone with `&audio=mic`. Reduce flashing is on. Each preset stays up for `&dwell=` seconds (30–3600, default 180) and gives way to the next with an eight-second dissolve. The page holds a wake lock, keeps drawing when the window loses focus, and hides the controls, preset names, notices and pointer. Keys and taps on the stage do nothing, including blackout and white flash, and nothing is saved. `?brightness=` and `?motion=` (0–1) lower the comfort settings for one visit on any link and never raise them above what the device has saved. Settings → Playback and audio → Room display builds the link, and `docs/guides/sensory-room.md` covers kiosk start-up (#1596).
 - **Publish a public video link…** publishes a four-second silent clip of the running preset, with its source code, and returns a `/s/<id>` page whose Open Graph tags carry the clip, so chat apps that read `og:video` show a playable card. The browser uploads quantized frames and the preset code, never audio. The Worker encodes a GIF and a JPEG poster, converts the GIF once to an H.264 MP4 through Cloudflare's Media binding, and serves the MP4 from R2 with byte ranges; only a record with a finished MP4 gets `og:video`. Uploads are same-origin, bounded in bytes, frames, dimensions and duration, and limited to three per IP a minute. Share pages are `noindex,follow`, the recipient runs the published code from an inert payload on the same origin, and the dialog hands back a token that deletes the record and every media file. The home page and `?preset=shifter-curlique` carry a curated clip (19,007 bytes at 192×108) (#1555, #1572).

@@ -84,9 +84,9 @@ describe('live-set MIDI file', () => {
 
   test('the committed file is exactly what the builder makes', () => {
     // Regenerate with buildLiveSetMidiFile() when the layout changes.
-    expect(new Uint8Array(readFileSync(COMMITTED_FILE))).toEqual(
-      buildLiveSetMidiFile(),
-    );
+    expect([...readFileSync(COMMITTED_FILE)]).toEqual([
+      ...buildLiveSetMidiFile(),
+    ]);
   });
 
   test('is a one-track file of 16 bars at 120 BPM', () => {
@@ -134,15 +134,15 @@ describe('live-set MIDI file', () => {
   test('starts every curve at the parameter neutral', () => {
     const first = (cc: number) =>
       parsed.events.find((event) => event.kind === 'cc' && event.cc === cc);
-    const valueOf = (cc: number) => {
+    const startValue = (cc: number) => {
       const event = first(cc);
       if (event?.kind !== 'cc') throw new Error(`no CC ${cc}`);
       const binding = STIMS_LIVE_SET_CC_BINDINGS[cc];
       return binding.min + (event.value / 127) * (binding.max - binding.min);
     };
-    expect(valueOf(20)).toBeCloseTo(1, 1); // zoom
-    expect(valueOf(21)).toBeCloseTo(1, 1); // warp
-    expect(valueOf(22)).toBeCloseTo(0, 1); // rot
+    expect(startValue(20)).toBeCloseTo(1, 1); // zoom
+    expect(startValue(21)).toBeCloseTo(1, 1); // warp
+    expect(startValue(22)).toBeCloseTo(0, 1); // rot
   });
 
   test('names notes the way Ableton Live does', () => {
