@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import {
+  isLoopbackMidiPort,
   VIRTUAL_CLAUDE_DEVICE_ID,
   VIRTUAL_GAMEPAD_DEVICE_ID,
   WebMidiControllerService,
@@ -390,6 +391,70 @@ describe('WebMIDI Hardware Controller Service', () => {
     // Without a paired port this must be inert rather than throwing.
     expect(() => service.publishTargetValue('zoom', 0.5)).not.toThrow();
     expect(() => service.sendControlChange('device-a', 1, 64)).not.toThrow();
+  });
+
+  it('recognises virtual loopback ports and leaves hardware alone', () => {
+    expect(isLoopbackMidiPort('IAC Driver Bus 1', 'Apple Inc.')).toBe(true);
+    expect(isLoopbackMidiPort('loopMIDI Port', 'Tobias Erichsen')).toBe(true);
+    expect(isLoopbackMidiPort('Stims', 'Microsoft Corporation')).toBe(true);
+    expect(isLoopbackMidiPort('Midi Through Port-0', '')).toBe(true);
+    expect(isLoopbackMidiPort('nanoKONTROL2', 'KORG INC.')).toBe(false);
+    expect(isLoopbackMidiPort('Launch Control XL', 'Focusrite A.E.')).toBe(
+      false,
+    );
+  });
+
+  it('sends no feedback into a loopback port, so a pad fires once', async () => {
+    // A loopback bus: whatever goes out comes straight back in.
+    const input: {
+      id: string;
+      name: string;
+      manufacturer: string;
+      state: string;
+      onmidimessage: ((event: { data: Uint8Array }) => void) | null;
+    } = {
+      id: 'stims-in',
+      name: 'IAC Driver Stims',
+      manufacturer: 'Apple Inc.',
+      state: 'connected',
+      onmidimessage: null,
+    };
+    let sent = 0;
+    const output = {
+      id: 'stims-out',
+      name: 'IAC Driver Stims',
+      send: (data: number[]) => {
+        sent += 1;
+        if (sent > 50) return;
+        input.onmidimessage?.({ data: Uint8Array.from(data) });
+      },
+    };
+    const access = {
+      inputs: new Map([[input.id, input]]),
+      outputs: new Map([[output.id, output]]),
+      onstatechange: null,
+    };
+    const nav = globalThis.navigator as unknown as Record<string, unknown>;
+    const previous = nav.requestMIDIAccess;
+    nav.requestMIDIAccess = async () => access;
+    try {
+      const service = new WebMidiControllerService();
+      expect(await service.initialize()).toBe(true);
+      expect(service.hasOutput(input.id)).toBe(false);
+      service.bindNote(input.id, 36, 'action:next-preset', { mode: 'trigger' });
+      let fired = 0;
+      service.onNote((event) => {
+        if (event.value !== undefined) fired += 1;
+      });
+      input.onmidimessage?.({ data: Uint8Array.from([0x90, 36, 100]) });
+      input.onmidimessage?.({ data: Uint8Array.from([0x80, 36, 0]) });
+      expect(fired).toBe(1);
+      expect(sent).toBe(0);
+    } finally {
+      if (previous === undefined)
+        Reflect.deleteProperty(nav, 'requestMIDIAccess');
+      else nav.requestMIDIAccess = previous;
+    }
   });
 
   // ── Clock output ────────────────────────────────────────────────

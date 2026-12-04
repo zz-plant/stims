@@ -20,6 +20,10 @@ Tobias Erichsen) and add a port named `Stims`.
 The name is what matters: Stims matches any input port whose name contains
 "Stims", and leaves other virtual ports alone.
 
+The port only carries MIDI into Stims. A virtual port hands back whatever is
+sent to it, so Stims sends nothing on it: no pad lights, no fader moves and no
+clock. Tempo goes one way, from Live to Stims.
+
 ## 2. Point Ableton at it
 
 1. In Live's Settings (Preferences in older versions), open **Link, Tempo &
