@@ -46,6 +46,7 @@ export function createMilkdropPresetNavigationController({
   rememberLastPreset,
   noteSelectionReason,
   excludeFromRandom,
+  refuseSelection,
 }: {
   catalogStore: MilkdropCatalogStore;
   catalogCoordinator: MilkdropCatalogCoordinator;
@@ -91,6 +92,15 @@ export function createMilkdropPresetNavigationController({
    * setting already hid them from Browse; autoplay could still land on one.
    */
   excludeFromRandom?: (entry: MilkdropCatalogEntry) => boolean;
+  /**
+   * Presets that may not go on stage at all, however they are asked for
+   * (`?preset=`, a remembered preset, an embed or agent command): a stream
+   * overlay's unmeasured and flashing presets. Receives undefined for an id
+   * the catalog does not list. A refused request is replaced with a random
+   * pick, which `excludeFromRandom` must already keep inside the allowed
+   * set; if there is none, the stage keeps what it has.
+   */
+  refuseSelection?: (entry: MilkdropCatalogEntry | undefined) => boolean;
 }) {
   const syncCatalog = () =>
     catalogCoordinator.scheduleCatalogSync({
@@ -200,6 +210,23 @@ export function createMilkdropPresetNavigationController({
       options.unlessRequestedSince !== currentLoadRequestRevision
     ) {
       return;
+    }
+    if (refuseSelection) {
+      const findEntry = (presetId: string) =>
+        catalogCoordinator
+          .getCatalogEntries()
+          .find((candidate) => candidate.id === presetId);
+      if (refuseSelection(findEntry(id))) {
+        const replacement = pickRandomPresetId();
+        if (
+          replacement &&
+          replacement !== id &&
+          !refuseSelection(findEntry(replacement))
+        ) {
+          await selectPreset(replacement, options);
+        }
+        return;
+      }
     }
     const requestRevision = ++currentLoadRequestRevision;
     latestRequestedPresetId = id;

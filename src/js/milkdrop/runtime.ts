@@ -36,7 +36,11 @@ import { getManualTempo } from '../core/manual-tempo.ts';
 import type { PostprocessingPipeline } from '../core/postprocessing.ts';
 import { shouldSkipPresetForDeviceTier } from '../core/preset-cost-signal.ts';
 import { isPresetLocked, setPresetLocked } from '../core/preset-lock.ts';
-import { hiddenByFlashPreference } from '../core/sensory-profile.ts';
+import {
+  hiddenByFlashPreference,
+  isSafeForStream,
+} from '../core/sensory-profile.ts';
+import { isStreamModeRequested } from '../core/stream-mode.ts';
 import type {
   AdaptiveQualityController,
   AdaptiveQualityState,
@@ -932,7 +936,11 @@ export function createMilkdropExperience({
       // frame-hungry to hold 60fps on weak hardware. Inert while the
       // frame-cost sidecar holds no measurement for the preset — see
       // core/preset-cost-signal.ts for the no-signal contract.
-      shouldSkipPresetForDeviceTier(entry.id),
+      shouldSkipPresetForDeviceTier(entry.id) ||
+      // A stream overlay (`?stream=1`) shows measured-safe presets only.
+      (isStreamModeRequested() && !isSafeForStream(entry.sensoryProfile)),
+    refuseSelection: (entry) =>
+      isStreamModeRequested() && !isSafeForStream(entry?.sensoryProfile),
   });
 
   const presetFileActions = createMilkdropPresetFileActions({

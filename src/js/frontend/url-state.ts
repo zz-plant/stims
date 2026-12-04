@@ -50,14 +50,15 @@ export function readSessionRouteStateFromSearch(
   search: Record<string, unknown>,
 ): SessionRouteState {
   const parsed = parseURLParams(search);
+  // A room or stream link with no source still has to open onto a moving
+  // stage, not the launch page: nobody is there to press Play.
+  const unattendedSource = parsed.room.enabled || parsed.stream ? 'demo' : null;
   return {
     presetId: parsed.routing.presetId,
     collectionTag: parsed.routing.collectionTag,
     panel: parsed.routing.panel as PanelState,
-    // A room link with no source still has to open onto a moving stage, not
-    // the launch page: nobody is there to press Play.
     audioSource: (parsed.routing.audioSource ??
-      (parsed.room.enabled ? 'demo' : null)) as AudioSource | null,
+      unattendedSource) as AudioSource | null,
     agentMode: parsed.routing.agentMode,
     previewMode: parsed.routing.previewMode,
     invalidExperienceSlug: parsed.routing.invalidExperienceSlug,

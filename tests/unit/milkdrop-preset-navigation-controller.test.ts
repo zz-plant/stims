@@ -925,6 +925,89 @@ describe('milkdrop preset navigation controller', () => {
     expect(applied.length).toBe(20);
     expect(applied).not.toContain('flashy');
   });
+
+  const buildRefusalHarness = (allowed: Set<string>) => {
+    const ids = ['active-preset', 'flashy', 'unmeasured', 'calm'];
+    const entries = ids.map((id) =>
+      createCatalogEntry(id, { webgl: 'supported', webgpu: 'supported' }),
+    );
+    const applied: string[] = [];
+    const controller = createMilkdropPresetNavigationController({
+      catalogStore: {
+        async getPresetSource(id: string) {
+          return { id, title: id, raw: `title=${id}\n`, origin: 'bundled' };
+        },
+        async getDraft() {
+          return null;
+        },
+      } as unknown as MilkdropCatalogStore,
+      catalogCoordinator: {
+        async syncCatalog() {},
+        scheduleCatalogSync: async () => undefined,
+        async rememberSelection() {},
+        async consumePreviousSelection() {
+          return null;
+        },
+        getCatalogEntries: () => entries,
+        getActiveCatalogEntry: () => null,
+        dispose() {},
+      } as unknown as MilkdropCatalogCoordinator,
+      session: createSession(
+        Object.fromEntries(
+          [...ids, 'not-in-catalog'].map((id) => [
+            id,
+            createCompiledPreset(id),
+          ]),
+        ),
+      ),
+      getActivePresetId: () => 'active-preset',
+      getActiveBackend: () => 'webgl',
+      applyCompiledPreset: (next) => {
+        applied.push(next.source.id);
+      },
+      applyPresetPerformanceOverride: () => undefined,
+      setOverlayStatus: () => undefined,
+      shouldFallbackToWebgl: () => false,
+      triggerWebglFallback: () => false,
+      rememberLastPreset: () => undefined,
+      beginPresetTransition: () => ({
+        mode: 'blend' as const,
+        durationSeconds: 1,
+      }),
+      // The runtime passes one rule to both, as the stream overlay does.
+      excludeFromRandom: (entry) => !allowed.has(entry.id),
+      refuseSelection: (entry) => !entry || !allowed.has(entry.id),
+    });
+    return { controller, applied };
+  };
+
+  test('a refused preset is replaced, however it is asked for', async () => {
+    // A stream overlay's `?preset=` or embed command can name a preset the
+    // flash audit never cleared; the stage gets an allowed one instead.
+    const { controller, applied } = buildRefusalHarness(
+      new Set(['active-preset', 'calm']),
+    );
+    await controller.selectPreset('flashy');
+    await controller.selectPreset('unmeasured');
+    await controller.selectPreset('not-in-catalog');
+    expect(applied).toEqual(['calm', 'calm', 'calm']);
+  });
+
+  test('an allowed preset loads as asked', async () => {
+    const { controller, applied } = buildRefusalHarness(
+      new Set(['active-preset', 'calm', 'flashy']),
+    );
+    await controller.selectPreset('flashy');
+    expect(applied).toEqual(['flashy']);
+  });
+
+  test('with nothing allowed in its place, the stage keeps what it has', async () => {
+    const { controller, applied } = buildRefusalHarness(
+      new Set(['active-preset']),
+    );
+    await controller.selectPreset('flashy');
+    expect(applied).toEqual([]);
+  });
 });
 
 describe('preset pipeline warm-up (waitForPresetWarmup)', () => {
