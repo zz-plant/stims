@@ -38,7 +38,7 @@ export const MILKDROP_EEL_WGSL_SCALAR_HELPERS_SOURCE = `
   }
 
   fn milkdropSqrt(value: f32) -> f32 {
-    return sqrt(max(value, 0.0));
+    return sqrt(abs(value));
   }
 
   fn milkdropInvSqrt(value: f32) -> f32 {

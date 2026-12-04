@@ -31,6 +31,7 @@ import {
   EEL_F32_MAX_WGSL,
   EEL_UNARY_OPERATORS,
   emitEelCallWgslVm,
+  MILKDROP_EEL_BUFFER_INDEX_EPSILON,
 } from './eel-function-table.ts';
 import { MILKDROP_EEL_WGSL_SCALAR_HELPERS_SOURCE } from './wgsl-eel-helpers.ts';
 
@@ -507,7 +508,8 @@ function collectStatementFields(statements: MilkdropCompiledStatement[]): {
  * module-scope storage arrays, which only this emitter declares. The index
  * guard mirrors the CPU JIT exactly: a NaN/Inf index must MISS the bounds
  * check (Math.trunc(NaN) is NaN and fails `>= 0`), whereas milkdropTruncInt
- * alone would collapse NaN onto slot 0. */
+ * alone would collapse NaN onto slot 0. Like ns-eel2, the index gets
+ * MILKDROP_EEL_BUFFER_INDEX_EPSILON before truncating, so -1 is slot 0. */
 function buildGuestBufferWgsl(
   fnSuffix: 'Megabuf' | 'Gmegabuf',
   varName: string,
@@ -516,7 +518,7 @@ function buildGuestBufferWgsl(
   return /* wgsl */ `
 fn milkdrop${fnSuffix}Read(index: f32) -> f32 {
   let finiteIndex = index == index && abs(index) < ${EEL_F32_MAX_WGSL};
-  let i = milkdropTruncInt(index);
+  let i = milkdropTruncInt(index + ${MILKDROP_EEL_BUFFER_INDEX_EPSILON});
   if (finiteIndex && i >= 0 && i < ${sizeFloats}) {
     return ${varName}[u32(i)];
   }
@@ -524,7 +526,7 @@ fn milkdrop${fnSuffix}Read(index: f32) -> f32 {
 }
 fn milkdrop${fnSuffix}Write(index: f32, value: f32) {
   let finiteIndex = index == index && abs(index) < ${EEL_F32_MAX_WGSL};
-  let i = milkdropTruncInt(index);
+  let i = milkdropTruncInt(index + ${MILKDROP_EEL_BUFFER_INDEX_EPSILON});
   if (finiteIndex && i >= 0 && i < ${sizeFloats}) {
     ${varName}[u32(i)] = milkdropFinite(value);
   }

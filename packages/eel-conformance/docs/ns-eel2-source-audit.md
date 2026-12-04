@@ -15,6 +15,19 @@ parser were changed to match (milkdrop-toolchain, unreleased). The overturned pi
 in the table further down are still open and land separately, each with its
 matching engine change.
 
+**Status (2026-12-04).** The overturned pins are closed too. Where MilkDrop 2's
+behaviour is the pin, the case was corrected in place (ids unchanged) and the
+engine changed to match: `==` and `!=` use the close factor, `int()` is
+`floor()`, `sqrt()` takes `fabs` first, a buffer index gets the `1e-5` epsilon
+before truncating (so -1 is slot 0), and `$pi`/`$e`/`$phi` are parsed as
+constants (new case `variables/dollar-constants`). Where the case pins this
+platform's own guard, it was kept and tagged with the new `scope: "extension"`
+field instead: `pow-overflow-clamps`, `exp-overflow-clamps-at-store`,
+`log-zero-is-zero`, `nonfinite-clamped-at-store`, `pi-and-e-default`,
+`pi-and-e-overwritable` and `mod-fn-is-float`, along with every case on the
+extension surface listed below. The tag has two values, `ns-eel2` (the default)
+and `extension`; no case needed the `modern-eel2` value suggested below.
+
 Two gaps surfaced while closing them:
 
 - **The exact boundary.** `testl $256` after `fcomp [g_closefact]` tests the x87
@@ -67,6 +80,7 @@ The two references agree on most things and disagree on one (unary minus vs
   reversal: while uses the same rule as every other boolean context.
 
 Related facts about `while`:
+
 - **Arity 1 in both references.** ns-eel2 registers `while` with 1 parameter
   (`nseel-compiler.c:501`); WDL special-cases `parmcnt == 1` for `while`.
   The 2-argument `while(cond, body)` of this corpus is a dialect extension
@@ -99,7 +113,7 @@ Related facts about `while`:
 - **Disposition**: flip `operators-arithmetic/pow-left-associative` from
   provisional to pinned with the citations above.
 
-## Overturned pins (corrections required)
+## Overturned pins (corrected 2026-12-04)
 
 | Case                                                                                       | Old pin                             | Ground truth (both references)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ------------------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

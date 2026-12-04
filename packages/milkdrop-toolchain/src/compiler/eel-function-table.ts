@@ -37,6 +37,20 @@ export function toMilkdropInt(value: number) {
   return Number.isFinite(value) ? Math.trunc(value) : 0;
 }
 
+/**
+ * ns-eel2 adds this before truncating a megabuf/gmegabuf index
+ * (`_getBufferIndex`), so an index a hair under an integer lands on it, and
+ * index -1 lands on slot 0 (`trunc(-1 + 1e-5)` is 0). eel-wasm reproduces the
+ * same rule. Indexes below -1 still miss.
+ */
+export const MILKDROP_EEL_BUFFER_INDEX_EPSILON = 0.00001;
+
+/** A megabuf/gmegabuf slot index, as ns-eel2 computes it. A NaN or infinite
+ * index stays non-finite so every tier's bounds check rejects it. */
+export function toMilkdropBufferIndex(value: number) {
+  return Math.trunc(value + MILKDROP_EEL_BUFFER_INDEX_EPSILON);
+}
+
 /** Runtime services the interpreter renderers may need. */
 export type EelEvalHelpers = {
   nextRandom?: () => number;
@@ -256,17 +270,20 @@ export const EEL_BINARY_OPERATORS: Record<string, EelBinaryOperatorSpec> = {
     wgslField: (l, r) => `select(0.0, 1.0, ${l} >= ${r})`,
   },
   '==': {
-    // The == OPERATOR compares exactly; only equal() is close-factor.
-    interp: (l, r) => (l === r ? 1 : 0),
-    jit: (l, r) => `((${l}) === (${r}) ? 1 : 0)`,
-    wgslVm: (l, r) => `select(0.0f, 1.0f, ${l} == ${r})`,
-    wgslField: (l, r) => `select(0.0, 1.0, ${l} == ${r})`,
+    // ns-eel2 lowers == to _equal, which compares |a - b| against the close
+    // factor, exactly like equal(). Modern EEL2's exact comparison is a
+    // separate === operator, which MilkDrop 2 does not have.
+    interp: (l, r) => (Math.abs(l - r) <= CF ? 1 : 0),
+    jit: (l, r) => `(Math.abs((${l}) - (${r})) <= ${CF} ? 1 : 0)`,
+    wgslVm: (l, r) => `select(0.0f, 1.0f, abs(${l} - ${r}) <= 0.00001f)`,
+    wgslField: (l, r) => `milkdropEqual(${l}, ${r})`,
   },
   '!=': {
-    interp: (l, r) => (l !== r ? 1 : 0),
-    jit: (l, r) => `((${l}) !== (${r}) ? 1 : 0)`,
-    wgslVm: (l, r) => `select(0.0f, 1.0f, ${l} != ${r})`,
-    wgslField: (l, r) => `select(0.0, 1.0, ${l} != ${r})`,
+    // The negation of ==, so it uses the close factor too.
+    interp: (l, r) => (Math.abs(l - r) <= CF ? 0 : 1),
+    jit: (l, r) => `(Math.abs((${l}) - (${r})) <= ${CF} ? 0 : 1)`,
+    wgslVm: (l, r) => `select(1.0f, 0.0f, abs(${l} - ${r}) <= 0.00001f)`,
+    wgslField: (l, r) => `(1.0 - milkdropEqual(${l}, ${r}))`,
   },
   // The interpreter short-circuits && and || itself (the right side of a
   // decided boolean op must not run — presets put assignments there), so
@@ -365,10 +382,11 @@ export const EEL_FUNCTIONS: Record<string, EelFunctionSpec> = {
     wgslVm: (a) => `abs(${a[0]})`,
     wgslField: (a) => `abs(${a[0]})`,
   },
+  // ns-eel2's sqrt is `fabs; fsqrt`: sqrt(-4) is 2, not 0.
   sqrt: {
     defaults: [0],
-    interp: (a) => Math.sqrt(Math.max(0, a[0])),
-    jit: (a) => `Math.sqrt(Math.max(0, ${a[0]}))`,
+    interp: (a) => Math.sqrt(Math.abs(a[0])),
+    jit: (a) => `Math.sqrt(Math.abs(${a[0]}))`,
     wgslVm: (a) => `milkdropSqrt(${a[0]})`,
     wgslField: (a) => `milkdropSqrt(${a[0]})`,
   },
@@ -442,13 +460,15 @@ export const EEL_FUNCTIONS: Record<string, EelFunctionSpec> = {
     wgslVm: (a) => `floor(${a[0]})`,
     wgslField: (a) => `floor(${a[0]})`,
   },
-  // int() truncates toward zero (not floor — they differ for negatives).
+  // ns-eel2 has no int() of its own: its lookup rewrites the name to floor
+  // (nseel-eval.c, `if (!strcasecmp(nptr,"int")) nptr="floor"`), so
+  // int(-3.7) is -4. The `%` and bitwise operators still truncate.
   int: {
     defaults: [0],
-    interp: (a) => toMilkdropInt(a[0]),
-    jit: (a) => `(Math.trunc(${a[0]})||0)`,
-    wgslVm: (a) => `sign(${a[0]}) * floor(abs(${a[0]}))`,
-    wgslField: (a) => `trunc(${a[0]})`,
+    interp: (a) => Math.floor(a[0]),
+    jit: (a) => `Math.floor(${a[0]})`,
+    wgslVm: (a) => `floor(${a[0]})`,
+    wgslField: (a) => `floor(${a[0]})`,
   },
   ceil: {
     defaults: [0],
@@ -609,7 +629,7 @@ export const EEL_FUNCTIONS: Record<string, EelFunctionSpec> = {
     wgslVm: (a) => `select(0.0f, 1.0f, (${a[0]}) < (${a[1]}))`,
     wgslField: (a) => `milkdropBelow(${a[0]}, ${a[1]})`,
   },
-  // equal() is close-factor equality — only the == operator compares exactly.
+  // equal() is close-factor equality, the same comparison as the == operator.
   equal: {
     defaults: [0, 0],
     interp: (a) => (Math.abs(a[0] - a[1]) <= CF ? 1 : 0),
@@ -650,7 +670,7 @@ export const EEL_FUNCTIONS: Record<string, EelFunctionSpec> = {
   },
   megabuf: {
     defaults: [0],
-    interp: (a, helpers) => helpers.megabuf?.(a[0]) ?? 0,
+    interp: (a, helpers) => helpers.megabuf?.(toMilkdropBufferIndex(a[0])) ?? 0,
     // The JIT special-cases megabuf before argument compilation
     // (bounds-checked buffer reads), so that renderer lives in the backend.
     // The compute VM reads through a @binding(2) storage array; the helper
@@ -661,7 +681,8 @@ export const EEL_FUNCTIONS: Record<string, EelFunctionSpec> = {
   },
   gmegabuf: {
     defaults: [0],
-    interp: (a, helpers) => helpers.gmegabuf?.(a[0]) ?? 0,
+    interp: (a, helpers) =>
+      helpers.gmegabuf?.(toMilkdropBufferIndex(a[0])) ?? 0,
     wgslVm: (a) => `milkdropGmegabufRead(${a[0] ?? '0.0f'})`,
   },
   exec2: {

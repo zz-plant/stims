@@ -1,7 +1,7 @@
 {
   "$schema": "../schema.json",
   "section": "variables",
-  "description": "Variable initialisation, assignment as an expression, overwritable constants, and the finite clamp at the statement boundary.",
+  "description": "Variable initialisation, assignment as an expression, the $pi/$e/$phi constants, the seeded pi and e (an extension), and the finite clamp at the statement boundary (an extension).",
   "cases": [
     {
       "id": "uninitialized-reads-zero",
@@ -28,7 +28,9 @@
       "expected": {
         "x": 3.141592653589793,
         "y": 2.718281828459045
-      }
+      },
+      "scope": "extension",
+      "note": "Extension: ns-eel2 prepopulates no pi or e variable. Its constants are the $pi, $e and $phi preprocessor macros (see dollar-constants), and bare pi and e start at 0 like any other name. This platform seeds pi and e as variables so presets that read them unset still get the constants."
     },
     {
       "id": "pi-and-e-overwritable",
@@ -38,7 +40,20 @@
         "x": 8,
         "y": 11
       },
-      "note": "ns-eel registers pi/e as plain prepopulated variables. Around 74 presets in the bundled corpus overwrite one of them, so treating them as read-only constants breaks real content."
+      "note": "Extension: in ns-eel2, pi and e are ordinary zero-initialized names, so assignments stick there too; what is platform-specific is the seeded starting value (see pi-and-e-default). Around 74 presets in the bundled corpus overwrite one of them, so treating them as read-only constants breaks real content.",
+      "scope": "extension"
+    },
+    {
+      "id": "dollar-constants",
+      "name": "$pi, $e and $phi are constants expanded before compiling, case-insensitively",
+      "program": ["x = $pi", "y = $e", "z = $PHI", "w = $Pi * 2"],
+      "expected": {
+        "x": 3.141592653589793,
+        "y": 2.71828183,
+        "z": 1.61803399,
+        "w": 6.283185307179586
+      },
+      "note": "Pinned by the ns-eel2 source (WACUP/vis_milk2@de9625a), as recorded in docs/ns-eel2-source-audit.md: preprocessCode replaces $pi with 3.141592653589793, $e with 2.71828183 and $phi with 1.61803399 before compiling, so they are literals, not variables, and cannot be assigned. $e and $phi carry only nine significant digits in ns-eel2; modern EEL2 (WDL) uses full precision (2.718281828459045, 1.6180339887498948), so y and z differ there by more than the tolerance. Added 2026-12-04."
     },
     {
       "id": "nonfinite-clamped-at-store",
@@ -48,7 +63,8 @@
         "x": 5,
         "y": 2
       },
-      "note": "Here 1/0 is already 0 by the division guard, so x is 5. The clamp exists because expression state persists across frames: one unclamped Infinity poisons a variable for the preset's lifetime."
+      "note": "Extension: neither reference clamps at the store; this is this platform's guard. Here 1/0 is already 0 by the division guard, so x is 5. The clamp exists because expression state persists across frames: one unclamped Infinity poisons a variable for the preset's lifetime.",
+      "scope": "extension"
     },
     {
       "id": "case-insensitive-names",

@@ -13,13 +13,15 @@
       "id": "rand-defaults-to-one",
       "name": "rand() with no argument draws over [0, 1)",
       "program": ["x = rand()"],
-      "expected": { "x": 0.5 }
+      "expected": { "x": 0.5 },
+      "scope": "extension"
     },
     {
       "id": "randint-floors-the-draw",
       "name": "randint(n) floors the scaled draw",
       "program": ["x = randint(3)", "y = randint(10)"],
-      "expected": { "x": 1, "y": 5 }
+      "expected": { "x": 1, "y": 5 },
+      "scope": "extension"
     }
   ]
 }

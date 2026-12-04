@@ -1,19 +1,21 @@
 {
   "$schema": "../schema.json",
   "section": "functions-utility",
-  "description": "Rounding, clamping, interpolation, and the default arguments that fill omitted parameters.",
+  "description": "Rounding, clamping, interpolation, and the default arguments that fill omitted parameters. frac, clamp, mix, lerp, step, smoothstep and variadic min/max are extensions beyond ns-eel2.",
   "cases": [
     {
       "id": "int-truncates-toward-zero",
-      "name": "int() truncates toward zero, which is not floor for negatives",
+      "name": "int() is floor(), so it rounds negatives down, not toward zero",
       "program": ["x = int(-3.7)", "y = int(3.7)"],
-      "expected": { "x": -3, "y": 3 }
+      "expected": { "x": -4, "y": 3 },
+      "note": "Pinned by the ns-eel2 source (WACUP/vis_milk2@de9625a), as recorded in docs/ns-eel2-source-audit.md: ns-eel2 has no int() of its own; nseel_lookup rewrites the name (`if (!strcasecmp(nptr,\"int\")) nptr=\"floor\"`, nseel-eval.c:277). The % and bitwise operators still truncate toward zero. The id names the reading this case pinned until 2026-12-04 (x = -3) and is kept stable."
     },
     {
       "id": "floor-int-ceil-differ",
-      "name": "floor(), int(), and ceil() all differ on a negative",
+      "name": "int() and floor() are the same function; ceil() differs on a negative",
       "program": ["x = floor(-3.2)", "y = int(-3.2)", "z = ceil(-3.2)"],
-      "expected": { "x": -4, "y": -3, "z": -3 }
+      "expected": { "x": -4, "y": -4, "z": -3 },
+      "note": "Pinned by the ns-eel2 source (WACUP/vis_milk2@de9625a), as recorded in docs/ns-eel2-source-audit.md: int is an alias of floor (see int-truncates-toward-zero). The id names the reading this case pinned until 2026-12-04 (int(-3.2) = -3) and is kept stable."
     },
     {
       "id": "sign",
@@ -26,7 +28,8 @@
       "name": "frac() subtracts the FLOOR, so a negative input yields a positive fraction",
       "program": ["x = frac(2.75)", "y = frac(-0.25)"],
       "expected": { "x": 0.75, "y": 0.75 },
-      "note": "frac(-0.25) is 0.75, not -0.25. An implementation using trunc() instead of floor() diverges on every negative."
+      "note": "frac(-0.25) is 0.75, not -0.25. An implementation using trunc() instead of floor() diverges on every negative.",
+      "scope": "extension"
     },
     {
       "id": "sqr",
@@ -48,53 +51,61 @@
         "y = clamp(-5, 0, 1)",
         "z = clamp(0.5, 0, 1)"
       ],
-      "expected": { "x": 1, "y": 0, "z": 0.5 }
+      "expected": { "x": 1, "y": 0, "z": 0.5 },
+      "scope": "extension"
     },
     {
       "id": "clamp-default-bounds",
       "name": "clamp() defaults its bounds to 0 and 1 when omitted",
       "program": ["x = clamp(2)"],
       "expected": { "x": 1 },
-      "note": "Omitted arguments take the entry's declared defaults; they are not an error."
+      "note": "Omitted arguments take the entry's declared defaults; they are not an error.",
+      "scope": "extension"
     },
     {
       "id": "clamp-inverted-bounds",
       "name": "clamp() with lo above hi returns hi",
       "program": ["x = clamp(5, 10, 1)"],
       "expected": { "x": 1 },
-      "note": "Evaluated as min(max(v, lo), hi); the outer min wins. Not a documented MilkDrop case, but tiers must agree."
+      "note": "Evaluated as min(max(v, lo), hi); the outer min wins. Not a documented MilkDrop case, but tiers must agree.",
+      "scope": "extension"
     },
     {
       "id": "min-max-variadic",
       "name": "min() and max() accept more than two arguments",
       "program": ["x = min(3, 1, 2)", "y = max(3, 1, 2)"],
-      "expected": { "x": 1, "y": 3 }
+      "expected": { "x": 1, "y": 3 },
+      "scope": "extension"
     },
     {
       "id": "mix-and-lerp",
       "name": "mix() interpolates from the first toward the second, and lerp() is an alias",
       "program": ["x = mix(0, 10, 0.25)", "y = lerp(0, 10, 0.25)"],
-      "expected": { "x": 2.5, "y": 2.5 }
+      "expected": { "x": 2.5, "y": 2.5 },
+      "scope": "extension"
     },
     {
       "id": "step-edge-first",
       "name": "step() takes the edge FIRST and is 1 when the value reaches it",
       "program": ["x = step(1, 0.5)", "y = step(1, 1)"],
       "expected": { "x": 0, "y": 1 },
-      "note": "step(edge, v) is v >= edge. Swapped arguments invert the result everywhere it is used."
+      "note": "step(edge, v) is v >= edge. Swapped arguments invert the result everywhere it is used.",
+      "scope": "extension"
     },
     {
       "id": "smoothstep-midpoint",
       "name": "smoothstep() at the midpoint is one half",
       "program": ["x = smoothstep(0, 1, 0.5)"],
-      "expected": { "x": 0.5 }
+      "expected": { "x": 0.5 },
+      "scope": "extension"
     },
     {
       "id": "smoothstep-degenerate-edges",
       "name": "smoothstep() with equal edges degrades to a hard step",
       "program": ["x = smoothstep(2, 2, 1)", "y = smoothstep(2, 2, 3)"],
       "expected": { "x": 0, "y": 1 },
-      "note": "Equal edges divide by zero. This platform defines the result as v < edge ? 0 : 1. WGSL and GLSL leave it undefined, so a GPU tier MUST special-case it rather than call the builtin."
+      "note": "Equal edges divide by zero. This platform defines the result as v < edge ? 0 : 1. WGSL and GLSL leave it undefined, so a GPU tier MUST special-case it rather than call the builtin.",
+      "scope": "extension"
     }
   ]
 }

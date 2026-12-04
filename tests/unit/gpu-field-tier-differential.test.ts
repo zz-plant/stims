@@ -206,9 +206,9 @@ function evalGpu(e: GpuExpr, env: Record<string, number>): number {
         case '>=':
           return l >= r ? 1 : 0;
         case '==':
-          return l === r ? 1 : 0;
+          return Math.abs(l - r) <= GPU_CLOSE ? 1 : 0;
         case '!=':
-          return l !== r ? 1 : 0;
+          return Math.abs(l - r) <= GPU_CLOSE ? 0 : 1;
         case '&&':
           return gpuBool(l) > 0.5 && gpuBool(r) > 0.5 ? 1 : 0;
         case '||':
@@ -237,7 +237,7 @@ function evalGpu(e: GpuExpr, env: Record<string, number>): number {
         case 'abs':
           return Math.abs(a[0]);
         case 'sqrt':
-          return Math.sqrt(Math.max(a[0], 0));
+          return Math.sqrt(Math.abs(a[0]));
         case 'asin':
           return Math.asin(Math.min(1, Math.max(-1, a[0])));
         case 'acos':
@@ -254,7 +254,7 @@ function evalGpu(e: GpuExpr, env: Record<string, number>): number {
         case 'floor':
           return Math.floor(a[0]);
         case 'int':
-          return Math.trunc(a[0]);
+          return Math.floor(a[0]);
         case 'ceil':
           return Math.ceil(a[0]);
         case 'sqr':

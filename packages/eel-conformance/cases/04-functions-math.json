@@ -1,14 +1,14 @@
 {
   "$schema": "../schema.json",
   "section": "functions-math",
-  "description": "Transcendental and root functions, and the domain guards that keep them finite.",
+  "description": "Transcendental and root functions, and the domain guards that keep them finite. The overflow and log(0) guards are platform extensions; the cases say so.",
   "cases": [
     {
       "id": "sqrt-negative-is-zero",
-      "name": "sqrt() of a negative is 0",
+      "name": "sqrt() takes the absolute value first, so sqrt(-4) is 2",
       "program": ["x = sqrt(-4)"],
-      "expected": { "x": 0 },
-      "note": "The argument is clamped to >= 0 rather than returning NaN."
+      "expected": { "x": 2 },
+      "note": "Pinned by the ns-eel2 source (WACUP/vis_milk2@de9625a), as recorded in docs/ns-eel2-source-audit.md: nseel_asm_sqrt is `fabs; fsqrt`, and modern EEL2 registers sqrt_fabs. The id names the reading this case pinned until 2026-12-04 (argument clamped to 0, x = 0) and is kept stable."
     },
     {
       "id": "invsqrt",
@@ -47,7 +47,9 @@
       "id": "log-zero-is-zero",
       "name": "log(0) is 0, not -Infinity",
       "program": ["x = log(0)"],
-      "expected": { "x": 0 }
+      "expected": { "x": 0 },
+      "scope": "extension",
+      "note": "Extension: ns-eel2 computes log with `fldln2; fyl2x` and modern EEL2 calls the raw C log(), so log(0) is -Infinity in both. This pins this platform's finite guard."
     },
     {
       "id": "log-negative-is-zero",
@@ -72,7 +74,8 @@
       "name": "exp() overflow reaches the store as Infinity and is clamped to 0 there",
       "program": ["x = exp(1000)"],
       "expected": { "x": 0 },
-      "note": "exp() itself is NOT finite-clamped; the statement-boundary clamp catches it. The observable result is the same, but an implementation clamping inside exp() would differ for `exp(1000) - exp(1000)` (0 here, NaN-then-0 if clamped late)."
+      "note": "Extension: both references call the raw C exp(), so exp(1000) stays Infinity there. This pins this platform's statement-boundary clamp. exp() itself is NOT finite-clamped; the statement-boundary clamp catches it. The observable result is the same, but an implementation clamping inside exp() would differ for `exp(1000) - exp(1000)` (0 here, NaN-then-0 if clamped late).",
+      "scope": "extension"
     },
     {
       "id": "sigmoid-midpoint",

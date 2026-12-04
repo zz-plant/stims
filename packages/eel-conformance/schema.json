@@ -67,6 +67,11 @@
           "type": "string",
           "description": "Why the value is what it is, and what depends on it."
         },
+        "scope": {
+          "enum": ["ns-eel2", "extension"],
+          "default": "ns-eel2",
+          "description": "ns-eel2: the behaviour of the EEL2 that MilkDrop 2 ships (WACUP/vis_milk2 ns-eel2/). extension: behaviour beyond it, such as functions ns-eel2 does not register (fmod, clamp, smoothstep and the like) or this platform's finite guards. A runner targeting MilkDrop 2 parity alone can skip extension cases."
+        },
         "status": {
           "enum": ["pinned", "provisional"],
           "default": "pinned",

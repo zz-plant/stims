@@ -29,6 +29,13 @@ export type EelSlotMap = Readonly<Record<string, number>>;
 
 export type EelCaseStatus = 'pinned' | 'provisional';
 
+/**
+ * `ns-eel2` (the default) is the behaviour of the EEL2 MilkDrop 2 ships.
+ * `extension` is behaviour beyond it: functions ns-eel2 does not register
+ * (fmod, clamp, smoothstep and the like) and this platform's finite guards.
+ */
+export type EelCaseScope = 'ns-eel2' | 'extension';
+
 export type EelConformanceCase = {
   /** Stable identifier, unique within its section. */
   id: string;
@@ -54,6 +61,8 @@ export type EelConformanceCase = {
    * question, not a requirement.
    */
   status?: EelCaseStatus;
+  /** Which layer the case specifies; absent means `ns-eel2`. */
+  scope?: EelCaseScope;
   /** Section the case was declared in; filled in by the loader. */
   section: string;
 };
@@ -186,6 +195,24 @@ export function provisionalCases(
 ): EelConformanceCase[] {
   return loadEelConformanceCases(casesDir).filter(
     (c) => c.status === 'provisional',
+  );
+}
+
+/** Cases that specify MilkDrop 2's own ns-eel2 behaviour. */
+export function nsEel2Cases(
+  casesDir: string = EEL_CONFORMANCE_CASES_DIR,
+): EelConformanceCase[] {
+  return loadEelConformanceCases(casesDir).filter(
+    (c) => (c.scope ?? 'ns-eel2') === 'ns-eel2',
+  );
+}
+
+/** Cases that specify behaviour beyond ns-eel2 (see `EelCaseScope`). */
+export function extensionCases(
+  casesDir: string = EEL_CONFORMANCE_CASES_DIR,
+): EelConformanceCase[] {
+  return loadEelConformanceCases(casesDir).filter(
+    (c) => c.scope === 'extension',
   );
 }
 

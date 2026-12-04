@@ -28,6 +28,7 @@ describe('Comprehensive Pressure & Stress Suite', () => {
     });
 
     it('handles negative square roots without NaN', () => {
+      // ns-eel2's sqrt is `fabs; fsqrt`, so a negative radicand has a root.
       const parsed = parseMilkdropExpression('sqrt(-1e30)', 1);
       expect(parsed.diagnostics.length).toBe(0);
       if (parsed.value) {
@@ -36,7 +37,7 @@ describe('Comprehensive Pressure & Stress Suite', () => {
           {},
           { nextRandom: () => 0.5 },
         );
-        expect(result).toBe(0);
+        expect(result).toBe(1e15);
       }
     });
 

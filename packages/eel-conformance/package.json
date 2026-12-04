@@ -1,7 +1,7 @@
 {
   "name": "eel-conformance",
   "version": "0.1.1",
-  "description": "Executable specification of EEL2, the expression language of MilkDrop presets: 82 portable JSON cases, a JSON Schema, and a runner contract any implementation can satisfy.",
+  "description": "Executable specification of EEL2, the expression language of MilkDrop presets: 83 portable JSON cases, a JSON Schema, and a runner contract any implementation can satisfy.",
   "license": "Unlicense",
   "type": "module",
   "homepage": "https://github.com/zz-plant/stims/tree/main/packages/eel-conformance#readme",
