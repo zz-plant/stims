@@ -44,6 +44,18 @@ A skipped step is unverified, not passed.
 
 ## Recorded runs
 
+### 2026-12-03: shared remix flow in Firefox ([#1649](https://github.com/zz-plant/stims/issues/1649))
+
+The [#1649](https://github.com/zz-plant/stims/issues/1649) steps on Curlique Shifter (`shifter-curlique`), run by Boulea7 against production and reported in [their comment](https://github.com/zz-plant/stims/issues/1649#issuecomment-7367655324). Host: Firefox 161.0.1 on macOS 27.0.1, Apple M5 Max, headless through WebDriver BiDi in a clean private profile. `__stims_agent.getState()` reported `backend: "webgl"`.
+
+| Step | Result |
+| --- | --- |
+| 3: Add a slow spin | pass: the editor gained `rot=rot+0.02;` and the stage kept rendering |
+| 5: open the copied link in a new window | pass: the link opened Curlique Shifter with the same edit, in a window with separate storage |
+| 6: reload | pass: the edit and the live visualizer both survived |
+
+The clipboard step was not exercised as a user would: the run read the generated URL inside the page instead of pasting it. Real Safari, the Codex in-app browser and touch devices remain untested.
+
 ### 2026-10-27: shared remix flow ([#1408](https://github.com/zz-plant/stims/issues/1408))
 
 Step 5 on Krash & Rovastar "Cerebral Demons (Stars Remix)" (`krash-rovastar-cerebral-demons-stars`), as [discussion #1341](https://github.com/zz-plant/stims/discussions/1341) reported it: Play demo, Edit, Add a slow spin, Undo example, add it again, close the editor, copy the share link, open it in a fresh browser context, reload, then select the preset again. Production served `bfc3dceef`, the commit Workers Builds deployed that day; local ran the same commit on `bun run dev`. Host: macOS 27, Apple M1 Max, Playwright 1.64.1, 1280x720 at DPR 1, `?agent=true` unless noted. The script and its screenshots and reports stayed in the gitignored `scratch/1408/`.
@@ -57,7 +69,7 @@ A row passes when the cold open and the reload both restore the preset id and th
 | Chromium, without `?agent=true` | WebGL | pass | not run | 23,8,2 | 0.10, 0.21 |
 | WebKit 27.2 | WebGL | pass | pass | 15,9,2 / 18,9,2 | 0.07, 0.26 / 0.09, 0.30 |
 | WebKit 27.2 | WebGPU | pass | pass | 17,10,2 / 39,30,4 | 0.11, 0.28 / 0.10, 0.31 |
-| Firefox (Playwright build 1555) | both | untested | untested | Playwright's Firefox did not launch on this host: its content process was killed (signal 9) headed and headless | — |
+| Firefox (Playwright build 1555) | both | untested | untested | Playwright's Firefox did not launch on this host: its content process was killed (signal 9) headed and headless. Firefox 161 passed the shorter #1649 steps on 2026-12-03 (see above). | — |
 | Safari, Codex in-app browser | — | untested | untested | WebKit above is Playwright's build, not Safari | — |
 
 What the run established:
