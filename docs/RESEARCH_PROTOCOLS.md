@@ -4,6 +4,8 @@ Part of [#1793](https://github.com/zz-plant/stims/issues/1793): the local runner
 
 There is no screen for it yet. This is the state machine and storage a screen will drive, and the rules it keeps.
 
+To run a study in jsPsych or PsychoPy instead, with Stims as the stimulus, see the [research bridge](../experiments/research-bridge/README.md).
+
 ## A protocol
 
 A protocol names its stimulus set by content id and lists:
