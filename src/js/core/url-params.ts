@@ -178,6 +178,12 @@ export interface ParsedURLParams {
    * ignored, so no link can strobe someone who chose the setting.
    */
   reduceFlashing: boolean;
+  /**
+   * `?stream=1`: a stream overlay for an OBS browser source. It is a room
+   * display (core/room-mode.ts) that shows only presets the flash audit
+   * measured as safe; core/stream-mode.ts says what it changes.
+   */
+  stream: boolean;
   room: RoomURLParams;
   comfort: ComfortURLParams;
   performance: PerformanceURLParams;
@@ -419,6 +425,7 @@ export function parseURLParams(
     corpus: get('corpus')?.trim() || null,
     seed: parseNumberParam(get('seed')),
     reduceFlashing: parseBoolParam(get('reduceFlashing')) === true,
+    stream: parseBoolParam(get('stream')) === true,
     room: {
       enabled: parseBoolParam(get('room')) === true,
       dwellSeconds: parseNumberParam(get('dwell')),

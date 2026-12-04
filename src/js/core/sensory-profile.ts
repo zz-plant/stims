@@ -106,3 +106,24 @@ export function hiddenByFlashPreference(
 ): boolean {
   return profile?.flashRiskLevel === 'high';
 }
+
+/**
+ * Whether a stream overlay (`?stream=1`, core/stream-mode.ts) may show this
+ * preset.
+ *
+ * The opposite default to {@link hiddenByFlashPreference}: only presets the
+ * audit *measured* at 'none' or 'low' pass. A sitting visitor who chose
+ * Reduce flashing keeps unmeasured presets because hiding them would imply
+ * the rest were cleared. A stream is different: whoever sets it up cannot
+ * watch every preset first, and thousands of viewers they never meet see
+ * whatever autoplay picks, so an unknown counts as a no. 'medium' fails too:
+ * its band starts at 2 flashes a second, close enough to the WCAG 3/s limit
+ * that a one-second window cannot vouch for it.
+ */
+export function isSafeForStream(
+  profile: PresetSensoryProfile | undefined,
+): boolean {
+  return (
+    profile?.flashRiskLevel === 'none' || profile?.flashRiskLevel === 'low'
+  );
+}
