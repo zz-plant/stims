@@ -309,9 +309,11 @@ export const SHORTCUT_REGISTRY: ShortcutDefinition[] = [
   },
   {
     // Y, for the moment the lights hit. Never latches: a white screen is
-    // for the drop, and the strobe is made by tapping.
+    // for the drop, and the strobe is made by tapping. Off while Reduce
+    // flashing is on (stage-utilities handleFlashKeyDown).
     id: 'flash',
-    label: 'White flash (hold; tap repeatedly to strobe)',
+    label:
+      'White flash (hold; tap repeatedly to strobe; off while Reduce flashing is on)',
     defaultKeys: ['Y'],
   },
   // ── Tune the playing preset ─────────────────────────────────────────

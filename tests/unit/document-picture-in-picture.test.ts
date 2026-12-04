@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import {
+  resetAccessibilityPreferenceState,
+  setAccessibilityPreference,
+} from '../../src/js/core/accessibility-preferences.ts';
+import {
   createDocumentPictureInPictureController,
   isDocumentPictureInPictureSupported,
 } from '../../src/js/core/services/document-picture-in-picture-service.ts';
@@ -12,6 +16,13 @@ import {
   handleFlashKeyUp,
   resetStageUtilitiesForTests,
 } from '../../src/js/core/services/stage-utilities.ts';
+
+// The flash is refused while Reduce flashing is on (its default), so the
+// cases below that flash turn it off first; this puts it back.
+afterEach(() => {
+  localStorage.removeItem('stims:accessibility');
+  resetAccessibilityPreferenceState();
+});
 
 /**
  * The point of the document-based popout is the control row. Video
@@ -291,6 +302,7 @@ describe('document picture-in-picture', () => {
     await tick();
     expect(video.style.filter).toBe('brightness(0.400)');
 
+    setAccessibilityPreference({ reduceFlashing: false });
     handleFlashKeyDown(false);
     expect(flash.hidden).toBe(false);
     handleFlashKeyUp();

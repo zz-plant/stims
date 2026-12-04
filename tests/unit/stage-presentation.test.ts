@@ -33,6 +33,13 @@ import {
   greyCanvasFactory,
 } from '../grey-canvas.ts';
 
+// The flash is refused while Reduce flashing is on (its default), so the
+// cases below that flash turn it off first; this puts it back.
+afterEach(() => {
+  localStorage.removeItem('stims:accessibility');
+  resetAccessibilityPreferenceState();
+});
+
 const cleanup: Array<() => void> = [];
 
 beforeEach(() => {
@@ -119,6 +126,7 @@ describe('a presented copy of the stage', () => {
     const { shown } = present(() => source, readLiveStagePresentation, stage);
     setStageLuminanceChannel(stage, 'governor', 0.5);
 
+    setAccessibilityPreference({ reduceFlashing: false });
     handleFlashKeyDown(false);
     frame();
     expect(shown()).toBe(255);
@@ -267,6 +275,7 @@ describe('mirroring onto a video in a document this page writes', () => {
     await tick();
     expect(video.style.filter).toBe('brightness(0.000)');
 
+    setAccessibilityPreference({ reduceFlashing: false });
     handleFlashKeyDown(false);
     expect(flash.hidden).toBe(false);
     handleFlashKeyUp();
@@ -283,6 +292,7 @@ describe('mirroring onto a video in a document this page writes', () => {
 
     setStageLuminanceChannel(stage, 'governor', 0.5);
     await tick();
+    setAccessibilityPreference({ reduceFlashing: false });
     handleFlashKeyDown(false);
     expect(video.style.filter).toBe('');
     expect(flash.hidden).toBe(true);

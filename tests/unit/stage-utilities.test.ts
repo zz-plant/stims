@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import {
+  resetAccessibilityPreferenceState,
+  setAccessibilityPreference,
+} from '../../src/js/core/accessibility-preferences.ts';
+import {
   BLACKOUT_LATCH_WINDOW_MS,
   handleBlackoutKeyDown,
   handleBlackoutKeyUp,
@@ -15,11 +19,18 @@ import {
 const T0 = 1000;
 
 beforeEach(() => {
+  localStorage.clear();
+  resetAccessibilityPreferenceState();
+  // Reduce flashing is on by default and refuses the flash, so the cases
+  // below that are about the flash's own rules start with it off.
+  setAccessibilityPreference({ reduceFlashing: false });
   resetStageUtilitiesForTests();
 });
 
 afterEach(() => {
   resetStageUtilitiesForTests();
+  localStorage.clear();
+  resetAccessibilityPreferenceState();
 });
 
 function modeAfterDown(offsetMs: number, repeat = false) {
@@ -124,6 +135,32 @@ describe('white flash', () => {
   test('key auto-repeat does not start a flash', () => {
     handleFlashKeyDown(true);
     expect(stageUtilityMode()).toBe('normal');
+  });
+
+  test('Reduce flashing refuses the flash', () => {
+    setAccessibilityPreference({ reduceFlashing: true });
+    handleFlashKeyDown(false);
+    expect(stageUtilityMode()).toBe('normal');
+    // Tapping to strobe gets nothing either.
+    handleFlashKeyUp();
+    handleFlashKeyDown(false);
+    expect(stageUtilityMode()).toBe('normal');
+  });
+
+  test('turning Reduce flashing off makes the next press flash', () => {
+    setAccessibilityPreference({ reduceFlashing: true });
+    handleFlashKeyDown(false);
+    handleFlashKeyUp();
+    setAccessibilityPreference({ reduceFlashing: false });
+    handleFlashKeyDown(false);
+    expect(stageUtilityMode()).toBe('flash');
+  });
+
+  test('a refused flash leaves a held blackout alone', () => {
+    setAccessibilityPreference({ reduceFlashing: true });
+    handleBlackoutKeyDown(false, T0);
+    handleFlashKeyDown(false);
+    expect(stageUtilityMode()).toBe('blackout');
   });
 });
 

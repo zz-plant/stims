@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { act, createElement } from 'react';
 import {
+  resetAccessibilityPreferenceState,
+  setAccessibilityPreference,
+} from '../../src/js/core/accessibility-preferences.ts';
+import {
   resetStageLuminance,
   setStageLuminanceChannel,
 } from '../../src/js/core/services/stage-luminance.ts';
@@ -14,6 +18,13 @@ import {
 } from '../../src/js/core/services/stage-utilities.ts';
 import { StageUtilitiesOverlay } from '../../src/js/frontend/StageUtilitiesOverlay.tsx';
 import { renderWorkspace } from '../frontend-harness.tsx';
+
+// The flash is refused while Reduce flashing is on (its default), so the
+// cases below that flash turn it off first; this puts it back.
+afterEach(() => {
+  localStorage.removeItem('stims:accessibility');
+  resetAccessibilityPreferenceState();
+});
 
 /**
  * The stage utilities' visual layer, against rendered DOM: the blackout
@@ -121,6 +132,7 @@ describe('stage utilities overlay', () => {
     const rendered = mountOverlay();
     try {
       act(() => {
+        setAccessibilityPreference({ reduceFlashing: false });
         handleFlashKeyDown(false);
       });
       const overlay = rendered.container.querySelector(

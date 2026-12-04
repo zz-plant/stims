@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
+  resetAccessibilityPreferenceState,
+  setAccessibilityPreference,
+} from '../../src/js/core/accessibility-preferences.ts';
+import {
   releaseStageUtilities,
   resetStageUtilitiesForTests,
   stageUtilityMode,
@@ -44,6 +48,8 @@ let host: HTMLElement | null = null;
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 beforeEach(() => {
+  localStorage.clear();
+  resetAccessibilityPreferenceState();
   resetStageUtilitiesForTests();
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -52,6 +58,8 @@ beforeEach(() => {
 afterEach(() => {
   releaseStageUtilities();
   resetStageUtilitiesForTests();
+  localStorage.clear();
+  resetAccessibilityPreferenceState();
   if (host) {
     host.remove();
     host = null;
@@ -115,12 +123,24 @@ describe('stage utility key dispatch', () => {
   });
 
   test('Y flashes for exactly the length of the key', () => {
+    setAccessibilityPreference({ reduceFlashing: false });
     const unmount = mount();
     try {
       press('y');
       expect(stageUtilityMode()).toBe('flash');
       lift('y');
       expect(stageUtilityMode()).toBe('normal');
+    } finally {
+      unmount();
+    }
+  });
+
+  test('Y does nothing while Reduce flashing is on, its default', () => {
+    const unmount = mount();
+    try {
+      press('y');
+      expect(stageUtilityMode()).toBe('normal');
+      lift('y');
     } finally {
       unmount();
     }

@@ -4,8 +4,12 @@
  * recorder itself (presets, native capture, audio, the copy) is proven in
  * packages/canvas-video-exporter/tests/.
  */
-import { beforeEach, describe, expect, it, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, test } from 'bun:test';
 import type { CanvasVideoExporterEnvironment } from 'canvas-video-exporter';
+import {
+  resetAccessibilityPreferenceState,
+  setAccessibilityPreference,
+} from '../../src/js/core/accessibility-preferences.ts';
 import { notifyFrameDrawn } from '../../src/js/core/frame-drawn.ts';
 import {
   isRecordingActive,
@@ -26,6 +30,13 @@ import {
   greyCanvas,
   greyCanvasFactory,
 } from '../grey-canvas.ts';
+
+// The flash is refused while Reduce flashing is on (its default), so the
+// cases below that flash turn it off first; this puts it back.
+afterEach(() => {
+  localStorage.removeItem('stims:accessibility');
+  resetAccessibilityPreferenceState();
+});
 
 class FakeMediaRecorder {
   mimeType = 'video/webm;codecs=vp9';
@@ -128,6 +139,7 @@ describe('the stage video exporter', () => {
       expect(recorded.level).toBe(0);
 
       setStageLuminanceChannel(stage, 'presentation', 1);
+      setAccessibilityPreference({ reduceFlashing: false });
       handleFlashKeyDown(false);
       notifyFrameDrawn(48);
       expect(recorded.level).toBe(255);
