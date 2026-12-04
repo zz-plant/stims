@@ -2432,3 +2432,82 @@ button.stims-editor__shader-diag:focus-visible {
     font-size: 16px;
   }
 }
+
+/* ── Links pane ──────────────────────────────────────────────────── */
+
+.stims-editor__links {
+  display: grid;
+  gap: 6px;
+}
+
+.stims-editor__links-list {
+  display: grid;
+  gap: 2px;
+}
+
+.stims-editor__links-row {
+  display: grid;
+  grid-template-columns: minmax(6ch, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.stims-editor__links-target {
+  font-family: var(--font-family-mono);
+  font-size: var(--text-xs-plus);
+}
+
+.stims-editor__links-signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.stims-editor__links-signal {
+  font-family: var(--font-family-mono);
+  font-size: var(--text-2xs);
+  color: var(--ed-dim);
+}
+
+/* A switch reads as the sound: lit while the control follows it, struck
+   through and dimmed once held at rest. No motion beyond the button's own
+   colour fade, which reduced motion turns off. */
+.stims-editor__links-switch {
+  min-height: 26px;
+  padding: 0 8px;
+  font-family: var(--font-family-mono);
+}
+
+.stims-editor__links-switch[aria-pressed="true"] {
+  border-color: var(--stims-accent);
+  color: var(--stims-ink);
+}
+
+.stims-editor__links-switch[aria-pressed="false"] {
+  color: var(--ed-dim);
+  text-decoration: line-through;
+}
+
+.stims-editor__links-note {
+  grid-column: 2;
+  margin: 0;
+  font-size: var(--text-2xs);
+  color: var(--ed-dim);
+}
+
+.stims-editor__links-restore {
+  justify-self: start;
+}
+
+.stims-editor__links-status:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stims-editor__links-switch {
+    transition: none;
+  }
+}

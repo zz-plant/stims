@@ -17,6 +17,7 @@
  * Add capability by widening the adapter's vocabulary deliberately, not by
  * importing engine internals into a component.
  */
+import type { AudioCut } from 'milkdrop-toolchain/src/audio-cuts.ts';
 import {
   getActiveAccessibilityPreference,
   subscribeToAccessibilityPreference,
@@ -1011,6 +1012,12 @@ export function createMilkdropEngineAdapter() {
     updateFieldLive(key: string, value: number) {
       markPerformanceMutation();
       experience?.setLiveField?.(key, value);
+    },
+
+    /** Switch audio links off in the running preset (the editor's Links
+     * pane). Null while no preset runs. */
+    setAudioCuts(cuts: readonly AudioCut[]) {
+      return experience?.setAudioCuts?.(cuts) ?? null;
     },
 
     /** Read a live field's current value, for gestures that need a starting

@@ -18,6 +18,7 @@
  * users read as the app being broken.
  */
 
+import type { AudioCut } from 'milkdrop-toolchain/src/audio-cuts.ts';
 import { setShaderBranchDesugarEnabled } from 'milkdrop-toolchain/src/compiler/shader-branch-desugar.ts';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import { resolveShaderExecutionMode } from 'milkdrop-toolchain/src/shader-execution-mode.ts';
@@ -1526,6 +1527,13 @@ function buildExperienceController(
      * to the source separately on release. */
     setLiveField(key: string, value: number) {
       deps.vm.setField(key, value);
+    },
+
+    /** Switch audio links off in the running preset, without recompiling.
+     * The editor's Links pane holds which ones; they stay with this preset
+     * across its recompiles and clear when another preset loads. */
+    setAudioCuts(cuts: readonly AudioCut[]) {
+      return deps.vm.setAudioCuts(cuts);
     },
 
     /** Read a live field's current value (e.g. the zoom a gesture starts
