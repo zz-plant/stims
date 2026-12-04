@@ -161,8 +161,26 @@ export {
   isMilkdropParityConstructAllowlisted,
   loadMilkdropParityAllowlist,
 } from './parity-allowlist.ts';
-export type { PresetDataflow, VariableDataflow } from './preset-dataflow.ts';
+export type {
+  ChannelProfile,
+  ControlCoupling,
+  ImplicitCoupling,
+  PerceptualChannel,
+} from './perceptual-channels.ts';
 // --- Static analysis -----------------------------------------------------
+export {
+  CHANNEL_TAXONOMY_VERSION,
+  CONTESTED_CONTROLS,
+  CONTROL_CHANNELS,
+  channelForControl,
+  channelProfile,
+  channelProfileKey,
+  contestedRationale,
+  controlsInChannel,
+  couplingTokens,
+  PERCEPTUAL_CHANNELS,
+} from './perceptual-channels.ts';
+export type { PresetDataflow, VariableDataflow } from './preset-dataflow.ts';
 export {
   analyzePresetDataflow,
   controlAudio,

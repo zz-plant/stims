@@ -18,12 +18,21 @@
 import { DEFAULT_MILKDROP_STATE } from 'milkdrop-toolchain/src/compiler.ts';
 import { normalizeProgramAssignmentTarget } from 'milkdrop-toolchain/src/field-normalization.ts';
 import {
+  channelForControl,
+  type PerceptualChannel,
+} from 'milkdrop-toolchain/src/perceptual-channels.ts';
+import {
   controlAudio,
   type PresetDataflow,
 } from 'milkdrop-toolchain/src/preset-dataflow.ts';
 import { parsePresetSyntax } from 'milkdrop-toolchain/src/preset-syntax.ts';
 
-export type FieldAudio = { field: string; audio: string[] };
+export type FieldAudio = {
+  field: string;
+  audio: string[];
+  /** The channel the field moves, when the taxonomy classifies it. */
+  channel: PerceptualChannel | null;
+};
 export type LineAudioSources = {
   /** 1-based, as the editor numbers lines. */
   line: number;
@@ -54,7 +63,7 @@ export function audioSourcesByLine(
   const add = (line: number, field: string, audio: string[] | null) => {
     if (!audio?.length) return;
     const fields = tagged.get(line) ?? [];
-    fields.push({ field, audio });
+    fields.push({ field, audio, channel: channelForControl(field) });
     tagged.set(line, fields);
   };
   // Per program, the line holding each field's last assignment.
