@@ -40,7 +40,6 @@ import {
   hiddenByFlashPreference,
   isSafeForStream,
 } from '../core/sensory-profile.ts';
-import { isStreamModeRequested } from '../core/stream-mode.ts';
 import type {
   AdaptiveQualityController,
   AdaptiveQualityState,
@@ -56,6 +55,7 @@ import {
   setQualityPresetById,
 } from '../core/settings-panel.ts';
 import { reloadForRendererFallback } from '../core/state/renderer-fallback-reload.ts';
+import { isStreamModeRequested } from '../core/stream-mode.ts';
 import type { QualityPresetManager } from '../core/toy-quality';
 import { createRendererQualityManager } from '../core/toy-quality.ts';
 import type { ToyRuntimeInstance } from '../core/toy-runtime';
