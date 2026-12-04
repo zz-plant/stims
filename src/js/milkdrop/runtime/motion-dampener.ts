@@ -227,6 +227,16 @@ const SHADER_CONTROL_KEYS = [
   'warpScale',
 ] as const;
 
+/**
+ * Shader-control values that mean "no override, use the preset's own
+ * transform": the feedback composite falls back to the preset when a control
+ * sits exactly here. Easing toward one would never land on it exactly, so a
+ * released gesture would keep masking the preset.
+ */
+const SHADER_CONTROL_PASSTHROUGH: Partial<
+  Record<(typeof SHADER_CONTROL_KEYS)[number], number>
+> = { zoom: 1, rotation: 0, offsetX: 0, offsetY: 0 };
+
 /** What the filter last showed, per seam, for one VM. */
 interface PredictabilityHistory {
   values: Record<string, number>;
@@ -259,9 +269,16 @@ function lowPassObject<K extends string>(
   target: Partial<Record<K, number>> | null | undefined,
   keys: readonly K[],
   alpha: number,
+  passthrough: Partial<Record<K, number>> = {},
 ): void {
   if (!target) return;
   for (const key of keys) {
+    if (passthrough[key] !== undefined && target[key] === passthrough[key]) {
+      // Leave the sentinel exact and forget the run, so the next override
+      // starts fresh instead of easing out of a stale value.
+      delete history[prefix + key];
+      continue;
+    }
     const smoothed = lowPass(history, prefix + key, target[key], alpha);
     if (smoothed !== undefined) target[key] = smoothed;
   }
@@ -385,6 +402,7 @@ export function applyPredictabilitySmoothing(
       post.shaderControls,
       SHADER_CONTROL_KEYS,
       alpha,
+      SHADER_CONTROL_PASSTHROUGH,
     );
   }
 

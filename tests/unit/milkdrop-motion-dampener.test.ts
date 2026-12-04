@@ -285,7 +285,8 @@ describe('applyPredictabilitySmoothing', () => {
     if (!mesh1 || !vectors1) throw new Error('fixture lost its fields');
     Object.assign(mesh1, { zoom: 1, rotation: 0, translateX: 0 });
     Object.assign(vectors1, { zoom: 1, rotation: 0 });
-    Object.assign(first.post.shaderControls, { zoom: 1, rotation: 0 });
+    // A gesture already under way: an override, not the preset sentinel.
+    Object.assign(first.post.shaderControls, { zoom: 1.1, rotation: 0.05 });
     first.post.warp = 0;
     const restPositions = Float32Array.from(
       first.warpField?.uvs ?? [],
@@ -319,10 +320,38 @@ describe('applyPredictabilitySmoothing', () => {
       eased(1, 1.5),
       6,
     );
-    expect(second.post.shaderControls.zoom).toBeCloseTo(eased(1, 1.4), 6);
+    expect(second.post.shaderControls.zoom).toBeCloseTo(eased(1.1, 1.4), 6);
     expect(second.post.warp).toBeCloseTo(eased(0, 0.6), 6);
     // Vertex 0: rest at -1, pushed to -0.5 this frame.
     expect(second.warpField?.positions[0]).toBeCloseTo(eased(-1, -0.5), 6);
+  });
+
+  test('a released gesture hands the camera straight back to the preset', () => {
+    // The feedback composite uses the preset's own zoom and rotation only
+    // while a shader control sits exactly at zoom 1 / rotation 0 / offset 0.
+    const vm = vmVariables({ zoom: 1.02, rot: 0.01 });
+    const pinch = buildFrameState(vm.variables);
+    Object.assign(pinch.post.shaderControls, { zoom: 1.4, rotation: 0.3 });
+    applyPredictabilitySmoothing(pinch, 1);
+
+    for (let frame = 0; frame < 3; frame += 1) {
+      const released = buildFrameState(vm.variables);
+      Object.assign(released.post.shaderControls, {
+        zoom: 1,
+        rotation: 0,
+        offsetX: 0,
+        offsetY: 0,
+      });
+      applyPredictabilitySmoothing(released, 1);
+      expect(released.post.shaderControls.zoom).toBe(1);
+      expect(released.post.shaderControls.rotation).toBe(0);
+    }
+
+    // The next gesture starts from where the hand is, not from the old pinch.
+    const next = buildFrameState(vm.variables);
+    Object.assign(next.post.shaderControls, { zoom: 0.8, rotation: 0 });
+    applyPredictabilitySmoothing(next, 1);
+    expect(next.post.shaderControls.zoom).toBe(0.8);
   });
 
   test('a new mesh density starts its vertex history afresh', () => {
