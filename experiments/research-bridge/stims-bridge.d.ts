@@ -8,14 +8,9 @@ export interface ComfortOptions {
   brightness?: number | null;
   motion?: number | null;
   reduceFlashing?: boolean;
-  config?: string | null;
 }
 
 export declare function buildEmbedUrl(options?: ComfortOptions): string;
-export declare function isConfigToken(value: unknown): boolean;
-export declare function decodeConfigToken(
-  token: string,
-): Promise<Record<string, unknown> | null>;
 
 export interface FlashRatingEntry {
   flashRiskLevel: string | null;
@@ -79,7 +74,6 @@ export declare class StimsEmbed {
     motion: number | null;
     reduce_flashing: boolean;
   };
-  readonly config: string | null;
   readonly iframe: HTMLIFrameElement;
   readonly overlay: HTMLElement;
   destroyed: boolean;
@@ -110,8 +104,6 @@ export interface StimsTrialData {
   status: 'completed' | 'stopped' | 'not_shown';
   reason: string | null;
   preset: string | null;
-  config: string | null;
-  config_manifest: Record<string, unknown> | null;
   fields: Record<string, number> | null;
   fields_applied: boolean | null;
   flash_check: 'passed' | 'failed' | 'skipped' | null;

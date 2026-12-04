@@ -16,9 +16,6 @@ export const MAX_EXPOSURE_MS = 120000;
 export const SAFE_FLASH_RATINGS = Object.freeze(['none']);
 
 const REPLY_TYPES = ['toil:status', 'toil:telemetry'];
-const CONFIG_PREFIX = 'x1~';
-const CONFIG_PATTERN = /^x1~[A-Za-z0-9_-]+$/u;
-const MAX_CONFIG_LENGTH = 6000;
 
 function isUnit(value) {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
@@ -35,7 +32,6 @@ export function buildEmbedUrl({
   brightness,
   motion,
   reduceFlashing = true,
-  config,
 } = {}) {
   const url = new URL('/', origin);
   url.searchParams.set('embed', 'true');
@@ -48,43 +44,7 @@ export function buildEmbedUrl({
     url.searchParams.set('motion', String(motion));
   }
   if (reduceFlashing) url.searchParams.set('reduceFlashing', '1');
-  if (config !== undefined && config !== null) {
-    if (!isConfigToken(config)) {
-      throw new TypeError('config must be an experience configuration token starting "x1~".');
-    }
-    url.searchParams.set('config', config);
-  }
   return url.toString();
-}
-
-export function isConfigToken(value) {
-  return (
-    typeof value === 'string' &&
-    value.length <= MAX_CONFIG_LENGTH &&
-    CONFIG_PATTERN.test(value)
-  );
-}
-
-/**
- * Reads an experience configuration token (the `x1~…` in a Stims link) back
- * into its manifest, so a trial can log exactly which scene and dial values it
- * showed. Tokens are raw DEFLATE of the manifest JSON in URL-safe base64.
- * Returns null when the browser can't inflate or the token is damaged.
- */
-export async function decodeConfigToken(token) {
-  if (!isConfigToken(token) || typeof DecompressionStream !== 'function') return null;
-  try {
-    const bare = token.slice(CONFIG_PREFIX.length).replace(/-/gu, '+').replace(/_/gu, '/');
-    const padded = `${bare}${'='.repeat((4 - (bare.length % 4)) % 4)}`;
-    const bytes = Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-    const text = await new Response(stream).text();
-    if (text.length > 4096) return null;
-    const manifest = JSON.parse(text);
-    return manifest && typeof manifest === 'object' ? manifest : null;
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -147,19 +107,17 @@ export class StimsEmbed {
     brightness,
     motion,
     reduceFlashing = true,
-    config,
     parent,
     timeoutMs = 30000,
     background = '#000',
   } = {}) {
     this.origin = new URL(origin).origin;
-    this.url = buildEmbedUrl({ origin: this.origin, brightness, motion, reduceFlashing, config });
+    this.url = buildEmbedUrl({ origin: this.origin, brightness, motion, reduceFlashing });
     this.comfort = {
       brightness: brightness ?? null,
       motion: motion ?? null,
       reduce_flashing: Boolean(reduceFlashing),
     };
-    this.config = config ?? null;
     this.timeoutMs = timeoutMs;
     this.pending = new Map();
     this.nextId = 0;
@@ -366,14 +324,13 @@ function stageMatches(stage, options) {
     stage.origin === new URL(options.origin ?? DEFAULT_ORIGIN).origin &&
     stage.comfort.brightness === (options.brightness ?? null) &&
     stage.comfort.motion === (options.motion ?? null) &&
-    stage.comfort.reduce_flashing === (options.reduceFlashing !== false) &&
-    stage.config === (options.config ?? null)
+    stage.comfort.reduce_flashing === (options.reduceFlashing !== false)
   );
 }
 
 /**
  * The session's one stage, made on first use and reused while the origin,
- * comfort settings and configuration stay the same. Asking with different
+ * comfort settings stay the same. Asking with different
  * ones closes the old stage and boots a new one. Starts booting at once.
  */
 export function getSharedStage(options = {}) {
@@ -410,8 +367,7 @@ function wait(ms) {
  * - `data` and `ended`: the same data object and whether the trial is over,
  *   for tools that poll each frame rather than await.
  *
- * Give exactly one of `preset` (a catalog id, optionally with `fields`) or
- * `config` (an `x1~` experience configuration token).
+ * `preset` is a catalog id, optionally with `fields` to set before onset.
  *
  * During the stimulus a strip under the stage shows `prompt` (HTML) and a
  * button labelled `stopLabel` that calls `stop()`. An empty `stopLabel` hides
@@ -420,7 +376,6 @@ function wait(ms) {
  */
 export function runStimsTrial({
   preset = null,
-  config = null,
   fields = null,
   exposureMs = 10000,
   settleMs = 750,
@@ -442,8 +397,6 @@ export function runStimsTrial({
     status: 'not_shown',
     reason: null,
     preset: typeof preset === 'string' ? preset.trim() : null,
-    config: config ?? null,
-    config_manifest: null,
     fields: fields ?? null,
     fields_applied: null,
     flash_check: null,
@@ -508,30 +461,15 @@ export function runStimsTrial({
   };
 
   const prepare = async () => {
-    const hasPreset = Boolean(data.preset);
-    const hasConfig = config !== null && config !== undefined;
-    if (hasPreset === hasConfig) return 'Give exactly one of preset or config.';
-    if (hasConfig && !isConfigToken(config)) {
-      return 'config must be an experience configuration token starting "x1~".';
-    }
-    if (hasConfig && fields) {
-      return 'fields apply to presets; a configuration carries its own dial values.';
-    }
+    if (!data.preset) return 'Give a preset id.';
     const ms = Number(exposureMs);
     if (!Number.isFinite(ms) || ms < 100) return 'exposureMs must be at least 100.';
     data.exposure_ms = Math.min(Math.round(ms), MAX_EXPOSURE_MS);
 
-    let sceneId = hasPreset ? data.preset.toLowerCase() : null;
-    if (hasConfig) {
-      data.config_manifest = await decodeConfigToken(config);
-      sceneId = data.config_manifest?.source?.id ?? null;
-    }
-
     if (skipFlashCheck) {
       data.flash_check = 'skipped';
     } else {
-      if (!sceneId) return "This browser couldn't read the configuration, so its scene can't be checked.";
-      const gate = checkFlashRating(sceneId, flashRatings, acceptedFlashRatings);
+      const gate = checkFlashRating(data.preset, flashRatings, acceptedFlashRatings);
       data.flash_rating = gate.level;
       if (!gate.ok) {
         data.flash_check = 'failed';
@@ -541,30 +479,28 @@ export function runStimsTrial({
     }
     if (ended) return null;
 
-    stage = getSharedStage({ origin, brightness, motion, reduceFlashing, config });
+    stage = getSharedStage({ origin, brightness, motion, reduceFlashing });
     await stage.ready();
     // A stopped trial sends nothing more, so it can't race the next one.
     if (ended) return null;
 
-    if (hasPreset) {
-      if (!stage.cutTransitions) {
-        // Instant switches: a blend would show the previous trial's scene.
-        const cut = await stage.run('transition-cut');
-        if (!cut.success) return `The stage refused instant transitions: ${cut.reason ?? 'no reason given'}.`;
-        stage.cutTransitions = true;
-      }
+    const loaded = await stage.loadPreset(data.preset);
+    if (ended) return null;
+    if (!loaded.success) return loaded.reason ?? 'The stage refused the preset.';
+    if (typeof loaded.presetId === 'string') data.preset = loaded.presetId;
+    if (!stage.cutTransitions) {
+      // Instant switches from here on: a blend would show the previous
+      // trial's scene. Sent after the first load, because the embed mounts
+      // its engine only then and would drop the setting before.
+      const cut = await stage.run('transition-cut');
       if (ended) return null;
-      const loaded = await stage.loadPreset(data.preset);
-      if (ended) return null;
-      if (!loaded.success) return loaded.reason ?? 'The stage refused the preset.';
-      if (typeof loaded.presetId === 'string') data.preset = loaded.presetId;
-      if (fields && Object.keys(fields).length > 0) {
-        const applied = await stage.setFields(fields);
-        data.fields_applied = Boolean(applied.success);
-        if (!applied.success) return applied.reason ?? 'The stage refused the fields.';
-      }
-    } else if (!(await waitForFrames(stage))) {
-      return 'The configuration never started rendering.';
+      if (!cut.success) return `The stage refused instant transitions: ${cut.reason ?? 'no reason given'}.`;
+      stage.cutTransitions = true;
+    }
+    if (fields && Object.keys(fields).length > 0) {
+      const applied = await stage.setFields(fields);
+      data.fields_applied = Boolean(applied.success);
+      if (!applied.success) return applied.reason ?? 'The stage refused the fields.';
     }
 
     await wait(Math.max(0, Number(settleMs) || 0));
@@ -648,20 +584,4 @@ function buildFooter(prompt, stopLabel, onStop) {
     footer.appendChild(button);
   }
   return footer;
-}
-
-/** A configuration starts on boot rather than by command, so wait until the
- * stage reports frames. */
-async function waitForFrames(stage, timeoutMs = 20000) {
-  const started = Date.now();
-  while (Date.now() - started < timeoutMs) {
-    try {
-      const reply = await stage.telemetry({ timeoutMs: 2000 });
-      if (Number.isFinite(reply.fps) && reply.fps > 0) return true;
-    } catch {
-      // Still booting; ask again.
-    }
-    await wait(250);
-  }
-  return false;
 }

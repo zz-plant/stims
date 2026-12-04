@@ -35,11 +35,8 @@ const info = {
   name: 'stims',
   version: BRIDGE_VERSION,
   parameters: {
-    /** Catalog id of the preset to show. Give this or `config`. */
+    /** Catalog id of the preset to show. */
     preset: { type: STRING, default: null },
-    /** An experience configuration token (`x1~…` from a Stims link): one of
-     * the reference scenes with its dial values. Give this or `preset`. */
-    config: { type: STRING, default: null },
     /** Preset fields to set before onset, such as `{ zoom: 1.02 }`. */
     fields: { type: OBJECT, default: null },
     /** How long the scene stays up, in milliseconds (at most 120000). */
@@ -90,7 +87,6 @@ export function preloadStims(options = {}) {
     brightness: options.brightness,
     motion: options.motion,
     reduceFlashing: options.reduce_flashing ?? options.reduceFlashing,
-    config: options.config,
   });
 }
 
@@ -112,7 +108,6 @@ class StimsPlugin {
 
     const run = runStimsTrial({
       preset: trial.preset,
-      config: trial.config,
       fields: trial.fields,
       exposureMs: trial.exposure_ms,
       settleMs: trial.settle_ms,

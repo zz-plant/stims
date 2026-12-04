@@ -6,7 +6,6 @@ export declare function preloadStims(options?: {
   motion?: number | null;
   reduce_flashing?: boolean;
   reduceFlashing?: boolean;
-  config?: string | null;
 }): StimsEmbed;
 export declare function closeStims(): void;
 

@@ -4,6 +4,7 @@ import {
   buildEmbedUrl,
   checkFlashRating,
   closeSharedStage,
+  getSharedStage,
   runStimsTrial,
   summarizeTelemetry,
 } from '../../experiments/research-bridge/stims-bridge.js';
@@ -171,6 +172,13 @@ const RATINGS = {
   },
 };
 
+function until(condition: () => boolean) {
+  return new Promise<void>((resolve) => {
+    const check = () => (condition() ? resolve() : setTimeout(check, 5));
+    check();
+  });
+}
+
 let page: ReturnType<typeof installFakePage>;
 
 beforeEach(() => {
@@ -261,11 +269,12 @@ describe('runStimsTrial', () => {
     expect(data.preset_drifted).toBe(false);
     expect(data.comfort.brightness).toBe(0.8);
 
+    // Instant transitions go after the first load, once the engine exists.
     const types = page.stage.sent.map((message) => message.type);
     const cut = types.indexOf('toil:run');
     const load = types.indexOf('toil:load_preset');
-    expect(cut).toBeGreaterThan(-1);
-    expect(load).toBeGreaterThan(cut);
+    expect(load).toBeGreaterThan(-1);
+    expect(cut).toBeGreaterThan(load);
     expect(page.stage.sent[cut]?.id).toBe('transition-cut');
 
     const host = page.body.children[0];
@@ -305,7 +314,9 @@ describe('runStimsTrial', () => {
     expect(data.status).toBe('stopped');
     expect(data.shown_ms).toBe(0);
     expect(await run.onset).toBeNull();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // The trial was waiting on the stage's boot when it was stopped. Once that
+    // settles (its continuation runs before ours), it must send nothing more.
+    await getSharedStage().ready();
     expect(page.stage.sent.some((m) => m.type === 'toil:load_preset')).toBe(
       false,
     );
@@ -323,10 +334,10 @@ describe('runStimsTrial', () => {
     expect(data.reason).toBe('Refused.');
   });
 
-  test('asks for exactly one of preset or config', async () => {
+  test('asks for a preset', async () => {
     const data = await runStimsTrial({ flashRatings: RATINGS }).result;
     expect(data.status).toBe('not_shown');
-    expect(data.reason).toContain('exactly one');
+    expect(data.reason).toBe('Give a preset id.');
   });
 });
 
@@ -382,6 +393,16 @@ describe('jsPsych plugin', () => {
     };
   }
 
+  // Telemetry sampling starts only once onset is set, so a telemetry request
+  // after the preset load means the stimulus is up and recording keys.
+  function onsetReached() {
+    return until(() => {
+      const types = page.stage.sent.map((message) => message.type);
+      const load = types.lastIndexOf('toil:load_preset');
+      return load >= 0 && types.indexOf('toil:request_telemetry', load) > load;
+    });
+  }
+
   const defaults = Object.fromEntries(
     Object.entries(StimsPlugin.info.parameters).map(([name, spec]) => [
       name,
@@ -400,17 +421,11 @@ describe('jsPsych plugin', () => {
       settle_ms: 0,
       exposure_ms: 60000,
     });
-    await new Promise((resolve) => {
-      const wait = () =>
-        page.body.children[0]?.style.visibility === 'visible'
-          ? setTimeout(resolve, 5)
-          : setTimeout(wait, 5);
-      wait();
-    });
+    await onsetReached();
     fake.press(' ');
     fake.press('x');
     fake.press('Escape');
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    await until(() => fake.finished.length > 0);
 
     expect(fake.finished).toHaveLength(1);
     const data = fake.finished[0] as Record<string, unknown>;
@@ -431,11 +446,7 @@ describe('jsPsych plugin', () => {
         settle_ms: 0,
         exposure_ms: 100,
       });
-      await new Promise((resolve) => {
-        const wait = () =>
-          fake.finished.length ? resolve(null) : setTimeout(wait, 10);
-        wait();
-      });
+      await until(() => fake.finished.length > 0);
       expect(fake.finished[0]?.status).toBe('completed');
     }
     expect(page.body.children).toHaveLength(1);

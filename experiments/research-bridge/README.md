@@ -55,9 +55,8 @@ open `/example/`.
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
-| `preset` | | Catalog id to show. Give this or `config`. |
-| `config` | | An experience configuration token (`x1~…` from a Stims link): a reference scene with its dial values. |
-| `fields` | | Preset fields to set before onset, such as `{ zoom: 1.02 }`. Presets only. |
+| `preset` | | Catalog id to show. |
+| `fields` | | Preset fields to set before onset, such as `{ zoom: 1.02 }`. |
 | `exposure_ms` | 10000 | How long the scene stays up, 100 to 120000. |
 | `settle_ms` | 750 | Hidden time after loading and before onset. |
 | `choices` | `NO_KEYS` | Keys recorded during the scene, or `ALL_KEYS`. |
@@ -83,7 +82,7 @@ Each trial adds these to jsPsych's data (PsychoJS gets the same with a
 | --- | --- |
 | `status` | `completed`, `stopped` or `not_shown`. |
 | `reason` | Why a trial wasn't shown, in plain words. |
-| `preset`, `config`, `config_manifest`, `fields`, `fields_applied` | What was asked for, the configuration decoded, and whether the fields took. |
+| `preset`, `fields`, `fields_applied` | What was asked for, and whether the fields took. |
 | `flash_check`, `flash_rating` | `passed`, `failed` or `skipped`, and the rating it read. |
 | `comfort` | Brightness, motion and flash limiter as set. |
 | `exposure_ms`, `onset_ms`, `shown_ms` | Planned exposure, onset from trial start, and how long the scene was actually up. |
@@ -117,7 +116,7 @@ scene list, and keep it with your data so the ratings a study used are on
 record.
 
 The gate is in addition to the stage's own limiter, which `reduce_flashing`
-keeps on. A configuration token is gated by the scene it names.
+keeps on.
 
 ## Comfort and stopping
 
@@ -144,6 +143,8 @@ Stims yourself and set `origin`.
   preset mid-trial, `preset_drifted` records it.
 - There's no command to stop sound once started, which is one reason the
   bridge never starts it.
-- Configuration tokens (`config`) haven't been tried in an embed yet.
+- Stims configuration links (`?config=x1~…`, a reference scene with its dial
+  values) aren't supported. The app opens them paused until someone presses
+  start, and the embed has no command to press it.
 - One stage per page. A study that needs two scenes side by side isn't
   covered.
