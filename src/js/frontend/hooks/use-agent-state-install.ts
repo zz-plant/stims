@@ -14,7 +14,8 @@ import {
   type AgentCoreSnapshot,
   installAgentStateGlobal,
 } from '../agent-state.ts';
-import type { CommandAction } from '../command-palette-registry.ts';
+import { appCommands } from '../app-commands.ts';
+import type { CommandSystem } from '../command-registry.ts';
 import type { EngineSnapshot } from '../engine/engine-snapshot.ts';
 import { getAudioEnergy } from '../engine-audio-energy-store.ts';
 import type { EngineContextValue } from '../engine-context.tsx';
@@ -33,14 +34,15 @@ function readTempoBpm(ref: RefObject<EngineSnapshot | null>): number | null {
 }
 
 export function useAgentStateInstall({
-  paletteActionsRef,
+  commands = appCommands,
   engineSnapshotRef,
   engineBridgeRef,
   uiRef,
   liveMode,
   engineReady,
 }: {
-  paletteActionsRef: RefObject<CommandAction[]>;
+  /** Where the palette's commands are registered; run() dispatches here. */
+  commands?: CommandSystem;
   engineSnapshotRef: RefObject<EngineSnapshot | null>;
   engineBridgeRef: RefObject<EngineContextValue>;
   uiRef: RefObject<WorkspaceContextValue>;
@@ -95,7 +97,7 @@ export function useAgentStateInstall({
 
   useEffect(() => {
     return installAgentStateGlobal({
-      getActions: () => paletteActionsRef.current,
+      commands,
       getSnapshot: buildAgentCoreSnapshot,
       getTelemetry: getAgentTelemetry,
       selectPreset: (presetId) =>
@@ -134,7 +136,7 @@ export function useAgentStateInstall({
   }, [
     buildAgentCoreSnapshot,
     engineBridgeRef.current.setCrossfade,
-    paletteActionsRef.current,
+    commands,
     engineBridgeRef.current.updateFieldLive,
     uiRef.current.stageRef.current?.querySelector,
     engineSnapshotRef,

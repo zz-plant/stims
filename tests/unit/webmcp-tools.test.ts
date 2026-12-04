@@ -13,6 +13,7 @@ import {
   type WebMcpProviders,
   type WebMcpTool,
 } from '../../src/js/frontend/webmcp-tools.ts';
+import { paletteCommandSystem } from '../test-helpers.ts';
 
 const CATALOG: PresetCatalogEntry[] = [
   {
@@ -107,25 +108,24 @@ function installAgent(
     }, 20);
   cleanup = installAgentStateGlobal({
     getSnapshot: () => ({ ...stage }),
-    getActions: () =>
-      [
-        {
-          id: 'next-preset',
-          label: 'Play a random preset',
-          run: () => {
-            ran.push('next');
-            land('martin-neon-tunnel');
-          },
+    commands: paletteCommandSystem([
+      {
+        id: 'next-preset',
+        label: 'Play a random preset',
+        run: () => {
+          ran.push('next');
+          land('martin-neon-tunnel');
         },
-        {
-          id: 'previous-preset',
-          label: 'Back to the last preset',
-          run: () => {
-            ran.push('previous');
-            land('geiss-cauldron');
-          },
+      },
+      {
+        id: 'previous-preset',
+        label: 'Back to the last preset',
+        run: () => {
+          ran.push('previous');
+          land('geiss-cauldron');
         },
-      ] as never,
+      },
+    ]),
     getTelemetry: () => ({ fps: 60, quality: null }) as never,
     selectPreset: (id) => {
       selected.push(id);
