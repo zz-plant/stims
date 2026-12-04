@@ -6,6 +6,7 @@ import {
   installAgentStateGlobal,
   resetAgentStateForTests,
 } from '../../src/js/frontend/agent-state.ts';
+import type { CommandSystem } from '../../src/js/frontend/command-registry.ts';
 import type { PresetCatalogEntry } from '../../src/js/frontend/contracts.ts';
 import {
   registerWebMcpTools,
@@ -84,7 +85,10 @@ function providers(
 }
 
 let cleanup: (() => void) | null = null;
+/** The installed agent's command log, so a test can see a tool's source. */
+let commandLog: CommandSystem['log'] | null = null;
 afterEach(() => {
+  commandLog = null;
   cleanup?.();
   cleanup = null;
   resetAgentStateForTests();
@@ -101,6 +105,25 @@ function installAgent(
   overrides: Partial<AgentCoreSnapshot> = {},
 ) {
   const stage: AgentCoreSnapshot = { ...CORE, ...overrides };
+  const commands = paletteCommandSystem([
+    {
+      id: 'next-preset',
+      label: 'Play a random preset',
+      run: () => {
+        ran.push('next');
+        land('martin-neon-tunnel');
+      },
+    },
+    {
+      id: 'previous-preset',
+      label: 'Back to the last preset',
+      run: () => {
+        ran.push('previous');
+        land('geiss-cauldron');
+      },
+    },
+  ]);
+  commandLog = commands.log;
   const land = (presetId: string) =>
     setTimeout(() => {
       stage.presetId = presetId;
@@ -108,24 +131,7 @@ function installAgent(
     }, 20);
   cleanup = installAgentStateGlobal({
     getSnapshot: () => ({ ...stage }),
-    commands: paletteCommandSystem([
-      {
-        id: 'next-preset',
-        label: 'Play a random preset',
-        run: () => {
-          ran.push('next');
-          land('martin-neon-tunnel');
-        },
-      },
-      {
-        id: 'previous-preset',
-        label: 'Back to the last preset',
-        run: () => {
-          ran.push('previous');
-          land('geiss-cauldron');
-        },
-      },
-    ]),
+    commands,
     getTelemetry: () => ({ fps: 60, quality: null }) as never,
     selectPreset: (id) => {
       selected.push(id);
@@ -277,6 +283,12 @@ describe('WebMCP tools', () => {
       nowPlaying: { presetId: 'geiss-cauldron' },
     });
     expect(ran).toEqual(['next', 'previous']);
+    expect(
+      commandLog?.entries().map((entry) => [entry.id, entry.source, entry.ok]),
+    ).toEqual([
+      ['next-preset', 'webmcp', true],
+      ['previous-preset', 'webmcp', true],
+    ]);
   });
 
   test('get_now_playing reports the stage, and asks to retry before boot', async () => {

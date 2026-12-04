@@ -453,8 +453,14 @@ export interface AgentRunResult {
 
 /** Who is calling `run()`, for the command log and the embed rule. */
 export interface AgentRunOptions {
-  /** Default 'agent'. The message bridge passes 'bridge' or 'embed'. */
-  source?: Extract<CommandSource, 'agent' | 'bridge' | 'embed'>;
+  /**
+   * Default 'agent'. The message bridge passes 'bridge' or 'embed', the
+   * WebMCP tools 'webmcp' and the local MCP server's session tools 'mcp'.
+   */
+  source?: Extract<
+    CommandSource,
+    'agent' | 'bridge' | 'embed' | 'webmcp' | 'mcp'
+  >;
 }
 
 /** One entry of `listActions()`. Targeted verbs carry `params`. */
@@ -729,8 +735,8 @@ function verbInfo(id: string): Pick<Command, 'label' | 'params'> {
 /**
  * The targeted verbs as registry commands. Each refuses bad params or an
  * unready engine with a message an agent can act on, and changes nothing
- * when it refuses. `edit-source` is async (it waits for the compile), so it
- * keeps its own path in `run()` and is not a registry command.
+ * when it refuses. `edit-source` is async (it waits for the compile) and
+ * needs the editor plumbing, so `installAgentStateGlobal` builds it.
  */
 export function buildAgentVerbCommands(
   providers: Pick<
@@ -909,7 +915,7 @@ export function installAgentStateGlobal(
 
   const editSource = async (
     params?: Record<string, unknown>,
-  ): Promise<{ failure: AgentRunResult } | { editor: AgentEditorState }> => {
+  ): Promise<{ failure: CommandRejection } | { editor: AgentEditorState }> => {
     const source = params?.source;
     const append = params?.append;
     if (
@@ -918,7 +924,6 @@ export function installAgentStateGlobal(
     ) {
       return {
         failure: {
-          ok: false,
           error:
             'edit-source requires exactly one of params.source (the whole preset, string) or params.append (non-empty string).',
         },
@@ -930,7 +935,6 @@ export function installAgentStateGlobal(
     if (current === null) {
       return {
         failure: {
-          ok: false,
           error:
             'edit-source cannot run yet: the engine has not mounted (engineReady is false). Call waitFor((s) => s.engineReady) first.',
         },
@@ -946,7 +950,6 @@ export function installAgentStateGlobal(
     } catch {
       return {
         failure: {
-          ok: false,
           error:
             'edit-source was superseded: a newer edit or a preset load replaced the source before it compiled.',
         },
@@ -954,27 +957,51 @@ export function installAgentStateGlobal(
     }
     return {
       failure: {
-        ok: false,
         error: 'edit-source: the editor session is not available.',
       },
     };
   };
 
   const { commands } = providers;
-  commands.registry.setGroup(
-    COMMAND_GROUPS.agentVerbs,
-    buildAgentVerbCommands(providers),
-  );
+  // edit-source waits for the compile, so it is the one async verb and is
+  // built here, beside the editor plumbing it needs.
+  const editSourceCommand: Command = {
+    id: 'edit-source',
+    ...verbInfo('edit-source'),
+    async: true,
+    run: async (params) => {
+      const edited = await editSource(params);
+      return 'failure' in edited ? edited.failure : { value: edited.editor };
+    },
+  };
+  commands.registry.setGroup(COMMAND_GROUPS.agentVerbs, [
+    ...buildAgentVerbCommands(providers),
+    editSourceCommand,
+  ]);
   const paletteIds = () =>
     commands.registry.list(COMMAND_GROUPS.palette).map((action) => action.id);
 
-  const runAction = (
+  /** Runs a command; null when it ran, else the failure the caller sees. */
+  const runAction = async (
     actionId: string,
     params: Record<string, unknown> | undefined,
     source: CommandSource,
-  ): AgentRunResult | null => {
-    const outcome = commands.dispatch(actionId, params, { source });
-    if (outcome.ok) return null;
+  ): Promise<
+    | { failure: AgentRunResult; value?: never }
+    | { failure: null; value?: unknown }
+  > => {
+    const outcome = await commands.dispatchAsync(actionId, params, { source });
+    if (outcome.ok) return { failure: null, value: outcome.value };
+    return { failure: describeFailure(actionId, outcome) };
+  };
+
+  function describeFailure(
+    actionId: string,
+    outcome: Extract<
+      Awaited<ReturnType<CommandSystem['dispatchAsync']>>,
+      { ok: false }
+    >,
+  ): AgentRunResult {
     if (outcome.code === 'unknown') {
       const suggestions = suggestIds(actionId, [
         ...paletteIds(),
@@ -995,7 +1022,7 @@ export function installAgentStateGlobal(
       error: outcome.error,
       ...(outcome.suggestions ? { suggestions: outcome.suggestions } : {}),
     };
-  };
+  }
 
   const waitForVariables: AgentGlobal['waitForVariables'] = (
     predicate,
@@ -1021,6 +1048,7 @@ export function installAgentStateGlobal(
     getEvents: (sinceSeq = 0) => events.filter((e) => e.seq > sinceSeq),
     run: async (actionId, params, options) => {
       const seqBefore = eventSeq;
+      const source = options?.source ?? 'agent';
       if (actionId === 'edit-source') {
         // The compile can outlast the settle window, so a commit that landed
         // while it ran counts, and the window opens only once it is done.
@@ -1029,21 +1057,21 @@ export function installAgentStateGlobal(
           committedDuringEdit = true;
         };
         commitListeners.add(noteCommit);
-        const edited = await editSource(params).finally(() =>
+        const edited = await runAction(actionId, params, source).finally(() =>
           commitListeners.delete(noteCommit),
         );
-        if ('failure' in edited) return edited.failure;
+        if (edited.failure) return edited.failure;
         const settled =
           committedDuringEdit || (await nextCommit(RUN_SETTLE_TIMEOUT_MS));
         return {
           ok: true,
           settled,
           events: events.filter((event) => event.seq > seqBefore),
-          editor: edited.editor,
+          editor: edited.value as AgentEditorState,
         };
       }
       const settlePromise = nextCommit(RUN_SETTLE_TIMEOUT_MS);
-      const failure = runAction(actionId, params, options?.source ?? 'agent');
+      const { failure } = await runAction(actionId, params, source);
       if (failure) return failure;
       const settled = await settlePromise;
       return {

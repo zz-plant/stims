@@ -244,8 +244,13 @@ export function registerDecisionTools(
                   window.__stims_agent.getPerformanceRevision() !== revision
                 )
                   return false;
-                return (await window.__stims_agent.run('select-preset', { id }))
-                  .ok;
+                return (
+                  await window.__stims_agent.run(
+                    'select-preset',
+                    { id },
+                    { source: 'mcp' },
+                  )
+                ).ok;
               },
               { id, expected, revision },
             ),
