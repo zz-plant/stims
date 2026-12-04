@@ -16,6 +16,8 @@ import {
   contestedRationale,
   controlsInChannel,
   couplingTokens,
+  diffChannelProfiles,
+  diffCouplings,
   PERCEPTUAL_CHANNELS,
 } from '../src/perceptual-channels.ts';
 import { analyzePresetDataflow } from '../src/preset-dataflow.ts';
@@ -161,5 +163,53 @@ describe('coupling tokens', () => {
     expect(channelProfileKey(profile)).toBe(
       `v${CHANNEL_TAXONOMY_VERSION} motion:bass`,
     );
+  });
+});
+
+describe('diffChannelProfiles', () => {
+  test('separates what carries over from what changes', () => {
+    const first = profileOf([
+      'per_frame_1=zoom = 1 + bass*0.1;',
+      'per_frame_2=wave_r = 0.5 + treb*0.5;',
+    ]);
+    const second = profileOf([
+      'per_frame_1=zoom = 1 + bass*0.1;',
+      'per_frame_2=rot = mid*0.01;',
+    ]);
+    expect(diffChannelProfiles(first, second)).toEqual({
+      shared: ['motion:bass'],
+      removed: ['color:treb'],
+      added: ['motion:mid'],
+      comparable: true,
+    });
+  });
+
+  test('a preset compared with itself changes nothing', () => {
+    const profile = profileOf(['per_frame_1=zoom = 1 + bass*0.1;']);
+    expect(diffChannelProfiles(profile, profile)).toEqual({
+      added: [],
+      removed: [],
+      shared: ['motion:bass'],
+      comparable: true,
+    });
+  });
+
+  test('says so when two taxonomy versions produced the tokens', () => {
+    const profile = profileOf(['per_frame_1=zoom = 1 + bass*0.1;']);
+    const older = { ...profile, taxonomyVersion: profile.taxonomyVersion - 1 };
+    expect(diffChannelProfiles(older, profile).comparable).toBe(false);
+  });
+
+  test('diffs a chosen set against a preset', () => {
+    const preset = profileOf([
+      'per_frame_1=zoom = 1 + bass*0.1;',
+      'per_frame_2=wave_r = 0.5 + treb*0.5;',
+    ]);
+    const chosen = ['motion:bass', 'motion:mid'];
+    expect(diffCouplings(chosen, couplingTokens(preset))).toEqual({
+      shared: ['motion:bass'],
+      added: ['color:treb'],
+      removed: ['motion:mid'],
+    });
   });
 });

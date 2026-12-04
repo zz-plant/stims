@@ -312,3 +312,52 @@ export function channelProfileKey(profile: ChannelProfile): string {
 export function contestedRationale(control: string): string | null {
   return CONTESTED[control.toLowerCase()] ?? null;
 }
+
+/** The behaviours one set has that another does not. */
+export type CouplingDiff = {
+  /** In `to`, not in `from`. */
+  added: string[];
+  /** In `from`, not in `to`. */
+  removed: string[];
+  /** In both. */
+  shared: string[];
+};
+
+/** Compare two token sets. Sorted, so equal inputs always give equal output. */
+export function diffCouplings(
+  from: Iterable<string>,
+  to: Iterable<string>,
+): CouplingDiff {
+  const before = new Set(from);
+  const after = new Set(to);
+  const added: string[] = [];
+  const removed: string[] = [];
+  const shared: string[] = [];
+  for (const token of after) {
+    if (before.has(token)) shared.push(token);
+    else added.push(token);
+  }
+  for (const token of before) {
+    if (!after.has(token)) removed.push(token);
+  }
+  return {
+    added: added.sort(),
+    removed: removed.sort(),
+    shared: shared.sort(),
+  };
+}
+
+/**
+ * Compare two presets' behaviours. `comparable` is false when different
+ * taxonomy versions produced them: the tokens still differ, but the channels
+ * they name are not the same claim.
+ */
+export function diffChannelProfiles(
+  from: ChannelProfile,
+  to: ChannelProfile,
+): CouplingDiff & { comparable: boolean } {
+  return {
+    ...diffCouplings(couplingTokens(from), couplingTokens(to)),
+    comparable: from.taxonomyVersion === to.taxonomyVersion,
+  };
+}

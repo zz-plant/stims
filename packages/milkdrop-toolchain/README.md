@@ -264,6 +264,7 @@ Everything below is exported from the package root. Each module under `src/` is 
 | `controlAudio`, `drawnPartAudio`, `frameValueName`, `dataflowSignature` | Query and fingerprint a dataflow result.                                        |
 | `channelProfile(ir, dataflow)`                                          | Which perceptual channel (motion, colour, luminance, form) each dependency moves. |
 | `couplingTokens(profile)`, `channelProfileKey(profile)`                 | The portable behaviours a preset has (`motion:bass`), comparable across presets. |
+| `diffChannelProfiles(from, to)`, `diffCouplings(from, to)`              | What carries over between two presets' behaviours, and what changes.            |
 | `analyzePresetMath(source)`                                             | Motion, reactivity and complexity summary of a preset's equations.              |
 
 ### Types
