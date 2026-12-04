@@ -161,8 +161,8 @@ async function shuffleList(presets, { reduceFlashing }) {
 
 projectM and Kodi's projectM visualization play every preset in a folder.
 This script, with only the Python standard library, lists the presets the
-feed rates over the limit and can move them to a separate folder so the
-player skips them:
+feed rates over the limit and can move them to a separate folder, keeping
+their subfolders and never overwriting a file, so the player skips them:
 
 ```python
 #!/usr/bin/env python3
@@ -200,8 +200,13 @@ def main():
         if entry and entry["overWcagLimit"]:
             print(f"{entry['label']} ({entry['peakFlashesPerSecond']}/s, matched by {how}): {path}")
             if move_to:
-                move_to.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(path), move_to / path.name)
+                # Keep the folder layout so two presets with one name don't collide.
+                target = move_to / path.relative_to(folder)
+                if target.exists():
+                    print(f"  not moved, {target} already exists")
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(path), target)
 
 if __name__ == "__main__":
     main()
