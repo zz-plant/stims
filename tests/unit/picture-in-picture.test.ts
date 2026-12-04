@@ -7,6 +7,10 @@
  * stops the copy's per-frame work.
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import {
+  resetAccessibilityPreferenceState,
+  setAccessibilityPreference,
+} from '../../src/js/core/accessibility-preferences.ts';
 import { notifyFrameDrawn } from '../../src/js/core/frame-drawn.ts';
 import { createPictureInPictureController } from '../../src/js/core/services/picture-in-picture-service.ts';
 import {
@@ -23,6 +27,13 @@ import {
   greyCanvas,
   greyCanvasFactory,
 } from '../grey-canvas.ts';
+
+// The flash is refused while Reduce flashing is on (its default), so the
+// cases below that flash turn it off first; this puts it back.
+afterEach(() => {
+  localStorage.removeItem('stims:accessibility');
+  resetAccessibilityPreferenceState();
+});
 
 const restore: Array<() => void> = [];
 
@@ -153,6 +164,7 @@ describe('video picture-in-picture', () => {
     expect(playing()?.level).toBe(0);
 
     setStageLuminanceChannel(stage, 'presentation', 1);
+    setAccessibilityPreference({ reduceFlashing: false });
     handleFlashKeyDown(false);
     frame();
     expect(playing()?.level).toBe(255);

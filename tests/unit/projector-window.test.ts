@@ -6,6 +6,10 @@
  * last frame or leaving a second window behind.
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import {
+  resetAccessibilityPreferenceState,
+  setAccessibilityPreference,
+} from '../../src/js/core/accessibility-preferences.ts';
 import { isHiddenTabSuspendingFrames } from '../../src/js/core/hidden-tab-policy.ts';
 import {
   __projectorTestUtils,
@@ -25,6 +29,13 @@ import {
   resetStageUtilitiesForTests,
 } from '../../src/js/core/services/stage-utilities.ts';
 import { toggleProjectorAction } from '../../src/js/frontend/workspace-actions.ts';
+
+// The flash is refused while Reduce flashing is on (its default), so the
+// cases below that flash turn it off first; this puts it back.
+afterEach(() => {
+  localStorage.removeItem('stims:accessibility');
+  resetAccessibilityPreferenceState();
+});
 
 type FakeStream = { canvasId: string; stopped: boolean };
 
@@ -325,6 +336,7 @@ describe('what the stage shows over its canvas', () => {
     openProjectorWindow({ getStage: () => stage, openWindow: () => popup.win });
     const flashing = () => popup.doc.getElementById('flash')?.hidden === false;
 
+    setAccessibilityPreference({ reduceFlashing: false });
     handleFlashKeyDown(false);
     expect(flashing()).toBe(true);
     handleFlashKeyUp();
