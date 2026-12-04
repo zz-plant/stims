@@ -1,0 +1,22 @@
+{
+  "source": "https://toil.fyi/milkdrop-presets/catalog.json",
+  "fetchedAt": null,
+  "note": "Snapshot of the catalog on main at commit 06eae5d. Refresh with fetch-flash-ratings.mjs before running a study.",
+  "ratings": {
+    "shifter-curlique": {
+      "flashRiskLevel": "none",
+      "measuredAt": "2026-10-14T02:35:36.478Z",
+      "maxTransitionsPerSecondEstimate": 0
+    },
+    "eos-phat-cubetrace-v2": {
+      "flashRiskLevel": "none",
+      "measuredAt": "2026-10-14T02:35:36.478Z",
+      "maxTransitionsPerSecondEstimate": 0
+    },
+    "rovastar-mosaics-of-ages": {
+      "flashRiskLevel": "none",
+      "measuredAt": "2026-10-14T03:22:49.716Z",
+      "maxTransitionsPerSecondEstimate": 0
+    }
+  }
+}
