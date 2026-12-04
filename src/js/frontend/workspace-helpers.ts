@@ -672,16 +672,32 @@ export function buildStarterPresets(entries: PresetCatalogEntry[]) {
     return 1;
   };
 
-  // Pick the best entry matching a tag predicate
+  // The best entry matching a tag predicate: highest fidelity, then most
+  // recently opened, then catalog order. One pass rather than filter and sort,
+  // since this runs over the whole catalog for each category on every catalog
+  // change; replacing only on a strictly better entry keeps the earliest of a
+  // tie, as the stable sort did.
   const pickByTag = (predicate: (tag: string) => boolean) => {
-    const candidates = entries
-      .filter((e) => !usedPresetIds.has(e.id) && (e.tags ?? []).some(predicate))
-      .sort(
-        (a, b) =>
-          scoreFidelity(b) - scoreFidelity(a) ||
-          (a.historyIndex ?? 999) - (b.historyIndex ?? 999),
-      );
-    return candidates[0] ?? null;
+    let best: PresetCatalogEntry | null = null;
+    let bestScore = 0;
+    let bestHistory = 0;
+    for (const entry of entries) {
+      if (usedPresetIds.has(entry.id) || !(entry.tags ?? []).some(predicate)) {
+        continue;
+      }
+      const score = scoreFidelity(entry);
+      const history = entry.historyIndex ?? 999;
+      if (
+        !best ||
+        score > bestScore ||
+        (score === bestScore && history < bestHistory)
+      ) {
+        best = entry;
+        bestScore = score;
+        bestHistory = history;
+      }
+    }
+    return best;
   };
 
   const categories = [
@@ -838,7 +854,26 @@ export function getPresetCardSupportLabel(entry: PresetCatalogEntry) {
   return label === 'Smooth playback' ? null : label;
 }
 
+// Catalog updates replace the entries that changed and keep the rest, so an
+// unchanged entry maps to the object it mapped to last time. That keeps a
+// one-preset patch from rebuilding every entry, and keeps entry identities
+// stable for the memoised views downstream.
+const mappedCatalogEntries = new WeakMap<
+  MilkdropCatalogEntry,
+  PresetCatalogEntry
+>();
+
 export function mapRuntimeCatalogEntry(
+  entry: MilkdropCatalogEntry,
+): PresetCatalogEntry {
+  const cached = mappedCatalogEntries.get(entry);
+  if (cached) return cached;
+  const mapped = mapCatalogEntryFields(entry);
+  mappedCatalogEntries.set(entry, mapped);
+  return mapped;
+}
+
+function mapCatalogEntryFields(
   entry: MilkdropCatalogEntry,
 ): PresetCatalogEntry {
   const {
@@ -912,12 +947,20 @@ export function mergeCatalogActivity(
       return entry;
     }
 
-    return {
-      ...entry,
-      isFavorite: activityEntry.isFavorite ?? entry.isFavorite,
-      historyIndex: activityEntry.historyIndex ?? entry.historyIndex,
-      lastOpenedAt: activityEntry.lastOpenedAt ?? entry.lastOpenedAt,
-    };
+    const isFavorite = activityEntry.isFavorite ?? entry.isFavorite;
+    const historyIndex = activityEntry.historyIndex ?? entry.historyIndex;
+    const lastOpenedAt = activityEntry.lastOpenedAt ?? entry.lastOpenedAt;
+    // The activity list carries every catalog entry, and most agree with the
+    // base entry; keep the base object then rather than copy it unchanged.
+    if (
+      isFavorite === entry.isFavorite &&
+      historyIndex === entry.historyIndex &&
+      lastOpenedAt === entry.lastOpenedAt
+    ) {
+      return entry;
+    }
+
+    return { ...entry, isFavorite, historyIndex, lastOpenedAt };
   });
 
   for (const entry of activityEntries) {

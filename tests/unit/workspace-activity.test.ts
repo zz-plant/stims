@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { PresetCatalogEntry } from '../../src/js/frontend/contracts.ts';
 import {
+  buildStarterPresets,
   formatPresetSupportLabel,
   formatPresetSupportNote,
   mapRuntimeCatalogEntry,
@@ -181,5 +182,80 @@ describe('workspace activity helpers', () => {
         supports: { webgl: true, webgpu: true },
       }),
     );
+  });
+
+  test('keeps the base entry when the activity list agrees with it', () => {
+    const base = createEntry('signal-bloom', 'Signal Bloom', {
+      isFavorite: true,
+      historyIndex: 2,
+      lastOpenedAt: 40,
+    });
+    const agreeing = createEntry('signal-bloom', 'Signal Bloom', {
+      isFavorite: true,
+      historyIndex: 2,
+      lastOpenedAt: 40,
+    });
+    const [kept] = mergeCatalogActivity([base], [agreeing]);
+    expect(kept).toBe(base);
+
+    const opened = createEntry('signal-bloom', 'Signal Bloom', {
+      isFavorite: true,
+      historyIndex: 0,
+      lastOpenedAt: 90,
+    });
+    const [merged] = mergeCatalogActivity([base], [opened]);
+    expect(merged).not.toBe(base);
+    expect(merged).toEqual({ ...base, historyIndex: 0, lastOpenedAt: 90 });
+  });
+
+  test('maps an unchanged runtime entry to the same catalog entry', () => {
+    const runtimeEntry = {
+      id: 'noise-pass',
+      title: 'Noise Pass',
+      author: 'Geiss',
+      bundledFile: '/milkdrop-presets/noise-pass.milk',
+      tags: [],
+    } as unknown as MilkdropCatalogEntry;
+    const mapped = mapRuntimeCatalogEntry(runtimeEntry);
+    expect(mapRuntimeCatalogEntry(runtimeEntry)).toBe(mapped);
+    expect(mapped.authorUrl).toBe('http://www.geisswerks.com/milkdrop/');
+
+    // A patched entry is a new object and maps afresh.
+    const patched = { ...runtimeEntry, title: 'Noise Pass 2' };
+    const remapped = mapRuntimeCatalogEntry(patched);
+    expect(remapped).not.toBe(mapped);
+    expect(remapped.title).toBe('Noise Pass 2');
+  });
+
+  test('starter picks prefer fidelity, then recency, then catalog order', () => {
+    const picks = buildStarterPresets([
+      createEntry('popular-plain', 'Plain', { tags: ['popular'] }),
+      createEntry('popular-exact', 'Exact', {
+        tags: ['popular'],
+        visualCertification: {
+          fidelityClass: 'exact',
+        } as PresetCatalogEntry['visualCertification'],
+      }),
+      createEntry('space-first', 'First', { tags: ['space'] }),
+      createEntry('space-recent', 'Recent', {
+        tags: ['moody'],
+        historyIndex: 1,
+      }),
+      createEntry('space-older', 'Older', { tags: ['space'], historyIndex: 4 }),
+      createEntry('lasers-first', 'Lasers A', { tags: ['lasers'] }),
+      createEntry('lasers-second', 'Lasers B', { tags: ['lasers'] }),
+      // Tagged for two categories: the first category to pick it keeps it.
+      createEntry('classic-and-popular', 'Both', {
+        tags: ['popular', 'collection:classic-milkdrop'],
+      }),
+    ]);
+    expect(
+      Object.fromEntries(picks.map(({ key, preset }) => [key, preset.id])),
+    ).toEqual({
+      popular: 'popular-exact',
+      classic: 'classic-and-popular',
+      lasers: 'lasers-first',
+      space: 'space-recent',
+    });
   });
 });

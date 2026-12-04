@@ -200,12 +200,20 @@ export function getPresetFrameWorkMs(presetId: string): number | null {
  * Whether autoplay and shuffle should skip this preset on the given device
  * tier. False whenever the preset is unmeasured, so a sparse sidecar changes
  * nothing: an empty `entries` object is exactly the pre-signal selection pool.
+ *
+ * Shuffle and autoplay call this once per catalog entry, and reading the tier
+ * re-reads the user agent, hardware and stored WebGPU tier. So the
+ * measurement is checked first, and the tier read only for a preset measured
+ * over the budget: before that, a tap on next spent ~35 ms of a 4x-throttled
+ * phone's main thread reading the tier ~5,000 times.
  */
 export function shouldSkipPresetForDeviceTier(
   presetId: string,
-  tier: DeviceTier = getDeviceTier(),
+  tier?: DeviceTier,
 ): boolean {
-  if (tier !== 'low') return false;
   const frameWorkMs = getPresetFrameWorkMs(presetId);
-  return frameWorkMs !== null && frameWorkMs > LOW_TIER_FRAME_WORK_BUDGET_MS;
+  if (frameWorkMs === null || frameWorkMs <= LOW_TIER_FRAME_WORK_BUDGET_MS) {
+    return false;
+  }
+  return (tier ?? getDeviceTier()) === 'low';
 }

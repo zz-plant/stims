@@ -37,12 +37,10 @@ import {
 import { createTwoStepConfirm } from '../core/two-step-confirm.ts';
 import {
   isCanvasInspectorActive,
-  toggleCanvasInspectorForSource,
-} from '../milkdrop/overlay/canvas-inspector.ts';
-import {
   isWatchHudActive,
+  toggleCanvasInspectorForSource,
   toggleWatcherHud,
-} from '../milkdrop/overlay/watcher-hud.ts';
+} from '../milkdrop/overlay/stage-overlays.ts';
 import { DEFAULT_BLEND_DURATION_SECONDS } from '../milkdrop/runtime/first-run-preset.ts';
 import type { CommandAction } from './command-palette-registry.ts';
 import { buildCanvasInspectorHooks } from './editor-reveal.ts';
@@ -306,13 +304,19 @@ export function buildPaletteActions(
       },
       keywords: ['watch', 'graph', 'plot', 'inspect', 'pin', 'hud', 'stage'],
       run: () => {
-        const on = toggleWatcherHud(uiRef.current.stageRef?.current ?? null);
-        uiRef.current.setStatusMessage(
-          on
-            ? 'Variable watch HUD on — it plots the variables you pin in Inspect.'
-            : uiRef.current.stageRef?.current
-              ? 'Variable watch HUD off.'
-              : 'The stage is not running yet.',
+        void toggleWatcherHud(uiRef.current.stageRef?.current ?? null).then(
+          (on) =>
+            uiRef.current.setStatusMessage(
+              on
+                ? 'Variable watch HUD on — it plots the variables you pin in Inspect.'
+                : uiRef.current.stageRef?.current
+                  ? 'Variable watch HUD off.'
+                  : 'The stage is not running yet.',
+            ),
+          () =>
+            uiRef.current.setStatusMessage(
+              'Could not load the variable graphs. Reload the page and try again.',
+            ),
         );
       },
     },
@@ -338,7 +342,7 @@ export function buildPaletteActions(
       run: () => {
         const stage = uiRef.current.stageRef?.current ?? null;
         const snapshot = engineSnapshotRef?.current ?? null;
-        const on = toggleCanvasInspectorForSource(
+        void toggleCanvasInspectorForSource(
           stage,
           snapshot?.currentSource,
           snapshot?.activePresetId,
@@ -350,13 +354,19 @@ export function buildPaletteActions(
             setLive: (control, value) =>
               engineBridgeRef.current.updateFieldLive(control, value),
           }),
-        );
-        uiRef.current.setStatusMessage(
-          on
-            ? 'Inspecting the stage. Click a spot to see what drives it; Escape stops.'
-            : stage
-              ? 'Stopped inspecting the stage.'
-              : 'The stage is not running yet.',
+        ).then(
+          (on) =>
+            uiRef.current.setStatusMessage(
+              on
+                ? 'Inspecting the stage. Click a spot to see what drives it; Escape stops.'
+                : stage
+                  ? 'Stopped inspecting the stage.'
+                  : 'The stage is not running yet.',
+            ),
+          () =>
+            uiRef.current.setStatusMessage(
+              'Could not load the stage inspector. Reload the page and try again.',
+            ),
         );
       },
     },
