@@ -41,14 +41,17 @@ type CatalogDocument = {
  * The classics, one preset each, and the only members of the hall of fame.
  * An author or title rule tagged 1,400 presets (78% of the catalog) as the
  * hall of fame, so the collection filtered almost nothing. The list before
- * the two commented entries is the hand-picked Classic MilkDrop set; the
- * entries after it are the original of each famous title that set did not
- * already cover.
+ * the commented entry is the hand-picked Classic MilkDrop set; the entry
+ * after it is the original of a famous title that set did not already cover.
  *
- * `krash-rovastar-cerebral-demons-stars` was taken out (#1408): it measures
- * `high` flash risk, and the flash guard has to dim it to a near-black stage
- * to keep it safe, so featuring it shows new visitors its worst version. It
- * stays in the catalog and in its other collections.
+ * No preset the flash ratings feed (`flash-ratings.json`) rates over the WCAG
+ * 2.3.1 limit belongs here (#1408). The flash guard keeps such a preset safe
+ * only by dimming the stage toward black, so featuring it shows new visitors
+ * its worst version. Four were taken out on that rule:
+ * `krash-rovastar-cerebral-demons-stars`, `geiss-spiral-artifact`,
+ * `orb-radiation` and `rovastar-harlequins-liquid-dragon`. They stay in the
+ * catalog and in their other collections. A `medium` rating, under the limit,
+ * stays.
  */
 export const HALL_OF_FAME = [
   'eos-glowsticks-v2-03-music',
@@ -59,13 +62,9 @@ export const HALL_OF_FAME = [
   'shifter-snakeskin',
   'shifter-swarm',
   'shifter-curlique',
-  'rovastar-harlequins-liquid-dragon',
   'eos-heater-core-c',
-  'orb-radiation',
   'zylot-crosshair-dimension-light-of-ages',
   'martin-neon-space-ps3',
-  // the original the Filament, beat-dots and rad8 mixes build on
-  'geiss-spiral-artifact',
   // the Starburst that AdamFX's "Starburst 5" mashup remixes
   'eos-starburst-05-phasing',
 ] as const;
