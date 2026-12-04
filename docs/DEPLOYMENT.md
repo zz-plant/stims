@@ -1,13 +1,12 @@
 # Deployment Guide
 
-The site is one Cloudflare Worker serving the built app; the MCP endpoint is an optional second Worker. Every command below is a `package.json` script.
+The site is one Cloudflare Worker serving the built app, including the read-only MCP endpoint at `/mcp`. Every command below is a `package.json` script.
 
 ## Choose your deployment track
 
 | Track                                                            | Use when                                                                                  | Primary path                                                                                                                                                                                                    |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Track A (default): Site Worker via Cloudflare Workers Builds** | Nearly every release.                                                                     | Cloudflare Workers Builds runs `bun run site:build:gated` and `wrangler deploy` on every push — production from `main`, preview URLs from other branches. GitHub Actions only gates merges; it does not deploy. |
-| **Track B (optional): MCP Worker transport**                     | You changed MCP HTTP/WebSocket transport behavior or Worker-only MCP deployment settings. | Track A flow for the site plus `bun run mcp:check` and `bun run mcp:deploy` when you need the remote MCP endpoint updated.                                                                                      |
 
 To deploy only the site, follow Track A and skip Track B.
 
@@ -204,34 +203,9 @@ Manual deploy authentication notes:
 - Local interactive deploys can use `bun run cf:whoami` plus Wrangler login state.
 - Non-interactive deploys require `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-## Track B (optional): Cloudflare Worker (MCP) deployment
+## MCP endpoint
 
-The MCP HTTP/WebSocket endpoint lives in [`scripts/mcp-worker.ts`](../scripts/mcp-worker.ts). It has its own Wrangler config in [`wrangler.mcp.jsonc`](../wrangler.mcp.jsonc), separate from the site config in [`wrangler.site.jsonc`](../wrangler.site.jsonc).
-
-Common commands (Bun-first):
-- Validate the Worker deploy config before shipping:
-
-  ```bash
-  bun run mcp:check
-  ```
-
-- Run locally with live reload and the configured compatibility date:
-
-  ```bash
-  bun run mcp:dev
-  ```
-
-- Deploy to Cloudflare Workers:
-
-  ```bash
-  bun run mcp:deploy
-  ```
-
-Expected artifacts and checkpoints:
-- Worker script bundled by Wrangler (appears as `stims-mcp` in the dashboard; `stims` is the site Worker).
-- Preview URL surfaced by `wrangler dev` for local testing and a production URL after `wrangler deploy`.
-- The compatibility date and flags live in [`wrangler.mcp.jsonc`](../wrangler.mcp.jsonc); WebSocket support depends on them.
-- No KV, Durable Objects, or secrets are required today; if you introduce bindings, add them to `wrangler.mcp.jsonc`.
+The hosted MCP endpoint (`/mcp`) is part of the site Worker: [`functions/mcp.ts`](../functions/mcp.ts) mounts [`scripts/mcp-http.ts`](../scripts/mcp-http.ts), so it builds and deploys with Track A and needs no config, binding or secret of its own. The separate `stims-mcp` Worker config was removed when the endpoint moved onto the site. Limits and client setup are in [MCP_SERVER.md](./MCP_SERVER.md#hosted-endpoint-toilfyimcp).
 
 ## Preview-per-PR workflow
 

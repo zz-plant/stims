@@ -698,16 +698,28 @@ async function pushAgentDiscoveryChecks(
       path.join(rootDir, 'public/.well-known/mcp/server-card.json'),
       'utf8',
     )
-    .then((text) => JSON.parse(text) as { endpoint?: unknown; name?: string })
+    .then(
+      (text) =>
+        JSON.parse(text) as {
+          endpoint?: unknown;
+          name?: string;
+          transports?: Array<{ type?: string; url?: string }>;
+        },
+    )
     .catch(() => null);
   results.push({
-    name: 'MCP server card states no hosted endpoint',
+    name: 'MCP server card names the hosted endpoint',
     passed:
       serverCard !== null &&
-      serverCard.endpoint === null &&
-      serverCard.name === 'Stims (toil.fyi)',
+      serverCard.endpoint === 'https://toil.fyi/mcp' &&
+      serverCard.name === 'Stims (toil.fyi)' &&
+      (serverCard.transports ?? []).some(
+        (transport) =>
+          transport.type === 'streamable-http' &&
+          transport.url === serverCard.endpoint,
+      ),
     details:
-      'public/.well-known/mcp/server-card.json — the MCP server is not hosted on this origin',
+      'public/.well-known/mcp/server-card.json — the read-only MCP endpoint is served from this origin by functions/mcp.ts',
   });
 
   const authMd = await fs

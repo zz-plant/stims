@@ -1,43 +1,86 @@
-import { readFile } from 'node:fs/promises';
-import { isAbsolute } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   type jsonSchemaValidator,
   McpServer,
 } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import agentAuditRecurringFixesSkill from '../.agent/skills/audit-recurring-fixes/SKILL.md';
-import agentCloseParityGapSkill from '../.agent/skills/close-parity-gap/SKILL.md';
-import agentGuardAgentWorkSkill from '../.agent/skills/guard-agent-work/SKILL.md';
-import agentImprovePresetFidelitySkill from '../.agent/skills/improve-preset-fidelity/SKILL.md';
-import agentIterateVisualizerUiSkill from '../.agent/skills/iterate-visualizer-ui/SKILL.md';
-import agentModifyPresetWorkflowSkill from '../.agent/skills/modify-preset-workflow/SKILL.md';
-import agentModifyVisualizerRuntimeSkill from '../.agent/skills/modify-visualizer-runtime/SKILL.md';
-import agentPerformLivecodingSkill from '../.agent/skills/perform-livecoding/SKILL.md';
-import agentPlayVisualizerSkill from '../.agent/skills/play-visualizer/SKILL.md';
-import agentReviewDeployToolingSkill from '../.agent/skills/review-deploy-tooling/SKILL.md';
-import agentReviewModuleLoadingSkill from '../.agent/skills/review-module-loading/SKILL.md';
-import agentReviewRendererFallbackSkill from '../.agent/skills/review-renderer-fallback/SKILL.md';
-import agentReviewTestHarnessSkill from '../.agent/skills/review-test-harness/SKILL.md';
-import agentReviewWebgpuParitySkill from '../.agent/skills/review-webgpu-parity/SKILL.md';
-import agentReviewWorkspaceUiStateSkill from '../.agent/skills/review-workspace-ui-state/SKILL.md';
-import agentShipVisualizerChangeSkill from '../.agent/skills/ship-visualizer-change/SKILL.md';
-import agentVerifyVisualizerWorkSkill from '../.agent/skills/verify-visualizer-work/SKILL.md';
-import docsClaudeReadme from '../.claude/CLAUDE.md';
-import agentsGuide from '../AGENTS.md';
-import docsArchitecture from '../docs/ARCHITECTURE.md';
-import docsAgentsAgentHandoffs from '../docs/agents/agent-handoffs.md';
-import docsAgentsReadme from '../docs/agents/README.md';
-import docsAuthoringListening from '../docs/authoring/03-listening.md';
-import docsAuthoringReference from '../docs/authoring/reference.md';
-import docsDecisionModels from '../docs/DECISION_MODELS.md';
-import docsDevelopment from '../docs/DEVELOPMENT.md';
-import docsEvidenceClaimAudit from '../docs/evidence/public-claim-audit.md';
-import docsEvidenceLedger202605 from '../docs/evidence/RELEASE_EVIDENCE_LEDGER_2026-05.md';
-import docsMcpServer from '../docs/MCP_SERVER.md';
-import docsReadme from '../docs/README.md';
-import docsRoadmap from '../docs/ROADMAP.md';
-import readme from '../README.md';
+import agentAuditRecurringFixesSkill from '../.agent/skills/audit-recurring-fixes/SKILL.md' with {
+  type: 'text',
+};
+import agentCloseParityGapSkill from '../.agent/skills/close-parity-gap/SKILL.md' with {
+  type: 'text',
+};
+import agentGuardAgentWorkSkill from '../.agent/skills/guard-agent-work/SKILL.md' with {
+  type: 'text',
+};
+import agentImprovePresetFidelitySkill from '../.agent/skills/improve-preset-fidelity/SKILL.md' with {
+  type: 'text',
+};
+import agentIterateVisualizerUiSkill from '../.agent/skills/iterate-visualizer-ui/SKILL.md' with {
+  type: 'text',
+};
+import agentModifyPresetWorkflowSkill from '../.agent/skills/modify-preset-workflow/SKILL.md' with {
+  type: 'text',
+};
+import agentModifyVisualizerRuntimeSkill from '../.agent/skills/modify-visualizer-runtime/SKILL.md' with {
+  type: 'text',
+};
+import agentPerformLivecodingSkill from '../.agent/skills/perform-livecoding/SKILL.md' with {
+  type: 'text',
+};
+import agentPlayVisualizerSkill from '../.agent/skills/play-visualizer/SKILL.md' with {
+  type: 'text',
+};
+import agentReviewDeployToolingSkill from '../.agent/skills/review-deploy-tooling/SKILL.md' with {
+  type: 'text',
+};
+import agentReviewModuleLoadingSkill from '../.agent/skills/review-module-loading/SKILL.md' with {
+  type: 'text',
+};
+import agentReviewRendererFallbackSkill from '../.agent/skills/review-renderer-fallback/SKILL.md' with {
+  type: 'text',
+};
+import agentReviewTestHarnessSkill from '../.agent/skills/review-test-harness/SKILL.md' with {
+  type: 'text',
+};
+import agentReviewWebgpuParitySkill from '../.agent/skills/review-webgpu-parity/SKILL.md' with {
+  type: 'text',
+};
+import agentReviewWorkspaceUiStateSkill from '../.agent/skills/review-workspace-ui-state/SKILL.md' with {
+  type: 'text',
+};
+import agentShipVisualizerChangeSkill from '../.agent/skills/ship-visualizer-change/SKILL.md' with {
+  type: 'text',
+};
+import agentVerifyVisualizerWorkSkill from '../.agent/skills/verify-visualizer-work/SKILL.md' with {
+  type: 'text',
+};
+import docsClaudeReadme from '../.claude/CLAUDE.md' with { type: 'text' };
+import agentsGuide from '../AGENTS.md' with { type: 'text' };
+import docsArchitecture from '../docs/ARCHITECTURE.md' with { type: 'text' };
+import docsAgentsAgentHandoffs from '../docs/agents/agent-handoffs.md' with {
+  type: 'text',
+};
+import docsAgentsReadme from '../docs/agents/README.md' with { type: 'text' };
+import docsAuthoringListening from '../docs/authoring/03-listening.md' with {
+  type: 'text',
+};
+import docsAuthoringReference from '../docs/authoring/reference.md' with {
+  type: 'text',
+};
+import docsDecisionModels from '../docs/DECISION_MODELS.md' with {
+  type: 'text',
+};
+import docsDevelopment from '../docs/DEVELOPMENT.md' with { type: 'text' };
+import docsEvidenceClaimAudit from '../docs/evidence/public-claim-audit.md' with {
+  type: 'text',
+};
+import docsEvidenceLedger202605 from '../docs/evidence/RELEASE_EVIDENCE_LEDGER_2026-05.md' with {
+  type: 'text',
+};
+import docsMcpServer from '../docs/MCP_SERVER.md' with { type: 'text' };
+import docsReadme from '../docs/README.md' with { type: 'text' };
+import docsRoadmap from '../docs/ROADMAP.md' with { type: 'text' };
+import readme from '../README.md' with { type: 'text' };
 
 const defaultInstructions = [
   'Stims plays and live-edits MilkDrop presets in the browser. The MCP server provides tools organized into these categories:',
@@ -134,6 +177,11 @@ type DocSearchResult = {
 type CreateServerOptions = {
   instructions?: string;
   jsonSchemaValidator?: jsonSchemaValidator;
+  /**
+   * Reads catalog.json. Defaults to fetching it from toil.fyi; the hosted
+   * endpoint passes the site's own ASSETS binding instead.
+   */
+  fetchCatalog?: () => Promise<Response>;
 };
 
 type AgentCapability = {
@@ -298,6 +346,7 @@ const serverInfo = { name: 'stims-mcp', version: '1.0.0' } as const;
 function createMcpServer({
   instructions = defaultInstructions,
   jsonSchemaValidator,
+  fetchCatalog,
 }: CreateServerOptions = {}) {
   const server = new McpServer(serverInfo, {
     capabilities: { tools: {} },
@@ -305,12 +354,15 @@ function createMcpServer({
     jsonSchemaValidator,
   });
 
-  registerTools(server);
+  registerTools(server, fetchCatalog);
 
   return server;
 }
 
-function registerTools(server: McpServer) {
+function registerTools(
+  server: McpServer,
+  fetchCatalog?: () => Promise<Response>,
+) {
   server.registerTool(
     'list_docs',
     {
@@ -521,13 +573,15 @@ function registerTools(server: McpServer) {
 
   async function resolveCatalog() {
     try {
-      const response = await fetch(PRESET_CATALOG_URL);
+      const response = fetchCatalog
+        ? await fetchCatalog()
+        : await fetch(PRESET_CATALOG_URL);
       if (!response.ok) return null;
       return (await response.json()) as {
         presets: Array<{
           id: string;
           title: string;
-          author: string;
+          author?: string;
           tags?: string[];
           file?: string;
           visualCertification?: {
@@ -582,7 +636,7 @@ function registerTools(server: McpServer) {
         presets = presets.filter(
           (p) =>
             p.title.toLowerCase().includes(q) ||
-            p.author.toLowerCase().includes(q) ||
+            (p.author ?? '').toLowerCase().includes(q) ||
             p.tags?.some((t) => t.toLowerCase().includes(q)),
         );
       }
@@ -670,7 +724,7 @@ function registerTools(server: McpServer) {
         .filter(
           (p) =>
             p.title.toLowerCase().includes(q) ||
-            p.author.toLowerCase().includes(q) ||
+            (p.author ?? '').toLowerCase().includes(q) ||
             p.tags?.some((t) => t.toLowerCase().includes(q)),
         )
         .slice(0, limit ?? 10)
@@ -680,7 +734,7 @@ function registerTools(server: McpServer) {
           author: p.author,
           match: p.title.toLowerCase().includes(q)
             ? 'title'
-            : p.author.toLowerCase().includes(q)
+            : (p.author ?? '').toLowerCase().includes(q)
               ? 'author'
               : 'tags',
         }));
@@ -775,7 +829,7 @@ function registerTools(server: McpServer) {
 
         const lines: string[] = [
           `## ${preset.title}`,
-          `**Author:** ${preset.author}`,
+          `**Author:** ${preset.author ?? 'Unknown'}`,
           '',
           '### Style',
           tags.length > 0
@@ -1130,45 +1184,18 @@ function getMarkdownSections(lines: string[], fallbackHeading: string) {
   });
 }
 
+// Every source is imported `with { type: 'text' }`, so Bun (stdio, tests) and
+// esbuild (the toil.fyi Pages Functions bundle) both hand back the raw
+// markdown string. No file-system fallback: the hosted endpoint runs without
+// nodejs_compat, and a node: import would stop the whole site Worker loading.
 async function loadMarkdownFile(file: MarkdownSourceKey) {
   const resolved = markdownSources[file];
 
-  if (!resolved) {
+  if (typeof resolved !== 'string') {
     throw new Error(`Unsupported markdown file: ${file}`);
   }
 
-  if (
-    typeof resolved === 'string' &&
-    isAbsolute(resolved) &&
-    resolved.endsWith('.md')
-  ) {
-    return await readFile(resolved, 'utf8');
-  }
-
-  if (
-    typeof resolved === 'string' &&
-    looksLikeRenderedHtml(resolved) &&
-    canReadLocalMarkdown()
-  ) {
-    try {
-      const localPath = fileURLToPath(new URL(`../${file}`, import.meta.url));
-      return await readFile(localPath, 'utf8');
-    } catch {
-      // Fall through to the bundled string when local file access is unavailable.
-    }
-  }
-
   return resolved;
-}
-
-function canReadLocalMarkdown() {
-  return typeof process !== 'undefined' && typeof process.cwd === 'function';
-}
-
-function looksLikeRenderedHtml(content: string) {
-  const trimmed = content.trimStart();
-
-  return /^<(?:h\d|div|p|ul|ol|li|pre|code|blockquote|table)\b/i.test(trimmed);
 }
 
 async function getDocSectionContent(

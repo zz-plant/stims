@@ -26,7 +26,6 @@ const targets = [
   'package.json',
   'tsconfig.json',
   'biome.json',
-  'wrangler.mcp.jsonc',
   'vite.config.js',
   'index.html',
   'certify',

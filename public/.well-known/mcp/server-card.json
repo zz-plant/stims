@@ -1,18 +1,22 @@
 {
   "schema_version": "1.0",
   "name": "Stims (toil.fyi)",
-  "description": "MilkDrop preset visualizer with a live editor and an open HTTP API. The MCP server ships with the open-source repository; toil.fyi hosts the visualizer and the HTTP APIs, not the MCP endpoint.",
-  "endpoint": null,
+  "description": "MilkDrop preset visualizer with a live editor and an open HTTP API. toil.fyi hosts a read-only MCP endpoint (documentation and the preset catalog, no sign-in); the full server with headless browser session control runs from the open-source repository.",
+  "endpoint": "https://toil.fyi/mcp",
   "transports": [
+    {
+      "type": "streamable-http",
+      "url": "https://toil.fyi/mcp",
+      "availability": "hosted on toil.fyi, no authentication; read-only tools: documentation, preset catalog search and descriptions, launch URLs. Rate-limited per visitor."
+    },
     {
       "type": "stdio",
       "availability": "clone https://github.com/zz-plant/stims and run `bun run mcp`; full tool set including headless browser session control"
-    },
-    {
-      "type": "http",
-      "availability": "not hosted on toil.fyi; deploy scripts/mcp-worker.ts from the repository with wrangler.mcp.jsonc"
     }
   ],
+  "authentication": {
+    "required": false
+  },
   "documentation": [
     "https://toil.fyi/llms-full.txt",
     "https://github.com/zz-plant/stims/blob/main/docs/MCP_SERVER.md"
