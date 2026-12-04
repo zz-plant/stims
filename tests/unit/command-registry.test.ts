@@ -360,6 +360,34 @@ describe('replay', () => {
     ]);
   });
 
+  test('a command that throws now is reported, and replay carries on', async () => {
+    const entries = recordSession();
+    const target = createCommandSystem();
+    const blackout = counter('toggle-blackout');
+    target.registry.setGroup('palette', [
+      {
+        id: 'next-preset',
+        label: 'Next',
+        run: () => {
+          throw new Error('engine not ready');
+        },
+      },
+      blackout.command,
+    ]);
+    target.registry.setGroup('agent-verbs', [counter('set-field').command]);
+    const scheduler = steppedScheduler();
+    const { done } = replayCommandLog(entries, target.dispatch, {
+      schedule: scheduler.schedule.bind(scheduler),
+    });
+    scheduler.runAll();
+    const report = await done;
+    expect(report.failed.map((e: CommandLogEntry) => e.id)).toEqual([
+      'next-preset',
+    ]);
+    expect(report.replayed).toBe(3);
+    expect(blackout.calls).toHaveLength(1);
+  });
+
   test('cancel stops before the next command', async () => {
     const entries = recordSession();
     const target = createCommandSystem();

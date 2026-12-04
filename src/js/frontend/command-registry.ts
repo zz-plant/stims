@@ -334,7 +334,7 @@ export function createCommandSystem(
 export interface ReplayReport {
   /** Entries dispatched. */
   replayed: number;
-  /** Of those, how many the dispatcher refused now. */
+  /** Of those, the ones the dispatcher refused now, or that threw. */
   failed: CommandLogEntry[];
   /** True when cancel() stopped it early. */
   cancelled: boolean;
@@ -374,9 +374,15 @@ export function replayCommandLog(
       return;
     }
     const entry = queue[index];
-    const outcome = dispatch(entry.id, entry.params, { source: 'replay' });
     report.replayed += 1;
-    if (!outcome.ok) report.failed.push(entry);
+    try {
+      const outcome = dispatch(entry.id, entry.params, { source: 'replay' });
+      if (!outcome.ok) report.failed.push(entry);
+    } catch {
+      // The dispatcher has already logged the throw. Count it as failed and
+      // carry on, so `done` always settles with a full report.
+      report.failed.push(entry);
+    }
     const next = queue[index + 1];
     if (!next) {
       finish(report);
