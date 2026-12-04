@@ -6,6 +6,10 @@
 import { isolateHistory, redo, undo } from '@codemirror/commands';
 import type { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
+import type {
+  AudioCut,
+  AudioCutOutcome,
+} from 'milkdrop-toolchain/src/audio-cuts.ts';
 import {
   computeMidiGutterInfo,
   findMilkdropEquationLine,
@@ -103,6 +107,7 @@ import {
 import { CompatPane } from './editor-pane-compat.ts';
 import { InsertPane } from './editor-pane-insert.ts';
 import { InspectPane } from './editor-pane-inspect.ts';
+import { LinksPane } from './editor-pane-links.ts';
 import { OutlinePane } from './editor-pane-outline.ts';
 import { ReferencePane } from './editor-pane-reference.ts';
 import { ShaderPane } from './editor-pane-shader.ts';
@@ -155,6 +160,14 @@ export type EditorPanelCallbacks = {
    * (on release), so the runtime staying absent only degrades to the old
    * compile-only behavior. */
   onLiveFieldChange?: (key: string, value: number) => void;
+  /**
+   * The Links pane switched audio links off (or back on): apply this whole
+   * set to the running preset, without a recompile, and say what was cut and
+   * what was refused. Null or absent when nothing is running.
+   */
+  onAudioCutsChange?: (
+    cuts: AudioCut[],
+  ) => Pick<AudioCutOutcome, 'applied' | 'refused'> | null;
   /** Hold or release the stage; returns the state actually applied (holding
    * needs live audio). */
   onSetStageFrozen?: (frozen: boolean) => boolean;
@@ -239,6 +252,7 @@ export class EditorPanel {
   private readonly compatPane: CompatPane;
   private readonly texturesPane: TexturesPane;
   private readonly outlinePane: OutlinePane;
+  private readonly linksPane: LinksPane;
   private readonly inspectPane: InspectPane;
   private readonly shaderPane: ShaderPane;
   private readonly callbacks: EditorPanelCallbacks;
@@ -876,6 +890,7 @@ export class EditorPanel {
     this.texturesPane = new TexturesPane(host, {
       getActiveBackend: callbacks.getActiveBackend,
     });
+    this.linksPane = new LinksPane(callbacks.onAudioCutsChange);
     this.outlinePane = new OutlinePane(host, {
       onTuneSlot: (slot) => this.showSlotInTune(slot),
     });
@@ -891,6 +906,7 @@ export class EditorPanel {
     const panes: Array<{ id: string; label: string; content: HTMLElement }> = [
       { id: 'tune', label: 'Tune', content: this.renderSliders() },
       { id: 'outline', label: 'Outline', content: this.outlinePane.element },
+      { id: 'links', label: 'Links', content: this.linksPane.element },
       { id: 'insert', label: 'Insert', content: this.insertPane.element },
       {
         id: 'reference',
@@ -1874,6 +1890,11 @@ export class EditorPanel {
     }
 
     this.updateControlDataflow(state.activeCompiled);
+    this.linksPane.update(
+      state.activeCompiled,
+      this.controlDataflow?.dataflow ?? null,
+      this.controlDataflow?.signature ?? null,
+    );
     this.paintAudioSources();
     this.compatPane.update(state);
     this.shaderPane.update(state);
@@ -4200,6 +4221,7 @@ export class EditorPanel {
 
 const TAB_HINTS: Record<string, string> = {
   outline: "The preset's parts by line, with solo and mute for what each draws",
+  links: 'Which sounds move which controls, with a switch to hold one at rest',
   assist: 'Change or explain the code with AI, or apply a quick restyle',
   inspect: "Live values of the preset's variables, and a stage pause",
   shader: 'The warp and composite shaders, and the GPU code they become',

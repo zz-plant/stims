@@ -33,6 +33,7 @@ const FORWARDED = {
   setBlendDuration: { fallback: undefined },
   updateEditorSource: { fallback: undefined },
   updateFieldLive: { fallback: undefined },
+  setAudioCuts: { fallback: null },
   getFieldLive: { fallback: undefined },
   getBaseFieldLive: { fallback: undefined },
   stepPlaybackFrame: { fallback: false },

@@ -36,7 +36,8 @@ import { DEFAULT_MILKDROP_STATE } from './compiler/default-state.ts';
 import type { MilkdropPresetIR } from './compiler-types.ts';
 import { normalizeProgramAssignmentTarget } from './field-normalization.ts';
 
-const AUDIO = new Set([
+/** Audio signal names, as the analysis spells them (aliases normalised). */
+export const AUDIO_SIGNALS: ReadonlySet<string> = new Set([
   // the waveform samples a custom wave's per-point code reads
   'value1',
   'value2',
@@ -87,8 +88,13 @@ const AUDIO = new Set([
   'percussivehigh',
   'percussiveratio',
 ]);
-const CLOCK = new Set(['time', 'frame', 'fps', 'progress']);
-const POINTER = new Set([
+export const CLOCK_SIGNALS: ReadonlySet<string> = new Set([
+  'time',
+  'frame',
+  'fps',
+  'progress',
+]);
+export const POINTER_SIGNALS: ReadonlySet<string> = new Set([
   'inputx',
   'inputy',
   'input_x',
@@ -99,6 +105,9 @@ const POINTER = new Set([
   'input_dy',
   'inputspeed',
 ]);
+const AUDIO = AUDIO_SIGNALS;
+const CLOCK = CLOCK_SIGNALS;
+const POINTER = POINTER_SIGNALS;
 /** Pseudo-variable standing for the whole megabuf/gmegabuf memory. */
 const MEMORY = '__memory';
 const RANDOM = 'rand';

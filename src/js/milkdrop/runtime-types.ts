@@ -1,4 +1,8 @@
 import type {
+  AudioCut,
+  AudioCutOutcome,
+} from 'milkdrop-toolchain/src/audio-cuts.ts';
+import type {
   MilkdropDiagnostic,
   MilkdropPresetSource,
 } from 'milkdrop-toolchain/src/common-types.ts';
@@ -210,6 +214,11 @@ export interface MilkdropExperienceController {
   getOriginalPresetSource(): Promise<string | null>;
   updateInspectorField(key: string, value: string | number): void;
   setLiveField(key: string, value: number): void;
+  /** Switch audio links off in the running preset (see the VM's
+   * setAudioCuts). Returns what was cut and what was refused, and why. */
+  setAudioCuts(
+    cuts: readonly AudioCut[],
+  ): Pick<AudioCutOutcome, 'applied' | 'refused'>;
   getLiveField(key: string): number | undefined;
   getBaseLiveField(key: string): number | undefined;
   setQualityPreset(presetId: string): unknown;

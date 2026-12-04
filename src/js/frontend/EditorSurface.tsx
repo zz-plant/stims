@@ -130,6 +130,9 @@ export function EditorSurface() {
         onLiveFieldChange: (key: string, value: number) => {
           engineRef.current.updateFieldLive(key, value);
         },
+        // The Links pane's switches: which audio links are off in the
+        // running preset. Null while no engine is mounted.
+        onAudioCutsChange: (cuts) => engineRef.current.setAudioCuts(cuts),
         onSetStageFrozen: (frozen: boolean) =>
           engineRef.current.setPlaybackPaused(frozen),
         onStepFrame: () => engineRef.current.stepPlaybackFrame(),

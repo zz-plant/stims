@@ -15,6 +15,11 @@
  */
 /* global GPUDevice */
 
+import {
+  type AudioCut,
+  type AudioCutOutcome,
+  cutAudioLinks,
+} from 'milkdrop-toolchain/src/audio-cuts.ts';
 import type { EelRngCell } from 'milkdrop-toolchain/src/compiler/eel-function-table.ts';
 import { DEFAULT_MILKDROP_STATE } from 'milkdrop-toolchain/src/compiler.ts';
 import {
@@ -423,12 +428,23 @@ export class MilkdropPresetVM implements MilkdropVM {
   });
   private readonly frameCallbacks = this.createFrameCallbacks();
 
+  /**
+   * The preset as compiled, before any audio link was cut. `preset` is what
+   * runs: this, or this rewritten so the cut controls stop following their
+   * cut signals (milkdrop-toolchain audio-cuts.ts).
+   */
+  private uncutPreset: MilkdropCompiledPreset;
+  /** Links switched off, for the preset with this source id. */
+  private audioCuts: { presetId: string; cuts: AudioCut[] } | null = null;
+  private audioCutOutcome: AudioCutOutcome | null = null;
+
   constructor(
     preset: MilkdropCompiledPreset,
     webgpuOptimizationFlags: MilkdropWebGpuOptimizationFlags = DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
     executionOptions: MilkdropVMExecutionOptions = {},
   ) {
     this.preset = preset;
+    this.uncutPreset = preset;
     this.webgpuOptimizationFlags = { ...webgpuOptimizationFlags };
     const defaults = defaultExecutionDeadlines();
     this.frameDeadlineMs =
@@ -445,7 +461,7 @@ export class MilkdropPresetVM implements MilkdropVM {
   }
 
   setPreset(preset: MilkdropCompiledPreset) {
-    this.preset = preset;
+    this.preset = this.withAudioCuts(preset);
     this.inspectableNames = null;
     this.reset();
     this.ready = true;
@@ -459,7 +475,7 @@ export class MilkdropPresetVM implements MilkdropVM {
     preset: MilkdropCompiledPreset,
     host?: VmInitHost,
   ): Promise<boolean> {
-    this.preset = preset;
+    this.preset = this.withAudioCuts(preset);
     this.inspectableNames = null;
     this._setupState();
     this.ready = false;
@@ -495,7 +511,62 @@ export class MilkdropPresetVM implements MilkdropVM {
       self[key] = other[key];
       other[key] = value;
     }
+    // A recompile of the same preset keeps its switched-off links; the
+    // outgoing VM keeps running with them as they were.
+    const carried = handedOff.audioCuts;
+    if (carried && carried.presetId === next.source.id) {
+      this.setAudioCuts(carried.cuts);
+    }
     return handedOff;
+  }
+
+  /**
+   * Switches audio links off in the running preset: each cut control stops
+   * following its cut signal and everything else plays on as it was. The
+   * cuts stay with this preset across recompiles (same source id) until
+   * replaced; another preset clears them. Swapped in mid-flight, so the
+   * rewritten program's own copies of persistent variables start from their
+   * live values. Returns what was cut and what was refused, and why.
+   */
+  setAudioCuts(
+    cuts: readonly AudioCut[],
+  ): Pick<AudioCutOutcome, 'applied' | 'refused'> {
+    this.audioCuts =
+      cuts.length > 0
+        ? { presetId: this.uncutPreset.source.id, cuts: [...cuts] }
+        : null;
+    const next = this.withAudioCuts(this.uncutPreset);
+    const outcome = this.audioCutOutcome;
+    if (next.ir !== this.preset.ir) {
+      this.preset = next;
+      // The opt-in GPU runner holds the old per-frame program; the CPU path
+      // runs the new one until the host hands it a device again.
+      this.gpuRunner.dispose();
+      const live = this.registers as Record<string, number>;
+      for (const { shadow, source } of outcome?.seeds ?? []) {
+        this.state[shadow] = live[source] ?? 0;
+      }
+    }
+    return {
+      applied: outcome?.applied ?? [],
+      refused: outcome?.refused ?? [],
+    };
+  }
+
+  /** `preset`, with the links switched off for it cut out. */
+  private withAudioCuts(
+    preset: MilkdropCompiledPreset,
+  ): MilkdropCompiledPreset {
+    this.uncutPreset = preset;
+    const cuts = this.audioCuts;
+    if (!cuts || cuts.presetId !== preset.source.id) {
+      this.audioCuts = null;
+      this.audioCutOutcome = null;
+      return preset;
+    }
+    const outcome = cutAudioLinks(preset.ir, cuts.cuts);
+    this.audioCutOutcome = outcome;
+    return outcome.ir === preset.ir ? preset : { ...preset, ir: outcome.ir };
   }
 
   /** Releases what a VM holds outside the JS heap (the GPU compute runner).
@@ -513,7 +584,8 @@ export class MilkdropPresetVM implements MilkdropVM {
    * proxy instead snapshots the entire VM state on every call.
    */
   getInspectableVariables(): Record<string, number> {
-    this.inspectableNames ??= inspectableVariableNames(this.preset);
+    // The author's variables, not the copies a cut adds.
+    this.inspectableNames ??= inspectableVariableNames(this.uncutPreset);
     const out: Record<string, number> = {};
     for (const name of this.inspectableNames) {
       const value = this.readInspectable(name);
