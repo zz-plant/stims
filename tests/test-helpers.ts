@@ -2,6 +2,12 @@ import { test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { COMMAND_GROUPS } from '../src/js/frontend/app-commands.ts';
+import {
+  type Command,
+  type CommandSystem,
+  createCommandSystem,
+} from '../src/js/frontend/command-registry.ts';
 
 /**
  * Imports a module with a cache-busting query so each call gets a fresh
@@ -68,3 +74,15 @@ export const browserTest = (() => {
     return test.skip;
   }
 })();
+
+/**
+ * A fresh command system with `actions` registered as the palette group, as
+ * the app shell registers its palette. For tests that install the agent API.
+ */
+export function paletteCommandSystem(
+  actions: readonly Command[] = [],
+): CommandSystem {
+  const commands = createCommandSystem();
+  commands.registry.setGroup(COMMAND_GROUPS.palette, actions);
+  return commands;
+}

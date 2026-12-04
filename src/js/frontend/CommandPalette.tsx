@@ -1,5 +1,10 @@
-// Cmd+K command palette. This component does NOT bind the global Cmd+K —
-// App owns that. Wiring (all in App.tsx, no changes needed here):
+/**
+ * The Cmd+K command palette: search, the result list, keyboard navigation and
+ * focus. It leaves the global Cmd+K binding to App, the action list to
+ * palette-actions.ts, and running a chosen action to `onRunAction` (App sends
+ * it through the command dispatcher in command-registry.ts).
+ */
+// Wiring (all in App.tsx, no changes needed here):
 //
 //   import { CommandPalette, useCommandPaletteHotkey } from './CommandPalette.tsx';
 //   import type { CommandAction } from './command-palette-registry.ts';
@@ -53,6 +58,11 @@ export type CommandPaletteProps = {
   onClose: () => void;
   /** Runnable commands. Empty query shows these (in the given order). */
   actions: CommandAction[];
+  /**
+   * Runs a chosen action. The app routes it through the command dispatcher
+   * so the choice is logged like any other surface's; defaults to run().
+   */
+  onRunAction?: (action: CommandAction) => void;
   /** Static preset source. Ignored when searchPresets is provided. */
   presets?: PalettePresetResult[];
   /** Callback preset source, e.g. an indexed search. Wins over presets. */
@@ -105,6 +115,7 @@ export function CommandPalette({
   open,
   onClose,
   actions,
+  onRunAction,
   presets,
   searchPresets,
   onSelectPreset,
@@ -194,7 +205,8 @@ export function CommandPalette({
     onClose();
     if (result.kind === 'action') {
       noteActionUse(result.action.id, 'palette');
-      result.action.run();
+      if (onRunAction) onRunAction(result.action);
+      else result.action.run();
     } else {
       onSelectPreset?.(result.preset.id);
     }

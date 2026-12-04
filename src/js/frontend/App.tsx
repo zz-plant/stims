@@ -73,6 +73,7 @@ import { AudioMatchToast } from './AudioMatchToast.tsx';
 import { initAgentBridge, updateAgentTelemetry } from './agent-bridge.ts';
 import { buildAgentBridgeCallbacks } from './agent-bridge-handlers.ts';
 import { emitAgentCommit } from './agent-state.ts';
+import { appCommands, COMMAND_GROUPS } from './app-commands.ts';
 import {
   CollectionPageDetails,
   useCollectionPageContent,
@@ -536,8 +537,16 @@ function StimsWorkspaceAppShell() {
 
   // Declared ahead of useKeyboardShortcuts so keyboard bindings can dispatch
   // palette actions by id; the list itself is built further down and assigned
-  // into this ref there.
+  // into this ref there. The command registry reads the palette group through
+  // this ref, so every surface sees the current rows.
   const paletteActionsRef = useRef<CommandAction[]>([]);
+  useEffect(() => {
+    appCommands.registry.setGroup(
+      COMMAND_GROUPS.palette,
+      () => paletteActionsRef.current,
+    );
+    return () => appCommands.registry.setGroup(COMMAND_GROUPS.palette, []);
+  }, []);
 
   useKeyboardShortcuts({
     liveMode,
@@ -554,7 +563,10 @@ function StimsWorkspaceAppShell() {
     setStatusMessage: ui.setStatusMessage,
     setShowShortcuts,
     runPaletteAction: (actionId) => {
-      paletteActionsRef.current.find((a) => a.id === actionId)?.run();
+      appCommands.dispatch(actionId, undefined, {
+        source: 'keyboard',
+        group: COMMAND_GROUPS.palette,
+      });
     },
   });
 
@@ -624,9 +636,10 @@ function StimsWorkspaceAppShell() {
     onCommand: (phrase) => {
       const command = mapVoicePhrase(phrase);
       if (!command) return;
-      paletteActionsRef.current
-        .find((action) => action.id === command.id)
-        ?.run();
+      appCommands.dispatch(command.id, undefined, {
+        source: 'voice',
+        group: COMMAND_GROUPS.palette,
+      });
     },
     // A switch left on while nothing listens would promise commands that
     // never arrive: turn it back off and say why.
@@ -640,7 +653,6 @@ function StimsWorkspaceAppShell() {
     },
   });
   const buildAgentCoreSnapshot = useAgentStateInstall({
-    paletteActionsRef,
     engineSnapshotRef,
     engineBridgeRef,
     uiRef,
@@ -827,11 +839,12 @@ function StimsWorkspaceAppShell() {
     engine,
     uiRef,
     engineSnapshotRef,
-    runPaletteAction: (actionId) => {
-      const action = paletteActionsRef.current.find((a) => a.id === actionId);
-      action?.run();
-      return action !== undefined;
-    },
+    // A pad mapped to a command this version lacks reports it missing.
+    runPaletteAction: (actionId) =>
+      appCommands.dispatch(actionId, undefined, {
+        source: 'midi',
+        group: COMMAND_GROUPS.palette,
+      }).ok,
   });
 
   useEffect(() => {
@@ -1676,6 +1689,12 @@ function StimsWorkspaceAppShell() {
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         actions={paletteActions}
+        onRunAction={(action) =>
+          appCommands.dispatch(action.id, undefined, {
+            source: 'palette',
+            group: COMMAND_GROUPS.palette,
+          })
+        }
         presets={engine.filteredCatalog}
         onSelectPreset={engine.handlePresetSelection}
       />

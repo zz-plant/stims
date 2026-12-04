@@ -41,7 +41,14 @@ import {
 import type { MilkdropAppliedShaderExecution } from '../milkdrop/runtime-types.ts';
 import { subscribeVariables } from '../milkdrop/variable-probe.ts';
 import type { AgentEditorState, AgentTelemetry } from './agent-bridge.ts';
-import type { CommandAction } from './command-palette-registry.ts';
+import { COMMAND_GROUPS } from './app-commands.ts';
+import type {
+  Command,
+  CommandParams,
+  CommandRejection,
+  CommandSource,
+  CommandSystem,
+} from './command-registry.ts';
 
 const STATUS_LOG_LIMIT = 20;
 const EVENT_LOG_LIMIT = 100;
@@ -444,6 +451,12 @@ export interface AgentRunResult {
   editor?: AgentEditorState;
 }
 
+/** Who is calling `run()`, for the command log and the embed rule. */
+export interface AgentRunOptions {
+  /** Default 'agent'. The message bridge passes 'bridge' or 'embed'. */
+  source?: Extract<CommandSource, 'agent' | 'bridge' | 'embed'>;
+}
+
 /** One entry of `listActions()`. Targeted verbs carry `params`. */
 export interface AgentActionInfo {
   id: string;
@@ -623,6 +636,7 @@ export interface AgentGlobal {
   run: (
     actionId: string,
     params?: Record<string, unknown>,
+    options?: AgentRunOptions,
   ) => Promise<AgentRunResult>;
   /**
    * Palette actions (id and label) followed by the targeted verbs, which also
@@ -672,7 +686,11 @@ declare global {
 
 export interface AgentStateProviders {
   getSnapshot: () => AgentCoreSnapshot;
-  getActions: () => CommandAction[];
+  /**
+   * The command system `run()` dispatches through. The palette's commands
+   * are registered in it by their owner; the install adds the verbs.
+   */
+  commands: CommandSystem;
   getTelemetry: () => AgentTelemetry;
   selectPreset: (presetId: string) => void;
   /**
@@ -700,6 +718,166 @@ export interface AgentStateProviders {
   getStageCanvas: () => HTMLCanvasElement | null;
   /** Rounded tempo the runtime publishes, or null with no confident one. */
   getTempoBpm?: () => number | null;
+}
+
+function verbInfo(id: string): Pick<Command, 'label' | 'params'> {
+  const verb = AGENT_VERBS.find((candidate) => candidate.id === id);
+  if (!verb) throw new Error(`No AGENT_VERBS entry for "${id}".`);
+  return { label: verb.label, params: verb.params };
+}
+
+/**
+ * The targeted verbs as registry commands. Each refuses bad params or an
+ * unready engine with a message an agent can act on, and changes nothing
+ * when it refuses. `edit-source` is async (it waits for the compile), so it
+ * keeps its own path in `run()` and is not a registry command.
+ */
+export function buildAgentVerbCommands(
+  providers: Pick<
+    AgentStateProviders,
+    | 'getSnapshot'
+    | 'resolvePresetId'
+    | 'getPresetIds'
+    | 'selectPreset'
+    | 'setField'
+    | 'setCrossfade'
+    | 'pinParameter'
+    | 'unpinParameter'
+  >,
+): Command[] {
+  const pinCommand = (id: 'pin-parameter' | 'unpin-parameter'): Command => ({
+    id,
+    ...verbInfo(id),
+    run: (params?: CommandParams): CommandRejection | null => {
+      const field = params?.field;
+      if (typeof field !== 'string' || !field) {
+        return { error: `${id} requires params.field (string).` };
+      }
+      const applied =
+        id === 'pin-parameter'
+          ? providers.pinParameter(field)
+          : providers.unpinParameter(field);
+      if (!applied) {
+        return { error: `"${field}" is not a pinnable parameter.` };
+      }
+      return null;
+    },
+  });
+
+  return [
+    {
+      id: 'select-preset',
+      ...verbInfo('select-preset'),
+      run: (params?: CommandParams): CommandRejection | null => {
+        const id = params?.id;
+        if (typeof id !== 'string' || !id) {
+          return { error: 'select-preset requires params.id (string).' };
+        }
+        // The route accepts any string and the shell quietly ignores an id it
+        // cannot resolve, so without this check a typo or a call made before
+        // the catalog loads came back ok:true with the preset unchanged.
+        const { catalogSize } = providers.getSnapshot();
+        if (catalogSize === 0) {
+          return {
+            error:
+              'select-preset cannot run yet: the preset catalog has not loaded (catalogSize is 0). Call waitFor((s) => s.catalogSize > 0) first.',
+          };
+        }
+        const resolved = providers.resolvePresetId(id);
+        if (!resolved) {
+          const suggestions = suggestIds(id, providers.getPresetIds(), {
+            maxDistance: 4,
+          });
+          return {
+            error: `select-preset: no preset matches "${id}" in the ${catalogSize}-preset catalog.${
+              suggestions.length > 0
+                ? ` Did you mean ${suggestions.map((s) => `"${s}"`).join(', ')}?`
+                : ''
+            }`,
+            ...(suggestions.length > 0 ? { suggestions } : {}),
+          };
+        }
+        providers.selectPreset(resolved);
+        return null;
+      },
+    },
+    {
+      id: 'set-field',
+      ...verbInfo('set-field'),
+      run: (params?: CommandParams): CommandRejection | null => {
+        const key = params?.key;
+        const value = params?.value;
+        if (typeof key !== 'string' || typeof value !== 'number') {
+          return {
+            error:
+              'set-field requires params.key (string) and params.value (number).',
+          };
+        }
+        if (!Number.isFinite(value)) {
+          return { error: `set-field requires a finite number; got ${value}.` };
+        }
+        // The engine drops a live-field write when nothing is mounted, so an
+        // early call used to report ok:true and change nothing.
+        if (!providers.getSnapshot().engineReady) {
+          return {
+            error:
+              'set-field cannot run yet: the engine has not mounted (engineReady is false). Call waitFor((s) => s.engineReady) first.',
+          };
+        }
+        providers.setField(key, value);
+        return null;
+      },
+    },
+    {
+      id: 'set-sensory-knob',
+      ...verbInfo('set-sensory-knob'),
+      run: (params?: CommandParams): CommandRejection | null => {
+        const knob = params?.knob;
+        const value = params?.value;
+        if (typeof knob !== 'string') {
+          return { error: 'set-sensory-knob requires params.knob (string).' };
+        }
+        if (
+          knob !== 'overloadCeiling' &&
+          knob !== 'predictability' &&
+          knob !== 'breathingCadenceSeconds'
+        ) {
+          return { error: `set-sensory-knob: unknown knob "${knob}".` };
+        }
+        if (knob === 'breathingCadenceSeconds') {
+          if (
+            value !== null &&
+            (typeof value !== 'number' || !Number.isFinite(value))
+          ) {
+            return {
+              error:
+                'set-sensory-knob: breathingCadenceSeconds must be a number or null.',
+            };
+          }
+        } else if (typeof value !== 'number' || !Number.isFinite(value)) {
+          return { error: 'set-sensory-knob: value must be a finite number.' };
+        }
+        setSensoryMoodKnobs({ [knob]: value } as Parameters<
+          typeof setSensoryMoodKnobs
+        >[0]);
+        return null;
+      },
+    },
+    {
+      id: 'crossfade',
+      ...verbInfo('crossfade'),
+      run: (params?: CommandParams): CommandRejection | null => {
+        const position = params?.position;
+        if (typeof position !== 'number' || !Number.isFinite(position)) {
+          return { error: 'crossfade requires params.position (number, 0–1).' };
+        }
+        providers.setCrossfade(position);
+        return null;
+      },
+    },
+    pinCommand('pin-parameter'),
+    pinCommand('unpin-parameter'),
+  ];
 }
 
 /**
@@ -782,153 +960,24 @@ export function installAgentStateGlobal(
     };
   };
 
+  const { commands } = providers;
+  commands.registry.setGroup(
+    COMMAND_GROUPS.agentVerbs,
+    buildAgentVerbCommands(providers),
+  );
+  const paletteIds = () =>
+    commands.registry.list(COMMAND_GROUPS.palette).map((action) => action.id);
+
   const runAction = (
     actionId: string,
-    params?: Record<string, unknown>,
+    params: Record<string, unknown> | undefined,
+    source: CommandSource,
   ): AgentRunResult | null => {
-    if (actionId === 'select-preset') {
-      const id = params?.id;
-      if (typeof id !== 'string' || !id) {
-        return {
-          ok: false,
-          error: 'select-preset requires params.id (string).',
-        };
-      }
-      // The route accepts any string and the shell quietly ignores an id it
-      // cannot resolve, so without this check a typo or a call made before the
-      // catalog loads came back ok:true with the preset unchanged.
-      const { catalogSize } = providers.getSnapshot();
-      if (catalogSize === 0) {
-        return {
-          ok: false,
-          error:
-            'select-preset cannot run yet: the preset catalog has not loaded (catalogSize is 0). Call waitFor((s) => s.catalogSize > 0) first.',
-        };
-      }
-      const resolved = providers.resolvePresetId(id);
-      if (!resolved) {
-        const suggestions = suggestIds(id, providers.getPresetIds(), {
-          maxDistance: 4,
-        });
-        return {
-          ok: false,
-          error: `select-preset: no preset matches "${id}" in the ${catalogSize}-preset catalog.${
-            suggestions.length > 0
-              ? ` Did you mean ${suggestions.map((s) => `"${s}"`).join(', ')}?`
-              : ''
-          }`,
-          ...(suggestions.length > 0 ? { suggestions } : {}),
-        };
-      }
-      providers.selectPreset(resolved);
-      return null;
-    }
-    if (actionId === 'set-field') {
-      const key = params?.key;
-      const value = params?.value;
-      if (typeof key !== 'string' || typeof value !== 'number') {
-        return {
-          ok: false,
-          error:
-            'set-field requires params.key (string) and params.value (number).',
-        };
-      }
-      if (!Number.isFinite(value)) {
-        return {
-          ok: false,
-          error: `set-field requires a finite number; got ${value}.`,
-        };
-      }
-      // The engine drops a live-field write when nothing is mounted, so an
-      // early call used to report ok:true and change nothing.
-      if (!providers.getSnapshot().engineReady) {
-        return {
-          ok: false,
-          error:
-            'set-field cannot run yet: the engine has not mounted (engineReady is false). Call waitFor((s) => s.engineReady) first.',
-        };
-      }
-      providers.setField(key, value);
-      return null;
-    }
-    if (actionId === 'set-sensory-knob') {
-      const knob = params?.knob;
-      const value = params?.value;
-      if (typeof knob !== 'string') {
-        return {
-          ok: false,
-          error: 'set-sensory-knob requires params.knob (string).',
-        };
-      }
-      if (
-        knob !== 'overloadCeiling' &&
-        knob !== 'predictability' &&
-        knob !== 'breathingCadenceSeconds'
-      ) {
-        return {
-          ok: false,
-          error: `set-sensory-knob: unknown knob "${knob}".`,
-        };
-      }
-      if (knob === 'breathingCadenceSeconds') {
-        if (
-          value !== null &&
-          (typeof value !== 'number' || !Number.isFinite(value))
-        ) {
-          return {
-            ok: false,
-            error:
-              'set-sensory-knob: breathingCadenceSeconds must be a number or null.',
-          };
-        }
-      } else if (typeof value !== 'number' || !Number.isFinite(value)) {
-        return {
-          ok: false,
-          error: 'set-sensory-knob: value must be a finite number.',
-        };
-      }
-      setSensoryMoodKnobs({ [knob]: value } as Parameters<
-        typeof setSensoryMoodKnobs
-      >[0]);
-      return null;
-    }
-    if (actionId === 'crossfade') {
-      const position = params?.position;
-      if (typeof position !== 'number' || !Number.isFinite(position)) {
-        return {
-          ok: false,
-          error: 'crossfade requires params.position (number, 0–1).',
-        };
-      }
-      providers.setCrossfade(position);
-      return null;
-    }
-    if (actionId === 'pin-parameter' || actionId === 'unpin-parameter') {
-      const field = params?.field;
-      if (typeof field !== 'string' || !field) {
-        return {
-          ok: false,
-          error: `${actionId} requires params.field (string).`,
-        };
-      }
-      const applied =
-        actionId === 'pin-parameter'
-          ? providers.pinParameter(field)
-          : providers.unpinParameter(field);
-      if (!applied) {
-        return {
-          ok: false,
-          error: `"${field}" is not a pinnable parameter.`,
-        };
-      }
-      return null;
-    }
-    const action = providers
-      .getActions()
-      .find((candidate) => candidate.id === actionId);
-    if (!action) {
+    const outcome = commands.dispatch(actionId, params, { source });
+    if (outcome.ok) return null;
+    if (outcome.code === 'unknown') {
       const suggestions = suggestIds(actionId, [
-        ...providers.getActions().map((candidate) => candidate.id),
+        ...paletteIds(),
         ...AGENT_VERBS.map((verb) => verb.id),
       ]);
       return {
@@ -941,8 +990,11 @@ export function installAgentStateGlobal(
         ...(suggestions.length > 0 ? { suggestions } : {}),
       };
     }
-    action.run();
-    return null;
+    return {
+      ok: false,
+      error: outcome.error,
+      ...(outcome.suggestions ? { suggestions: outcome.suggestions } : {}),
+    };
   };
 
   const waitForVariables: AgentGlobal['waitForVariables'] = (
@@ -967,7 +1019,7 @@ export function installAgentStateGlobal(
     getPerformanceRevision,
     getState: buildState,
     getEvents: (sinceSeq = 0) => events.filter((e) => e.seq > sinceSeq),
-    run: async (actionId, params) => {
+    run: async (actionId, params, options) => {
       const seqBefore = eventSeq;
       if (actionId === 'edit-source') {
         // The compile can outlast the settle window, so a commit that landed
@@ -991,7 +1043,7 @@ export function installAgentStateGlobal(
         };
       }
       const settlePromise = nextCommit(RUN_SETTLE_TIMEOUT_MS);
-      const failure = runAction(actionId, params);
+      const failure = runAction(actionId, params, options?.source ?? 'agent');
       if (failure) return failure;
       const settled = await settlePromise;
       return {
@@ -1001,8 +1053,8 @@ export function installAgentStateGlobal(
       };
     },
     listActions: () => [
-      ...providers
-        .getActions()
+      ...commands.registry
+        .list(COMMAND_GROUPS.palette)
         .map((action) => ({ id: action.id, label: action.label })),
       ...AGENT_VERBS.map((verb) => ({
         id: verb.id,
@@ -1082,5 +1134,6 @@ export function installAgentStateGlobal(
     if (window.__stims_agent === agentGlobal) {
       window.__stims_agent = undefined;
     }
+    commands.registry.setGroup(COMMAND_GROUPS.agentVerbs, []);
   };
 }

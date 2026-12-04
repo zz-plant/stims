@@ -25,6 +25,7 @@ import type { EngineContextValue } from '../../src/js/frontend/engine-context.ts
 import { mutatePresetStyle } from '../../src/js/milkdrop/preset-mutations.ts';
 import type { MilkdropEditorSessionState } from '../../src/js/milkdrop/runtime-types.ts';
 import { makeEngineValue, makePresetEntry } from '../frontend-harness.tsx';
+import { paletteCommandSystem } from '../test-helpers.ts';
 
 function withPageOrigin() {
   const originalLocation = window.location.href;
@@ -989,14 +990,14 @@ describe('agent bridge replies report what actually happened', () => {
     const installAgent = (onRun: () => void) => {
       uninstallAgent = installAgentStateGlobal({
         getSnapshot: () => stageCore,
-        getActions: () => [
+        commands: paletteCommandSystem([
           {
             id: 'next-preset',
             group: 'Playback',
             label: 'Next preset',
             run: onRun,
           },
-        ],
+        ]),
         getTelemetry: getAgentTelemetry,
         selectPreset: () => {},
         resolvePresetId: () => null,

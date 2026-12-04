@@ -2,6 +2,8 @@
 // Handles iframe postMessage communication & quantitative telemetry reporting
 
 import { parseURLParams } from '../core/url-params.ts';
+import type { AgentRunOptions } from './agent-state.ts';
+import { isRemoteCommandId } from './command-registry.ts';
 
 /**
  * Adaptive-quality diagnostics, surfaced so on-device QA can see *why* the
@@ -244,6 +246,7 @@ export interface AgentBridgeCallbacks {
   runAction?: (
     id: string,
     params?: Record<string, unknown>,
+    options?: AgentRunOptions,
   ) => Promise<AgentCommandResult>;
   getMidiBindings?: () => Record<string, unknown>;
   getMidiDevices?: () => unknown[];
@@ -303,26 +306,6 @@ function describeEditorOutcome(
 type ReplyTarget = {
   postMessage: (message: unknown, targetOrigin: string) => void;
 };
-
-// Public embeds delegate visual controls, not device access, clipboard writes,
-// or session sharing. New palette actions stay private until reviewed here.
-const EMBED_ACTIONS: readonly string[] = [
-  'next-preset',
-  'previous-preset',
-  'select-preset',
-  'set-field',
-  'crossfade',
-  'pin-parameter',
-  'unpin-parameter',
-  'toggle-preset-lock',
-  'toggle-autoplay',
-  'toggle-transition-mode',
-  'transition-cut',
-  'transition-1s',
-  'transition-2.5s',
-  'transition-5s',
-  'toggle-blackout',
-];
 
 /**
  * Same-origin tools retain the full API. An external page receives only the
@@ -580,7 +563,7 @@ export function initAgentBridge(callbacks?: AgentBridgeCallbacks): () => void {
           refuse('run', 'params must be an object when given.', { id });
           break;
         }
-        if (externalEmbed && !EMBED_ACTIONS.includes(id)) {
+        if (externalEmbed && !isRemoteCommandId(id)) {
           refuse(
             'run',
             'This action is not available to embedding pages. Use toil:set_audio for demo or microphone audio; other device and sharing controls require the viewer.',
@@ -589,7 +572,12 @@ export function initAgentBridge(callbacks?: AgentBridgeCallbacks): () => void {
           break;
         }
         const runAction = callbacks?.runAction;
-        settle('run', { id }, runAction && (() => runAction(id, params)));
+        const source = externalEmbed ? 'embed' : 'bridge';
+        settle(
+          'run',
+          { id },
+          runAction && (() => runAction(id, params, { source })),
+        );
         break;
       }
 
