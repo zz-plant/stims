@@ -24,6 +24,9 @@
  *   bun run scripts/merge-flash-audit.ts --in=audit-60.json --in=audit-30.json
  *   bun run scripts/merge-flash-audit.ts --in=report.json --check
  *   bun run scripts/merge-flash-audit.ts --in=report.json --dry-run
+ *
+ * After a merge, `bun run generate:flash-ratings` republishes the public
+ * flash-ratings feed (docs/FLASH_RATINGS_FEED.md) from the updated catalog.
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
