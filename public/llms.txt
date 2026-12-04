@@ -5,7 +5,7 @@
 ## What is new in Stims
 Butterchurn ran MilkDrop presets in a browser first, and MilkDrop 2 already had a live editor. What Stims adds:
 - **Per-pixel equations on the GPU.** On WebGPU, per-pixel and custom-wave equations compile into the shader and run for every vertex at once, for 1,094 of the 1,102 catalog presets with per-pixel code (Butterchurn and projectM run them on the CPU). Seeded differential fuzz tests hold the GPU, JIT, and interpreter tiers to the same results.
-- **Measured fidelity.** Frames are compared with native projectM on a fixed clock, a difference counts only above the preset's own run-to-run noise, and every per-preset result is published, failures included.
+- **Published comparison with projectM.** Frames are compared with native projectM on a fixed clock, a difference counts only above the preset's own run-to-run noise, and every per-preset result is published, failures included. Most of the 13 reference presets still fail it.
 - **The corpus analyzed as programs.** `lab:dataflow` reads which audio reaches each control from the equations alone; model-training findings (presets behave as threshold programs; trees beat networks; 41% of memoryless audio controls recoverable as exact equations) are in https://github.com/zz-plant/stims/blob/main/docs/guides/training-models.md
 
 The numeric coverage and model-training results above are dated measurements; see the linked technical docs for their sample and limits. They do not certify the whole catalog.
