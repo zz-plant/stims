@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { registerEscapeHandler } from '../../core/modal-utils.ts';
+import { useLatestRef } from './use-latest-ref.ts';
 
 /**
  * Claims Escape for an overlay while `active`, as the innermost one open.
@@ -17,8 +18,7 @@ import { registerEscapeHandler } from '../../core/modal-utils.ts';
  * so a re-render cannot reorder the stack.
  */
 export function useEscapeHandler(active: boolean, handler: () => void): void {
-  const handlerRef = useRef(handler);
-  handlerRef.current = handler;
+  const handlerRef = useLatestRef(handler);
 
   useEffect(() => {
     if (!active) return;

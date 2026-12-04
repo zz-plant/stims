@@ -23,6 +23,7 @@ import { useEffect, useRef } from 'react';
 import { parseYouTubeVideoReference } from '../../ui/youtube-controller.ts';
 import type { SessionRouteState } from '../contracts.ts';
 import { startFileAudio } from '../file-audio.ts';
+import { useLatestRef } from './use-latest-ref.ts';
 
 /** Must match `SHARED_AUDIO_KEY` in public/service-worker.js. */
 const SHARED_AUDIO_KEY = '/__stims-shared-audio';
@@ -95,18 +96,12 @@ export function useSharedLaunch({
   // Latest-value refs: this fires once, but the values it needs are rebuilt
   // on nearly every render of the shell, and depending on them would re-run
   // the arrival.
-  const depsRef = useRef({
+  const depsRef = useLatestRef({
     routeState,
     commitRoute,
     startAudioSource,
     setStatusMessage,
   });
-  depsRef.current = {
-    routeState,
-    commitRoute,
-    startAudioSource,
-    setStatusMessage,
-  };
   const consumedRef = useRef(false);
 
   useEffect(() => {
@@ -181,10 +176,8 @@ export function useFileHandlerLaunch(
   importPresetFiles: (files: File[]) => Promise<void>,
   setStatusMessage: (message: string) => void,
 ): void {
-  const importRef = useRef(importPresetFiles);
-  importRef.current = importPresetFiles;
-  const setStatusRef = useRef(setStatusMessage);
-  setStatusRef.current = setStatusMessage;
+  const importRef = useLatestRef(importPresetFiles);
+  const setStatusRef = useLatestRef(setStatusMessage);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

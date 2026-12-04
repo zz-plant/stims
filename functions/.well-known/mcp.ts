@@ -4,9 +4,8 @@
 // .well-known/mcp/server-card.json), because that is the path the discovery
 // checkers read directly. This endpoint mirrors it so both spellings answer,
 // from the same file — a card that said anything else would be a second,
-// drifting copy. It states the truth about hosting: no MCP endpoint runs on
-// this origin; the server is stdio from a repo clone, or a self-deployed
-// Worker (wrangler.mcp.jsonc).
+// drifting copy. The card names the hosted read-only endpoint (/mcp, served
+// by functions/mcp.ts) and the full stdio server from a repo clone.
 
 interface EventContext {
   request: Request;

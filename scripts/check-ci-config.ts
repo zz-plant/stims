@@ -100,7 +100,6 @@ const MARKER_FILES = [
   'biome.json',
   'wrangler.site.jsonc',
   'wrangler.embed.jsonc',
-  'wrangler.mcp.jsonc',
   'package.json',
 ];
 for (const file of MARKER_FILES) {

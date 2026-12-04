@@ -5,7 +5,8 @@
  * message commits the nearest preset, so a moving joystick does not fire a
  * preset change per CC tick. Absent WebMIDI (or permission) is a no-op.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+import { useLatestRef } from './use-latest-ref.ts';
 
 export const COMPASS_MIDI_CC_X = 16;
 export const COMPASS_MIDI_CC_Y = 17;
@@ -20,8 +21,7 @@ export function useCompassMidi(
   onMove: (point: { x: number; y: number }, commit: boolean) => void,
   enabled = true,
 ) {
-  const moveRef = useRef(onMove);
-  moveRef.current = onMove;
+  const moveRef = useLatestRef(onMove);
 
   useEffect(() => {
     if (!enabled) return;

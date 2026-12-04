@@ -4,6 +4,10 @@ import { PassThrough } from 'node:stream';
 import { MILKDROP_BUILTIN_DOCS } from 'milkdrop-toolchain/src/builtin-docs.ts';
 import packageJson from '../../package.json';
 import {
+  createHostedMcpHandler,
+  VisitorRateLimiter,
+} from '../../scripts/mcp-http.ts';
+import {
   buildDocPointers,
   defaultQualityGateTimeoutMs,
   getDocSectionContent,
@@ -13,14 +17,18 @@ import {
   runCommand,
   searchMarkdownSources,
 } from '../../scripts/mcp-server.ts';
-import mcpWorker from '../../scripts/mcp-worker.ts';
 
-/** Sends one JSON-RPC request through the Worker's HTTP handler. */
+// No fetchCatalog: tools fall back to fetch(), which the tests below mock.
+const handleMcp = createHostedMcpHandler({
+  limiter: new VisitorRateLimiter(Number.MAX_SAFE_INTEGER),
+});
+
+/** Sends one JSON-RPC request through the hosted HTTP handler. */
 async function callWorker(
   method: string,
   params: Record<string, unknown> = {},
 ) {
-  const response = await mcpWorker.fetch(
+  const response = await handleMcp(
     new Request('http://localhost/mcp', {
       method: 'POST',
       headers: {

@@ -17,8 +17,10 @@ guide told you to sign in to this site, it is out of date.
   embedding the visualizer.
 - `?agent=true` appended to any page URL keeps rendering while the tab reports
   itself hidden and exposes `window.__stims_agent`.
-- `/.well-known/mcp/server-card.json` — the MCP server card. The MCP server
-  itself is not hosted on this origin: it runs over stdio from a clone of
+- `/mcp` — the hosted MCP endpoint (streamable HTTP, read-only tools: docs
+  and the preset catalog). Add it to an MCP client by URL; there is no sign-in
+  or OAuth step. `/.well-known/mcp/server-card.json` describes it. The full
+  server with browser session control runs over stdio from a clone of
   https://github.com/zz-plant/stims (see
   https://github.com/zz-plant/stims/blob/main/docs/MCP_SERVER.md).
 
@@ -26,6 +28,6 @@ guide told you to sign in to this site, it is out of date.
 
 The model-backed routes under `/api/*` are optional and depend on the
 deployment's model configuration; playback and editing never need them. Per-IP
-rate limits apply to video upload and the model-backed routes. If a request
+rate limits apply to video upload, the model-backed routes and `/mcp`. If a request
 fails, the response body explains why; retrying with credentials will not help,
 because there is no higher tier than anonymous.

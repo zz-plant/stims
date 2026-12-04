@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLatestRef } from './use-latest-ref.ts';
 
 /**
  * @param holdVisible While true, nothing auto-hides: the deadline is dropped
@@ -23,8 +24,7 @@ export function useAutoHideActivity(
   const lastActivityRef = useRef(Date.now());
   // Read inside `signalActivity`, which must stay referentially stable for
   // the listeners built on it.
-  const holdVisibleRef = useRef(holdVisible);
-  holdVisibleRef.current = holdVisible;
+  const holdVisibleRef = useLatestRef(holdVisible);
 
   const clearTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -47,6 +47,7 @@ export function useAutoHideActivity(
     timerRef.current = setTimeout(hideAfterInactivity, delayMs);
   }, [delayMs]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: holdVisibleRef is stable, listed for React Compiler manual memo preservation (#1540)
   const signalActivity = useCallback(() => {
     lastActivityRef.current = Date.now();
     setVisible(true);
@@ -55,7 +56,7 @@ export function useAutoHideActivity(
     // the callback above moves it forward once from the most recent activity
     // instead of allocating a fresh timeout for every pointer event.
     if (timerRef.current === null) scheduleHide();
-  }, [scheduleHide]);
+  }, [holdVisibleRef, scheduleHide]);
 
   useEffect(() => {
     if (holdVisible) {

@@ -57,6 +57,13 @@
 /milkdrop-presets/*.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 
+# The flash-ratings feed is published for other players (docs/FLASH_RATINGS_FEED.md),
+# including Butterchurn-based web players that fetch it from their own origin.
+# It carries no credentials, so any origin may read it. Cache-Control comes from
+# the rule above; repeating it here would join the two values.
+/milkdrop-presets/flash-ratings.json
+  Access-Control-Allow-Origin: *
+
 /milkdrop-presets/previews/*.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 

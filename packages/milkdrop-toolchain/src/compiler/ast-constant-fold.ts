@@ -6,7 +6,8 @@
  *
  * - **Literal folding:** `2 * 3.14159265` → `6.2831853`
  * - **Pure intrinsic folding:** `sqrt(4)` → `2`, `abs(-1.5)` → `1.5`
- * - **Identity reduction:** `x + 0` → `x`, `x * 1` → `x`, `x * 0` → `0`
+ * - **Identity reduction:** `x * 1` → `x`, `x - 0` → `x`, `x ^ 0` → `1`
+ *   (only the reductions that are exact for every double; see `foldBinary`)
  *
  * Operates on `MilkdropExpressionNode` trees produced by the EEL2 parser.
  * Must not mutate the original tree — returns a new (or the same) node.
@@ -18,12 +19,24 @@
  */
 
 import type { MilkdropExpressionNode } from '../types.ts';
-import { finiteOrZero, toMilkdropInt } from './eel-function-table.ts';
+import {
+  EEL_BINARY_OPERATORS,
+  EEL_UNARY_OPERATORS,
+  evaluateEelCall,
+  getEelFunctionSpec,
+} from './eel-function-table.ts';
 
 /**
- * Set of EEL function names that are pure (deterministic, no side effects,
- * output depends only on argument values). A call to any of these with all-
- * literal arguments can be folded at compile time.
+ * EEL functions whose value depends only on their arguments and which have no
+ * effect. A call to one with all-literal arguments folds by running the
+ * runtime's own implementation (`evaluateEelCall`), so the folded value is the
+ * value every tier would have computed. Names the runtime does not implement
+ * are absent on purpose: the interpreter evaluates them to 0, and folding them
+ * to a "better" value would make the folded program disagree with the same
+ * call on a runtime argument (#1778).
+ *
+ * `rand`/`randint` advance the RNG; `megabuf`/`gmegabuf` read mutable
+ * buffers. Neither is listed.
  */
 const PURE_FUNCTIONS = new Set([
   'sin',
@@ -32,6 +45,7 @@ const PURE_FUNCTIONS = new Set([
   'asin',
   'acos',
   'atan',
+  'atan2',
   'abs',
   'sqrt',
   'invsqrt',
@@ -57,17 +71,9 @@ const PURE_FUNCTIONS = new Set([
   'equal',
   'above',
   'below',
-  'qurgb',
-  'midrgb',
-  'bassrgb',
-  'trebrgb',
-  'qairgb',
-  'midiarbg',
-  'bassiarbg',
-  'trebiarbg',
-  'radical',
-  'cbrt',
-  'trunc',
+  'bor',
+  'band',
+  'bnot',
   'frac',
 ]);
 
@@ -75,89 +81,63 @@ function isAllLiterals(args: readonly MilkdropExpressionNode[]): boolean {
   return args.every((a) => a.type === 'literal');
 }
 
+/**
+ * Folding replaces a computation with its value only when that value is
+ * finite. EEL does not clamp intermediates (`exp(1000) > 1` is 1 at runtime),
+ * so a literal Infinity or NaN would have to survive in the tree for the
+ * folded program to agree, and emitters cannot write one. Leaving the
+ * expression in place keeps the runtime's answer.
+ */
+function finiteLiteral(value: number | null): MilkdropExpressionNode | null {
+  if (value === null || !Number.isFinite(value)) return null;
+  return { type: 'literal', value };
+}
+
 /** Try to evaluate a pure function call with literal arguments. */
 function tryFoldFunction(
   name: string,
   args: readonly MilkdropExpressionNode[],
-): number | null {
+): MilkdropExpressionNode | null {
+  if (!PURE_FUNCTIONS.has(name) || !getEelFunctionSpec(name)?.interp) {
+    return null;
+  }
   const values = args.map((a) => (a.type === 'literal' ? a.value : NaN));
   if (values.some((v) => !Number.isFinite(v))) return null;
+  return finiteLiteral(evaluateEelCall(name, values, {}));
+}
 
-  switch (name) {
-    case 'sin':
-      return Math.sin(values[0]);
-    case 'cos':
-      return Math.cos(values[0]);
-    case 'tan':
-      return Math.tan(values[0]);
-    case 'asin':
-      return Math.asin(Math.min(1, Math.max(-1, values[0])));
-    case 'acos':
-      return Math.acos(Math.min(1, Math.max(-1, values[0])));
-    case 'atan':
-      return Math.atan(values[0]);
-    case 'abs':
-      return Math.abs(values[0]);
-    case 'sqrt':
-      return Math.sqrt(Math.max(0, values[0]));
-    case 'invsqrt':
-      return finiteOrZero(1 / Math.sqrt(Math.max(0, values[0])));
-    case 'pow':
-      return finiteOrZero(values[0] ** values[1]);
-    case 'mod':
-    case 'fmod':
-      return values[1] === 0 ? 0 : values[0] % values[1];
-    case 'min':
-      return Math.min(...values);
-    case 'max':
-      return Math.max(...values);
-    case 'mix':
-    case 'lerp':
-      return values[0] + (values[1] - values[0]) * values[2];
-    case 'floor':
-      return Math.floor(values[0]);
-    case 'ceil':
-      return Math.ceil(values[0]);
-    case 'int':
-      return toMilkdropInt(values[0]);
-    case 'trunc':
-      return toMilkdropInt(values[0]);
-    case 'frac':
-      return values[0] - Math.trunc(values[0]);
-    case 'sqr':
-      return values[0] * values[0];
-    case 'cbrt':
-      return Math.cbrt(values[0]);
-    case 'clamp':
-      return Math.min(Math.max(values[0], values[1]), values[2]);
-    case 'step':
-      return values[1] < values[0] ? 0 : 1;
-    case 'smoothstep': {
-      const [edge0, edge1, value] = values;
-      if (edge0 === edge1) return value < edge0 ? 0 : 1;
-      const t = Math.min(Math.max((value - edge0) / (edge1 - edge0), 0), 1);
-      return t * t * (3 - 2 * t);
+/**
+ * True when evaluating `node` can change nothing but its own value: no
+ * assignment (including a megabuf/gmegabuf store), no RNG draw, and no call
+ * the folder does not know to be pure. Lazy `if` and `&&`/`||` count as
+ * effect-free only when every branch is, since a reduction that drops the
+ * expression drops whichever branch would have run.
+ */
+function isEffectFree(node: MilkdropExpressionNode, depth = 0): boolean {
+  if (depth > 200) return false;
+  switch (node.type) {
+    case 'literal':
+    case 'identifier':
+      return true;
+    case 'unary':
+      return isEffectFree(node.operand, depth + 1);
+    case 'binary':
+      return (
+        node.operator !== '=' &&
+        isEffectFree(node.left, depth + 1) &&
+        isEffectFree(node.right, depth + 1)
+      );
+    case 'call': {
+      const name = node.name.toLowerCase();
+      const pureCall =
+        PURE_FUNCTIONS.has(name) ||
+        name === 'if' ||
+        name === 'exec2' ||
+        name === 'exec3' ||
+        name === 'megabuf' ||
+        name === 'gmegabuf';
+      return pureCall && node.args.every((arg) => isEffectFree(arg, depth + 1));
     }
-    case 'log':
-      return finiteOrZero(Math.log(Math.max(0, values[0])));
-    case 'log10':
-      return finiteOrZero(Math.log10(Math.max(0, values[0])));
-    case 'exp':
-      return Math.exp(values[0]);
-    case 'sigmoid':
-      return 1 / (1 + Math.exp(-values[0] * (values[1] ?? 1)));
-    case 'sign':
-      return Math.sign(values[0]) || 0;
-    case 'equal':
-      return Math.abs(values[0] - values[1]) < 0.00001 ? 1 : 0;
-    case 'above':
-      return values[0] > values[1] ? 1 : 0;
-    case 'below':
-      return values[0] < values[1] ? 1 : 0;
-    case 'radical':
-      return finiteOrZero(Math.abs(values[0]) ** (1 / Math.max(0, values[1])));
-    default:
-      return null;
   }
 }
 
@@ -166,155 +146,79 @@ function foldUnary(
   operand: MilkdropExpressionNode,
 ): MilkdropExpressionNode {
   if (operand.type === 'literal') {
-    const result =
-      operator === '+'
-        ? operand.value
-        : operator === '-'
-          ? -operand.value
-          : operator === '!'
-            ? Math.abs(operand.value) > 0.00001
-              ? 0
-              : 1
-            : null;
-    if (result !== null) {
-      return { type: 'literal', value: finiteOrZero(result) };
-    }
+    const interp = EEL_UNARY_OPERATORS[operator]?.interp;
+    const folded = interp ? finiteLiteral(interp(operand.value)) : null;
+    if (folded) return folded;
   }
   return { type: 'unary', operator: operator as '+' | '-' | '!', operand };
 }
 
+const CLOSE_FACTOR = 0.00001;
+
+function foldLiteralBinary(
+  operator: string,
+  l: number,
+  r: number,
+): number | null {
+  // `&&`/`||` short-circuit in every tier and so have no table entry; with
+  // two literals there is nothing to skip.
+  if (operator === '&&') {
+    return Math.abs(l) > CLOSE_FACTOR && Math.abs(r) > CLOSE_FACTOR ? 1 : 0;
+  }
+  if (operator === '||') {
+    return Math.abs(l) > CLOSE_FACTOR || Math.abs(r) > CLOSE_FACTOR ? 1 : 0;
+  }
+  const interp = EEL_BINARY_OPERATORS[operator]?.interp;
+  return interp ? interp(l, r) : null;
+}
+
+/**
+ * Identity reductions, restricted to the ones that are exact for every IEEE
+ * double the runtime can produce, including -0, NaN and ±Infinity, and that
+ * keep every operand's effects (#1778):
+ *
+ * - `x - 0 → x`, `x * 1 → x`, `1 * x → x`, `x / 1 → x`: exact.
+ * - `x ^ 0 → 1`: `^` clamps, and `v ** 0` is 1 for every v including NaN,
+ *   so only the dropped operand's effects matter; it must be effect-free.
+ *
+ * Rejected, each reproduced in `ast-constant-fold-semantics.test.ts`:
+ * - `x + 0`, `0 + x` (-0 + 0 is +0) and `0 - x` (0 - 0 is +0, -(0) is -0):
+ *   signed zero is observable through `atan2`.
+ * - `x * 0`, `0 * x`: the result is -0 for negative x and NaN for an
+ *   overflowed x, and the operand's effects are dropped.
+ * - `x ^ 1 → x`: `^` clamps a non-finite base to 0; the bare operand does not.
+ * - `0 ^ x → 0`: wrong at x = 0, where the runtime gives 1.
+ * - `1 ^ x → 1`: wrong for an overflowed x (1 ** Infinity is NaN, clamped to 0).
+ */
 function foldBinary(
   operator: string,
   left: MilkdropExpressionNode,
   right: MilkdropExpressionNode,
 ): MilkdropExpressionNode | null {
-  // Both operands are literals → fold directly
   if (left.type === 'literal' && right.type === 'literal') {
-    const l = left.value;
-    const r = right.value;
-    let result: number | null = null;
-    switch (operator) {
-      case '+':
-        result = l + r;
-        break;
-      case '-':
-        result = l - r;
-        break;
-      case '*':
-        result = l * r;
-        break;
-      case '/':
-        result = r === 0 ? 0 : l / r;
-        break;
-      case '%': {
-        const li = toMilkdropInt(l);
-        const ri = toMilkdropInt(r);
-        result = ri === 0 ? 0 : li % ri;
-        break;
-      }
-      case '^':
-        result = finiteOrZero(l ** r);
-        break;
-      case '|':
-        result = toMilkdropInt(l) | toMilkdropInt(r);
-        break;
-      case '&':
-        result = toMilkdropInt(l) & toMilkdropInt(r);
-        break;
-      case '<':
-        result = l < r ? 1 : 0;
-        break;
-      case '<=':
-        result = l <= r ? 1 : 0;
-        break;
-      case '>':
-        result = l > r ? 1 : 0;
-        break;
-      case '>=':
-        result = l >= r ? 1 : 0;
-        break;
-      case '==':
-        result = l === r ? 1 : 0;
-        break;
-      case '!=':
-        result = l !== r ? 1 : 0;
-        break;
-      case '&&':
-        result = Math.abs(l) > 0.00001 && Math.abs(r) > 0.00001 ? 1 : 0;
-        break;
-      case '||':
-        result = Math.abs(l) > 0.00001 || Math.abs(r) > 0.00001 ? 1 : 0;
-        break;
-    }
-    if (result !== null) {
-      return { type: 'literal', value: finiteOrZero(result) };
-    }
+    return finiteLiteral(foldLiteralBinary(operator, left.value, right.value));
   }
 
-  // Algebraic identities (one operand is literal)
   if (right.type === 'literal') {
     const r = right.value;
     switch (operator) {
-      case '+':
-        // x + 0 → x
-        if (r === 0) return left;
-        break;
       case '-':
-        // x - 0 → x
         if (r === 0) return left;
         break;
       case '*':
-        // x * 0 → 0
-        if (r === 0) return { type: 'literal', value: 0 };
-        // x * 1 → x
         if (r === 1) return left;
         break;
       case '/':
-        // x / 1 → x
         if (r === 1) return left;
         break;
       case '^':
-        // x ^ 0 → 1
-        if (r === 0) return { type: 'literal', value: 1 };
-        // x ^ 1 → x
-        if (r === 1) return left;
+        if (r === 0 && isEffectFree(left)) return { type: 'literal', value: 1 };
         break;
     }
   }
 
-  if (left.type === 'literal') {
-    const l = left.value;
-    switch (operator) {
-      case '+':
-        // 0 + x → x
-        if (l === 0) return right;
-        break;
-      case '-':
-        // 0 - x → -x
-        if (l === 0)
-          return {
-            type: 'unary',
-            operator: '-',
-            operand: right,
-          };
-        break;
-      case '*':
-        // 0 * x → 0
-        if (l === 0) return { type: 'literal', value: 0 };
-        // 1 * x → x
-        if (l === 1) return right;
-        break;
-      case '^':
-        // 0 ^ x → 0 (except 0^0=1)
-        if (l === 0) {
-          if (right.type === 'literal' && right.value === 0)
-            return { type: 'literal', value: 1 };
-          return { type: 'literal', value: 0 };
-        }
-        // 1 ^ x → 1
-        if (l === 1) return { type: 'literal', value: 1 };
-        break;
-    }
+  if (left.type === 'literal' && operator === '*' && left.value === 1) {
+    return right;
   }
 
   return null;
@@ -428,11 +332,9 @@ export function foldExpression(
       );
 
       // Fold pure functions with all-literal args
-      if (PURE_FUNCTIONS.has(name) && isAllLiterals(args)) {
-        const result = tryFoldFunction(name, args);
-        if (result !== null) {
-          return { type: 'literal', value: finiteOrZero(result) };
-        }
+      if (isAllLiterals(args)) {
+        const folded = tryFoldFunction(name, args);
+        if (folded) return folded;
       }
 
       return { type: 'call', name: node.name, args };

@@ -19,8 +19,10 @@
  *    gestures that change nothing (App, `installRoomInputLock`).
  *
  * None of it is saved, so trying a room link on your own laptop leaves your
- * settings as they were. `?brightness=` and `?motion=` work with or without
- * the room flag; a link can only lower them.
+ * settings as they were. A stream link (`?stream=1`, core/stream-mode.ts)
+ * is a room link too, with its presets narrowed to the ones measured safe.
+ * `?brightness=` and `?motion=` work with or without the room flag; a link
+ * can only lower them.
  */
 import { parseURLParams } from './url-params.ts';
 
@@ -52,9 +54,9 @@ function readRoomState(): RoomState {
     return { active: false, dwellSeconds: ROOM_DEFAULT_DWELL_SECONDS };
   }
   try {
-    const { room } = parseURLParams();
+    const { room, stream } = parseURLParams();
     cached = {
-      active: room.enabled,
+      active: room.enabled || stream,
       dwellSeconds: clampRoomDwellSeconds(room.dwellSeconds),
     };
   } catch {
