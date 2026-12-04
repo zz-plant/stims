@@ -251,9 +251,34 @@ describe('editor panel inline audio sources', () => {
       for (const tag of rendered) {
         expect(tag.getAttribute('aria-hidden')).toBe('true');
         expect(tag.getAttribute('title')).toBe(
-          'zoom follows bass_att, through the equations on stage.',
+          'zoom follows bass_att (motion), through the equations on stage.',
         );
       }
+    } finally {
+      panel.dispose();
+    }
+  });
+
+  test('names the channel a field moves, and leaves an unclassified one bare', () => {
+    serial = 0;
+    const panel = new EditorPanel(callbacks());
+    try {
+      panel.setSessionState(
+        compiledState(
+          [
+            'per_frame_1=zoom = 1 + bass*0.1;',
+            'per_frame_2=feedback_texture = bass;',
+            '',
+          ].join('\n'),
+        ),
+      );
+      const titles = Array.from(
+        panel.element.querySelectorAll('.cm-audio-sources'),
+      ).map((tag) => tag.getAttribute('title'));
+      expect(titles).toEqual([
+        'zoom follows bass (motion), through the equations on stage.',
+        'feedback_texture follows bass, through the equations on stage.',
+      ]);
     } finally {
       panel.dispose();
     }

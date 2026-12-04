@@ -237,10 +237,13 @@ function audioReaching(
   return reached.length > 0 ? [...new Set(reached.flat())].sort() : null;
 }
 
-/** The inline sources' tooltip: `zoom follows bass, mid, treb`. */
+/** The inline sources' tooltip: `zoom follows bass, mid (motion)`. */
 function describeAudioSources(fields: FieldAudio[]): string {
   return `${fields
-    .map(({ field, audio }) => `${field} follows ${audio.join(', ')}`)
+    .map(
+      ({ field, audio, channel }) =>
+        `${field} follows ${audio.join(', ')}${channel ? ` (${channel})` : ''}`,
+    )
     .join('; ')}, through the equations on stage.`;
 }
 
