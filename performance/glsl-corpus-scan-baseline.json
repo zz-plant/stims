@@ -1,52 +1,6 @@
 {
   "version": 1,
-  "capturedAt": "2026-12-07T14:30:37.463Z",
+  "capturedAt": "2026-12-07T14:51:35.779Z",
   "validatorVersion": "Glslang Version: 11:16.6.0",
-  "failures": [
-    {
-      "id": "cotc-royal-mashup-395",
-      "stage": "composite",
-      "detail": "ERROR: 0:749: 'sat' : no matching overloaded function found"
-    },
-    {
-      "id": "cotc-royal-mashup-377",
-      "stage": "composite",
-      "detail": "ERROR: 0:749: 'sat' : no matching overloaded function found"
-    },
-    {
-      "id": "cotc-new-adam-master-mashup-fx-2-geiss-reaction-diffusion-3",
-      "stage": "composite",
-      "detail": "ERROR: 0:741: 'scalar swizzle' : not supported with this profile: es"
-    },
-    {
-      "id": "cotc-royal-mashup-444",
-      "stage": "composite",
-      "detail": "ERROR: 0:749: 'sat' : no matching overloaded function found"
-    },
-    {
-      "id": "cotc-rovastar-geiss-hyperkaleidoscope-glow-2-multitonal",
-      "stage": "composite",
-      "detail": "ERROR: 0:731: 'assign' :  cannot convert from ' global mediump float' to ' temp mediump 3-component vector of float'"
-    },
-    {
-      "id": "cotc-martin-lock-and-release",
-      "stage": "composite",
-      "detail": "ERROR: 0:698: 'scalar swizzle' : not supported with this profile: es"
-    },
-    {
-      "id": "cotc-martin-diabolo-isosceles-edit",
-      "stage": "warp",
-      "detail": "ERROR: 0:661: 'assign' :  l-value required \"_qg\" (can't modify a uniform)"
-    },
-    {
-      "id": "cotc-martin-diabolo",
-      "stage": "warp",
-      "detail": "ERROR: 0:661: 'assign' :  l-value required \"_qg\" (can't modify a uniform)"
-    },
-    {
-      "id": "cotc-fleekus-flokus-violent-and-insane-homicidal-air-molecules-beat-code-experiment2-gss",
-      "stage": "composite",
-      "detail": "ERROR: 0:741: 'scalar swizzle' : not supported with this profile: es"
-    }
-  ]
+  "failures": []
 }

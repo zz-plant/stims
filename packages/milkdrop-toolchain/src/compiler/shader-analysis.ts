@@ -264,6 +264,7 @@ function rewriteRawIntrinsics(text: string): string {
     .replace(/\bfrac\s*\(/gu, 'fract(')
     .replace(/\batan2\s*\(/gu, 'atan(')
     .replace(/(?<![\w.])dot\s*\(/gu, 'milkdropDot(')
+    .replace(/(?<![\w.])pow\s*\(/gu, 'milkdropPow(')
     .replace(/\blerp\s*\(/gu, 'milkdropLerp(');
   const pattern = /\bsaturate\s*\(/gu;
   let match = pattern.exec(out);
@@ -427,7 +428,9 @@ function rewriteRawHlslStatements(text: string): string {
     literalOnly.set(name, (literalOnly.get(name) ?? true) && isIntLiteral);
   }
   for (const [name, onlyInts] of literalOnly) {
-    if (onlyInts) intNames.add(name);
+    if (onlyInts && !/^q(?:[1-9]|[12]\d|3[0-2])$/u.test(name)) {
+      intNames.add(name);
+    }
   }
   const intNamesPattern =
     intNames.size > 0
@@ -810,8 +813,79 @@ function wrapRawTexture2dCoords(statement: string): string {
  * no milkdrop* overload sets, and its loop unrolling matches the unwrapped
  * forms.
  */
+function shadowMutatedUniformRegisters(glsl: string): string {
+  // MilkDrop HLSL bodies occasionally assign to `q1..q32` as scratch
+  // (`q25 = (q22 >= 1) * q15`), which GLSL rejects because `#define q25 _qg.x`
+  // expands to a read-only uniform. Shadow any written `qN` with a mutable
+  // local seeded from the uniform's initial value.
+  const mutated = new Set<string>();
+  for (const match of glsl.matchAll(
+    /\b(q(?:[1-9]|[12]\d|3[0-2]))\s*(?:=|\+=|-=|\*=|\/=)(?!=)/gu,
+  )) {
+    if (match[1]) mutated.add(match[1]);
+  }
+  if (mutated.size === 0) return glsl;
+  const { globals, body } = splitShaderGlobalsAndBody(glsl);
+  const shadowDecls: string[] = [];
+  let rewrittenBody = body;
+  for (const name of [...mutated].sort()) {
+    const localName = `milkdropLocal_${name}`;
+    shadowDecls.push(`float ${localName} = ${name};`);
+    rewrittenBody = rewrittenBody.replace(
+      new RegExp(`\\b${name}\\b`, 'gu'),
+      localName,
+    );
+  }
+  const combinedBody = `${shadowDecls.join('\n')}\n${rewrittenBody}`;
+  return globals ? `${globals}\n${combinedBody}` : combinedBody;
+}
+
+function wrapSingleFloatHelperCalls(glsl: string): string {
+  // HLSL implicitly truncates a vector argument passed to a user-defined
+  // `float` parameter (`vec3 lavcol(float t)` called as `lavcol(ret * 2.0)`).
+  const singleFloatHelpers = new Set<string>();
+  for (const match of glsl.matchAll(
+    /\b(?:float|vec[234]|mat[234]|int|bool|void)\s+([A-Za-z_]\w*)\s*\(\s*float\s+[A-Za-z_]\w*\s*\)\s*\{/gu,
+  )) {
+    if (match[1]) singleFloatHelpers.add(match[1]);
+  }
+  if (singleFloatHelpers.size === 0) return glsl;
+  const { globals, body } = splitShaderGlobalsAndBody(glsl);
+  let rewrittenBody = body;
+  for (const helperName of singleFloatHelpers) {
+    const pattern = new RegExp(`\\b${helperName}\\s*\\(`, 'gu');
+    let match = pattern.exec(rewrittenBody);
+    while (match) {
+      const openParen = match.index + match[0].length - 1;
+      let depth = 1;
+      let close = openParen + 1;
+      for (; close < rewrittenBody.length; close += 1) {
+        const ch = rewrittenBody[close];
+        if (ch === '(' || ch === '[') depth += 1;
+        else if (ch === ')' || ch === ']') {
+          depth -= 1;
+          if (depth === 0) break;
+        }
+      }
+      if (depth === 0) {
+        const arg = rewrittenBody.slice(openParen + 1, close).trim();
+        if (arg && !/^milkdropScalar\s*\(/u.test(arg)) {
+          const replacement = `milkdropScalar(${arg})`;
+          rewrittenBody = `${rewrittenBody.slice(0, openParen + 1)}${replacement}${rewrittenBody.slice(close)}`;
+          pattern.lastIndex = openParen + 1 + replacement.length;
+          match = pattern.exec(rewrittenBody);
+          continue;
+        }
+      }
+      pattern.lastIndex = openParen + 1;
+      match = pattern.exec(rewrittenBody);
+    }
+  }
+  return globals ? `${globals}\n${rewrittenBody}` : rewrittenBody;
+}
+
 export function finishRawGlslForWebGl(body: string): string {
-  const glsl = rewriteRawIntrinsics(body);
+  const glsl = shadowMutatedUniformRegisters(rewriteRawIntrinsics(body));
   const declaredTypes = collectDeclaredValueTypes(glsl);
   const intNames = new Set<string>();
   for (const match of glsl.matchAll(
@@ -822,7 +896,7 @@ export function finishRawGlslForWebGl(body: string): string {
       if (bare) intNames.add(bare);
     }
   }
-  return glsl
+  const transformed = glsl
     .split(/(;)/u)
     .map((segment) => {
       if (segment === ';') return segment;
@@ -841,6 +915,7 @@ export function finishRawGlslForWebGl(body: string): string {
       return `${head}${assignment ?? stmt}`;
     })
     .join('');
+  return wrapSingleFloatHelperCalls(transformed);
 }
 
 // Slices the body of a `shader_body { … }` block by scanning to the closing
@@ -963,23 +1038,32 @@ export function extractNativeShaderBody(shaderText: string) {
   const openBrace = marker + markerMatch[0].length - 1;
   const rawPrefix = shaderText.slice(0, marker);
   // Expand simple object-like `#define sat saturate` aliases from above
-  // `shader_body` so both prefix helper functions and the body resolve them.
+  // `shader_body` so both prefix helper functions and the body resolve them
+  // (preset shader lines may be joined with spaces rather than newlines).
   const simpleDefines: Array<readonly [string, string]> = [];
-  const prefixNoDefines = rawPrefix
-    .split(/\r?\n/u)
-    .filter((line) => {
-      const def = line
-        .trim()
-        .match(/^#define\s+([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s*$/u);
-      if (def) {
-        simpleDefines.push([def[1] as string, def[2] as string]);
-        return false;
-      }
-      return true;
-    })
-    .join('\n');
-  const { globals: rawPrefixFunctions, body: prefix } =
+  const prefixNoDefines = rawPrefix.replace(
+    /#define\s+([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\b/gu,
+    (_match, name: string, replacement: string) => {
+      simpleDefines.push([name, replacement]);
+      return '';
+    },
+  );
+  const { globals: extractedPrefixFunctions, body: prefix } =
     splitShaderGlobalsAndBody(prefixNoDefines);
+  // Some MilkDrop presets lose a standalone closing `}` line before
+  // `shader_body` when lines are joined; balance any unclosed function braces
+  // so `splitShaderGlobalsAndBody` does not swallow `shader_body` downstream.
+  let rawPrefixFunctions = extractedPrefixFunctions;
+  if (rawPrefixFunctions) {
+    let braceBalance = 0;
+    for (const ch of rawPrefixFunctions) {
+      if (ch === '{') braceBalance += 1;
+      else if (ch === '}') braceBalance -= 1;
+    }
+    if (braceBalance > 0) {
+      rawPrefixFunctions = `${rawPrefixFunctions}${'\n}'.repeat(braceBalance)}`;
+    }
+  }
   const rawBody =
     extractShaderBodyBlock(shaderText, openBrace) ??
     shaderText.slice(openBrace + 1);

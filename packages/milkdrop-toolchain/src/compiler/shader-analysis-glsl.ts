@@ -879,16 +879,24 @@ export function generateGlslFromShaderStatements(
       .map((statement) => statement.target.split('.')[0] ?? '')
       .filter((name) => name !== '' && !TEMPLATE_OWNED_TARGETS.has(name)),
   );
+  const targetWidths = collectTargetWidths(statements);
   const scalarLocals = new Set(
     statements
-      .filter((statement) => statement.declaration === 'float')
-      .map((statement) => statement.target)
-      .filter((target) => !target.includes('.')),
+      .filter(
+        (statement) =>
+          !statement.target.includes('.') &&
+          (statement.declaration === 'float' ||
+            (statement.operator === '=' &&
+              statement.expression.type === 'member' &&
+              statement.expression.property.length === 1)) &&
+          (!targetWidths.has(statement.target) ||
+            targetWidths.get(statement.target) === 1),
+      )
+      .map((statement) => statement.target),
   );
   const emitter = createCompositeGlslEmitter(presetDeclaredNames, scalarLocals);
   const lines: string[] = [];
   const declaredLocals = new Set<string>();
-  const targetWidths = collectTargetWidths(statements);
   // If a local is assigned bare before its explicit declaration (e.g. a
   // hoisted `float2 uv_dx;` zero-init followed by `float2 uv_dx = …;`),
   // promote the declaration to the first bare assignment so GLSL sees it
@@ -1001,12 +1009,14 @@ function collectTargetWidths(
       continue;
     }
     if (statement.declaration === 'float') {
-      widths.set(target, 1);
+      if (!widths.has(target)) widths.set(target, 1);
       continue;
     }
     const declared = statement.declaration?.match(/^vec([234])$/u);
     if (declared) {
-      widths.set(target, Number(declared[1]) as 2 | 3 | 4);
+      if (!widths.has(target)) {
+        widths.set(target, Number(declared[1]) as 2 | 3 | 4);
+      }
       continue;
     }
     if (widths.has(target) || statement.operator !== '=') continue;

@@ -831,4 +831,18 @@ describe('HLSL-to-GLSL raw shader coercions and prefix helpers', () => {
     expect(mainBody).toContain('sunpos =');
     expect(mainBody).not.toContain('vec2 sunpos =');
   });
+
+  test('shadows mutated q-register uniforms, expands inline #define, and wraps single-float helper calls', () => {
+    const body = extractNativeShaderBody(
+      '#define sat saturate float3 lavcol (float t) { return smoothstep(0, 1, float3(t, t, t)); shader_body { q25 = (q22 >= 1) * q15; ret = lavcol(sat(ret * 2)); }',
+    );
+    expect(body).not.toBeNull();
+    const glsl = finishRawGlslForWebGl(body as string);
+    const { globals, body: mainBody } = splitShaderGlobalsAndBody(glsl);
+    expect(globals).toContain('vec3 lavcol (float t)');
+    expect(globals.trim().endsWith('}')).toBe(true);
+    expect(mainBody).toContain('float milkdropLocal_q25 = q25;');
+    expect(mainBody).toContain('lavcol(milkdropScalar(');
+    expect(mainBody).toContain('clamp(');
+  });
 });
