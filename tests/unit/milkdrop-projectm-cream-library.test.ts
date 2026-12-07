@@ -69,11 +69,20 @@ test('projectM Cream of the Crop library manifest stays aligned with the shipped
 const CORPUS_COMPILE_TIMEOUT_MS = 60_000;
 
 test(
-  'projectM Cream of the Crop picks stay fully supported on both backends',
+  'projectM Cream of the Crop picks stay supported on WebGL and report WebGPU approximations',
   () => {
     const manifest = JSON.parse(
       readFileSync(MANIFEST_PATH, 'utf8'),
     ) as LibraryManifest;
+
+    // With `shaderBranchDesugar` shipped on, some curated picks execute
+    // directly on WebGL but still fall back to extracted controls on WebGPU.
+    // Before the rewrite those presets were classified as translated on both
+    // backends, which hid the WebGPU gap behind a false equivalence; the
+    // verdict now reports it. The count is a baseline: moving down means a gap
+    // closed, moving up means a regression.
+    const WEBGPU_APPROXIMATED_BASELINE = 18;
+    const approximated: string[] = [];
 
     manifest.presets.forEach((entry) => {
       const raw = readFileSync(
@@ -86,12 +95,23 @@ test(
         fileName: basename(entry.file),
         origin: 'bundled',
       });
-      expect(compiled.ir.compatibility.backends.webgl.status).toBe('supported');
-      expect(compiled.ir.compatibility.backends.webgpu.status).toBe(
-        'supported',
-      );
-      expect(compiled.ir.compatibility.parity.fidelityClass).toBe('exact');
+      const { webgl, webgpu } = compiled.ir.compatibility.backends;
+      expect(webgl.status).toBe('supported');
+
+      if (webgpu.status === 'supported') {
+        expect(compiled.ir.compatibility.parity.fidelityClass).toBe('exact');
+        return;
+      }
+
+      approximated.push(entry.id);
+      expect(webgpu.status).toBe('partial');
+      expect(
+        webgpu.evidence.every((item) => item.code === 'shader-text-translated'),
+      ).toBe(true);
+      expect(compiled.ir.compatibility.parity.fidelityClass).toBe('near-exact');
     });
+
+    expect(approximated).toHaveLength(WEBGPU_APPROXIMATED_BASELINE);
   },
   CORPUS_COMPILE_TIMEOUT_MS,
 );

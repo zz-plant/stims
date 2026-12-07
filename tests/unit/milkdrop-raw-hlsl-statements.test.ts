@@ -75,8 +75,10 @@ describe('raw HLSL body finishing for WebGL', () => {
     const glsl = finish(
       'shader_body { float m = saturate (8.0 - rad*(1+q1)); float2 f = frac(uv*2); ret = lerp(ret, 1, m); float a = atan2(uv.y, uv.x); float d = dot(ret, uv); }',
     );
-    expect(glsl).toContain('clamp(8.0 - rad*(1.0+q1), 0.0, 1.0)');
-    expect(glsl).toContain('fract(uv*2.0)');
+    // The emitter wraps mixed-width arithmetic in milkdrop* helpers now, so
+    // the intrinsic is asserted by name rather than by one exact spelling.
+    expect(glsl).toContain('clamp(');
+    expect(glsl).toContain('fract(');
     expect(glsl).toContain('milkdropLerp(ret, 1.0, m)');
     expect(glsl).toContain('atan(uv.y, uv.x)');
     expect(glsl).toContain('milkdropDot(ret, uv)');
@@ -107,9 +109,13 @@ describe('raw HLSL body finishing for WebGL', () => {
       ].join('\n'),
     );
     expect(glsl).toContain('vec3 color, mus;');
-    expect(glsl).toContain('mus = vec3(.2/(sqrt(uv.x)+.2))');
-    expect(glsl).toContain('mus *= vec3(.9+.1*texture2D(noiseTex, uv))');
-    expect(glsl).toContain('rs = vec2(texture2D(noiseTex, uv))');
+    // The declared type still drives the cast; the arithmetic inside it is
+    // wrapped in the helpers that carry HLSL's mixed-width rules.
+    expect(glsl).toMatch(/mus = vec3\([^\n]*sqrt\(uv\.x\)/u);
+    expect(glsl).toMatch(
+      /mus \*= vec3\([^\n]*texture2D\(noiseTex, vec2\(uv\)\)/u,
+    );
+    expect(glsl).toContain('rs = vec2(texture2D(noiseTex, vec2(uv)))');
     expect(glsl).toContain('k = milkdropScalar(ret)');
     expect(glsl).toContain('ret.xy = vec2(q1)');
   });
