@@ -40,78 +40,32 @@
  * is an assignment like any other and is masked the same way; the node
  * executor reads the target back as a column swizzle.
  *
- * OFF BY DEFAULT, behind the `shaderBranchDesugar` flag
- * (`?milkdrop-webgpu-branch-desugar=1`, or the matching
+ * ON BY DEFAULT, behind the `shaderBranchDesugar` flag
+ * (`?milkdrop-webgpu-branch-desugar=0` to disable, or the matching
  * `stims:experiments:` localStorage key). Disabled, this returns null for
- * every body and both classification and rendering are exactly what they were
- * before the rewrite existed.
+ * every body and both classification and rendering fall back to raw GLSL /
+ * scalar controls.
  *
- * WHY IT IS GATED, and what is left to do before it can be turned on. The
- * rewrite is not the problem — a control run with the single `if` deleted from
- * martin-purple-pulsator's body, so this module never ran, still rendered pure
- * white, and no masked value anywhere in the corpus can produce a NaN. What
- * the rewrite does is hand ~150 bodies to the WebGPU node executor for the
- * first time, and the executor's own gaps then show up as wrong pixels. Two
- * were found and fixed (a sign- and NaN-destroying division guard, and matrix
- * element writes claiming to be WebGPU-executable). A third — the GPU-process
- * death on flexi-lorenz-chaser-...-discombobule-lose, which was the reason
- * this flag exists rather than an allowlist — is fixed too: the executor sent
- * every texture read through the aux sampler's RUNTIME slot-select chain, and
- * TSL inlines that per call site, so a body's six texture reads compiled to
- * 451 `textureSample` calls in 367 KB of WGSL and killed Dawn's shader
- * compiler. See `sampleStatic` in feedback-manager-webgpu-composite.ts. These
- * remain:
- *
- *   - flexi-psychenapping, flexi-geiss-infused-with-the-spiral-...-rapery and
- *     rediculator-qrem-glob render near-uniform white (~255 mean).
- *   - flexi-area-51, benjam-...-understarted and
- *     eo-s-phat-technicolor-...-gaia-pussy render black where WebGL has a
- *     picture.
- *
- * Ruled out for those six (2026-09-02, by running each desugared body
- * through the node executor headlessly and reading both backends' plumbing;
- * headless Chromium exposes no WebGPU adapter, so nothing was rendered):
- * every statement compiles — none is dropped and no name falls through to
- * the per-frame register binding; `q1..q32` come from the same
- * `perPixelVariables` on both backends; both feedback targets are half-float
- * and both blend `previous * decay + scene`; `&&` and the masked `if(...)`
- * compile to exact 0/1 products and a `mix`. What is left is inside the
- * intrinsics themselves, on a device. Five of the six run
- * `sampleNoiseVolume` — the WebGL preamble slices the 2D simplex atlas
- * (`sampleAuxTexture(2.0, 1.0, …)`), the executor samples the native
- * simplex volume (`sampleStatic('simplex', '3d', …)`) — and gate a
- * noise add/subtract on `qNN` products, and all six carry an unbounded term
- * (`ret - 0.005` every frame, `ret * 5 * sqrt(ret)`) that a small per-frame
- * divergence in that call would push to a rail in the direction observed:
- * the presets that add noise go black, the ones that subtract it go white.
- * Check the noise-volume sample first, with `bun run lab:backend-diff` on a
- * WebGPU machine and the flag on, against WebGL with audio.
- *
- * A trap for whoever picks this up: WebGL is NOT a usable oracle for several
- * of these under silent audio. Captured with `audioMode: 'none'` (what
- * `lab:backend-diff` uses for determinism), flexi-area-51 reads 0.0 on both
- * backends and no-good-rnz and flexi-alien-fader read ~255 on WebGL itself.
- * Compare against WebGL with audio, or against a certified projectM capture,
- * before concluding a preset diverges.
+ * The last WebGPU executor blocker — `simplexTex3D` initializing to a
+ * `RedFormat` placeholder (`shared3DPlaceholderRed`), which made TSL type
+ * `sampleNoiseVolume(...)` as `f32` and fail WGSL compilation before the async
+ * PNG loaded, plus routing `sampleNoiseVolume` through `simplex` instead of
+ * the RGBA `noisevol` 3D volume — is now fixed in
+ * `feedback-manager-webgpu-composite.ts` and `feedback-manager-webgpu-tsl.ts`.
  */
 
 /**
  * Gate state for the whole module. A plain module-level boolean rather than a
  * parameter because the decision is per session, not per body, and every
  * caller between the runtime and here would otherwise have to thread it
- * through. Compilation that never sets it — catalog tooling, tests — gets the
- * safe answer.
+ * through.
  *
- * The cost of that convenience: a worker is its own module instance, so it
- * starts at `false` no matter what the page resolved. That silently defeated
- * the flag for its first months — the runtime set it on the main thread, but
- * live preset loads compile in the editor worker, so every preset a session
- * actually played came back classified as if the flag were off. Any worker
- * that compiles presets has to be told; `editor-worker.ts` exposes
- * `setShaderBranchDesugar` for exactly that, and `editor-session.ts` pushes
- * the value across before the worker's first compile.
+ * Any worker that compiles presets has to be told if the session overrides
+ * the default; `editor-worker.ts` exposes `setShaderBranchDesugar` for that,
+ * and `editor-session.ts` pushes the value across before the worker's first
+ * compile.
  */
-let branchDesugarEnabled = false;
+let branchDesugarEnabled = true;
 
 export function setShaderBranchDesugarEnabled(enabled: boolean): void {
   branchDesugarEnabled = enabled;

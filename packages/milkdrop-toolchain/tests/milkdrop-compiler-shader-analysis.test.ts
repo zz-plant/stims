@@ -13,6 +13,7 @@ import {
   clearShaderAnalysisCaches,
   extractNativeShaderBody,
   extractShaderControls,
+  finishRawGlslForWebGl,
   normalizeHlslToGlsl,
   splitShaderGlobalsAndBody,
 } from '../src/compiler/shader-analysis.ts';
@@ -410,14 +411,11 @@ test('keeps native shader-body aspect as a runtime uniform', () => {
 });
 
 describe('branch flattening for direct shader execution', () => {
-  // The rewrite ships behind `shaderBranchDesugar`, off by default while the
-  // WebGPU executor gaps it exposes are closed. Turning it on here is what
-  // keeps this coverage exercising the rewrite rather than the disabled path.
   beforeAll(() => {
     setShaderBranchDesugarEnabled(true);
   });
   afterAll(() => {
-    setShaderBranchDesugarEnabled(false);
+    setShaderBranchDesugarEnabled(true);
   });
   beforeEach(() => {
     clearShaderAnalysisCaches();
@@ -782,5 +780,55 @@ describe('shader expression numbers', () => {
       'x = vec2(0.75, 1.25).x; y = vec3(0.1, 0.2, 0.3).z;',
     );
     expect(analysis).not.toBeNull();
+  });
+});
+
+describe('HLSL-to-GLSL raw shader coercions and prefix helpers', () => {
+  test('rewrites numeric logical-not, relational comparisons, modulo, rsqrt, and mixed-width vector ops', () => {
+    const body = extractNativeShaderBody(`
+      shader_body {
+        float sw1 = 0.5;
+        float pads = 0.2;
+        float mask = 1.0;
+        float3 back = float3(1.0, 0.5, 0.2);
+        float noise = (tex2D(sampler_noise_lq, uv) - 0.8 >= 0);
+        pads *= (pads <= -0.1) * mask;
+        float k2 = (20 * uv) % 2;
+        float inv = rsqrt(2.0);
+        ret += !sw1 * back;
+        ret = tex2D(sampler_main, uv + back * 0.01) + back * 0.1;
+      }
+    `);
+    expect(body).not.toBeNull();
+    const glsl = finishRawGlslForWebGl(body as string);
+    expect(glsl).toContain('milkdropGe(');
+    expect(glsl).toContain('milkdropLe(');
+    expect(glsl).toContain('milkdropNot(sw1)');
+    expect(glsl).toContain('mod(');
+    expect(glsl).toContain('inversesqrt(');
+    expect(glsl).toContain('milkdropAdd(');
+    expect(glsl).toContain('milkdropMul(');
+  });
+
+  test('hoists prefix helper functions and shared static globals from above shader_body', () => {
+    const body = extractNativeShaderBody(`
+      #define sat saturate
+      static float2 sunpos = float2(0 * sin(time / 3), 0.0);
+      float3 cloud (float2 uv_in) {
+        return sat(length(uv_in - sunpos));
+      }
+      shader_body {
+        ret = cloud(uv);
+      }
+    `);
+    expect(body).not.toBeNull();
+    const { globals, body: mainBody } = splitShaderGlobalsAndBody(
+      finishRawGlslForWebGl(body as string),
+    );
+    expect(globals).toContain('vec2 sunpos;');
+    expect(globals).toContain('vec3 cloud (vec2 uv_in)');
+    expect(globals).toContain('clamp(');
+    expect(mainBody).toContain('sunpos =');
+    expect(mainBody).not.toContain('vec2 sunpos =');
   });
 });

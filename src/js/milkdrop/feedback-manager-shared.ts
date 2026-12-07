@@ -579,20 +579,26 @@ function extractReferencedPerFrameVariables(
   const declared = getTemplateDeclaredIdentifiers();
 
   const found = new Set<string>();
+  const sharedLocals = new Set<string>();
   for (const fragment of fragments) {
     if (!fragment) {
       continue;
     }
     const clean = stripShaderComments(fragment);
-    const locals = new Set<string>();
     for (const match of clean.matchAll(MILKDROP_TYPE_DECLARATION)) {
-      locals.add(match[1]);
+      sharedLocals.add(match[1]);
     }
     for (const match of clean.matchAll(MILKDROP_TYPE_DECLARATION_LIST)) {
       for (const name of match[1].split(',')) {
-        locals.add(name.trim());
+        sharedLocals.add(name.trim());
       }
     }
+  }
+  for (const fragment of fragments) {
+    if (!fragment) {
+      continue;
+    }
+    const clean = stripShaderComments(fragment);
     for (const match of clean.matchAll(/\b([a-zA-Z_][a-zA-Z0-9_]*)\b/gu)) {
       const id = match[1];
       // Past whitespace: `mbox (uv2)` calls the preset's own function, and
@@ -606,7 +612,7 @@ function extractReferencedPerFrameVariables(
         id.startsWith('sampler_') ||
         id.startsWith('_') ||
         declared.has(id) ||
-        locals.has(id) ||
+        sharedLocals.has(id) ||
         nextChar === '('
       ) {
         continue;
@@ -773,6 +779,17 @@ function classifyPerFrameVariable(
         );
         continue;
       }
+      // A bare RHS ending in a single-component swizzle off a parenthesized
+      // expression (`(... * scale1 + bias1).y`) produces a scalar float even
+      // though vectors appear inside the parens.
+      const trimmedRhs = rhs.trim();
+      if (
+        trimmedRhs.startsWith('(') &&
+        /\)\.[xyzwrgba]$/u.test(trimmedRhs) &&
+        closingParenIndex(trimmedRhs, 0) === trimmedRhs.length - 3
+      ) {
+        continue;
+      }
       // Only a swizzle at the RHS's top level sizes the variable: in
       // `l2 = lum(texture2D(…).xyz * scale1 + bias1)` the `.xyz` is an
       // argument, and the result is lum()'s float. Counting it declared l2
@@ -818,9 +835,12 @@ function classifyPerFrameVariable(
           Number(ctorMatch[1]) - 1,
         );
       }
-      for (const inlineMatch of rhs.matchAll(/\)\.([xyzwrgba]{1,4})\b/gu)) {
+      for (const inlineMatch of rhs.matchAll(
+        /\)(?:\.[xyzwrgba]{1,4})*\.([xyzwrgba]{1,4})\b/gu,
+      )) {
         // Depth after the closing paren: 0 means the swizzled call is not
-        // itself an argument to another call.
+        // itself an argument to another call. Match the final swizzle in a
+        // chain (`sampleCompFrame(...).rgb.y` has width 1, not 3).
         if (parenDepthAt(rhs, (inlineMatch.index ?? 0) + 1) !== 0) continue;
         widestComponentIndex = Math.max(
           widestComponentIndex,
@@ -1016,12 +1036,23 @@ export function assembleMilkdropDirectFragmentShaders(
       )
     : null;
 
+  let compGlobals: string | null = null;
+  let compBody = cleanCompBody;
+  if (cleanCompBody) {
+    const split = splitShaderGlobalsAndBody(cleanCompBody);
+    compGlobals = split.globals || null;
+    compBody = split.body || null;
+  }
+
   const warpFragments = [warpGlobals, warpBody];
-  const compFragments = [cleanCompBody];
-  const perFrameVariables = extractReferencedPerFrameVariables([
-    ...warpFragments,
-    ...compFragments,
-  ]);
+  const compFragments = [compGlobals, compBody];
+  const warpPerFrameVariables =
+    extractReferencedPerFrameVariables(warpFragments);
+  const compPerFrameVariables =
+    extractReferencedPerFrameVariables(compFragments);
+  const perFrameVariables = [
+    ...new Set([...warpPerFrameVariables, ...compPerFrameVariables]),
+  ].sort();
   // Declarations are built per-stage (from only that stage's own fragments)
   // rather than sharing one declaration block across both assembled
   // shaders: a name classified as local scratch in warp could legitimately
@@ -1030,11 +1061,11 @@ export function assembleMilkdropDirectFragmentShaders(
   // an always-zero local instead of failing to compile — trading a loud
   // compile error for a silent visual bug.
   const warpPerFrameVariableDeclarations = buildPerFrameVariableDeclarations(
-    perFrameVariables,
+    warpPerFrameVariables,
     warpFragments,
   );
   const compPerFrameVariableDeclarations = buildPerFrameVariableDeclarations(
-    perFrameVariables,
+    compPerFrameVariables,
     compFragments,
   );
 
@@ -1051,11 +1082,13 @@ export function assembleMilkdropDirectFragmentShaders(
   // Build composite shader: warp section kept empty since warp runs separate
   const composite =
     compPerFrameVariableDeclarations +
-    buildCustomSamplerUniformDeclarations([cleanCompBody]) +
+    buildCustomSamplerUniformDeclarations([compGlobals, compBody]) +
     injectDirectShaderGlsl(
       MILKDROP_BASE_COMPOSITE_FRAGMENT_SHADER,
       null,
-      cleanCompBody,
+      compBody,
+      null,
+      compGlobals,
     );
 
   return { warp, composite, perFrameVariables };

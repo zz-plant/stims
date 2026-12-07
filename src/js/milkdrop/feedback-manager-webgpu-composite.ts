@@ -483,7 +483,7 @@ export function createCompositeUniforms(
     audioTex: texture(shared2DPlaceholderRGBA),
     noiseTex3D: texture3D(shared3DPlaceholderRGBA),
     perlinTex3D: texture3D(shared3DPlaceholderRGBA),
-    simplexTex3D: texture3D(shared3DPlaceholderRed),
+    simplexTex3D: texture3D(shared3DPlaceholderRGBA),
     voronoiTex3D: texture3D(shared3DPlaceholderRGBA),
     auraTex3D: texture3D(shared3DPlaceholderRGBA),
     causticsTex3D: texture3D(shared3DPlaceholderRGBA),

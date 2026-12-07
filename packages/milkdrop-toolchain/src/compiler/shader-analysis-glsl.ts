@@ -889,6 +889,22 @@ export function generateGlslFromShaderStatements(
   const lines: string[] = [];
   const declaredLocals = new Set<string>();
   const targetWidths = collectTargetWidths(statements);
+  // If a local is assigned bare before its explicit declaration (e.g. a
+  // hoisted `float2 uv_dx;` zero-init followed by `float2 uv_dx = …;`),
+  // promote the declaration to the first bare assignment so GLSL sees it
+  // declared before use.
+  const firstDeclarationByTarget = new Map<string, string>();
+  for (const statement of statements) {
+    const t = statement.target.replace(/^output\b/u, 'milkdropOutput');
+    if (
+      statement.declaration &&
+      /^(?:float|vec[234]|mat[234])$/u.test(statement.declaration) &&
+      !TEMPLATE_OWNED_TARGETS.has(t) &&
+      !firstDeclarationByTarget.has(t)
+    ) {
+      firstDeclarationByTarget.set(t, statement.declaration);
+    }
+  }
 
   for (const statement of statements) {
     const expressionGlsl = emitExpression(statement.expression, emitter);
@@ -899,9 +915,16 @@ export function generateGlslFromShaderStatements(
 
     const target = statement.target.replace(/^output\b/u, 'milkdropOutput');
     const operator = statement.operator;
+    const promotedDeclaration =
+      operator === '=' && !statement.declaration && !declaredLocals.has(target)
+        ? (firstDeclarationByTarget.get(target) ?? null)
+        : null;
     const declaration =
       operator === '='
-        ? localDeclarationType(statement, target, declaredLocals)
+        ? (localDeclarationType(statement, target, declaredLocals) ??
+          (promotedDeclaration
+            ? (declaredLocals.add(target), promotedDeclaration)
+            : null))
         : null;
 
     if (declaration) {
@@ -1194,6 +1217,7 @@ export function injectDirectShaderGlsl(
   warpGlsl: string | null,
   compGlsl: string | null,
   warpGlobalsGlsl: string | null = null,
+  compGlobalsGlsl: string | null = null,
 ): string {
   let modified = source;
 
@@ -1212,6 +1236,24 @@ export function injectDirectShaderGlsl(
       );
       const after = modified.substring(globalsEndIndex);
       modified = `${before}\n${warpGlobalsGlsl}\n${after}`;
+    }
+  }
+
+  if (compGlobalsGlsl) {
+    const globalsStartMarker = '// --- DIRECT_COMP_GLOBALS_START ---';
+    const globalsEndMarker = '// --- DIRECT_COMP_GLOBALS_END ---';
+    const globalsStartIndex = modified.indexOf(globalsStartMarker);
+    const globalsEndIndex = modified.indexOf(
+      globalsEndMarker,
+      globalsStartIndex,
+    );
+    if (globalsStartIndex >= 0 && globalsEndIndex > globalsStartIndex) {
+      const before = modified.substring(
+        0,
+        globalsStartIndex + globalsStartMarker.length,
+      );
+      const after = modified.substring(globalsEndIndex);
+      modified = `${before}\n${compGlobalsGlsl}\n${after}`;
     }
   }
 
