@@ -158,6 +158,7 @@ export function normalizeHlslToGlsl(shaderText: string): string {
     )
     .replace(/\btexture\s*\(/giu, 'texture2D(')
     .replace(/\btex2D\s*\(/giu, 'texture2D(')
+    .replace(/\brsqrt\s*\(/giu, 'inversesqrt(')
     .replace(/\buint\s*\(([^)]+)\)/giu, 'int($1)')
     .replace(/\b(\d+)u\b/giu, '$1')
     .replace(/\bfloat([234])x\1\b/giu, 'mat$1')
@@ -263,6 +264,7 @@ function rewriteRawIntrinsics(text: string): string {
     .replace(/\bfrac\s*\(/gu, 'fract(')
     .replace(/\batan2\s*\(/gu, 'atan(')
     .replace(/(?<![\w.])dot\s*\(/gu, 'milkdropDot(')
+    .replace(/(?<![\w.])pow\s*\(/gu, 'milkdropPow(')
     .replace(/\blerp\s*\(/gu, 'milkdropLerp(');
   const pattern = /\bsaturate\s*\(/gu;
   let match = pattern.exec(out);
@@ -296,7 +298,7 @@ function collectDeclaredValueTypes(text: string): Map<string, string> {
     ['uv', 'vec2'],
   ]);
   const conflicts = new Set<string>();
-  const pattern = /\b(float|vec[234]|mat[234])\s+(?=[A-Za-z_])/gu;
+  const pattern = /\b(float|vec[234]|mat[234]|bool)\s+(?=[A-Za-z_])/gu;
   let match = pattern.exec(text);
   while (match) {
     const type = match[1] ?? '';
@@ -358,8 +360,10 @@ function wrapTypedAssignment(
   if (!match) return null;
   const [, lead, name, member, gap, operator, gap2, rhs, trail] = match;
   const declared = declaredTypes.get(name ?? '');
-  if (!declared || declared.startsWith('mat')) return null;
-  if (/\bmat[234]\s*\(|\bmilkdropMul\s*\(/u.test(rhs ?? '')) return null;
+  if (!declared || declared.startsWith('mat') || declared === 'bool') {
+    return null;
+  }
+  if (/\bmat[234]\s*\(/u.test(rhs ?? '')) return null;
   // An indexed matrix (`ofs[0]`) is a column vector; only a whole one counts.
   for (const identifier of (rhs ?? '').matchAll(
     /\b([A-Za-z_]\w*)\b(?!\s*\[)/gu,
@@ -424,7 +428,9 @@ function rewriteRawHlslStatements(text: string): string {
     literalOnly.set(name, (literalOnly.get(name) ?? true) && isIntLiteral);
   }
   for (const [name, onlyInts] of literalOnly) {
-    if (onlyInts) intNames.add(name);
+    if (onlyInts && !/^q(?:[1-9]|[12]\d|3[0-2])$/u.test(name)) {
+      intNames.add(name);
+    }
   }
   const intNamesPattern =
     intNames.size > 0
@@ -440,15 +446,18 @@ function rewriteRawHlslStatements(text: string): string {
         segment.lastIndexOf('{'),
         segment.lastIndexOf('}'),
       );
-      let out = segment.replace(/\boutput\b/gu, 'milkdropOutput');
-      if (
-        !/\bint\b|\bbool\b|\bfor\s*\(|\bwhile\b|\[|#/u.test(out) &&
-        !touchesInt(out)
-      ) {
-        out = out.replace(/(?<![\w.])(?<![eE][-+])(\d+)(?![\w.])/gu, '$1.0');
-      }
+      const out = segment.replace(/\boutput\b/gu, 'milkdropOutput');
       const head = out.slice(0, braceIndex + 1);
-      const statement = out.slice(braceIndex + 1);
+      let statement = out.slice(braceIndex + 1);
+      if (
+        !/\bint\b|\bbool\b|\bfor\s*\(|\bwhile\b|\[|#/u.test(statement) &&
+        !touchesInt(statement)
+      ) {
+        statement = statement.replace(
+          /(?<![\w.])(?<![eE][-+])(\d+)(?![\w.])/gu,
+          '$1.0',
+        );
+      }
       const scalarDecl = statement.match(
         /^(\s*(?:const\s+)?float\s+[A-Za-z_]\w*\s*=\s*)([\s\S]+?)(\s*)$/u,
       );
@@ -462,26 +471,432 @@ function rewriteRawHlslStatements(text: string): string {
       const vectorDecl = statement.match(
         /^(\s*(?:const\s+)?(vec[234])\s+[A-Za-z_]\w*\s*=\s*)([\s\S]+?)(\s*)$/u,
       );
-      if (!vectorDecl) return out;
+      if (!vectorDecl) return `${head}${statement}`;
       const [init, rest] = splitFirstInitializer(vectorDecl[3] ?? '');
       return `${head}${vectorDecl[1]}${vectorDecl[2]}(${init})${rest}${vectorDecl[4]}`;
     })
     .join('');
 }
 
+const RELATIONAL_OP_HELPERS: Readonly<Record<string, string>> = {
+  '>=': 'milkdropGe',
+  '<=': 'milkdropLe',
+  '>': 'milkdropGt',
+  '<': 'milkdropLt',
+};
+
+function findTopLevelRelationalOp(
+  expr: string,
+): { op: string; index: number } | null {
+  let depth = 0;
+  for (let index = 0; index < expr.length; index += 1) {
+    const ch = expr[index];
+    if (ch === '(' || ch === '[') {
+      depth += 1;
+      continue;
+    }
+    if (ch === ')' || ch === ']') {
+      depth -= 1;
+      continue;
+    }
+    if (depth !== 0) continue;
+    if (ch === ',' || ch === ';' || ch === '?' || ch === ':') return null;
+    if (
+      (ch === '&' && expr[index + 1] === '&') ||
+      (ch === '|' && expr[index + 1] === '|')
+    ) {
+      return null;
+    }
+    const two = expr.slice(index, index + 2);
+    if (two === '>=' || two === '<=') {
+      return { op: two, index };
+    }
+    if (ch === '>' || ch === '<') {
+      return { op: ch, index };
+    }
+  }
+  return null;
+}
+
+/**
+ * Rewrites HLSL numeric `!x` and parenthesized relational comparisons
+ * (`(pads <= -.1) * mask`, `(texture2D(noiseTex, …) - .8 >= 0.0)`) into
+ * `milkdropNot` / `milkdropGe` / `milkdropLe` / `milkdropGt` / `milkdropLt`
+ * on non-control-flow statements.
+ */
+function rewriteRawLogicalNotAndComparisons(
+  statement: string,
+  declaredTypes: ReadonlyMap<string, string>,
+): string {
+  if (/\b(?:if|while|for|bool|int|const)\b|\?|&&|\|\||#/u.test(statement)) {
+    return statement;
+  }
+  // If assigning directly to a declared `bool` local (`boolVar = (a > b)`),
+  // keep the GLSL boolean expression as-is.
+  const lhsName = statement.match(/^\s*([A-Za-z_]\w*)\s*=(?!=)/u)?.[1];
+  if (lhsName && declaredTypes.get(lhsName) === 'bool') {
+    return statement;
+  }
+  let out = statement.replace(
+    /(?<![!=<>])!\s*([A-Za-z_]\w*(?:\.[xyzwrgba]+)?)/gu,
+    (match, target: string) => {
+      const root = target.split('.')[0] ?? '';
+      if (declaredTypes.get(root) === 'bool') return match;
+      return `milkdropNot(${target})`;
+    },
+  );
+  // Walk balanced parenthesized groups inside-out via a single forward scan
+  // that rewrites any `(lhs op rhs)` containing a top-level relational op.
+  let changed = true;
+  let guard = 0;
+  while (changed && guard < 16) {
+    changed = false;
+    guard += 1;
+    let index = 0;
+    while (index < out.length) {
+      if (out[index] !== '(') {
+        index += 1;
+        continue;
+      }
+      // Skip function call argument lists (`foo(...)`); only rewrite grouping
+      // parens `(a >= b)`.
+      const prevChar = index > 0 ? out[index - 1] : '';
+      if (/[A-Za-z0-9_]/u.test(prevChar)) {
+        index += 1;
+        continue;
+      }
+      let depth = 1;
+      let close = index + 1;
+      for (; close < out.length; close += 1) {
+        if (out[close] === '(') depth += 1;
+        else if (out[close] === ')') {
+          depth -= 1;
+          if (depth === 0) break;
+        }
+      }
+      if (depth !== 0) break;
+      const inner = out.slice(index + 1, close);
+      const found = findTopLevelRelationalOp(inner);
+      if (found) {
+        const helper = RELATIONAL_OP_HELPERS[found.op];
+        const lhs = inner.slice(0, found.index).trim();
+        const rhs = inner.slice(found.index + found.op.length).trim();
+        if (helper && lhs && rhs) {
+          const replacement = `${helper}(${lhs}, ${rhs})`;
+          out = `${out.slice(0, index)}${replacement}${out.slice(close + 1)}`;
+          index += replacement.length;
+          changed = true;
+          continue;
+        }
+      }
+      index += 1;
+    }
+  }
+  return out;
+}
+
+function isBinaryPlusMinus(expr: string, index: number): boolean {
+  let prev = index - 1;
+  while (prev >= 0 && /\s/u.test(expr[prev] ?? '')) prev -= 1;
+  if (prev < 0) return false;
+  const ch = expr[prev] ?? '';
+  // Scientific notation exponent (`1e-5`, `2E+3`): not a binary operator.
+  if (
+    (ch === 'e' || ch === 'E') &&
+    prev > 0 &&
+    /[0-9.]/u.test(expr[prev - 1] ?? '')
+  ) {
+    return false;
+  }
+  return /[A-Za-z0-9_)\]]/u.test(ch);
+}
+
+function splitTopLevelBinary(
+  expr: string,
+  ops: ReadonlySet<string>,
+): { left: string; op: string; right: string } | null {
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let matchIndex = -1;
+  let matchOp = '';
+  for (let index = 0; index < expr.length; index += 1) {
+    const ch = expr[index] ?? '';
+    if (ch === '(') parenDepth += 1;
+    else if (ch === ')' && parenDepth > 0) parenDepth -= 1;
+    else if (ch === '[') bracketDepth += 1;
+    else if (ch === ']' && bracketDepth > 0) bracketDepth -= 1;
+    else if (parenDepth === 0 && bracketDepth === 0 && ops.has(ch)) {
+      if ((ch === '+' || ch === '-') && !isBinaryPlusMinus(expr, index)) {
+        continue;
+      }
+      // Keep the rightmost top-level operator for left-associative grouping.
+      matchIndex = index;
+      matchOp = ch;
+    }
+  }
+  if (matchIndex < 0) return null;
+  const left = expr.slice(0, matchIndex).trim();
+  const right = expr.slice(matchIndex + 1).trim();
+  if (!left || !right) return null;
+  return { left, op: matchOp, right };
+}
+
+const ADD_SUB_OPS = new Set(['+', '-']);
+const MUL_DIV_OPS = new Set(['*', '/', '%']);
+
+function rewriteRawMixedVectorExpression(expr: string): string {
+  const trimmed = expr.trim();
+  if (!trimmed) return expr;
+
+  const addSub = splitTopLevelBinary(trimmed, ADD_SUB_OPS);
+  if (addSub) {
+    const left = rewriteRawMixedVectorExpression(addSub.left);
+    const right = rewriteRawMixedVectorExpression(addSub.right);
+    const helper = addSub.op === '+' ? 'milkdropAdd' : 'milkdropSub';
+    return `${helper}(${left}, ${right})`;
+  }
+
+  const mulDiv = splitTopLevelBinary(trimmed, MUL_DIV_OPS);
+  if (mulDiv) {
+    const left = rewriteRawMixedVectorExpression(mulDiv.left);
+    const right = rewriteRawMixedVectorExpression(mulDiv.right);
+    if (mulDiv.op === '*') {
+      return `milkdropMul(${left}, ${right})`;
+    }
+    if (mulDiv.op === '%') {
+      return `mod(${left}, ${right})`;
+    }
+    return `(${left} / ${right})`;
+  }
+
+  // Recurse into parenthesized subexpressions and function call arguments,
+  // leaving array index `[...]` untouched.
+  let out = '';
+  let index = 0;
+  while (index < trimmed.length) {
+    const ch = trimmed[index] ?? '';
+    if (ch === '[') {
+      let depth = 1;
+      let close = index + 1;
+      for (; close < trimmed.length; close += 1) {
+        if (trimmed[close] === '[') depth += 1;
+        else if (trimmed[close] === ']') {
+          depth -= 1;
+          if (depth === 0) break;
+        }
+      }
+      out += trimmed.slice(index, close + 1);
+      index = close + 1;
+      continue;
+    }
+    if (ch === '(') {
+      let depth = 1;
+      let close = index + 1;
+      for (; close < trimmed.length; close += 1) {
+        if (trimmed[close] === '(') depth += 1;
+        else if (trimmed[close] === ')') {
+          depth -= 1;
+          if (depth === 0) break;
+        }
+      }
+      if (depth !== 0) {
+        out += trimmed.slice(index);
+        break;
+      }
+      const inner = trimmed.slice(index + 1, close);
+      // Split depth-0 commas (for function calls) and rewrite each argument.
+      const parts: string[] = [];
+      let argDepth = 0;
+      let argStart = 0;
+      for (let cursor = 0; cursor < inner.length; cursor += 1) {
+        const c = inner[cursor];
+        if (c === '(' || c === '[') argDepth += 1;
+        else if ((c === ')' || c === ']') && argDepth > 0) argDepth -= 1;
+        else if (c === ',' && argDepth === 0) {
+          parts.push(inner.slice(argStart, cursor));
+          argStart = cursor + 1;
+        }
+      }
+      parts.push(inner.slice(argStart));
+      const rewritten = parts
+        .map((part) => rewriteRawMixedVectorExpression(part))
+        .join(', ');
+      out += `(${rewritten})`;
+      index = close + 1;
+      continue;
+    }
+    out += ch;
+    index += 1;
+  }
+  return out;
+}
+
+function rewriteRawMixedVectorStatement(
+  statement: string,
+  intNames: ReadonlySet<string>,
+): string {
+  if (
+    /\b(?:if|while|for|bool|int|const|return)\b|\?|&&|\|\||#|==|!=|<=|>=|[<>]/u.test(
+      statement,
+    )
+  ) {
+    return statement;
+  }
+  if (intNames.size > 0) {
+    for (const id of statement.matchAll(/\b([A-Za-z_]\w*)\b/gu)) {
+      if (intNames.has(id[1] ?? '')) return statement;
+    }
+  }
+  // Only rewrite statements that actually contain `+`, `-`, `*`, or `%`.
+  if (!/[+\-*%]/u.test(statement)) return statement;
+  // Match either an assignment (`lhs = rhs`, `lhs += rhs`, …) or a single
+  // typed variable initializer (`vec3 x = rhs`).
+  const assignMatch = statement.match(
+    /^(\s*(?:(?:float|vec[234]|mat[234])\s+)?[A-Za-z_]\w*(?:\.[A-Za-z]+)?\s*(?:=|\+=|-=|\*=|\/=)(?!=)\s*)([\s\S]+?)(\s*)$/u,
+  );
+  if (!assignMatch) return statement;
+  const [, prefix, rhs, suffix] = assignMatch;
+  // Skip multi-declarator lists (`float a = 1, b = 2`) where top-level comma
+  // separates declarators rather than function args.
+  const [firstInit, rest] = splitFirstInitializer(rhs ?? '');
+  if (rest) return statement;
+  return `${prefix}${rewriteRawMixedVectorExpression(firstInit)}${suffix}`;
+}
+
+function wrapRawTexture2dCoords(statement: string): string {
+  if (!/\btexture2D\s*\(/u.test(statement)) return statement;
+  const pattern = /\btexture2D\s*\(/gu;
+  let out = statement;
+  let match = pattern.exec(out);
+  while (match) {
+    const openParen = match.index + match[0].length - 1;
+    let depth = 1;
+    let comma = -1;
+    let close = openParen + 1;
+    for (; close < out.length; close += 1) {
+      const ch = out[close];
+      if (ch === '(' || ch === '[') depth += 1;
+      else if (ch === ')' || ch === ']') {
+        depth -= 1;
+        if (depth === 0) break;
+      } else if (ch === ',' && depth === 1 && comma === -1) {
+        comma = close;
+      }
+    }
+    if (depth === 0 && comma !== -1) {
+      const coord = out.slice(comma + 1, close).trim();
+      if (
+        coord &&
+        !/^vec2\s*\(/u.test(coord) &&
+        !/^sampleUv\s*\(/u.test(coord)
+      ) {
+        const replacement = ` vec2(${coord})`;
+        out = `${out.slice(0, comma + 1)}${replacement}${out.slice(close)}`;
+        pattern.lastIndex = comma + 1 + replacement.length;
+        match = pattern.exec(out);
+        continue;
+      }
+    }
+    pattern.lastIndex = openParen + 1;
+    match = pattern.exec(out);
+  }
+  return out;
+}
+
 /**
  * The last HLSL→GLSL step for an extracted native body, for the GLSL the
- * WebGL backend executes only: rewriteRawIntrinsics, then wrapTypedAssignment
- * on every statement (declarations hoisted from above shader_body included,
- * so their types are known). The statement parser feeding WebGPU reads
- * extractNativeShaderBody's output as it was — its executor implements
- * lerp/saturate/frac itself and has no milkdrop* overload sets, and its loop
- * unrolling matches the unwrapped forms.
+ * WebGL backend executes only: rewriteRawIntrinsics, then HLSL logical/
+ * relational/mixed-vector coercions and wrapTypedAssignment on every statement
+ * (declarations hoisted from above shader_body included, so their types are
+ * known). The statement parser feeding WebGPU reads extractNativeShaderBody's
+ * output as it was — its executor implements lerp/saturate/frac itself and has
+ * no milkdrop* overload sets, and its loop unrolling matches the unwrapped
+ * forms.
  */
+function shadowMutatedUniformRegisters(glsl: string): string {
+  // MilkDrop HLSL bodies occasionally assign to `q1..q32` as scratch
+  // (`q25 = (q22 >= 1) * q15`), which GLSL rejects because `#define q25 _qg.x`
+  // expands to a read-only uniform. Shadow any written `qN` with a mutable
+  // local seeded from the uniform's initial value.
+  const mutated = new Set<string>();
+  for (const match of glsl.matchAll(
+    /\b(q(?:[1-9]|[12]\d|3[0-2]))\s*(?:=|\+=|-=|\*=|\/=)(?!=)/gu,
+  )) {
+    if (match[1]) mutated.add(match[1]);
+  }
+  if (mutated.size === 0) return glsl;
+  const { globals, body } = splitShaderGlobalsAndBody(glsl);
+  const shadowDecls: string[] = [];
+  let rewrittenBody = body;
+  for (const name of [...mutated].sort()) {
+    const localName = `milkdropLocal_${name}`;
+    shadowDecls.push(`float ${localName} = ${name};`);
+    rewrittenBody = rewrittenBody.replace(
+      new RegExp(`\\b${name}\\b`, 'gu'),
+      localName,
+    );
+  }
+  const combinedBody = `${shadowDecls.join('\n')}\n${rewrittenBody}`;
+  return globals ? `${globals}\n${combinedBody}` : combinedBody;
+}
+
+function wrapSingleFloatHelperCalls(glsl: string): string {
+  // HLSL implicitly truncates a vector argument passed to a user-defined
+  // `float` parameter (`vec3 lavcol(float t)` called as `lavcol(ret * 2.0)`).
+  const singleFloatHelpers = new Set<string>();
+  for (const match of glsl.matchAll(
+    /\b(?:float|vec[234]|mat[234]|int|bool|void)\s+([A-Za-z_]\w*)\s*\(\s*float\s+[A-Za-z_]\w*\s*\)\s*\{/gu,
+  )) {
+    if (match[1]) singleFloatHelpers.add(match[1]);
+  }
+  if (singleFloatHelpers.size === 0) return glsl;
+  const { globals, body } = splitShaderGlobalsAndBody(glsl);
+  let rewrittenBody = body;
+  for (const helperName of singleFloatHelpers) {
+    const pattern = new RegExp(`\\b${helperName}\\s*\\(`, 'gu');
+    let match = pattern.exec(rewrittenBody);
+    while (match) {
+      const openParen = match.index + match[0].length - 1;
+      let depth = 1;
+      let close = openParen + 1;
+      for (; close < rewrittenBody.length; close += 1) {
+        const ch = rewrittenBody[close];
+        if (ch === '(' || ch === '[') depth += 1;
+        else if (ch === ')' || ch === ']') {
+          depth -= 1;
+          if (depth === 0) break;
+        }
+      }
+      if (depth === 0) {
+        const arg = rewrittenBody.slice(openParen + 1, close).trim();
+        if (arg && !/^milkdropScalar\s*\(/u.test(arg)) {
+          const replacement = `milkdropScalar(${arg})`;
+          rewrittenBody = `${rewrittenBody.slice(0, openParen + 1)}${replacement}${rewrittenBody.slice(close)}`;
+          pattern.lastIndex = openParen + 1 + replacement.length;
+          match = pattern.exec(rewrittenBody);
+          continue;
+        }
+      }
+      pattern.lastIndex = openParen + 1;
+      match = pattern.exec(rewrittenBody);
+    }
+  }
+  return globals ? `${globals}\n${rewrittenBody}` : rewrittenBody;
+}
+
 export function finishRawGlslForWebGl(body: string): string {
-  const glsl = rewriteRawIntrinsics(body);
+  const glsl = shadowMutatedUniformRegisters(rewriteRawIntrinsics(body));
   const declaredTypes = collectDeclaredValueTypes(glsl);
-  return glsl
+  const intNames = new Set<string>();
+  for (const match of glsl.matchAll(
+    /\bint\s+([A-Za-z_]\w*(?:\s*(?:=[^,;]*)?,\s*[A-Za-z_]\w*)*)/gu,
+  )) {
+    for (const name of (match[1] ?? '').split(',')) {
+      const bare = name.split('=')[0]?.trim();
+      if (bare) intNames.add(bare);
+    }
+  }
+  const transformed = glsl
     .split(/(;)/u)
     .map((segment) => {
       if (segment === ';') return segment;
@@ -489,15 +904,18 @@ export function finishRawGlslForWebGl(body: string): string {
         segment.lastIndexOf('{'),
         segment.lastIndexOf('}'),
       );
-      const assignment = wrapTypedAssignment(
+      const head = segment.slice(0, braceIndex + 1);
+      let stmt = rewriteRawLogicalNotAndComparisons(
         segment.slice(braceIndex + 1),
         declaredTypes,
       );
-      return assignment === null
-        ? segment
-        : `${segment.slice(0, braceIndex + 1)}${assignment}`;
+      stmt = rewriteRawMixedVectorStatement(stmt, intNames);
+      stmt = wrapRawTexture2dCoords(stmt);
+      const assignment = wrapTypedAssignment(stmt, declaredTypes);
+      return `${head}${assignment ?? stmt}`;
     })
     .join('');
+  return wrapSingleFloatHelperCalls(transformed);
 }
 
 // Slices the body of a `shader_body { … }` block by scanning to the closing
@@ -600,6 +1018,17 @@ function withoutRedeclaredNames(
   return single && bodyDeclared.has(single) ? null : line;
 }
 
+function expandSimplePrefixDefines(
+  text: string,
+  defines: ReadonlyArray<readonly [string, string]>,
+): string {
+  let out = text;
+  for (const [name, replacement] of defines) {
+    out = out.replace(new RegExp(`\\b${name}\\b`, 'gu'), replacement);
+  }
+  return out;
+}
+
 export function extractNativeShaderBody(shaderText: string) {
   const markerMatch = shaderText.match(/\bshader_body\s*\{/iu);
   if (!markerMatch || markerMatch.index === undefined) {
@@ -607,11 +1036,46 @@ export function extractNativeShaderBody(shaderText: string) {
   }
   const marker = markerMatch.index;
   const openBrace = marker + markerMatch[0].length - 1;
-  const prefix = shaderText.slice(0, marker);
+  const rawPrefix = shaderText.slice(0, marker);
+  // Expand simple object-like `#define sat saturate` aliases from above
+  // `shader_body` so both prefix helper functions and the body resolve them
+  // (preset shader lines may be joined with spaces rather than newlines).
+  const simpleDefines: Array<readonly [string, string]> = [];
+  const prefixNoDefines = rawPrefix.replace(
+    /#define\s+([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\b/gu,
+    (_match, name: string, replacement: string) => {
+      simpleDefines.push([name, replacement]);
+      return '';
+    },
+  );
+  const { globals: extractedPrefixFunctions, body: prefix } =
+    splitShaderGlobalsAndBody(prefixNoDefines);
+  // Some MilkDrop presets lose a standalone closing `}` line before
+  // `shader_body` when lines are joined; balance any unclosed function braces
+  // so `splitShaderGlobalsAndBody` does not swallow `shader_body` downstream.
+  let rawPrefixFunctions = extractedPrefixFunctions;
+  if (rawPrefixFunctions) {
+    let braceBalance = 0;
+    for (const ch of rawPrefixFunctions) {
+      if (ch === '{') braceBalance += 1;
+      else if (ch === '}') braceBalance -= 1;
+    }
+    if (braceBalance > 0) {
+      rawPrefixFunctions = `${rawPrefixFunctions}${'\n}'.repeat(braceBalance)}`;
+    }
+  }
   const rawBody =
     extractShaderBodyBlock(shaderText, openBrace) ??
     shaderText.slice(openBrace + 1);
   const bodyDeclared = topLevelDeclaredNames(rawBody);
+
+  const normalizedPrefixFunctions = rawPrefixFunctions
+    ? normalizeHlslToGlsl(
+        expandSimplePrefixDefines(rawPrefixFunctions, simpleDefines),
+      )
+    : '';
+  const globalVarLines: string[] = [];
+
   const declarations = prefix
     .split(/[\r\n;]+/u)
     .map((line) => line.trim())
@@ -631,8 +1095,35 @@ export function extractNativeShaderBody(shaderText: string) {
     // failed the whole program (15 cream-of-the-crop presets).
     .map((line) => withoutRedeclaredNames(line, bodyDeclared))
     .filter((line): line is string => line !== null)
-    .map((line) => `  ${normalizeHlslToGlsl(line)};`);
-  const body = normalizeHlslToGlsl(rawBody);
+    .map((line) => {
+      const normalized = normalizeHlslToGlsl(
+        expandSimplePrefixDefines(line, simpleDefines),
+      );
+      // If a hoisted helper function above `shader_body` references this
+      // variable, declare it at global scope (without non-constant
+      // initializer, which GLSL ES 1.00 forbids at global scope) and keep
+      // only the assignment inside `main()`.
+      if (normalizedPrefixFunctions) {
+        const initDecl = normalized.match(
+          /^(?:const\s+)?(float|int|uint|bool|vec[234]|mat[234])\s+([A-Za-z_]\w*)\s*=\s*([\s\S]+)$/u,
+        );
+        if (
+          initDecl &&
+          new RegExp(`\\b${initDecl[2]}\\b`, 'u').test(
+            normalizedPrefixFunctions,
+          )
+        ) {
+          globalVarLines.push(
+            `/* milkdrop-global */ ${initDecl[1]} ${initDecl[2]};`,
+          );
+          return `  ${initDecl[2]} = ${initDecl[3]};`;
+        }
+      }
+      return `  ${normalized};`;
+    });
+  const body = normalizeHlslToGlsl(
+    expandSimplePrefixDefines(rawBody, simpleDefines),
+  );
 
   // Collapse whitespace/empty statements introduced when multiple raw
   // shader chunks are concatenated by the parser.
@@ -643,17 +1134,32 @@ export function extractNativeShaderBody(shaderText: string) {
   const normalizedBody =
     statements.length > 0 ? `${statements.join(';\n')};` : '';
 
+  const prefixPreamble = [
+    ...globalVarLines,
+    ...(normalizedPrefixFunctions ? [normalizedPrefixFunctions] : []),
+  ];
+
   if (!normalizedBody) {
-    return declarations.length > 0 ? declarations.join('\n') : null;
+    return declarations.length > 0 || prefixPreamble.length > 0
+      ? [...prefixPreamble, ...declarations].join('\n')
+      : null;
   }
 
-  return [...declarations, normalizedBody].join('\n');
+  return [...prefixPreamble, ...declarations, normalizedBody].join('\n');
 }
 
 export function splitShaderGlobalsAndBody(glsl: string): {
   globals: string;
   body: string;
 } {
+  const globalVarDecls: string[] = [];
+  const cleanedGlsl = glsl.replace(
+    /^\/\* milkdrop-global \*\/\s*([^\n]+)$/gmu,
+    (_m, decl: string) => {
+      globalVarDecls.push(decl.trim());
+      return '';
+    },
+  );
   // Matches function declarations by their header: an optional `const`, a
   // scalar/vector/matrix return type, the function name, and the opening
   // paren of the argument list. The argument list is scanned separately (it
@@ -662,7 +1168,7 @@ export function splitShaderGlobalsAndBody(glsl: string): {
   const funcHeaderRegex =
     /\b(?:const\s+)?(?:float[234]|vec[234]|mat[234]|double|float|int|uint|bool|void)\s+[a-zA-Z_]\w*\s*\(/gu;
   const ranges: Array<[number, number]> = [];
-  let match: RegExpExecArray | null = funcHeaderRegex.exec(glsl);
+  let match: RegExpExecArray | null = funcHeaderRegex.exec(cleanedGlsl);
   while (match !== null) {
     const start = match.index;
     // Walk to the paren that closes this candidate's argument list, counting
@@ -670,8 +1176,8 @@ export function splitShaderGlobalsAndBody(glsl: string): {
     let parenDepth = 0;
     let parenClose = match.index + match[0].length;
     let closed = false;
-    for (; parenClose < glsl.length; parenClose += 1) {
-      const char = glsl[parenClose];
+    for (; parenClose < cleanedGlsl.length; parenClose += 1) {
+      const char = cleanedGlsl[parenClose];
       if (char === '(') {
         parenDepth += 1;
       } else if (char === ')') {
@@ -683,38 +1189,41 @@ export function splitShaderGlobalsAndBody(glsl: string): {
       }
     }
     if (!closed) {
-      match = funcHeaderRegex.exec(glsl);
+      match = funcHeaderRegex.exec(cleanedGlsl);
       continue;
     }
     let brace = parenClose + 1;
-    while (brace < glsl.length && /\s/u.test(glsl[brace] ?? '')) {
+    while (brace < cleanedGlsl.length && /\s/u.test(cleanedGlsl[brace] ?? '')) {
       brace += 1;
     }
-    if (glsl[brace] !== '{') {
-      match = funcHeaderRegex.exec(glsl);
+    if (cleanedGlsl[brace] !== '{') {
+      match = funcHeaderRegex.exec(cleanedGlsl);
       continue;
     }
     let depth = 1;
     let end = brace + 1;
-    while (depth > 0 && end < glsl.length) {
-      if (glsl[end] === '{') depth++;
-      else if (glsl[end] === '}') depth--;
+    while (depth > 0 && end < cleanedGlsl.length) {
+      if (cleanedGlsl[end] === '{') depth++;
+      else if (cleanedGlsl[end] === '}') depth--;
       end++;
     }
     ranges.push([start, end]);
-    match = funcHeaderRegex.exec(glsl);
+    match = funcHeaderRegex.exec(cleanedGlsl);
   }
-  if (ranges.length === 0) {
+  if (ranges.length === 0 && globalVarDecls.length === 0) {
     return { globals: '', body: glsl };
   }
-  const globals = ranges.map(([s, e]) => glsl.slice(s, e).trim()).join('\n');
+  const globals = [
+    ...globalVarDecls,
+    ...ranges.map(([s, e]) => cleanedGlsl.slice(s, e).trim()),
+  ].join('\n');
   const bodyParts: string[] = [];
   let lastEnd = 0;
   for (const [s, e] of ranges) {
-    bodyParts.push(glsl.slice(lastEnd, s));
+    bodyParts.push(cleanedGlsl.slice(lastEnd, s));
     lastEnd = e;
   }
-  bodyParts.push(glsl.slice(lastEnd));
+  bodyParts.push(cleanedGlsl.slice(lastEnd));
   const body = bodyParts
     .join('')
     .split('\n')

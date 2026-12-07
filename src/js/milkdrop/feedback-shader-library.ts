@@ -223,6 +223,8 @@ function buildMilkdropArithmeticHelpers(): string {
         lines.push(`${mat} ${name}(float a, ${mat} b) { return a * b; }`);
       } else if (op === '+' || op === '-') {
         lines.push(`${mat} ${name}(${mat} a, ${mat} b) { return a ${op} b; }`);
+        lines.push(`${mat} ${name}(${mat} a, float b) { return a ${op} b; }`);
+        lines.push(`${mat} ${name}(float a, ${mat} b) { return a ${op} b; }`);
       } else {
         lines.push(`${mat} ${name}(${mat} a, float b) { return a / b; }`);
       }
@@ -306,6 +308,52 @@ const MILKDROP_HLSL_PROMOTION_HELPERS = `
         // \`float mask = (noise.r <= sw2);\` — HLSL converts the bool.
         float milkdropScalar(bool v) { return v ? 1.0 : 0.0; }
         float milkdropScalar(int v) { return float(v); }
+
+        // HLSL logical-not on floats/vectors (\`!sw1 * back\`) yields 1.0 when
+        // zero and 0.0 otherwise.
+        float milkdropNot(bool v) { return v ? 0.0 : 1.0; }
+        float milkdropNot(float v) { return v == 0.0 ? 1.0 : 0.0; }
+        vec2 milkdropNot(vec2 v) { return vec2(v.x == 0.0 ? 1.0 : 0.0, v.y == 0.0 ? 1.0 : 0.0); }
+        vec3 milkdropNot(vec3 v) { return vec3(v.x == 0.0 ? 1.0 : 0.0, v.y == 0.0 ? 1.0 : 0.0, v.z == 0.0 ? 1.0 : 0.0); }
+        vec4 milkdropNot(vec4 v) { return vec4(v.x == 0.0 ? 1.0 : 0.0, v.y == 0.0 ? 1.0 : 0.0, v.z == 0.0 ? 1.0 : 0.0, v.w == 0.0 ? 1.0 : 0.0); }
+
+        float milkdropTrunc(float value) {
+          return sign(value) * floor(abs(value));
+        }
+
+        float milkdropIntMod(float left, float right) {
+          float l = milkdropTrunc(left);
+          float r = milkdropTrunc(right);
+          if (abs(r) <= 0.000001) return 0.0;
+          return l - r * milkdropTrunc(l / r);
+        }
+        vec2 milkdropIntMod(vec2 left, vec2 right) {
+          return vec2(milkdropIntMod(left.x, right.x), milkdropIntMod(left.y, right.y));
+        }
+        vec2 milkdropIntMod(vec2 left, float right) {
+          return vec2(milkdropIntMod(left.x, right), milkdropIntMod(left.y, right));
+        }
+        vec2 milkdropIntMod(float left, vec2 right) {
+          return vec2(milkdropIntMod(left, right.x), milkdropIntMod(left, right.y));
+        }
+        vec3 milkdropIntMod(vec3 left, vec3 right) {
+          return vec3(milkdropIntMod(left.x, right.x), milkdropIntMod(left.y, right.y), milkdropIntMod(left.z, right.z));
+        }
+        vec3 milkdropIntMod(vec3 left, float right) {
+          return vec3(milkdropIntMod(left.x, right), milkdropIntMod(left.y, right), milkdropIntMod(left.z, right));
+        }
+        vec3 milkdropIntMod(float left, vec3 right) {
+          return vec3(milkdropIntMod(left, right.x), milkdropIntMod(left, right.y), milkdropIntMod(left, right.z));
+        }
+        vec4 milkdropIntMod(vec4 left, vec4 right) {
+          return vec4(milkdropIntMod(left.x, right.x), milkdropIntMod(left.y, right.y), milkdropIntMod(left.z, right.z), milkdropIntMod(left.w, right.w));
+        }
+        vec4 milkdropIntMod(vec4 left, float right) {
+          return vec4(milkdropIntMod(left.x, right), milkdropIntMod(left.y, right), milkdropIntMod(left.z, right), milkdropIntMod(left.w, right));
+        }
+        vec4 milkdropIntMod(float left, vec4 right) {
+          return vec4(milkdropIntMod(left, right.x), milkdropIntMod(left, right.y), milkdropIntMod(left, right.z), milkdropIntMod(left, right.w));
+        }
 
         float milkdropDot(float a, float b) { return a * b; }
         float milkdropDot(vec2 a, vec2 b) { return dot(a, b); }
@@ -817,17 +865,6 @@ ${MILKDROP_SHADER_BUILTIN_DECLARATIONS}
           return clamp((color - 0.5) * amount + 0.5, 0.0, 1.0);
         }
 
-        float milkdropTrunc(float value) {
-          return sign(value) * floor(abs(value));
-        }
-
-        float milkdropIntMod(float left, float right) {
-          float l = milkdropTrunc(left);
-          float r = milkdropTrunc(right);
-          if (abs(r) <= 0.000001) return 0.0;
-          return l - r * milkdropTrunc(l / r);
-        }
-
         float hash(vec2 p) {
           return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
         }
@@ -872,6 +909,9 @@ ${MILKDROP_VIDEO_ECHO_HELPER}
 
         // --- DIRECT_COMP_START ---
         // --- DIRECT_COMP_END ---
+
+        // --- DIRECT_COMP_GLOBALS_START ---
+        // --- DIRECT_COMP_GLOBALS_END ---
 
         void main() {
           // The feedback-blend pass already built this frame's internal
@@ -1079,13 +1119,6 @@ ${MILKDROP_SHADER_BUILTIN_DECLARATIONS}
         float above(float val, float threshold) { return step(threshold, val); }
         float below(float val, float threshold) { return 1.0 - step(threshold, val); }
         float equalF(float a, float b) { return 1.0 - step(0.0001, abs(a - b)); }
-        float milkdropTrunc(float value) { return sign(value) * floor(abs(value)); }
-        float milkdropIntMod(float left, float right) {
-          float l = milkdropTrunc(left);
-          float r = milkdropTrunc(right);
-          if (abs(r) <= 0.000001) return 0.0;
-          return l - r * milkdropTrunc(l / r);
-        }
         float rand(vec2 co) { return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453); }
         float noise(vec2 uv) { vec2 i = floor(uv); vec2 f = fract(uv); f = f*f*(3.0-2.0*f); return mix(mix(rand(i+vec2(0.0,0.0)), rand(i+vec2(1.0,0.0)), f.x), mix(rand(i+vec2(0.0,1.0)), rand(i+vec2(1.0,1.0)), f.x), f.y); }
 

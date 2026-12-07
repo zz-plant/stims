@@ -2144,8 +2144,9 @@ export function compileShaderExpressionNode(
       }
       if (name === 'samplenoisevolume' && args.length >= 1) {
         // Native bodies rewrite texture(sampler_noisevol*, vec3) to the
-        // sampleNoiseVolume helper; mirror the GLSL atlas-slice emulation by
-        // routing through the simplex volume slot.
+        // sampleNoiseVolume helper; mirror WebGL's native noisevol atlas
+        // (sharedMilkdropNativeNoiseVolumeAtlasTexture) by routing through the
+        // RGBA noisevol 3D volume slot.
         const coordinate = args[0];
         const sampleUv =
           coordinate.kind === 'vec3'
@@ -2156,7 +2157,7 @@ export function compileShaderExpressionNode(
         return makeShaderValue(
           'vec3',
           env.sampleAuxTextureNode.sampleStatic(
-            'simplex',
+            'noisevol',
             '3d',
             sampleUv,
             sampleZ,
