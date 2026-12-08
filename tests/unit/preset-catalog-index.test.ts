@@ -41,6 +41,7 @@ const presetIdOf = (url: string) =>
 let table: PresetMetaTable;
 let sitemapIds: string[];
 let indexPageIds: string[];
+let startPickIds: string[];
 
 /** The bundled catalog as the workspace loads it: root first, then libraries. */
 function loadMergedCatalog(): PresetCatalogEntry[] {
@@ -68,11 +69,22 @@ beforeAll(async () => {
       presetMeta: table,
     })
   ).map((entry) => presetIdOf(entry.loc));
-  indexPageIds = [
-    ...renderPresetIndexPage(table, 'https://toil.fyi').matchAll(
-      /href="(\/\?preset=[^"]+)"/gu,
+  const indexPage = renderPresetIndexPage(table, 'https://toil.fyi');
+  const presetLinks = (html: string) =>
+    [...html.matchAll(/href="(\/\?preset=[^"]+)"/gu)].map((match) =>
+      presetIdOf(match[1] as string),
+    );
+  // The A–Z list links every indexable preset once; "Start with these" above
+  // it repeats a few of them.
+  indexPageIds = presetLinks(
+    indexPage.slice(indexPage.indexOf('<h2 id="a-z">')),
+  );
+  startPickIds = presetLinks(
+    indexPage.slice(
+      indexPage.indexOf('<h2 id="start">'),
+      indexPage.indexOf('<h2 id="collections">'),
     ),
-  ].map((match) => presetIdOf(match[1] as string));
+  );
 });
 
 describe('the sitemap and /presets/ come from one catalog table', () => {
@@ -89,6 +101,19 @@ describe('the sitemap and /presets/ come from one catalog table', () => {
     expect(new Set(indexPageIds).size).toBe(indexPageIds.length);
     expect([...sitemapIds].sort()).toEqual([...indexPageIds].sort());
     expect(sitemapIds).toEqual(indexablePresetIds(table));
+  });
+
+  test('/presets/ starts with the indexable Hall of Fame presets', () => {
+    const hallOfFame = DISCOVER_ROUTES.find(
+      (route) => route.slug === 'hall-of-fame',
+    );
+    if (!hallOfFame) throw new Error('no hall-of-fame route');
+    const indexable = new Set(indexablePresetIds(table));
+    const expected = collectionPresetIds(table, hallOfFame).filter((id) =>
+      indexable.has(id),
+    );
+    expect(startPickIds.length).toBeGreaterThan(0);
+    expect([...startPickIds].sort()).toEqual([...expected].sort());
   });
 
   test('includes the library presets that preset pages link to', () => {
