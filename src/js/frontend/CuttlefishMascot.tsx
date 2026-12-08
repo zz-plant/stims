@@ -123,29 +123,38 @@ const ARM_PATHS = [
 ] as const;
 
 /** The ridge over the eye. */
-const BROW_PATH = 'M59.2 18.2Q62.8 16.2 66.6 18.4';
+const BROW_PATH = 'M58.6 17.9Q62.8 15.5 67.2 18.1';
 
-const EYE = { cx: 62.8, cy: 21.4, rx: 3.3, ry: 2.8 } as const;
+/** A little large for the head, which is most of what makes it a character. */
+const EYE = { cx: 62.8, cy: 21.6, rx: 4, ry: 3.4 } as const;
 
 /** The W-shaped pupil, the most cuttlefish thing about a cuttlefish. */
 const PUPIL_PATH =
-  'M60.7 20.8Q61.5 23.2 62.3 21.8Q62.8 20.9 63.3 21.8Q64.1 23.2 64.9 20.8';
+  'M60.3 20.8Q61.3 23.8 62.2 22.1Q62.8 21 63.4 22.1Q64.3 23.8 65.3 20.8';
 
 const SKIN_MASK = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW_BOX}"><path d="${CUTTLEFISH_BODY_PATH}"/></svg>`,
 )}")`;
 
-/** Resting chromatophores, on a loose hexagonal grid over the body. */
+/**
+ * Resting chromatophores, on a loose hexagonal grid over the body. They are
+ * larger toward the middle of the mantle, as on the animal, and swell and
+ * shrink in slanted bands across it, like the zebra pattern a resting
+ * cuttlefish wears; the head and arms keep the plain small dots.
+ */
 const CHROMATOPHORES = (() => {
   const dots: { x: number; y: number; r: number }[] = [];
   for (let row = 0; row < 8; row += 1) {
     for (let col = 0; col < 25; col += 1) {
       const x = 7 + col * 3.4 + (row % 2) * 1.7;
       const y = 11.5 + row * 3.4;
-      // Larger toward the middle of the mantle, as on the animal.
       const along = Math.max(0, 1 - Math.abs(x - MANTLE.cx) / 42);
       const across = Math.max(0, 1 - Math.abs(y - MANTLE.cy) / 16);
-      const r = 0.45 + 0.75 * along * across;
+      const onMantle = x < MANTLE.cx + MANTLE.rx - 4;
+      const band = onMantle
+        ? 0.5 + 0.5 * Math.sin(x * 0.37 + (y - MANTLE.cy) * 0.22)
+        : 0.5;
+      const r = 0.4 + 0.95 * along * across * (0.2 + 0.8 * band);
       dots.push({ x: round(x), y: round(y), r: round(r) });
     }
   }
