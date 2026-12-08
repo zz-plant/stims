@@ -6,8 +6,8 @@
   position: relative;
   display: inline-block;
   flex-shrink: 0;
-  width: 2.9rem;
-  height: 1.6rem;
+  width: 3.6rem;
+  height: 1.8rem;
   margin: 0 2px;
   color: var(--ctl-ink-2);
   pointer-events: none;
@@ -60,10 +60,17 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* The fin ripples: a slow dashed run along the skirt. */
+/* The fin: a faint web, and a ruffled edge whose short breaks run slowly
+   round the skirt like the ripple along a real cuttlefish's fin. */
+.finWeb {
+  fill: currentColor;
+  fill-opacity: 0.16;
+  stroke: none;
+}
+
 .fin {
-  stroke-opacity: 0.5;
-  stroke-dasharray: 1.5 2.5;
+  stroke-opacity: 0.55;
+  stroke-dasharray: 9 1.4;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   animation: cuttlefish-fin 3.2s linear infinite;
@@ -77,14 +84,26 @@
   animation: none;
 }
 
+/* Inside the body the lines sit on the stage-black skin, so they take the
+   stage's ink on either pill: the mantle's edge, the brow and the arms. */
+.detail {
+  stroke: var(--stims-on-stage-ink);
+  stroke-opacity: 0.38;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A pale eye with the W-shaped pupil cut out of it, so the pupil is the
+   skin itself. */
 .eye {
-  fill: currentColor;
+  fill: var(--stims-on-stage-ink);
+  fill-opacity: 0.85;
   stroke: none;
 }
 
 @keyframes cuttlefish-fin {
   to {
-    stroke-dashoffset: -8;
+    stroke-dashoffset: -20.8;
   }
 }
 

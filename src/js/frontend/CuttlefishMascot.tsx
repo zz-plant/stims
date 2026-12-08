@@ -41,26 +41,89 @@ import {
 } from './cuttlefish-skin.ts';
 import { useWorkspace } from './workspace-context.tsx';
 
-/** Drawn on a 72 x 40 grid, facing right: mantle, head, three arms. */
-const VIEW_BOX = '0 0 72 40';
+/** Drawn on a 96 x 48 grid, facing right: mantle, head, eye and arms. */
+const VIEW_BOX = '0 0 96 48';
 
-/** The body, head and arms as one outline: the skin is cut to it. */
+/** The mantle is an ellipse; the fin and the skin are fitted to it. */
+const MANTLE = { cx: 36, cy: 24, rx: 26, ry: 12.5 } as const;
+
+const round = (value: number) => Math.round(value * 100) / 100;
+
+/** A point on the mantle's ellipse, pushed out by `offset`. */
+function mantlePoint(degrees: number, offset = 0) {
+  const t = (degrees * Math.PI) / 180;
+  return {
+    x: round(MANTLE.cx + (MANTLE.rx + offset) * Math.cos(t)),
+    y: round(MANTLE.cy + (MANTLE.ry + offset) * Math.sin(t)),
+  };
+}
+
+const NECK_TOP = mantlePoint(-40);
+const NECK_BOTTOM = mantlePoint(40);
+
+/**
+ * The body as one outline, which the skin is cut to: the mantle's arc round
+ * the tail, a short domed head, and the arms drawn together, blunt at the tip.
+ */
 const CUTTLEFISH_BODY_PATH =
-  'M6 20C6 12 16 9 28 9C38 9 46 11 50 14' +
-  'C53 13 56 14 57 16C61 15 65 14 69 12C67 16 64 18 62 19' +
-  'C65 20 68 21 70 22C66 23 63 22 61 22' +
-  'C64 24 67 26 68 28C64 27 60 25 57 24' +
-  'C56 26 53 27 50 26C46 29 38 31 28 31C16 31 6 28 6 20Z';
+  `M${NECK_TOP.x} ${NECK_TOP.y}` +
+  'C59 13.8 64.5 13.6 68.5 15.4' +
+  'C72 16.6 76 18.2 79.5 19.8' +
+  'C82 20.8 84.4 21.8 85.2 23' +
+  'C85.8 24 85.6 25.4 84.8 26.2' +
+  'C82.6 27.6 79.6 29 76.5 30.2' +
+  'C73.5 31.4 71 32.6 68.5 33.2' +
+  `C64.5 34.6 59 34.2 ${NECK_BOTTOM.x} ${NECK_BOTTOM.y}` +
+  `A${MANTLE.rx} ${MANTLE.ry} 0 1 1 ${NECK_TOP.x} ${NECK_TOP.y}Z`;
 
-/** The fin: a skirt around the mantle, above and below. */
-const FIN_PATHS = [
-  'M8 15C14 7.5 30 5.5 48 10.5',
-  'M8 25C14 32.5 30 34.5 48 29.5',
+/**
+ * The fin: one ruffled skirt from behind the head on top, round the tail,
+ * to behind the head underneath, as on the animal. FIN_EDGE_PATH is its
+ * free edge; FIN_WEB_PATH closes it against the mantle, for a faint fill.
+ */
+const FIN_EDGE = (() => {
+  const points: { x: number; y: number }[] = [];
+  const from = -45;
+  const to = -315;
+  const steps = 132;
+  for (let i = 0; i <= steps; i += 1) {
+    const degrees = from + ((to - from) * i) / steps;
+    // The skirt is widest along the flanks and narrows toward each end.
+    const along = Math.sin((i / steps) * Math.PI);
+    const wave = Math.sin((i / steps) * Math.PI * 15);
+    points.push(mantlePoint(degrees, 0.6 + along * (2.4 + 1 * wave)));
+  }
+  return points;
+})();
+
+const FIN_EDGE_PATH = FIN_EDGE.map(
+  (point, i) => `${i === 0 ? 'M' : 'L'}${point.x} ${point.y}`,
+).join('');
+
+const FIN_WEB_PATH = (() => {
+  const start = mantlePoint(-45);
+  const end = mantlePoint(-315);
+  return `${FIN_EDGE_PATH}L${end.x} ${end.y}A${MANTLE.rx} ${MANTLE.ry} 0 1 1 ${start.x} ${start.y}Z`;
+})();
+
+/** Where the mantle's edge meets the head. */
+const MANTLE_EDGE_PATH = `M${NECK_TOP.x + 0.6} ${NECK_TOP.y + 0.8}Q58.4 24 ${NECK_BOTTOM.x + 0.6} ${NECK_BOTTOM.y - 0.8}`;
+
+/** The arms, as three strokes drawn together toward the tip. */
+const ARM_PATHS = [
+  'M70.5 19.6C75.5 20.4 79.5 21.6 83.4 22.8',
+  'M70.5 24.4C75.5 24.4 80 24.5 84.6 24.6',
+  'M70.5 29C75 28.2 78.8 27.2 82.6 26.2',
 ] as const;
+
+/** The ridge over the eye. */
+const BROW_PATH = 'M59.2 18.2Q62.8 16.2 66.6 18.4';
+
+const EYE = { cx: 62.8, cy: 21.4, rx: 3.3, ry: 2.8 } as const;
 
 /** The W-shaped pupil, the most cuttlefish thing about a cuttlefish. */
 const PUPIL_PATH =
-  'M49.3 17.4Q50 19.4 50.7 18.2Q51.1 17.4 51.5 18.2Q52.2 19.4 52.9 17.4';
+  'M60.7 20.8Q61.5 23.2 62.3 21.8Q62.8 20.9 63.3 21.8Q64.1 23.2 64.9 20.8';
 
 const SKIN_MASK = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEW_BOX}"><path d="${CUTTLEFISH_BODY_PATH}"/></svg>`,
@@ -69,13 +132,15 @@ const SKIN_MASK = `url("data:image/svg+xml,${encodeURIComponent(
 /** Resting chromatophores, on a loose hexagonal grid over the body. */
 const CHROMATOPHORES = (() => {
   const dots: { x: number; y: number; r: number }[] = [];
-  for (let row = 0; row < 6; row += 1) {
-    for (let col = 0; col < 16; col += 1) {
-      const x = 8 + col * 4 + (row % 2) * 2;
-      const y = 10.5 + row * 4;
+  for (let row = 0; row < 8; row += 1) {
+    for (let col = 0; col < 25; col += 1) {
+      const x = 7 + col * 3.4 + (row % 2) * 1.7;
+      const y = 11.5 + row * 3.4;
       // Larger toward the middle of the mantle, as on the animal.
-      const r = 0.7 + 0.6 * Math.sin(((col + 1) / 17) * Math.PI);
-      dots.push({ x, y, r: Math.round(r * 100) / 100 });
+      const along = Math.max(0, 1 - Math.abs(x - MANTLE.cx) / 42);
+      const across = Math.max(0, 1 - Math.abs(y - MANTLE.cy) / 16);
+      const r = 0.45 + 0.75 * along * across;
+      dots.push({ x: round(x), y: round(y), r: round(r) });
     }
   }
   return dots;
@@ -185,7 +250,7 @@ export function CuttlefishMascot({ active }: { active: boolean }) {
       >
         <defs>
           <mask id={pupilMaskId} maskUnits="userSpaceOnUse">
-            <rect x="0" y="0" width="72" height="40" fill="white" />
+            <rect x="0" y="0" width="96" height="48" fill="white" />
             <path
               d={PUPIL_PATH}
               fill="none"
@@ -196,16 +261,20 @@ export function CuttlefishMascot({ active }: { active: boolean }) {
             />
           </mask>
         </defs>
-        {FIN_PATHS.map((d) => (
-          <path key={d} className={styles.fin} d={d} />
-        ))}
+        <path className={styles.finWeb} d={FIN_WEB_PATH} />
+        <path className={styles.fin} d={FIN_EDGE_PATH} />
         <path className={styles.outline} d={CUTTLEFISH_BODY_PATH} />
+        <path className={styles.detail} d={MANTLE_EDGE_PATH} />
+        <path className={styles.detail} d={BROW_PATH} />
+        {ARM_PATHS.map((d) => (
+          <path key={d} className={styles.detail} d={d} />
+        ))}
         <ellipse
           className={styles.eye}
-          cx="51.1"
-          cy="18"
-          rx="2.6"
-          ry="2.2"
+          cx={EYE.cx}
+          cy={EYE.cy}
+          rx={EYE.rx}
+          ry={EYE.ry}
           mask={`url(#${pupilMaskId})`}
         />
       </svg>
