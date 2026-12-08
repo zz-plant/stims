@@ -228,7 +228,10 @@
     width: 36px;
     height: 4px;
     border-radius: var(--radius-hairline);
-    background: rgba(255, 255, 255, 0.22);
+    /* The panel's own line token: a fixed white grabber vanished on the
+       light theme's cream sheet, leaving Browse and Settings with no
+       visible drag handle on a phone. */
+    background: var(--ctl-line-strong, rgba(255, 255, 255, 0.22));
   }
 }
 
@@ -453,7 +456,10 @@
     width: 36px;
     height: 4px;
     border-radius: var(--radius-hairline);
-    background: rgba(255, 255, 255, 0.22);
+    /* The panel's own line token: a fixed white grabber vanished on the
+       light theme's cream sheet, leaving Browse and Settings with no
+       visible drag handle on a phone. */
+    background: var(--ctl-line-strong, rgba(255, 255, 255, 0.22));
   }
 
   :global(

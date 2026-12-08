@@ -7,7 +7,10 @@ html {
 /* Light theme and TV mode token overrides now live in tokens.css. */
 
 :focus-visible {
-  outline: var(--tv-focus-outline-width) solid var(--accent-color);
+  /* Amber, per DESIGN.md: focus is lit state. The off-white --accent-color
+     ring it used before matched every label and border it surrounded, so a
+     focused control in a menu or the folded dock looked unfocused. */
+  outline: var(--tv-focus-outline-width) solid var(--stims-accent);
   outline-offset: var(--tv-focus-outline-offset);
   transition: outline-offset var(--transition-base);
 }

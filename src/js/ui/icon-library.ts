@@ -52,6 +52,14 @@ const ICON_NODES = {
     { tag: 'path', attrs: { d: 'M3 16v3a2 2 0 0 0 2 2h3' } },
     { tag: 'path', attrs: { d: 'M16 21h3a2 2 0 0 0 2-2v-3' } },
   ],
+  // Exit full screen: the expand corners turned inward, so the button shows
+  // which way it goes rather than one glyph for both states.
+  shrink: [
+    { tag: 'path', attrs: { d: 'M8 3v3a2 2 0 0 1-2 2H3' } },
+    { tag: 'path', attrs: { d: 'M21 8h-3a2 2 0 0 1-2-2V3' } },
+    { tag: 'path', attrs: { d: 'M3 16h3a2 2 0 0 1 2 2v3' } },
+    { tag: 'path', attrs: { d: 'M16 21v-3a2 2 0 0 1 2-2h3' } },
+  ],
   gauge: [
     { tag: 'path', attrs: { d: 'M4.5 14a7.5 7.5 0 1 1 15 0' } },
     { tag: 'path', attrs: { d: 'm12 14 4-4' } },

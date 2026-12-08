@@ -151,6 +151,14 @@ const GridTile = memo(function GridTile({
         onClick={(event) => openPresetInPlace(event, () => onOpen(entry.id))}
       >
         <PresetIdentity entry={entry} preview={preview} audition={audition} />
+        {active ? (
+          // Said in words as well as the amber border: against bright art
+          // a 1px ring alone was easy to miss. aria-current carries it for
+          // assistive tech, so this stays out of the accessible name.
+          <span className="stims-preset-grid__playing" aria-hidden="true">
+            Playing
+          </span>
+        ) : null}
         {quickSelectKey ? (
           // The digit that plays this card. aria-keyshortcuts above carries
           // it for assistive tech; the visible badge is for everyone else.

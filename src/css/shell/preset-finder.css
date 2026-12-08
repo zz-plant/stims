@@ -146,8 +146,10 @@
   display: grid;
   place-items: center;
   border-radius: var(--radius-round);
-  background: var(--stims-accent-soft);
-  color: var(--stims-accent);
+  /* A rank is a number, not lit state: spec grey on the control fill, so
+     amber stays for what is on or focused. */
+  background: var(--stims-control-fill);
+  color: var(--stims-muted);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -180,4 +182,10 @@
 .stims-finder__run:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .stims-finder__mode {
+    min-height: var(--touch-target-min);
+  }
 }

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { watchScrollerOverflow } from '../../ui/scroller-overflow.ts';
 
 /**
  * Marks a horizontal scroller with which side actually has content off-screen.
@@ -25,33 +26,7 @@ export function useScrollerOverflow(
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-
-    const update = () => {
-      // 1px slack: fractional layout widths otherwise leave a permanent
-      // "end" state on a scroller that is not actually overflowing.
-      const maxScroll = node.scrollWidth - node.clientWidth;
-      if (maxScroll <= 1) {
-        node.dataset.overflow = 'none';
-        return;
-      }
-      const atStart = node.scrollLeft <= 1;
-      const atEnd = node.scrollLeft >= maxScroll - 1;
-      node.dataset.overflow = atStart ? 'end' : atEnd ? 'start' : 'both';
-    };
-
-    update();
-    node.addEventListener('scroll', update, { passive: true });
-
-    // Content can change width without the element resizing (chips arriving
-    // with the catalog), so observe the element itself for both cases.
-    const observer =
-      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
-    observer?.observe(node);
-
-    return () => {
-      node.removeEventListener('scroll', update);
-      observer?.disconnect();
-    };
+    return watchScrollerOverflow(node);
     // Spread into a literal so the dependency check can see the array;
     // callers name whatever changes their own content width.
   }, [...deps]);

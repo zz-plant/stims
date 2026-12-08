@@ -182,3 +182,12 @@
 .groupLabel:first-child {
   padding-top: 4px;
 }
+
+/* Rows were ~35px with no touch size; a phone keeps the keyboard up under
+   the palette, so every row needs to be a full target. */
+@media (pointer: coarse) {
+  .option {
+    min-height: 44px;
+    align-items: center;
+  }
+}

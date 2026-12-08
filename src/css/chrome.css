@@ -89,27 +89,37 @@ html.light .stims-shell {
      a white hover and a white active fill with `color: #fff` on top — which in
      the light theme put white label text on a near-white pill, so the Settings
      tab you were actually on was the only one you could not read. */
+  /* A grid, not a sideways scroller. The four labels run ~540px, so on a
+     390px phone the last tab sat off-screen behind a hidden scrollbar with
+     nothing saying it was there. Two columns on narrow sheets, four on wide
+     ones; a long label wraps instead of scrolling away. */
   .ctl-tabs {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
     margin-bottom: 16px;
     padding: 3px;
     border-radius: var(--radius-md);
     background: var(--ctl-fill);
-    overflow-x: auto;
-    scrollbar-width: none;
+  }
+
+  @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
+    .ctl-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .ctl-tab {
-    flex: 1;
-    padding: 7px 10px;
+    min-height: var(--ctl-size-sm);
+    padding: 6px 10px;
     border: none;
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--ctl-ink-2);
     font-size: 0.75rem;
     font-weight: var(--font-weight-medium);
-    white-space: nowrap;
+    line-height: 1.2;
+    text-wrap: balance;
     cursor: pointer;
     transition:
       background var(--transition-base),
@@ -121,11 +131,19 @@ html.light .stims-shell {
     background: var(--ctl-fill-hover);
   }
 
+  /* Selected is lit state, so it gets the amber edge the editor's tabs use.
+     It used to be the hover fill plus bold, which on a phone (no hover) was
+     the only difference and hard to see at a glance. */
   .ctl-tab--active {
     background: var(--ctl-fill-hover);
     color: var(--ctl-ink);
     font-weight: var(--font-weight-semibold);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    box-shadow: inset 0 -2px 0 var(--ctl-accent);
+  }
+
+  .ctl-tab:focus-visible {
+    outline: 2px solid var(--ctl-accent);
+    outline-offset: -2px;
   }
 
   /* ── Section: a flat group, separated by a rule rather than nested
@@ -461,6 +479,16 @@ html.light .stims-shell {
   .ctl-select:focus-visible {
     outline: 2px solid var(--ctl-accent);
     outline-offset: 1px;
+  }
+
+  /* The MIDI pad's command select is disabled while learning, and looked
+     exactly as live as the others. */
+  .ctl-select:disabled,
+  .ctl-select:disabled:hover {
+    border-color: var(--ctl-line);
+    background-color: var(--ctl-fill);
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   /* Shrink-to-fit, but not below a common width: "Blend" (82px) and "2s"
@@ -1361,6 +1389,13 @@ html.light .stims-shell {
     color: var(--ctl-ink);
   }
 
+  /* 30px wide was the narrowest target in Browse on a phone. */
+  @media (pointer: coarse) {
+    .ctl-viewtoggle__btn {
+      width: var(--touch-target-min);
+    }
+  }
+
   .ctl-viewtoggle__btn:focus-visible {
     outline: 2px solid var(--ctl-accent);
     outline-offset: 1px;
@@ -1631,16 +1666,24 @@ html.light .stims-shell {
     flex-shrink: 0;
     min-height: var(--ctl-size-md);
     padding: 8px 14px;
-    border: 1px solid transparent;
+    /* Outline, not an amber fill: amber means "on" (the switches beside it
+       use it for exactly that), so a filled amber Load read as a lit
+       toggle. */
+    border: 1px solid var(--ctl-line-strong);
     border-radius: var(--ctl-radius);
-    background: var(--ctl-accent);
+    background: var(--ctl-fill);
     box-shadow: none;
-    color: var(--ctl-on-accent);
+    color: var(--ctl-ink);
     font: inherit;
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
+  }
+
+  .ctl-section .cta-button:not(:disabled):hover {
+    border-color: var(--ctl-ink);
+    background: var(--ctl-fill-hover);
   }
 
   .ctl-section .cta-button:disabled {
