@@ -741,7 +741,7 @@ async function pushAgentDiscoveryChecks(
     name: '_headers preset Link block matches the middleware discovery links',
     passed: headerLink === DISCOVERY_LINK_HEADER,
     details:
-      'public/_headers — the /presets/* pages skip the worker, so their Link header is stamped here',
+      'public/_headers — the /presets/ page skips the worker, so their Link header is stamped here',
   });
 }
 
