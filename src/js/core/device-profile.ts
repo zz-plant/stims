@@ -3,6 +3,7 @@ import {
   isInAppBrowser,
   isSmartTvDevice,
 } from '../utils/browser/device-detect';
+import { getWeakGpuClass } from './gpu-name.ts';
 
 export type DevicePerformanceProfile = {
   lowPower: boolean;
@@ -49,7 +50,28 @@ export function getHardwareSignals(): HardwareSignals {
   };
 }
 
+const DEVICE_TIER_RANK: Record<DeviceTier, number> = {
+  low: 0,
+  mid: 1,
+  high: 2,
+  ultra: 3,
+};
+
+/**
+ * The hardware tier, capped by the GPU's name when it is one known to
+ * struggle (see gpu-name.ts): core count and memory alone put a 4-core
+ * Intel UHD laptop or a mid Chromebook in the high tier.
+ */
 export function getDeviceTier(): DeviceTier {
+  const tier = getHardwareTier();
+  const weakGpu = getWeakGpuClass();
+  if (weakGpu && DEVICE_TIER_RANK[weakGpu] < DEVICE_TIER_RANK[tier]) {
+    return weakGpu;
+  }
+  return tier;
+}
+
+function getHardwareTier(): DeviceTier {
   const signals = getHardwareSignals();
   if (signals.isSmartTv) {
     return 'mid';

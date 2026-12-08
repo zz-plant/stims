@@ -8,6 +8,7 @@ import {
   getHardwareSignals,
 } from '../device-profile.ts';
 import type { TELEMETRY_QUALITY_STEPS } from '../edge-contracts.ts';
+import { getWeakGpuClass } from '../gpu-name.ts';
 import type {
   RendererBackend,
   WebGPUCapabilitySummary,
@@ -62,6 +63,9 @@ export type AdaptiveQualityState = AdaptiveQualityMultipliers & {
   rollingAverageFrameMs: number | null;
   rollingWindowSize: number;
   adaptation: 'steady' | 'degraded' | 'recovering' | 'enhanced';
+  /** Frame ceiling the controller asks for when even its last step misses
+   * the budget; null otherwise. */
+  frameCapHz: number | null;
   reasons: string[];
 };
 
@@ -162,7 +166,31 @@ const QUALITY_STEPS: readonly QualityStep[] = [
     densityMultiplier: 0.55,
     feedbackResolutionMultiplier: 0.52,
   },
+  // A last resort for GPUs that miss the budget even at 'minimal' — older
+  // Chromebooks, Intel HD laptops, low-end Android. Softer than anything
+  // above it, but 'minimal' left those machines at a quarter of their
+  // frame rate. The feedback multiplier sits at the feedback manager's own
+  // floor (0.45). If frames still miss here the controller also asks for a
+  // 30 fps cap (frameCapHz).
+  {
+    id: 'floor',
+    renderScaleMultiplier: 0.6,
+    maxPixelRatioMultiplier: 0.65,
+    densityMultiplier: 0.42,
+    feedbackResolutionMultiplier: 0.45,
+  },
 ] as const;
+
+/**
+ * Asked for once the controller is on its last step and still over budget:
+ * a steady 30 fps reads smoother than a frame rate that swings between 20
+ * and 40, and it halves the GPU's work. The animation loop applies it (see
+ * power-state.ts), except in agent mode, live performance mode or a
+ * recording, or when the user turned the power saver off.
+ */
+const STRUGGLING_FRAME_CAP_HZ = 30;
+/** Samples the cap holds before headroom may lift it, so it does not flap. */
+const FRAME_CAP_MIN_HOLD_SAMPLES = 600;
 
 const STEADY_REPUBLISH_INTERVAL_SAMPLES = 60;
 const EMA_ALPHA = 0.18;
@@ -246,6 +274,25 @@ function estimateFrameBudgetMs(): number {
   return 1000 / hz;
 }
 
+/**
+ * A GPU known to struggle (gpu-name.ts) starts lower: 'balanced' for common
+ * integrated and low-end mobile parts, 'reduced' for software rasterizers
+ * and older parts. Starting high and stepping down costs the first seconds
+ * of every session in dropped frames.
+ */
+function applyWeakGpuStartingStep(initialStep: number, reasons: string[]) {
+  const weakGpu = getWeakGpuClass();
+  if (!weakGpu) {
+    return initialStep;
+  }
+  reasons.push(
+    weakGpu === 'low'
+      ? 'This GPU is known to be slow, so quality starts two steps down.'
+      : 'This integrated or low-end GPU starts from a lighter quality step.',
+  );
+  return Math.max(initialStep, weakGpu === 'low' ? 3 : 2);
+}
+
 function buildHeuristicProfile(
   backend: RendererBackend,
   capabilities: WebGPUCapabilitySummary | null,
@@ -272,6 +319,7 @@ function buildHeuristicProfile(
       );
       initialStep = Math.max(initialStep, 3);
     }
+    initialStep = applyWeakGpuStartingStep(initialStep, reasons);
     return {
       frameBudgetMs,
       initialStep,
@@ -369,6 +417,7 @@ function buildHeuristicProfile(
     );
   }
 
+  initialStep = applyWeakGpuStartingStep(initialStep, reasons);
   initialStep = clamp(initialStep, 0, QUALITY_STEPS.length - 1);
 
   return {
@@ -400,6 +449,7 @@ function buildState({
   rollingWindowSize,
   sampleCount,
   adaptation,
+  frameCapHz,
   reasons,
 }: {
   nativeResolution: boolean;
@@ -421,6 +471,7 @@ function buildState({
   rollingWindowSize: number;
   sampleCount: number;
   adaptation: AdaptiveQualityState['adaptation'];
+  frameCapHz: number | null;
   reasons: string[];
 }) {
   const step = QUALITY_STEPS[qualityStep] as QualityStep;
@@ -446,6 +497,7 @@ function buildState({
     rollingAverageFrameMs,
     rollingWindowSize,
     adaptation,
+    frameCapHz,
     reasons,
     renderScaleMultiplier: nativeResolution
       ? 1
@@ -499,6 +551,8 @@ export function createAdaptiveQualityController({
   let livePerformanceStepLock: number | null = null;
   let stepLock = configuredStepLock;
   let qualityStep = stepLock ?? heuristic.initialStep;
+  let frameCapHz: number | null = null;
+  let frameCapSetAtSample = 0;
   let gpuResolutionMultiplier = 1;
   // Continuous Dynamic Resolution Scaler: a PID controller drives the
   // within-step resolution multiplier smoothly toward the exact scale that
@@ -596,6 +650,10 @@ export function createAdaptiveQualityController({
   }
 
   function moveQualityStepPreservingResolution(targetStep: number) {
+    if (targetStep < qualityStep) {
+      // Any step back up means the machine found headroom: drop the cap.
+      frameCapHz = null;
+    }
     // Reset the continuous PID integrator when the coarse step changes: the
     // step's own multiplier changed, so the error history no longer maps to
     // the same physical resolution.
@@ -720,6 +778,7 @@ export function createAdaptiveQualityController({
     rollingAverageFrameMs,
     rollingWindowSize,
     adaptation,
+    frameCapHz,
     reasons: [
       ...heuristic.reasons,
       ...(backend === 'webgpu'
@@ -754,6 +813,7 @@ export function createAdaptiveQualityController({
       rollingAverageFrameMs,
       rollingWindowSize,
       adaptation,
+      frameCapHz,
       reasons: state.reasons,
     });
     subscribers.forEach((subscriber) => subscriber(state));
@@ -1083,6 +1143,29 @@ export function createAdaptiveQualityController({
         ROLLING_WINDOW_DEGRADE_THRESHOLD_SAMPLES;
       if (
         stepLock === null &&
+        frameCapHz === null &&
+        (consecutiveOverBudget >= DEGRADE_THRESHOLD_SAMPLES ||
+          triggeredByRollingWindow) &&
+        qualityStep === QUALITY_STEPS.length - 1
+      ) {
+        frameCapHz = STRUGGLING_FRAME_CAP_HZ;
+        frameCapSetAtSample = sampleCount;
+        adaptation = 'degraded';
+        consecutiveOverBudget = 0;
+        consecutiveUnderBudget = 0;
+        resetRollingWindowAfterStepChange();
+        state = {
+          ...state,
+          reasons: [
+            ...heuristic.reasons,
+            `Frames still missed the ${heuristic.frameBudgetMs.toFixed(1)}ms budget at the lowest quality step, so the frame rate is capped at ${STRUGGLING_FRAME_CAP_HZ} fps.`,
+          ],
+        };
+        return publish();
+      }
+
+      if (
+        stepLock === null &&
         (consecutiveOverBudget >= DEGRADE_THRESHOLD_SAMPLES ||
           triggeredByRollingWindow) &&
         qualityStep < QUALITY_STEPS.length - 1
@@ -1145,8 +1228,26 @@ export function createAdaptiveQualityController({
         stepLock === null &&
         recoveryAllowed &&
         consecutiveUnderBudget >= RECOVER_THRESHOLD_SAMPLES &&
-        qualityStep > heuristic.initialStep
+        (frameCapHz === null ||
+          sampleCount - frameCapSetAtSample >= FRAME_CAP_MIN_HOLD_SAMPLES) &&
+        (qualityStep > heuristic.initialStep || frameCapHz !== null)
       ) {
+        if (qualityStep === QUALITY_STEPS.length - 1 && frameCapHz !== null) {
+          // Lift the cap before giving back any resolution.
+          frameCapHz = null;
+          adaptation = 'recovering';
+          consecutiveOverBudget = 0;
+          consecutiveUnderBudget = 0;
+          resetRollingWindowAfterStepChange();
+          state = {
+            ...state,
+            reasons: [
+              ...heuristic.reasons,
+              'Frame headroom lifted the frame-rate cap.',
+            ],
+          };
+          return publish();
+        }
         moveQualityStepPreservingResolution(qualityStep - 1);
         if (
           switchPreDegradeFromStep !== null &&
