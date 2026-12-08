@@ -26,9 +26,12 @@
       // Static, prerendered guides (scripts/generate-learn-pages.ts) and the
       // preset index (scripts/preset-index-page.ts): plain HTML that needs no
       // OG rewrite. /learn/* still runs the Worker — its middleware serves the
-      // markdown siblings for `Accept: text/markdown` — but /presets/* skips
-      // it entirely.
-      "!/presets/*",
+      // markdown siblings for `Accept: text/markdown` — but /presets/ skips
+      // it entirely. Only the page itself: any other path under /presets/
+      // still reaches the Worker, so a /presets/ link copied from an AI chat
+      // with citation characters on the end is redirected, not a 404.
+      "!/presets/",
+      "!/presets/index.html",
       "!/textures/*",
       // Previews are served from R2 by the Worker; the rest of the preset
       // corpus (.milk sources, catalogs, engine libraries) stays on assets.
