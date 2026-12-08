@@ -524,26 +524,34 @@ function deriveSemanticVibeTerms(entry: PresetCatalogEntry): string[] {
   ) {
     vibes.push('cyberpunk', 'synthwave', 'techno', 'neon', 'futuristic');
   }
+  // Each group below feeds one /discover/ hub, so the groups must not share
+  // trigger words: when ambient, space, fractal, trippy and psychedelic all
+  // fired on the same words, their hubs listed the same presets and Google
+  // treated the pages as duplicates of each other.
   if (
-    /\b(?:calm|ambient|space|cosmos|galaxy|ether|drift|zen|relax|float|ocean|water|fluid)\b/u.test(
-      text,
-    )
+    /\b(?:calm|ambient|drift|zen|relax|float|ocean|water|fluid)\b/u.test(text)
   ) {
-    vibes.push(
-      'ambient',
-      'chill',
-      'cosmic',
-      'meditative',
-      'deep-space',
-      'liquid',
-    );
+    vibes.push('ambient', 'chill', 'meditative', 'liquid');
   }
   if (
-    /\b(?:acid|trippy|psycho|psych|kaleido|mirror|fractal|mandelbrot|spiral|vortex|spin|dimension)\b/u.test(
+    /\b(?:space|cosmos|cosmic|galaxy|ether|nebula|star|stars|planet)\b/u.test(
       text,
     )
   ) {
-    vibes.push('psychedelic', 'trippy', 'kaleidoscope', 'fractal', 'hypnotic');
+    vibes.push('cosmic', 'deep-space');
+  }
+  if (
+    /\b(?:acid|psycho|psych|psychedelic|kaleido|kaleidoscope|mirror)\b/u.test(
+      text,
+    )
+  ) {
+    vibes.push('psychedelic', 'kaleidoscope');
+  }
+  if (/\b(?:trippy|spiral|vortex|spin|dimension|hypno)\b/u.test(text)) {
+    vibes.push('trippy', 'hypnotic');
+  }
+  if (/\b(?:fractal|mandelbrot|julia|recursive)\b/u.test(text)) {
+    vibes.push('fractal');
   }
   if (
     /\b(?:bass|kick|drum|rave|strobe|speed|intense|energy|power|shock|quake|pulse)\b/u.test(

@@ -30,7 +30,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import sharp from 'sharp';
-import { AUTHOR_ROUTES, DISCOVER_ROUTES } from '../functions/discover-slugs.ts';
+import {
+  AUTHOR_ROUTES,
+  DISCOVER_ROUTES,
+  semanticRouteHeading,
+} from '../functions/discover-slugs.ts';
 import {
   indexablePresetIds,
   NOINDEX,
@@ -816,7 +820,7 @@ export function getSitemapRouteSpecs(): SitemapRouteSpec[] {
       return {
         path: `/discover/${route.slug}`,
         imagePath: '/og/milkdrop.png',
-        imageTitle: `${route.label} Music Visualizers | Stims`,
+        imageTitle: `${semanticRouteHeading(route)} | Stims`,
         imageCaption: route.description,
         changefreq: 'monthly' as const,
         priority: '0.5',
