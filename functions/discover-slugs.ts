@@ -467,11 +467,15 @@ export function findAuthorRoute(handle: string): SemanticDiscoveryRoute | null {
   );
 }
 
-/** The page heading for a curated route: "Geiss MilkDrop Presets". */
+/**
+ * The page heading for a curated route: "Geiss MilkDrop Presets", "Fractal
+ * MilkDrop Presets". Search Console shows people reach these pages by searching
+ * for MilkDrop presets, so every hub names them; the Hall of Fame takes the
+ * wording of its most searched query.
+ */
 export function semanticRouteHeading(route: SemanticDiscoveryRoute): string {
-  return route.kind === 'author'
-    ? `${route.label} MilkDrop Presets`
-    : `${route.label} Music Visualizers`;
+  if (route.slug === 'hall-of-fame') return 'Best MilkDrop Presets';
+  return `${route.label} MilkDrop Presets`;
 }
 
 export function resolveSemanticRoute(

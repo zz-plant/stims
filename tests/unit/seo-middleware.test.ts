@@ -199,7 +199,7 @@ describe('/discover/<slug> middleware', () => {
     );
 
     const title = applyHandlers('title');
-    expect(title.innerContent).toContain('Fractal Music Visualizers');
+    expect(title.innerContent).toContain('Fractal MilkDrop Presets');
 
     const description = applyHandlers('meta[name="description"]');
     expect(description.attributes.get('content')?.toLowerCase()).toContain(
@@ -448,10 +448,10 @@ describe('structured data the edge writes', () => {
       '',
     );
     expect(crawlerCopy).toContain(
-      '<a href="/discover/fractal">Fractal Music Visualizers</a>',
+      '<a href="/discover/fractal">Fractal MilkDrop Presets</a>',
     );
     expect(crawlerCopy).toContain(
-      '<a href="/discover/audio-reactive">Audio-Reactive Music Visualizers</a>',
+      '<a href="/discover/audio-reactive">Audio-Reactive MilkDrop Presets</a>',
     );
     expect(
       applyHandlers('meta[name="description"]').attributes.get('content'),

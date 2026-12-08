@@ -177,23 +177,39 @@ describe('workspace semantic vibe matching', () => {
     expect(matchesPreset(preset, 'futuristic')).toBe(true);
   });
 
-  test('matches ambient cosmic vibe to space galaxy presets', () => {
+  test('matches the cosmic vibe to space presets, not ambient', () => {
     const preset = {
-      id: 'space-drift-01',
+      id: 'space-01',
       title: 'Deep Ether Galaxy',
       tags: ['space', 'cosmos'],
     };
+    expect(matchesPreset(preset, 'cosmic')).toBe(true);
+    expect(matchesPreset(preset, 'deep-space')).toBe(true);
+    // Ambient and Space are separate /discover/ hubs: a space word alone
+    // must not list a preset under both.
+    expect(matchesPreset(preset, 'ambient')).toBe(false);
+  });
+
+  test('matches the ambient vibe to calm, drifting presets', () => {
+    const preset = { id: 'drift-01', title: 'Ocean Calm', tags: [] };
     expect(matchesPreset(preset, 'ambient')).toBe(true);
     expect(matchesPreset(preset, 'chill')).toBe(true);
   });
 
-  test('matches psychedelic vibe to acid fractal kaleidoscope presets', () => {
-    const preset = {
-      id: 'acid-spin-vortex',
-      title: 'Mandelbrot Spiral',
-      tags: ['spiral'],
-    };
-    expect(matchesPreset(preset, 'psychedelic')).toBe(true);
-    expect(matchesPreset(preset, 'trippy')).toBe(true);
+  test('keeps the psychedelic, trippy and fractal vibes apart', () => {
+    const spiral = { id: 'spin-vortex', title: 'Spiral', tags: ['spiral'] };
+    expect(matchesPreset(spiral, 'trippy')).toBe(true);
+    expect(matchesPreset(spiral, 'hypnotic')).toBe(true);
+    expect(matchesPreset(spiral, 'fractal')).toBe(false);
+    expect(matchesPreset(spiral, 'psychedelic')).toBe(false);
+
+    const acid = { id: 'acid-mirror', title: 'Acid Mirror', tags: [] };
+    expect(matchesPreset(acid, 'psychedelic')).toBe(true);
+    expect(matchesPreset(acid, 'kaleidoscope')).toBe(true);
+    expect(matchesPreset(acid, 'trippy')).toBe(false);
+
+    const mandelbrot = { id: 'mandel', title: 'Mandelbrot Zoom', tags: [] };
+    expect(matchesPreset(mandelbrot, 'fractal')).toBe(true);
+    expect(matchesPreset(mandelbrot, 'trippy')).toBe(false);
   });
 });
