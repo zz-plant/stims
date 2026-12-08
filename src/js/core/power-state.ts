@@ -254,9 +254,26 @@ export function getPowerSavingFrameCapHz(): number | null {
  */
 export const MOBILE_DEFAULT_FRAME_CAP_HZ = 60;
 
+/**
+ * Ceiling the adaptive quality controller asks for when its lowest step still
+ * misses the frame budget (`AdaptiveQualityState.frameCapHz`). Set by the
+ * frame loop each frame; null when the controller is coping.
+ */
+let adaptiveFrameCapHz: number | null = null;
+
+export function setAdaptiveFrameCapHz(hz: number | null) {
+  adaptiveFrameCapHz = hz;
+}
+
+export function getAdaptiveFrameCapHz(): number | null {
+  return adaptiveFrameCapHz;
+}
+
 export type FrameCapInputs = {
   /** The power-saver ceiling: `getPowerSavingFrameCapHz()`. */
   powerSavingCapHz: number | null;
+  /** The quality controller's ceiling: `getAdaptiveFrameCapHz()`. */
+  adaptiveCapHz?: number | null;
   /** Agent mode, live performance mode or a recording: never capped. */
   exempt: boolean;
   /** The user turned power saving off, which also asks for panel rate. */
@@ -268,6 +285,7 @@ export type FrameCapInputs = {
 
 export function resolveFrameCapHz({
   powerSavingCapHz,
+  adaptiveCapHz = null,
   exempt,
   powerSaverOff,
   isMobile,
@@ -276,8 +294,14 @@ export function resolveFrameCapHz({
   if (exempt) {
     return null;
   }
-  if (powerSavingCapHz !== null) {
-    return powerSavingCapHz;
+  // Turning the power saver off asks for panel rate, so it also overrides
+  // the controller's cap.
+  const controllerCapHz = powerSaverOff ? null : adaptiveCapHz;
+  if (powerSavingCapHz !== null || controllerCapHz !== null) {
+    return Math.min(
+      powerSavingCapHz ?? Number.POSITIVE_INFINITY,
+      controllerCapHz ?? Number.POSITIVE_INFINITY,
+    );
   }
   if (
     !isMobile ||
@@ -307,6 +331,7 @@ export function getFrameCapHz(): number | null {
   }
   return resolveFrameCapHz({
     powerSavingCapHz: getPowerSavingFrameCapHz(),
+    adaptiveCapHz: adaptiveFrameCapHz,
     exempt:
       isAgentModeDocument() ||
       isLivePerformanceModeActive() ||

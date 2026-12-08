@@ -250,6 +250,7 @@ export const TELEMETRY_QUALITY_STEPS = [
   'reduced',
   'low',
   'minimal',
+  'floor',
 ] as const;
 export const TELEMETRY_FLASH_GUARD_STATES = ['on', 'off'] as const;
 export const TELEMETRY_FLASH_SAMPLERS = ['worker', 'main'] as const;

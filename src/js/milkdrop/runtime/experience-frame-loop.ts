@@ -10,7 +10,11 @@ import {
   resolveWebGLRenderer,
   shouldRenderMilkdropPostprocessing,
 } from '../../core/postprocessing.ts';
-import { getPowerSavingFrameCapHz } from '../../core/power-state.ts';
+import {
+  getAdaptiveFrameCapHz,
+  getPowerSavingFrameCapHz,
+  setAdaptiveFrameCapHz,
+} from '../../core/power-state.ts';
 import type { AdaptiveQualityState } from '../../core/services/adaptive-quality-controller.ts';
 import { isMilkdropCapturedVideoReady } from '../../core/services/captured-video-texture.ts';
 import { createGpuRenderTimingSampler } from '../../core/services/gpu-render-timing.ts';
@@ -213,7 +217,10 @@ export function createMilkdropExperienceFrameLoop({
         simulationMs: number;
         renderMs: number;
       };
-    }) => Pick<AdaptiveQualityState, 'qualityStepId' | 'renderScaleMultiplier'>;
+    }) => Pick<
+      AdaptiveQualityState,
+      'qualityStepId' | 'renderScaleMultiplier' | 'frameCapHz'
+    >;
   } | null;
   lowQualityPostOverride: {
     shaderEnabled: boolean;
@@ -251,6 +258,8 @@ export function createMilkdropExperienceFrameLoop({
   const buildRenderFrameState = createRenderFrameStateBuilder();
   const applyMilkdropEnhancedEffectsPolicy =
     createMilkdropEnhancedEffectsPolicy();
+  let lastAdaptiveQualityStepId: AdaptiveQualityState['qualityStepId'] | null =
+    null;
   const gpuRenderTimingSampler = createGpuRenderTimingSampler();
   // `signals.beat` is a level, not an edge: it holds at 1 for as long as the
   // tracker considers the frame a beat, so feeding it straight to the clock
@@ -484,6 +493,9 @@ export function createMilkdropExperienceFrameLoop({
         // hands that frame to the blend in place of the frozen one. It ends
         // with the transition; a gated frame skips it, holding the outgoing
         // preset where it was until the blend resumes.
+        // The step from the previous frame's report: a frame late is fine
+        // for an effect that switches once when the step changes.
+        const adaptiveQualityStepId = lastAdaptiveQualityStepId;
         const outgoingVm = liveBlend?.getOutgoingVm() ?? null;
         if (outgoingVm) {
           if (transitionController.getPhase() === 'idle') {
@@ -510,6 +522,7 @@ export function createMilkdropExperienceFrameLoop({
               }),
               shaderQuality: frame.performance.shaderQuality,
               qualityPresetId: quality.activeQuality.id,
+              qualityStepId: adaptiveQualityStepId,
             });
             activeBlendState = {
               ...activeBlendState,
@@ -530,6 +543,7 @@ export function createMilkdropExperienceFrameLoop({
           }),
           shaderQuality: frame.performance.shaderQuality,
           qualityPresetId: quality.activeQuality.id,
+          qualityStepId: adaptiveQualityStepId,
         });
         if (agentModeEnabled) {
           updateAgentDebugSnapshot(false, renderFrameState);
@@ -625,13 +639,18 @@ export function createMilkdropExperienceFrameLoop({
         // `frameMs` and the phase timings still measure real work, so genuine
         // overload is still caught.
         const cadenceMs =
-          getPowerSavingFrameCapHz() === null ? frame.deltaMs : undefined;
+          getPowerSavingFrameCapHz() === null &&
+          getAdaptiveFrameCapHz() === null
+            ? frame.deltaMs
+            : undefined;
         const qualityState = getAdaptiveQualityController()?.recordFrame({
           frameMs: frameEndAt - frameStartAt,
           cadenceMs,
           gpuMs,
           phases: { simulationMs, renderMs },
         });
+        setAdaptiveFrameCapHz(qualityState?.frameCapHz ?? null);
+        lastAdaptiveQualityStepId = qualityState?.qualityStepId ?? null;
         notePresetFrame(frame.deltaMs, {
           simulationMs,
           renderMs,
