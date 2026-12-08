@@ -4,8 +4,9 @@
  * Search engines reached most preset pages only through the sitemap: hub
  * pages listed their presets client-side, and 72 sitemap presets had no link
  * from anywhere. This page links each indexable preset once in its A–Z
- * list, and every hub with its count, from static HTML in the /learn/ shell. It reads the same
- * catalog table as the sitemap, so the two list the same presets.
+ * list, and every hub with its count, from static HTML in the /learn/ shell.
+ * It reads the same catalog table as the sitemap, so the two list the same
+ * presets.
  */
 import {
   AUTHOR_ROUTES,
