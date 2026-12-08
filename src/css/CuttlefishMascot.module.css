@@ -1,0 +1,104 @@
+/* The cuttlefish (CuttlefishMascot.tsx) in the controls pill, before the
+   preset title. Its line work is the pill's ink at the one line weight; the
+   only colour in it is the preset's, on its skin. The skin has a stage-black
+   backing of its own, so it reads the same on the dark and the light pill. */
+.root {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 2.9rem;
+  height: 1.6rem;
+  margin: 0 2px;
+  color: var(--ctl-ink-2);
+  pointer-events: none;
+}
+
+.skin,
+.resting,
+.liveSkin,
+.line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.skin {
+  background: var(--stims-on-stage-panel);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Resting skin: chromatophores, shown until a preset's colour fades in. */
+.resting {
+  fill: var(--stims-on-stage-line-strong);
+}
+
+/* The live skin starts black, and black screens to nothing, so the resting
+   dots show through until the preset fades in over them. */
+.liveSkin {
+  display: block;
+  mix-blend-mode: screen;
+}
+
+.root[data-mode="calm"] .liveSkin {
+  opacity: 0.7;
+}
+
+.line {
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1px;
+}
+
+.outline {
+  stroke-opacity: 0.7;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The fin ripples: a slow dashed run along the skirt. */
+.fin {
+  stroke-opacity: 0.5;
+  stroke-dasharray: 1.5 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  animation: cuttlefish-fin 3.2s linear infinite;
+}
+
+.root[data-mode="calm"] .fin {
+  animation-duration: 6.4s;
+}
+
+.root[data-mode="still"] .fin {
+  animation: none;
+}
+
+.eye {
+  fill: currentColor;
+  stroke: none;
+}
+
+@keyframes cuttlefish-fin {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fin {
+    animation: none;
+  }
+}
+
+/* On a phone every pixel of the pill comes out of the preset's name (see
+   .number in StageControls.module.css), so the cuttlefish stays home. */
+@media (max-width: 639px), (horizontal-viewport-segments: 2),
+  (pointer: coarse) and (max-height: 500px) {
+  .root {
+    display: none;
+  }
+}
