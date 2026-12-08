@@ -23,6 +23,7 @@ import { splitPresetDisplay } from '../milkdrop/preset-credit.ts';
 import { resolvePresetCatalogEntry } from '../milkdrop/preset-id-resolution.ts';
 import { scheduleAfterPaint } from '../utils/browser/idle-task.ts';
 import { AudioSourcePanel } from './AudioSourcePanel.tsx';
+import { CuttlefishMascot } from './CuttlefishMascot.tsx';
 import {
   getArrivalAudioSource,
   getArrivalPresetId,
@@ -558,7 +559,10 @@ function Header({
   // beside this column; the heading names it, as the page title does.
   return (
     <>
-      <p className="stims-shell__launch-nameplate">Stims</p>
+      <p className="stims-shell__launch-nameplate">
+        Stims
+        <CuttlefishMascot live={live} />
+      </p>
       <Title id="stims-launch-title" className="stims-shell__launch-title">
         {discovery
           ? semanticRouteHeading(discovery)
