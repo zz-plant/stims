@@ -175,8 +175,8 @@ describe('resolveSkinMode', () => {
     expect(
       resolveSkinMode({ reduceFlashing: true, reducedMotion: false }),
     ).toBe('calm');
-    expect(
-      resolveSkinMode({ reduceFlashing: true, reducedMotion: true }),
-    ).toBe('still');
+    expect(resolveSkinMode({ reduceFlashing: true, reducedMotion: true })).toBe(
+      'still',
+    );
   });
 });

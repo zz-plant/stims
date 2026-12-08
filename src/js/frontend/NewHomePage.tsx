@@ -23,12 +23,12 @@ import { splitPresetDisplay } from '../milkdrop/preset-credit.ts';
 import { resolvePresetCatalogEntry } from '../milkdrop/preset-id-resolution.ts';
 import { scheduleAfterPaint } from '../utils/browser/idle-task.ts';
 import { AudioSourcePanel } from './AudioSourcePanel.tsx';
-import { CuttlefishMascot } from './CuttlefishMascot.tsx';
 import {
   getArrivalAudioSource,
   getArrivalPresetId,
   isArrivalRendererFallbackReload,
 } from './arrival-url.ts';
+import { CuttlefishMascot } from './CuttlefishMascot.tsx';
 import type { PresetCatalogEntry } from './contracts.ts';
 import { reportLoadStatus } from './load-status.ts';
 import { PresetArtwork } from './PresetArtwork.tsx';

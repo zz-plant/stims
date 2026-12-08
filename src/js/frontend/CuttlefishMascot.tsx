@@ -35,9 +35,7 @@ import {
   subscribeToAccessibilityPreference,
 } from '../core/accessibility-preferences.ts';
 import { subscribeToFrameDrawn } from '../core/frame-drawn.ts';
-import {
-  readLiveStagePresentation,
-} from '../core/services/stage-presentation.ts';
+import { readLiveStagePresentation } from '../core/services/stage-presentation.ts';
 import {
   createSkinPainter,
   resolveSkinMode,
@@ -172,14 +170,10 @@ export function CuttlefishMascot({ live }: { live: boolean }) {
           viewBox={VIEW_BOX}
           preserveAspectRatio="none"
           focusable="false"
+          aria-hidden="true"
         >
           {CHROMATOPHORES.map((dot) => (
-            <circle
-              key={`${dot.x}-${dot.y}`}
-              cx={dot.x}
-              cy={dot.y}
-              r={dot.r}
-            />
+            <circle key={`${dot.x}-${dot.y}`} cx={dot.x} cy={dot.y} r={dot.r} />
           ))}
         </svg>
         <canvas ref={skinRef} className="stims-cuttlefish__live-skin" />
@@ -189,14 +183,15 @@ export function CuttlefishMascot({ live }: { live: boolean }) {
         viewBox={VIEW_BOX}
         preserveAspectRatio="none"
         focusable="false"
+        aria-hidden="true"
       >
         <defs>
           <mask id={pupilMaskId} maskUnits="userSpaceOnUse">
-            <rect x="0" y="0" width="72" height="40" fill="#fff" />
+            <rect x="0" y="0" width="72" height="40" fill="white" />
             <path
               d={PUPIL_PATH}
               fill="none"
-              stroke="#000"
+              stroke="black"
               strokeWidth="1"
               strokeLinecap="round"
               strokeLinejoin="round"
