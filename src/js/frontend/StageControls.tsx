@@ -46,6 +46,7 @@ import { DEFAULT_BLEND_DURATION_SECONDS } from '../milkdrop/runtime/first-run-pr
 import type { UiIconName } from '../ui/icon-library.ts';
 import { AudioStatusControl } from './AudioStatusControl.tsx';
 import { runPaletteCommand } from './app-commands.ts';
+import { CuttlefishMascot } from './CuttlefishMascot.tsx';
 import { buildCanvasInspectorHooks } from './editor-reveal.ts';
 import { pulseHaptic } from './haptics.ts';
 import {
@@ -1387,6 +1388,8 @@ export function StageControls({
               <span className={styles.editLabel}>Edit</span>
             </button>
           ) : null}
+
+          <CuttlefishMascot active={visible} />
 
           <button
             type="button"

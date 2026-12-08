@@ -1,13 +1,12 @@
 /**
- * The cuttlefish beside the launch page's nameplate.
+ * The cuttlefish in the controls pill, before the preset title.
  *
  * A cuttlefish is a living visualizer that can calm itself down: its skin
  * plays patterns in real time, and it softens them when it is overwhelmed.
- * Its skin here is the preset running behind the page, slowed through a
- * low-pass filter so the mascot can never strobe (cuttlefish-skin.ts has the
- * filter and the reasoning). With nothing on stage (phones and low-power
- * devices, where the attract preview does not run) it shows its resting
- * skin: a field of chromatophore dots.
+ * Its skin here is the preset that is playing, slowed through a low-pass
+ * filter so the mascot can never strobe (cuttlefish-skin.ts has the filter
+ * and the reasoning). Until a preset's colour has faded in it shows its
+ * resting skin: a field of chromatophore dots.
  *
  * Its manners:
  * - It never startles. Nothing about it changes faster than the filter
@@ -19,15 +18,14 @@
  * - It is only as bright as the stage. The flash governor, the brightness
  *   ceiling and a blackout dim it exactly as they dim the stage.
  *
- * Decorative: hidden from assistive technology, adds no text to the
- * nameplate, and is positioned out of flow so the nameplate's box (which the
- * boot cover in index.html matches line for line) does not move.
- *
- * It paints only while the launch page is the thing on screen: once the
- * visualizer is live this page sits faded behind the stage, and the mascot
- * stops reading frames.
+ * Decorative: hidden from assistive technology and adds no text to the
+ * pill. It reads frames only while `active` (the pill is showing); when the
+ * pill comes back, the skin eases from its last picture to the current one
+ * through the same filter, so even a hard cut between presets arrives slowly.
+ * Phones hide it, because the pill's width there belongs to the title.
  */
 import { useEffect, useId, useRef, useState } from 'react';
+import styles from '../../css/CuttlefishMascot.module.css';
 import {
   getActiveAccessibilityPreference,
   isFreezeFrameActive,
@@ -111,7 +109,7 @@ function fitSkinCanvas(canvas: HTMLCanvasElement) {
   if (canvas.height !== height) canvas.height = height;
 }
 
-export function CuttlefishMascot({ live }: { live: boolean }) {
+export function CuttlefishMascot({ active }: { active: boolean }) {
   const { ui } = useWorkspace();
   const skinRef = useRef<HTMLCanvasElement | null>(null);
   const [mode, setMode] = useState<SkinMode>(readSkinMode);
@@ -139,7 +137,7 @@ export function CuttlefishMascot({ live }: { live: boolean }) {
 
   useEffect(() => {
     const skin = skinRef.current;
-    if (live || !skin || typeof document === 'undefined') return;
+    if (!active || !skin || typeof document === 'undefined') return;
     fitSkinCanvas(skin);
     const painter = createSkinPainter({
       skin,
@@ -152,21 +150,21 @@ export function CuttlefishMascot({ live }: { live: boolean }) {
     });
     if (!painter) return;
     return subscribeToFrameDrawn(painter.paint);
-  }, [live, ui.stageRef]);
+  }, [active, ui.stageRef]);
 
   return (
     <span
-      className="stims-cuttlefish"
+      className={styles.root}
       data-mode={mode}
-      data-live={live ? 'true' : 'false'}
+      data-active={active ? 'true' : 'false'}
       aria-hidden="true"
     >
       <span
-        className="stims-cuttlefish__skin"
+        className={styles.skin}
         style={{ maskImage: SKIN_MASK, WebkitMaskImage: SKIN_MASK }}
       >
         <svg
-          className="stims-cuttlefish__resting"
+          className={styles.resting}
           viewBox={VIEW_BOX}
           preserveAspectRatio="none"
           focusable="false"
@@ -176,10 +174,10 @@ export function CuttlefishMascot({ live }: { live: boolean }) {
             <circle key={`${dot.x}-${dot.y}`} cx={dot.x} cy={dot.y} r={dot.r} />
           ))}
         </svg>
-        <canvas ref={skinRef} className="stims-cuttlefish__live-skin" />
+        <canvas ref={skinRef} className={styles.liveSkin} />
       </span>
       <svg
-        className="stims-cuttlefish__line"
+        className={styles.line}
         viewBox={VIEW_BOX}
         preserveAspectRatio="none"
         focusable="false"
@@ -199,11 +197,11 @@ export function CuttlefishMascot({ live }: { live: boolean }) {
           </mask>
         </defs>
         {FIN_PATHS.map((d) => (
-          <path key={d} className="stims-cuttlefish__fin" d={d} />
+          <path key={d} className={styles.fin} d={d} />
         ))}
-        <path className="stims-cuttlefish__outline" d={CUTTLEFISH_BODY_PATH} />
+        <path className={styles.outline} d={CUTTLEFISH_BODY_PATH} />
         <ellipse
-          className="stims-cuttlefish__eye"
+          className={styles.eye}
           cx="51.1"
           cy="18"
           rx="2.6"
