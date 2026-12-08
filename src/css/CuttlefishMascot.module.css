@@ -101,14 +101,18 @@
   stroke: none;
 }
 
-/* Before the nameplate on the opening card: sized to the wordmark, in its
+/* After the nameplate on the opening card: sized to the wordmark, in its
    ink, and its fin settles after three ripples so nothing loops beside the
-   headline. */
+   headline. It sits out of the text flow, so the nameplate's box stays where
+   index.html's boot cover prints the wordmark and the hand-off doesn't jump. */
 .root[data-placement="nameplate"] {
+  position: absolute;
+  top: 50%;
+  left: 100%;
   width: 2.2em;
   height: 1.1em;
-  margin: 0 0.32em 0 0;
-  vertical-align: -0.14em;
+  margin: 0 0 0 0.32em;
+  transform: translateY(-50%);
   color: currentColor;
 }
 

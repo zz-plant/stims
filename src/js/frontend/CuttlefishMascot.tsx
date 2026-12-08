@@ -24,7 +24,7 @@
  * through the same filter, so even a hard cut between presets arrives slowly.
  * Phones hide it, because the pill's width there belongs to the title.
  *
- * It also sits before the Stims nameplate on the opening card, so a visitor
+ * It also sits after the Stims nameplate on the opening card, so a visitor
  * meets it before anything plays (`placement="nameplate"`). There it is never
  * `active`: no stage is drawing yet, so it wears its resting skin, and its fin
  * ripples three times and then rests beside the headline. Phones keep that one,
@@ -185,7 +185,7 @@ export function CuttlefishMascot({
   placement = 'pill',
 }: {
   active: boolean;
-  /** Where it sits: the controls pill, or before the opening card's nameplate. */
+  /** Where it sits: the controls pill, or after the opening card's nameplate. */
   placement?: 'pill' | 'nameplate';
 }) {
   const { ui } = useWorkspace();

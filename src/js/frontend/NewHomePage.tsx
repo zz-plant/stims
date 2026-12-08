@@ -28,8 +28,8 @@ import {
   getArrivalPresetId,
   isArrivalRendererFallbackReload,
 } from './arrival-url.ts';
-import type { PresetCatalogEntry } from './contracts.ts';
 import { CuttlefishMascot } from './CuttlefishMascot.tsx';
+import type { PresetCatalogEntry } from './contracts.ts';
 import { reportLoadStatus } from './load-status.ts';
 import { PresetArtwork } from './PresetArtwork.tsx';
 import { SwatchGraph, SwatchNumber, useStageBandReads } from './Swatch.tsx';
@@ -560,8 +560,8 @@ function Header({
   return (
     <>
       <p className="stims-shell__launch-nameplate">
-        <CuttlefishMascot active={false} placement="nameplate" />
         Stims
+        <CuttlefishMascot active={false} placement="nameplate" />
       </p>
       <Title id="stims-launch-title" className="stims-shell__launch-title">
         {discovery
