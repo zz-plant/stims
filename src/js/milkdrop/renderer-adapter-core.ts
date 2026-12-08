@@ -413,6 +413,8 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
   /** What the feedback managers were last sized and scaled to, so a deck
    * created mid-session matches the one it replaces. */
   private feedbackSize = { width: 1, height: 1 };
+  private readonly scratchCssSize = new Vector2();
+  private readonly scratchBufferSize = new Vector2();
   private feedbackMultipliers: Partial<{
     feedbackResolutionMultiplier: number;
   }> | null = null;
@@ -517,11 +519,7 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
       isFeedbackCapableRenderer(renderer) &&
       this.createFeedbackManager
     ) {
-      const size = renderer.getSize(new Vector2());
-      this.feedbackSize = {
-        width: Math.max(1, Math.round(size.x)),
-        height: Math.max(1, Math.round(size.y)),
-      };
+      this.feedbackSize = this.readFeedbackViewport(renderer);
       this.feedback = this.createFeedbackManager(
         this.feedbackSize.width,
         this.feedbackSize.height,
@@ -657,6 +655,46 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
 
   assessSupport(preset: MilkdropCompiledPreset) {
     return preset.ir.compatibility.backends[this.backend];
+  }
+
+  /**
+   * The size the feedback chain is built against: the canvas's CSS size,
+   * capped per axis by its drawing buffer. The feedback manager scales this
+   * up (1.25x on desktop) for its warp targets, so sizing it from the CSS
+   * size alone kept the buffers at full size even when the quality preset
+   * rendered the canvas at 0.6x — Battery saver then saved almost nothing.
+   * Capping by the drawing buffer leaves high-DPR screens as they were.
+   */
+  private readFeedbackViewport(renderer: RendererLike) {
+    const css = renderer.getSize?.(this.scratchCssSize) ?? this.scratchCssSize;
+    let width = css.x;
+    let height = css.y;
+    const drawingBuffer = renderer.getDrawingBufferSize?.(
+      this.scratchBufferSize,
+    );
+    if (drawingBuffer && drawingBuffer.x > 0 && drawingBuffer.y > 0) {
+      width = Math.min(width, drawingBuffer.x);
+      height = Math.min(height, drawingBuffer.y);
+    }
+    return {
+      width: Math.max(1, Math.round(width)),
+      height: Math.max(1, Math.round(height)),
+    };
+  }
+
+  /** Follows window resizes, rotation and quality-preset changes, none of
+   * which reached the feedback chain before. Cheap when nothing changed. */
+  private syncFeedbackViewport() {
+    if (!this.feedback || !isFeedbackCapableRenderer(this.renderer)) {
+      return;
+    }
+    const next = this.readFeedbackViewport(this.renderer);
+    if (
+      next.width !== this.feedbackSize.width ||
+      next.height !== this.feedbackSize.height
+    ) {
+      this.resize(next.width, next.height);
+    }
   }
 
   resize(width: number, height: number) {
@@ -1718,6 +1756,7 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
 
   render(payload: MilkdropRenderPayload) {
     this.releaseIdleSpareDeck();
+    this.syncFeedbackViewport();
     try {
       this.audioTexture.update(
         payload.frameState.signals.frequencyData,

@@ -52,6 +52,7 @@ export type RendererLike = {
   isWebGPURenderer?: boolean;
   depth?: boolean;
   getSize?: (target: Vector2) => Vector2;
+  getDrawingBufferSize?: (target: Vector2) => Vector2;
   render: (scene: Scene, camera: Camera) => void;
   setRenderTarget?: RendererSetRenderTarget;
 };
