@@ -3193,7 +3193,7 @@ wave_a=0.7
     ).toBe(true);
   });
 
-  test('keeps additive wave materials transparent when alpha exceeds 1', async () => {
+  test('keeps additive wave materials transparent at full alpha', async () => {
     const preset = compileMilkdropPresetSource(
       `
 title=Additive Wave Alpha
@@ -3235,7 +3235,8 @@ modwavealphaend=0.4
     expect(
       (additiveWaveMesh?.material as ShaderMaterial | undefined)?.transparent,
     ).toBe(true);
-    expect(frameState.mainWave.alpha).toBeGreaterThan(1);
+    // wave_a 1.4 clamps to 1, as MilkDrop and Butterchurn clamp it.
+    expect(frameState.mainWave.alpha).toBe(1);
   });
 
   test('renders custom waves directly on webgpu-safe custom waves', async () => {

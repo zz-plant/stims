@@ -398,4 +398,27 @@ describe('milkdrop vm frame generation', () => {
     expect(mode2Alpha).toBeCloseTo(0.4, 5);
     expect(mode3.visual.alpha).toBeCloseTo(1, 5);
   });
+
+  test('additive main wave alpha clamps to 1, as in MilkDrop and Butterchurn', () => {
+    // Geiss's Swirlie presets: fWaveAlpha 4.5, additive, mode 1 (x1.25).
+    const frame = buildMainWaveFrame({
+      state: {
+        wave_mode: 1,
+        wave_x: 0.5,
+        wave_y: 0.5,
+        wave_scale: 1,
+        wave_smoothing: 0,
+        wave_a: 4.5,
+        wave_additive: 1,
+      },
+      signals: defaultSignalEnv(),
+      detailScale: 1,
+      previousSamples: new Float32Array(64),
+      previousMomentum: new Float32Array(64),
+      useProcedural: false,
+    });
+
+    expect(frame.visual.additive).toBe(true);
+    expect(frame.visual.alpha).toBe(1);
+  });
 });

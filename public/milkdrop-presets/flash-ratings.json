@@ -3,16 +3,16 @@
   "formatVersion": 1,
   "formatDoc": "https://github.com/zz-plant/stims/blob/main/docs/FLASH_RATINGS_FEED.md",
   "publisher": "https://toil.fyi",
-  "updated": "2026-10-27T22:26:13.161Z",
+  "updated": "2026-12-08T04:53:37.549Z",
   "absentMeans": "unknown",
   "coverage": {
     "catalogPresets": 1790,
-    "rated": 102,
+    "rated": 105,
     "byRating": {
-      "high": 21,
-      "medium": 9,
+      "high": 22,
+      "medium": 10,
       "low": 3,
-      "none": 69
+      "none": 70
     }
   },
   "method": "WCAG 2.3.1 general and red flash test, per pixel, with a sliding window one third of the visual field (packages/flash-guard). Each preset is rendered by Stims' engine on a fixed simulated clock, at 960x540, under the engine's synthetic audio signal. Since 2026-10-13 each preset is measured at 60 fps and again at 30 fps and the rating is the worse of the two; earlier ratings may come from 60 fps alone.",
@@ -172,6 +172,21 @@
       "maxLuminanceDelta": 1,
       "meanLuminance": 0.22504526682022818,
       "measuredAt": "2026-10-27T20:02:17.619Z"
+    },
+    {
+      "id": "geiss-swirlie-2",
+      "name": "Geiss - Swirlie 2",
+      "matchKey": "geiss - swirlie 2",
+      "source": "butterchurn-presets",
+      "contentSha256": "6b337bcd26ada11ecb66377aa9553ce1449647d5c8d10d6909bd41a81f6eaa04",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-swirlie-2.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 9,
+      "maxLuminanceDelta": 0.164599609375,
+      "meanLuminance": 0.14945101668688274,
+      "measuredAt": "2026-12-08T04:53:37.549Z"
     },
     {
       "id": "geiss-virus-2",
@@ -377,6 +392,21 @@
       "peakFlashesPerSecond": 2,
       "meanLuminance": 0.02699241105304282,
       "measuredAt": "2026-08-20T02:30:10.318Z"
+    },
+    {
+      "id": "geiss-swirlie-1",
+      "name": "Geiss - Swirlie 1",
+      "matchKey": "geiss - swirlie 1",
+      "source": "butterchurn-presets",
+      "contentSha256": "b90cbda524fd2df73fd61a4d3734272050e56a1821ea4eb2d308551f18435889",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-swirlie-1.milk",
+      "rating": "medium",
+      "label": "Some flashing",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 2,
+      "maxLuminanceDelta": 0.103076171875,
+      "meanLuminance": 0.08856123463838597,
+      "measuredAt": "2026-12-08T04:53:37.549Z"
     },
     {
       "id": "orbasonic",
@@ -1021,6 +1051,21 @@
       "peakFlashesPerSecond": 0,
       "meanLuminance": 0.0025523079883122603,
       "measuredAt": "2026-08-20T02:30:10.318Z"
+    },
+    {
+      "id": "geiss-swirlie-4",
+      "name": "Geiss - Swirlie 4",
+      "matchKey": "geiss - swirlie 4",
+      "source": "butterchurn-presets",
+      "contentSha256": "390e7cf2c6aa4881cdc7658115aa73b4b57a9906358dde2531b02ea737bd5121",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-swirlie-4.milk",
+      "rating": "none",
+      "label": "No flashing measured",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 0,
+      "maxLuminanceDelta": 0,
+      "meanLuminance": 0.3055316419596789,
+      "measuredAt": "2026-12-08T04:53:37.549Z"
     },
     {
       "id": "goody-acid-angel-revisitation",
