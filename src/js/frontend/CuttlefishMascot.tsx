@@ -23,6 +23,12 @@
  * pill comes back, the skin eases from its last picture to the current one
  * through the same filter, so even a hard cut between presets arrives slowly.
  * Phones hide it, because the pill's width there belongs to the title.
+ *
+ * It also sits before the Stims nameplate on the opening card, so a visitor
+ * meets it before anything plays (`placement="nameplate"`). There it is never
+ * `active`: no stage is drawing yet, so it wears its resting skin, and its fin
+ * ripples three times and then rests beside the headline. Phones keep that one,
+ * because the nameplate has the room the pill does not.
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import styles from '../../css/CuttlefishMascot.module.css';
@@ -174,7 +180,14 @@ function fitSkinCanvas(canvas: HTMLCanvasElement) {
   if (canvas.height !== height) canvas.height = height;
 }
 
-export function CuttlefishMascot({ active }: { active: boolean }) {
+export function CuttlefishMascot({
+  active,
+  placement = 'pill',
+}: {
+  active: boolean;
+  /** Where it sits: the controls pill, or before the opening card's nameplate. */
+  placement?: 'pill' | 'nameplate';
+}) {
   const { ui } = useWorkspace();
   const skinRef = useRef<HTMLCanvasElement | null>(null);
   const [mode, setMode] = useState<SkinMode>(readSkinMode);
@@ -222,6 +235,7 @@ export function CuttlefishMascot({ active }: { active: boolean }) {
       className={styles.root}
       data-mode={mode}
       data-active={active ? 'true' : 'false'}
+      data-placement={placement}
       aria-hidden="true"
     >
       <span
