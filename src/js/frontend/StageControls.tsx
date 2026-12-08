@@ -1540,7 +1540,7 @@ export function StageControls({
             }}
           >
             <UiIcon
-              name="expand"
+              name={isFullscreen ? 'shrink' : 'expand'}
               className="stims-icon-slot stims-icon-slot--sm"
             />
           </button>

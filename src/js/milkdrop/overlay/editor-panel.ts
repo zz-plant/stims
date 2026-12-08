@@ -30,6 +30,7 @@ import { analyzePresetMath } from 'milkdrop-toolchain/src/preset-math-analyzer.t
 import { webMidiService } from '../../core/services/webmidi-controller.ts';
 import { attachTwoStepConfirm } from '../../core/two-step-confirm.ts';
 import { renderIconSvg } from '../../ui/icon-library.ts';
+import { watchScrollerOverflow } from '../../ui/scroller-overflow.ts';
 import { findControlLine } from '../control-line.ts';
 import {
   COLOR_GROUPS,
@@ -406,6 +407,7 @@ export class EditorPanel {
    * the first line that has some, unless the visitor got there first. */
   private revealAudioSourcesPending = false;
   private revealObserver: ResizeObserver | null = null;
+  private disposeTabOverflow: (() => void) | null = null;
   /** The note's last content, so an unchanged note is not rewritten: it is
    * a live region, and a rewrite can be read out again. */
   private noteKey = '';
@@ -1045,6 +1047,10 @@ export class EditorPanel {
     tabRow.className = 'stims-editor__tabrow';
     tabRow.append(tabs, dockToggle);
     dock.append(tabRow, dockBody);
+    // Eleven tabs scroll sideways under a hidden scrollbar; at a phone's
+    // width only the first five show, and nothing said six more existed.
+    // The overflow attribute drives an edge fade on the side that continues.
+    this.disposeTabOverflow = watchScrollerOverflow(tabs);
 
     this.element.append(
       statusBar,
@@ -2330,6 +2336,8 @@ export class EditorPanel {
     this.disposeMenuDismiss = null;
     this.revealObserver?.disconnect();
     this.revealObserver = null;
+    this.disposeTabOverflow?.();
+    this.disposeTabOverflow = null;
     window.clearTimeout(this.abNoticeTimer);
     window.clearTimeout(this.actionNoticeTimer);
     // Solo and Mute hide parts of the live picture; closing the editor

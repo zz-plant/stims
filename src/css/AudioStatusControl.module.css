@@ -294,4 +294,9 @@
     height: 44px;
     padding: 0 10px;
   }
+
+  /* The trigger grew; the rows it opens (~34px) did not. */
+  .item {
+    min-height: 44px;
+  }
 }

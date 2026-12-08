@@ -1131,6 +1131,14 @@ body[data-page="workspace"] {
     border-radius: var(--stims-radius-control);
   }
 
+  /* An underlined line of text is about 32px tall; on a touch screen it
+     grows to the 44px target without changing how it looks. */
+  @media (pointer: coarse) {
+    .stims-shell__launch-demo-link {
+      min-height: var(--touch-target-min);
+    }
+  }
+
   /* The other sources, as chips under the buttons — no disclosure. The gap
      above is a group joint: these are alternatives, not part of the pair. */
   .stims-shell__launch-sources-inline {
@@ -1200,8 +1208,12 @@ body[data-page="workspace"] {
     -webkit-tap-highlight-color: transparent;
   }
 
-  .stims-shell__launch-starter-card:hover {
-    transform: translateY(-6px);
+  /* Hover lift only where a pointer hovers: on a phone :hover sticks after
+     the tap, and the strip stayed raised while the preset loaded. */
+  @media (hover: hover) {
+    .stims-shell__launch-starter-card:hover {
+      transform: translateY(-6px);
+    }
   }
 
   .stims-shell__launch-starter-card:active {
@@ -1262,6 +1274,26 @@ body[data-page="workspace"] {
   .stims-shell__launch-starter-card:focus-visible
     .stims-shell__launch-starter-play {
     opacity: 1;
+  }
+
+  /* Nothing hovers on a phone, so the glyph that says "this plays" never
+     appeared and the strips read as pictures. Touch screens keep a small
+     play badge in the window's corner instead of the full dimming overlay,
+     so the preview stays bright. */
+  @media (hover: none) {
+    .stims-shell__launch-starter-play {
+      inset: auto 6px 6px auto;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 15, 14, 0.78);
+      opacity: 1;
+    }
+
+    .stims-shell__launch-starter-play svg {
+      width: 14px;
+      height: 14px;
+    }
   }
 
   .stims-shell__launch-starter-info {
@@ -2184,10 +2216,9 @@ body[data-page="workspace"] {
     color: var(--stims-muted);
   }
 
-  .stims-shell__preset-art-placeholder[data-state="capturing"]
-    .stims-shell__preset-art-placeholder-label {
-    color: var(--stims-muted-35);
-  }
+  /* "Rendering preview…" used to drop to 35% of muted (about 2:1), so a tile
+     still capturing read as an empty, broken one. The words already say it
+     is in progress; they only need to be legible. */
 
   /* Preset title card (PresetTitleCard.tsx): the playing preset's swatch
      page, swung into place about its rivet for a few seconds after each
@@ -2643,10 +2674,18 @@ body[data-page="workspace"] {
     color: var(--stims-muted);
   }
 
-  .cta-button.ghost:hover {
+  .cta-button.ghost:not(:disabled):hover {
     color: var(--stims-ink-strong);
     background: var(--stims-control-fill);
     border-color: var(--stims-line-strong);
+  }
+
+  /* Ghost buttons (dialog close, Manage sets rows) were 40px tall, under the
+     44px touch target; a mouse keeps the denser 40. */
+  @media (pointer: coarse) {
+    .cta-button.ghost {
+      min-height: var(--touch-target-min);
+    }
   }
 
   .cta-button:disabled,

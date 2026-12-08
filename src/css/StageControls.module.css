@@ -205,8 +205,23 @@
   transform: scale(0.92);
 }
 
-.navBtn[data-saved="true"] {
-  color: var(--stims-cool, #ecece7);
+/* Saved and full screen are on/off states, so they light amber and change
+   shape: a filled star, the inward corners (the icon swaps in the TSX). Saved
+   used to move only from muted to ink, which is also what hover does. */
+.navBtn[data-saved="true"],
+.navBtn[aria-pressed="true"] {
+  color: var(--ctl-accent);
+}
+
+.navBtn[data-saved="true"] svg path {
+  fill: currentColor;
+}
+
+/* Share opens a submenu like the menu button does; mark the opener the same
+   way so the open submenu has a visible source. */
+.navBtn[aria-expanded="true"] {
+  color: var(--ctl-ink);
+  background: var(--ctl-accent-dim);
 }
 
 .titleBtn {
@@ -246,8 +261,12 @@
 
 /* Cool = playing/selected (the fallback already said so); the warm
    --stims-accent token is reserved for focus. */
+/* The title opens Browse. data-active used to set --stims-cool, which is the
+   resting ink colour too, so Browse being open changed nothing on the bar.
+   An amber underline marks it as the open panel's source. */
 .titleBtn[data-active="true"] {
-  color: var(--stims-cool, #ecece7);
+  color: var(--ctl-ink);
+  box-shadow: inset 0 -2px 0 var(--ctl-accent);
 }
 
 .number {
@@ -443,6 +462,16 @@
 .navBtn[data-hint]:focus-visible::after,
 .menuBtn[data-hint]:focus-visible::after {
   visibility: visible;
+}
+
+/* On a touch screen the bar is icons only and nothing hovers, so a visitor
+   had no way to learn a button's name. Pressing and holding shows it while
+   the finger is down; lifting runs the button as before. */
+@media (hover: none) {
+  .navBtn[data-hint]:active::after,
+  .menuBtn[data-hint]:active::after {
+    visibility: visible;
+  }
 }
 
 /* The menu button sits at the pill's right end; its label would hang off
@@ -709,8 +738,24 @@
   }
 }
 
+/* Disabled reads as disabled (DESIGN: 50-55% opacity, no lift): it used to
+   shift one grey step and still took the hover fill and pointer cursor. */
 .menuItem[aria-disabled="true"] {
   color: var(--ctl-ink-3);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.menuItem[aria-disabled="true"]:hover {
+  background: transparent;
+  color: var(--ctl-ink-3);
+}
+
+/* Inset so the ring stays inside the menu's scroll box instead of being
+   clipped at its edges and overlapping the next row. */
+.menuItem:focus-visible {
+  outline: 2px solid var(--ctl-accent);
+  outline-offset: -2px;
 }
 
 .menuLabel {
@@ -879,9 +924,16 @@
   }
 }
 
-.handle[data-visible="true"]:hover {
-  border-color: var(--ctl-line);
-  transform: translateY(-1px);
+/* Hover set the border to the colour it already had, so a 1px lift was the
+   only response, and the two chips beside it had none. All three now
+   strengthen their edge and lift together. */
+@media (hover: hover) {
+  .handle[data-visible="true"]:hover,
+  .foldedEdit[data-visible="true"]:hover,
+  .foldedNext:hover {
+    border-color: var(--ctl-line-strong);
+    transform: translateY(-1px);
+  }
 }
 
 .handleIcon {
@@ -898,8 +950,9 @@
    near-black in light theme, which lands at 1.32:1 on this background.
    guard-allow-hex: theme-independent surface, so the ink is too. */
 :global(html.light) .handle,
-:global(html.light) .foldedEdit {
-  background: rgba(8, 14, 22, 0.92);
+:global(html.light) .foldedEdit,
+:global(html.light) .foldedNext {
+  background: rgba(15, 15, 14, 0.97);
   color: #ecece7;
   border-color: var(--ctl-line-strong);
 }
@@ -971,10 +1024,12 @@
   }
 
   .menuItem {
+    min-height: var(--touch-target-min, 44px);
     padding: 11px 12px;
   }
 
   .menuOption {
+    min-height: var(--touch-target-min, 44px);
     padding: 10px 6px;
   }
 
