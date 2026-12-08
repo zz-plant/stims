@@ -940,7 +940,13 @@ export function buildMainWaveFrame({
       );
     }
   }
-  alpha = clamp(alpha, 0, additive ? 2 : 1);
+  // MilkDrop clamps the main wave's alpha to [0, 1] after its mode and volume
+  // scaling, additive or not, and Butterchurn 2.6.7 does the same in every
+  // wave mode. Additive waves used to keep up to 2 here, so a Geiss preset at
+  // fWaveAlpha 4.5 drew its scribble at twice the reference brightness: with
+  // fGammaAdj near 2 that pinned it to white, and Swirlie 1 measured over the
+  // WCAG flash limit (4/s with beats, 0/s once clamped).
+  alpha = clamp(alpha, 0, 1);
   const thickness = clamp(state.wave_thick ?? 1, 1, 5);
   const pointSize = clamp((state.wave_thick ?? 1) * 3, 1, 12);
   const closed = drawMode === 'line' && isClosedMainWaveMode(mode);
