@@ -25,7 +25,7 @@ export type PresetPageTopic = {
   slug: string;
   /** The look on its own: "Fractal". */
   label: string;
-  /** The hub's own heading, as link text: "Fractal Music Visualizers". */
+  /** The hub's own heading, as link text: "Fractal MilkDrop Presets". */
   heading: string;
   href: string;
 };

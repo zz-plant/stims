@@ -129,7 +129,7 @@ describe('preset page details', () => {
     try {
       const { container } = rendered;
       const link = container.querySelector('a[href="/discover/hall-of-fame"]');
-      expect(link?.textContent).toBe('Hall of Fame Music Visualizers');
+      expect(link?.textContent).toBe('Best MilkDrop Presets');
       expect(container.querySelector('h2')?.textContent).toBe('Collections');
       const fromEdgeTable = buildPresetPageContent(
         { tagged: ['Tagged', '', -1, mask] },
