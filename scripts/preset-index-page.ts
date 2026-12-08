@@ -61,7 +61,11 @@ export function renderPresetIndexPage(
   const content = buildPresetIndexContent(table, ids);
   const count = formatCount(content.count);
   const url = `${baseUrl}${PRESET_INDEX_PATH}`;
-  const title = 'MilkDrop Presets, A–Z | Stims';
+  // Search Console, Dec 2026: this page drew the site's most impressions
+  // (753 in 3 months, average position 8.8) at a 5.6% click rate, 2.8% for
+  // "milkdrop presets". The title now leads with the count and that it is
+  // free to play online, the things a searcher compares results on.
+  const title = `MilkDrop Presets: ${count} Free to Play Online | Stims`;
   const description = `${count} MilkDrop presets on Stims, by collection, by author and A–Z. Each one plays in your browser, and its page links the .milk file.`;
 
   const hubList = (routes: readonly SemanticDiscoveryRoute[], base: string) =>

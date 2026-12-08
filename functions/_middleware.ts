@@ -1,6 +1,6 @@
 // Edge middleware for preset routes.
 //
-// Six jobs:
+// Seven jobs:
 //   1. `/preset/<id>` used to 404 with an empty body even though this file
 //      already parsed that shape. It now redirects to the canonical query form.
 //   2. `/?preset=<id>` gets real per-preset <title>, description, canonical,
@@ -19,12 +19,15 @@
 //   6. HTML responses carry a Link header naming the site's machine-readable
 //      surfaces (llms.txt, sitemap, OpenAPI, api-catalog, MCP card, skills
 //      index), and /learn pages name their markdown alternate.
+//   7. A request on www.toil.fyi, or with AI-chat citation characters left on
+//      the end of its path or query, redirects to the clean toil.fyi URL.
 
 import {
   resolveSemanticRoute,
   retiredDiscoverTarget,
   semanticRouteHeading,
 } from './discover-slugs.ts';
+import { canonicalUrlRedirect } from './shared/canonical-url.ts';
 import {
   buildHubCollectionContent,
   collectionSectionHtml,
@@ -283,6 +286,8 @@ async function serveLearnMarkdown(
 
 export async function onRequest(context: EventContext): Promise<Response> {
   const url = new URL(context.request.url);
+  const tidy = canonicalUrlRedirect(context.request.method, url);
+  if (tidy) return tidy;
   if (url.pathname.startsWith('/s/')) {
     return withDiscoveryLinks(
       await renderVideoSharePage(context, url.pathname.slice(3)),

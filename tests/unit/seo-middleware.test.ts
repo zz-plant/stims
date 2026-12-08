@@ -861,3 +861,66 @@ describe('shipped shell (real HTMLRewriter)', () => {
     );
   });
 });
+
+describe('canonical URL redirects', () => {
+  test('www.toil.fyi redirects permanently to toil.fyi, keeping path and query', async () => {
+    const response = await onRequest(
+      makeContext('https://www.toil.fyi/discover/tunnel?audio=demo'),
+    );
+
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe(
+      'https://toil.fyi/discover/tunnel?audio=demo',
+    );
+    expect(transformCalls).toBe(0);
+  });
+
+  test.each([
+    [
+      'https://toil.fyi/author/loadus%EE%85%8D%EE%A2%9E%EE%A2%B6',
+      'https://toil.fyi/author/loadus',
+    ],
+    [
+      'https://www.toil.fyi/discover/tunnel%EE%85%8D%EE%A2%9E%EE%A2%B6',
+      'https://toil.fyi/discover/tunnel',
+    ],
+    ['https://toil.fyi/%EE%85%8D%EE%A2%9E%EE%A2%B6', 'https://toil.fyi/'],
+    [
+      'https://toil.fyi/?preset=aderrasi-party-mutant%EF%A3%BF',
+      'https://toil.fyi/?preset=aderrasi-party-mutant',
+    ],
+  ])('strips AI-chat citation characters from %s', async (from, to) => {
+    const response = await onRequest(makeContext(from));
+
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe(to);
+  });
+
+  test('leaves clean URLs, other hosts and non-GET requests alone', async () => {
+    const clean = await onRequest(
+      makeContext('https://toil.fyi/discover/tunnel'),
+    );
+    expect(clean.status).not.toBe(301);
+
+    const preview = await onRequest(
+      makeContext('https://stims.example.workers.dev/discover/tunnel'),
+    );
+    expect(preview.status).not.toBe(301);
+
+    const post = await onRequest({
+      ...makeContext('https://www.toil.fyi/api/telemetry'),
+      request: new Request('https://www.toil.fyi/api/telemetry', {
+        method: 'POST',
+        body: '{}',
+      }),
+    });
+    expect(post.status).not.toBe(301);
+  });
+
+  test('keeps a non-Private-Use character at the end of a path', async () => {
+    const response = await onRequest(
+      makeContext('https://toil.fyi/author/caf%C3%A9'),
+    );
+    expect(response.status).not.toBe(301);
+  });
+});
