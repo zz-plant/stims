@@ -961,6 +961,8 @@ body[data-page="workspace"] {
      index.html's boot cover repeats these metrics so the hand-off from the
      cover to this page does not jump. */
   .stims-shell__launch-nameplate {
+    /* Anchors the cuttlefish that follows the word, out of the text flow. */
+    position: relative;
     margin: 0 0 10px;
     font-family: var(--stims-display);
     font-size: var(--text-xl);

@@ -101,6 +101,25 @@
   stroke: none;
 }
 
+/* After the nameplate on the opening card: sized to the wordmark, in its
+   ink, and its fin settles after three ripples so nothing loops beside the
+   headline. It sits out of the text flow, so the nameplate's box stays where
+   index.html's boot cover prints the wordmark and the hand-off doesn't jump. */
+.root[data-placement="nameplate"] {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 2.2em;
+  height: 1.1em;
+  margin: 0 0 0 0.32em;
+  transform: translateY(-50%);
+  color: currentColor;
+}
+
+.root[data-placement="nameplate"] .fin {
+  animation-iteration-count: 3;
+}
+
 @keyframes cuttlefish-fin {
   to {
     stroke-dashoffset: -20.8;
@@ -119,5 +138,9 @@
   (pointer: coarse) and (max-height: 500px) {
   .root {
     display: none;
+  }
+
+  .root[data-placement="nameplate"] {
+    display: inline-block;
   }
 }

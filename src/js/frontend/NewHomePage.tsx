@@ -28,6 +28,7 @@ import {
   getArrivalPresetId,
   isArrivalRendererFallbackReload,
 } from './arrival-url.ts';
+import { CuttlefishMascot } from './CuttlefishMascot.tsx';
 import type { PresetCatalogEntry } from './contracts.ts';
 import { reportLoadStatus } from './load-status.ts';
 import { PresetArtwork } from './PresetArtwork.tsx';
@@ -558,7 +559,10 @@ function Header({
   // beside this column; the heading names it, as the page title does.
   return (
     <>
-      <p className="stims-shell__launch-nameplate">Stims</p>
+      <p className="stims-shell__launch-nameplate">
+        Stims
+        <CuttlefishMascot active={false} placement="nameplate" />
+      </p>
       <Title id="stims-launch-title" className="stims-shell__launch-title">
         {discovery
           ? semanticRouteHeading(discovery)

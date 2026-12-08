@@ -75,6 +75,13 @@ describe('workspace first-fold launch hierarchy', () => {
       expect(
         container.querySelector('.stims-shell__launch-nameplate')?.textContent,
       ).toBe('Stims');
+      // The cuttlefish greets a visitor before anything plays: at rest, hidden
+      // from assistive technology, and adding nothing to the name.
+      const nameplateFish = container.querySelector(
+        '.stims-shell__launch-nameplate [data-placement="nameplate"]',
+      );
+      expect(nameplateFish?.getAttribute('aria-hidden')).toBe('true');
+      expect(nameplateFish?.getAttribute('data-active')).toBe('false');
       // What the demo is, said directly under the pair of buttons — not as
       // the last sentence of a paragraph below them.
       const actions = container.querySelector(
