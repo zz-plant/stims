@@ -12,11 +12,18 @@
   /* The top padding is where the column starts: half the viewport less
      about half the first-visit column's height, so it sits slightly above
      centre on a tall screen and at the old 64-96px floor on a short one. */
-  .stims-shell__stage-frame[data-mode="home"] .stims-shell__stage-hero {
+  .stims-shell__stage-frame:is(
+      [data-mode="home"],
+      [data-mode="live"]:where([data-launch-aperture])
+    )
+    .stims-shell__stage-hero {
     inset: 0;
     padding: max(clamp(64px, 8vh, 96px), calc(50dvh - 20rem))
       clamp(20px, 6vw, 72px) 42px;
-    /* Match the boot cover's inner gutter before the launch content overflows. */
+    width: auto;
+    align-content: start;
+    justify-items: center;
+    /* Match the boot cover's gutter and hold the cover in place as it fades. */
     scrollbar-gutter: stable;
   }
 
@@ -26,7 +33,11 @@
   }
 
   @media (max-width: 767px) {
-    .stims-shell__stage-frame[data-mode="home"] .stims-shell__stage-hero {
+    .stims-shell__stage-frame:is(
+        [data-mode="home"],
+        [data-mode="live"]:where([data-launch-aperture])
+      )
+      .stims-shell__stage-hero {
       padding: 76px 14px 34px;
     }
 
@@ -65,6 +76,94 @@
 
     .stims-shell__launch-actions-minimal {
       margin-top: 6px;
+    }
+  }
+}
+
+/* Live aperture: the cover is held beside a window in the black stock.
+   It is the existing stage, not a duplicate canvas or a simulated waveform.
+   Keep this outside the cover's layout so the boot handoff, permission
+   controls and small-screen Start position do not move. */
+@scope (.stims-shell) {
+  .stims-shell__stage-frame[data-launch-aperture] {
+    --aperture-radius: min(calc(24vw - 20px), 38dvh);
+    --aperture-x: 76%;
+    --aperture-y: 46dvh;
+    --aperture-window: circle(
+      var(--aperture-radius) at var(--aperture-x) var(--aperture-y)
+    );
+  }
+
+  .stims-shell__stage-frame[data-launch-aperture][data-mode="home"]
+    :is(.stims-shell__stage-root, .stims-shell__stage-field) {
+    clip-path: var(--aperture-window);
+  }
+
+  .stims-shell__aperture-rim {
+    position: absolute;
+    z-index: var(--z-stage-root);
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity 180ms ease-out;
+  }
+
+  /* On phones the window runs off the edge of the stage. Clip its rim here
+     so the circle does not add to the page's horizontal scroll area. */
+  .stims-shell__aperture-rim::before {
+    content: "";
+    position: absolute;
+    left: var(--aperture-x);
+    top: var(--aperture-y);
+    width: calc(var(--aperture-radius) * 2 + 16px);
+    height: calc(var(--aperture-radius) * 2 + 16px);
+    border: 1px solid var(--stims-on-stage-line);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* The last keyframe is larger than every viewport corner. Returning to
+     clip-path:none releases the clipping layer once the reveal is over. */
+  @keyframes stims-aperture-open {
+    from {
+      clip-path: var(--aperture-window);
+    }
+    to {
+      clip-path: circle(112vmax at var(--aperture-x) var(--aperture-y));
+    }
+  }
+
+  .stims-shell__stage-frame[data-launch-aperture][data-mode="live"]
+    .stims-shell__stage-root {
+    animation: stims-aperture-open 950ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .stims-shell__stage-frame[data-mode="live"] .stims-shell__aperture-rim {
+    opacity: 0;
+  }
+
+  .stims-shell__stage-frame[data-launch-aperture][data-mode="live"]
+    .stims-shell__launch {
+    transform: none;
+  }
+
+  @media (max-width: 767px) {
+    .stims-shell__stage-frame[data-launch-aperture] {
+      --aperture-radius: min(66vw, 32dvh);
+      --aperture-x: 82%;
+      --aperture-y: 6dvh;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stims-shell__stage-frame[data-launch-aperture][data-mode="live"]
+      .stims-shell__stage-root {
+      animation: none;
+    }
+
+    .stims-shell__aperture-rim,
+    .stims-shell__stage-frame[data-launch-aperture] .stims-shell__launch {
+      transition: none;
     }
   }
 }

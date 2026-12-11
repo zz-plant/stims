@@ -258,6 +258,7 @@ jobs:
           - file: embed-bridge.test.ts
           - file: embed-snippet.test.ts
           - file: landing-route.test.ts
+          - file: home-aperture.test.ts
           - file: open-one-up.test.ts
           - file: step-budget.test.ts
             tests: "^(?!desktop: comparing three presets)"
