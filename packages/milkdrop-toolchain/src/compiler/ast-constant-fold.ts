@@ -177,13 +177,14 @@ function foldLiteralBinary(
  * double the runtime can produce, including -0, NaN and ±Infinity, and that
  * keep every operand's effects (#1778):
  *
- * - `x - 0 → x`, `x * 1 → x`, `1 * x → x`, `x / 1 → x`: exact.
+ * - `x - (+0) → x`, `x * 1 → x`, `1 * x → x`, `x / 1 → x`: exact.
  * - `x ^ 0 → 1`: `^` clamps, and `v ** 0` is 1 for every v including NaN,
  *   so only the dropped operand's effects matter; it must be effect-free.
  *
  * Rejected, each reproduced in `ast-constant-fold-semantics.test.ts`:
  * - `x + 0`, `0 + x` (-0 + 0 is +0) and `0 - x` (0 - 0 is +0, -(0) is -0):
  *   signed zero is observable through `atan2`.
+ * - `x - (-0) → x`: -0 - (-0) is +0.
  * - `x * 0`, `0 * x`: the result is -0 for negative x and NaN for an
  *   overflowed x, and the operand's effects are dropped.
  * - `x ^ 1 → x`: `^` clamps a non-finite base to 0; the bare operand does not.
@@ -203,7 +204,7 @@ function foldBinary(
     const r = right.value;
     switch (operator) {
       case '-':
-        if (r === 0) return left;
+        if (Object.is(r, 0)) return left;
         break;
       case '*':
         if (r === 1) return left;

@@ -160,6 +160,10 @@ describe('constant folding preserves observable state (#1778)', () => {
       expectSameObservation('atan2(0 - q1, -1)', { q1: 0 });
     });
 
+    test('subtracting negative zero from negative zero yields positive zero', () => {
+      expectSameObservation('atan2(-q1 - -0, -1)', { q1: 0 });
+    });
+
     test('an overflowed operand is not assumed finite', () => {
       // exp(1000) is Infinity mid-expression; Infinity * 0 is NaN.
       expectSameObservation('exp(q1) * 0 < 1', { q1: 1000 });
