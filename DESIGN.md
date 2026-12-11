@@ -311,6 +311,9 @@ One horizontal strip of cover stock riveted at its left end (rivet 15px in, 5px 
 ### Transmission Graph (signature)
 Three live columns, bass, mid and treble, each a 1px-based block scaled on the compositor (scaleY, never a resized box) from the audio store, written to the element every frame without React state or CSS transitions. Columns the preset's equations actually read (preset-band-reads.ts, from the compile's dataflow) are lit amber; unread bands keep moving in rule-line-strong. Where there is room a "Driven by" legend heads the row, and the accessible name spells the reading out, so lit versus grey is never colour alone.
 
+### Home Aperture (signature)
+The first-visit cover sits beside a circular window onto the existing stage canvas. A single 1px ring follows its edge; the signal field occupies the same window when attract rendering is unavailable. Start opens the crop across the viewport over 950ms with an exponential ease-out, then releases the clip entirely. The cover fades in place rather than jumping to the live hero geometry. Under reduced motion the stage opens immediately. On phones the window moves to the top edge behind the cover; the copy and Start retain their positions. Shared preset arrivals, embeds and room displays bypass the aperture.
+
 ### Title Card (signature)
 On every preset change a cover-stock card swings into place top left about its rivet: a 3 degree rotation from -3deg, 0.48s, exponential ease-out (cubic-bezier(0.16, 1, 0.3, 1)), and leaves the same way with an ease-in. Number at the top beside the rivet, headline name, byline in on-stage muted, a 20px transmission graph. Under reduced motion it fades with no swing.
 

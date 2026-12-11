@@ -9,6 +9,7 @@ import {
   subscribeToStageOverlayPreference,
 } from '../core/stage-overlay-preferences.ts';
 import { parseURLParams } from '../core/url-params.ts';
+import { getArrivalPresetId } from './arrival-url.ts';
 import { CueMonitor } from './CueMonitor.tsx';
 import { FlashProtectionNotice } from './FlashProtectionNotice.tsx';
 import { usePresetTransition } from './hooks/usePresetTransition.ts';
@@ -91,6 +92,9 @@ export function WorkspaceStagePanel({
       <StimsStageFrame
         activePresetId={activePresetId}
         activePresetTitle={engine.selectedPreset?.title ?? null}
+        launchAperture={
+          !getArrivalPresetId() && !ui.routeState.previewMode && !roomMode
+        }
         stageRef={ui.stageRef}
         liveMode={liveMode}
         transitionPhase={presetTransition.phase}

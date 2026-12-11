@@ -6,6 +6,7 @@ export function StimsStageFrame({
   activePresetId,
   activePresetTitle,
   children,
+  launchAperture = false,
   liveMode,
   stageRef,
   transitionPhase = 'idle',
@@ -13,6 +14,7 @@ export function StimsStageFrame({
   activePresetId?: string | null;
   activePresetTitle?: string | null;
   children: ReactNode;
+  launchAperture?: boolean;
   liveMode: boolean;
   stageRef: React.RefObject<HTMLDivElement | null>;
   transitionPhase?: PresetTransitionPhase;
@@ -26,6 +28,7 @@ export function StimsStageFrame({
         className="stims-shell__stage-frame"
         data-active-preset-id={activePresetId ?? undefined}
         data-mode={liveMode ? 'live' : 'home'}
+        data-launch-aperture={launchAperture ? 'true' : undefined}
       >
         {/* Under the canvas, which is transparent wherever the preset draws
             nothing. Home mode alone: in live mode a preset owns every pixel,
@@ -49,6 +52,9 @@ export function StimsStageFrame({
           aria-label="Audio-reactive visual output"
           tabIndex={-1}
         />
+        {launchAperture ? (
+          <div className="stims-shell__aperture-rim" aria-hidden="true" />
+        ) : null}
         <div className="stims-shell__sr-only" role="status" aria-live="polite">
           {/* The title flips at request time, before the canvas catches up —
               announce the load so the transition is perceivable non-visually
