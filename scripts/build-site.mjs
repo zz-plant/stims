@@ -46,21 +46,21 @@ try {
   // The Pages functions bundle resolves workspace packages by their default
   // export condition, which points at each package's built dist/ — while the
   // Vite app imports package source through the "stims-source" condition and
-  // never needs it. Build the packages the functions bundle reaches first,
-  // or a fresh checkout (CI, a clean clone) fails to resolve them.
-  await run('bun', ['run', 'build'], {
-    cwd: path.join(rootDir, 'packages', 'flash-guard'),
-  });
-
+  // never needs it. Build flash-guard before the functions bundle, while
+  // running the Vite app build concurrently from the start.
   const buildResults = await Promise.allSettled([
     run('bun', ['run', 'build']),
-    run('bunx', [
-      'wrangler',
-      'pages',
-      'functions',
-      'build',
-      `--outdir=${workerOutputDir}`,
-    ]),
+    run('bun', ['run', 'build'], {
+      cwd: path.join(rootDir, 'packages', 'flash-guard'),
+    }).then(() =>
+      run('bunx', [
+        'wrangler',
+        'pages',
+        'functions',
+        'build',
+        `--outdir=${workerOutputDir}`,
+      ]),
+    ),
   ]);
   const failedBuild = buildResults.find(
     (result) => result.status === 'rejected',
