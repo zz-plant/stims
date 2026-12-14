@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: "Stims: browser-based MilkDrop music visualizer and live preset editor"
+message: "If you use or reference Stims, please cite it using this metadata."
+type: software
+authors:
+  - family-names: Jain
+    given-names: Kanav
+    orcid: "https://orcid.org/0009-0009-5202-0920"
+    website: "https://kanav.net"
+url: "https://toil.fyi/"
+repository-code: "https://github.com/zz-plant/stims"
+abstract: >-
+  A browser-based music visualizer for playing and live-editing MilkDrop (.milk)
+  presets with WebGL or WebGPU, reactive to tab audio, microphone input, YouTube
+  links, or local files, with shareable preset state links.
