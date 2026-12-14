@@ -259,6 +259,7 @@
     "butterchurn": "^2.6.7",
     "butterchurn-presets": "^2.4.7",
     "dependency-cruiser": "^18.9.0",
+    "dialkit": "^2.3.0",
     "eel-conformance": "workspace:*",
     "esbuild": "^0.28.2",
     "happy-dom": "21.0.4",
