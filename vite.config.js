@@ -83,14 +83,24 @@ function deferAppShellStylesheets() {
   };
 }
 
-function prunePreviewsFromDist() {
+function copyPublicExceptPreviews() {
   return {
-    name: 'prune-previews-from-dist',
+    name: 'copy-public-except-previews',
     apply: 'build',
     closeBundle() {
-      fs.rmSync(path.resolve(rootDir, 'dist/milkdrop-presets/previews'), {
+      const publicDir = path.resolve(rootDir, 'public');
+      const distDir = path.resolve(rootDir, 'dist');
+      const previewsPrefix = path.join(
+        publicDir,
+        'milkdrop-presets',
+        'previews',
+      );
+      if (!fs.existsSync(publicDir)) return;
+      fs.cpSync(publicDir, distDir, {
         recursive: true,
-        force: true,
+        filter: (src) =>
+          src !== previewsPrefix &&
+          !src.startsWith(`${previewsPrefix}${path.sep}`),
       });
     },
   };
@@ -104,7 +114,7 @@ export default defineConfig({
     react({ compiler: true }),
     audioWorkletTransform(),
     deferAppShellStylesheets(),
-    prunePreviewsFromDist(),
+    copyPublicExceptPreviews(),
     // Dev server only: relays an agent's commands to the visible tab and
     // writes that tab's events to scratch/live/ (scripts/vite-live-channel.ts).
     liveChannel(),
@@ -122,6 +132,7 @@ export default defineConfig({
     host: true,
   },
   build: {
+    copyPublicDir: false,
     outDir: 'dist',
     target: 'es2022',
     minify: true,
