@@ -99,6 +99,11 @@ async function startPostPaintServices() {
           if (import.meta.hot) installLiveChannel(import.meta.hot);
         })
       : undefined,
+    import.meta.hot
+      ? import('./frontend/dialkit-live.ts').then(({ installDialKitLive }) => {
+          if (import.meta.hot) installDialKitLive(import.meta.hot);
+        })
+      : undefined,
   ]);
 }
 
