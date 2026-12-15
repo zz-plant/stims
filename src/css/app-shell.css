@@ -441,6 +441,7 @@ body[data-page="workspace"] {
     --text-color: var(--stims-on-stage-ink);
     --text-muted: var(--stims-on-stage-muted);
     --stims-accent: var(--stims-on-stage-accent);
+    --stims-good: var(--stims-on-stage-good);
     --stims-on-accent: var(--stims-on-stage-on-accent);
     --stims-skeleton-fill: var(--stims-on-stage-skeleton-fill);
     --stims-skeleton-sheen: var(--stims-on-stage-skeleton-sheen);

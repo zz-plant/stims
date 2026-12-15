@@ -488,4 +488,38 @@ describe('WebMIDI Hardware Controller Service', () => {
     expect(service.isClockOutputRunning()).toBe(true);
     service.stopClockOutput();
   });
+
+  it('reconnects in the background only when MIDI permission is already granted', async () => {
+    const nav = globalThis.navigator as unknown as Record<string, unknown>;
+    const previousAccess = nav.requestMIDIAccess;
+    const previousPermissions = nav.permissions;
+    let requests = 0;
+    nav.requestMIDIAccess = async () => {
+      requests += 1;
+      return { inputs: new Map(), outputs: new Map(), onstatechange: null };
+    };
+    const setPermission = (state: string) => {
+      Object.defineProperty(nav, 'permissions', {
+        configurable: true,
+        value: { query: async () => ({ state }) },
+      });
+    };
+    try {
+      const service = new WebMidiControllerService();
+      setPermission('prompt');
+      expect(await service.initializeIfGranted()).toBe(false);
+      expect(requests).toBe(0);
+      setPermission('granted');
+      expect(await service.initializeIfGranted()).toBe(true);
+      expect(requests).toBe(1);
+    } finally {
+      if (previousAccess === undefined)
+        Reflect.deleteProperty(nav, 'requestMIDIAccess');
+      else nav.requestMIDIAccess = previousAccess;
+      Object.defineProperty(nav, 'permissions', {
+        configurable: true,
+        value: previousPermissions,
+      });
+    }
+  });
 });

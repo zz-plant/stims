@@ -432,6 +432,27 @@ export class WebMidiControllerService {
     return typeof navigator !== 'undefined' && 'requestMIDIAccess' in navigator;
   }
 
+  /**
+   * Connects only when this origin already holds MIDI permission, so a
+   * background reconnect never raises a permission prompt. Chrome now asks
+   * for every `requestMIDIAccess()` call, sysex or not, and a first-time
+   * visitor got that prompt (and a deprecation warning) on page load. A
+   * visitor without permission connects with the Connect button, which calls
+   * `initialize()`.
+   */
+  public async initializeIfGranted(): Promise<boolean> {
+    if (!this.isSupported()) return false;
+    try {
+      const status = await navigator.permissions?.query({
+        name: 'midi' as PermissionName,
+      });
+      if (status?.state !== 'granted') return false;
+    } catch {
+      return false;
+    }
+    return this.initialize();
+  }
+
   public async initialize(): Promise<boolean> {
     if (!this.isSupported()) return false;
     try {
