@@ -28,6 +28,7 @@ function createHarness(
     maxEngines: overrides.maxEngines ?? 3,
     stepIntervalMs: overrides.stepIntervalMs ?? 50,
     maxStepMsPerTick: overrides.maxStepMsPerTick ?? 1000,
+    releasedEngineTtlMs: overrides.releasedEngineTtlMs,
     observeVisibility: false,
     now: () => clock,
     scheduleFrame: (cb) => {
@@ -147,6 +148,40 @@ describe('milkdrop live tile pool', () => {
     await harness.runTicks(1);
     expect(harness.pool.engineCount()).toBe(1);
     expect(harness.engines.get('a')?.disposed).toBeFalsy();
+  });
+
+  test('frees a released tile once it has sat idle past the TTL', async () => {
+    const harness = createHarness({ releasedEngineTtlMs: 1000 });
+    const held = harness.pool.acquire('held');
+    const browsed = harness.pool.acquire('browsed');
+    await harness.runTicks(2);
+    expect(harness.pool.engineCount()).toBe(2);
+
+    // Closing Browse releases its tiles with no new arrivals to evict them.
+    browsed.release();
+    await harness.runTicks(10);
+    expect(harness.engines.get('browsed')?.disposed).toBeFalsy();
+    await harness.runTicks(10);
+    expect(harness.engines.get('browsed')?.disposed).toBe(true);
+    expect(harness.engines.get('held')?.disposed).toBeFalsy();
+    expect(harness.pool.engineCount()).toBe(1);
+
+    held.release();
+    await harness.runTicks(20);
+    expect(harness.pool.engineCount()).toBe(0);
+  });
+
+  test('re-acquiring before the TTL keeps the warm engine', async () => {
+    const harness = createHarness({ releasedEngineTtlMs: 1000 });
+    const first = harness.pool.acquire('a');
+    await harness.runTicks(2);
+    first.release();
+    await harness.runTicks(10);
+
+    harness.pool.acquire('a');
+    await harness.runTicks(20);
+    expect(harness.engines.get('a')?.disposed).toBeFalsy();
+    expect(harness.pool.engineCount()).toBe(1);
   });
 
   test('respects the per-tick step interval', async () => {
