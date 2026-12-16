@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 119 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 120 changes in progress.
 
 ## Highlights
 
@@ -143,6 +143,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device 
 
 #### Fixed
 
+- The What's new page shows bold words, code and links in its entries as formatting, instead of the raw asterisks, backticks and brackets.
 - Horizontal motion (`dx`) ran backwards on WebGPU for every preset, and on WebGL for per-frame `dx`. It now moves the picture the way MilkDrop does (#1717).
 - Additive waves could draw up to twice as bright as MilkDrop allows, which made some Geiss and Swirlie presets flash more than three times a second. Wave brightness is now capped as in MilkDrop and Butterchurn, and Swirlie 1 measures 0–2 flashes a second (#1844).
 - The Y key's white flash ignored Reduce flashing and could strobe the whole screen. It now does nothing while Reduce flashing is on, which is the default (#1836).
