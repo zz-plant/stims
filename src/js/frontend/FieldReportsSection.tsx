@@ -1,5 +1,5 @@
 /**
- * Settings → Graphics → Field reports: the switch for opt-in field reports
+ * Settings → Visuals and display → Field reports: the switch for opt-in field reports
  * (core/services/field-reports.ts), and the last report word for word, so
  * what leaves the device is never a description of itself.
  */

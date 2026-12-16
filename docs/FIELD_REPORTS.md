@@ -2,8 +2,8 @@
 
 Field reports tell us how Stims runs on the devices people actually use: how
 smooth the picture was, how much memory it took, and how often the flash guard
-had to step in. They are **off unless you turn them on**, in Settings >
-Graphics > Field reports > Share field reports. Turning the switch off stops
+had to step in. They are **off unless you turn them on**, in Settings > Visuals
+and display > Field reports > Share field reports. Turning the switch off stops
 them at once and forgets the choice.
 
 ## What one report holds
