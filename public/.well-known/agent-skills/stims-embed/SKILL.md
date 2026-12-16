@@ -28,6 +28,10 @@ sent the command.
 - `{ "type": "toil:set_audio", "source": "demo" }` — `"demo"` or
   `"microphone"` (which needs `allow="microphone"` on the iframe). File
   playback and tab capture need a click inside the page and are refused.
+- `{ "type": "toil:audio_frame", "bands": [0.8, 0.4, 0.1] }` — your page's
+  spectrum, 0..1 per band, low to high, each animation frame. With demo audio
+  playing it replaces the demo track, so presets follow your music. Needs
+  `allow="autoplay"`; only a change of outcome gets a reply.
 - `{ "type": "toil:run", "id": "next-preset" }` — reviewed visual actions and
   agent verbs (`select-preset`, `set-field`, `crossfade`, …), with optional
   `params`.
