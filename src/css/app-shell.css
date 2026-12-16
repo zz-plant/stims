@@ -3325,6 +3325,15 @@ body[data-page="workspace"] {
   padding: 6px 8px;
 }
 
+/* Every dialog's × (ShellDialog, and the palette beside its field) is a full
+   touch target on a coarse pointer, whatever its row's padding. */
+@media (pointer: coarse) {
+  .stims-shell__dialog-close {
+    min-width: var(--touch-target-min);
+    min-height: var(--touch-target-min);
+  }
+}
+
 .stims-shell__set-form {
   margin-bottom: 16px;
   padding: 12px;
