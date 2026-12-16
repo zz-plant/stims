@@ -24,7 +24,8 @@
   --ctl-accent-dim: rgba(255, 178, 26, 0.14);
   /* Text that sits on top of the accent fill. */
   --ctl-on-accent: #141210;
-  --ctl-saved: #ffb21a;
+  /* Saved is an on state, so it is the one on colour, not a second amber. */
+  --ctl-saved: var(--ctl-accent);
 
   --ctl-ink: #ecece7;
   --ctl-ink-2: #a3a29c;
@@ -66,7 +67,7 @@ html.light .stims-shell {
   --ctl-accent-dim: rgba(138, 78, 0, 0.12);
   /* The light accent is dark, so text on it has to be light. */
   --ctl-on-accent: #fbfbf8;
-  --ctl-saved: #8a4e00;
+  --ctl-saved: var(--ctl-accent);
 
   --ctl-ink: #161615;
   --ctl-ink-2: #55544f;
@@ -496,7 +497,7 @@ html.light .stims-shell {
   .ctl-select:disabled:hover {
     border-color: var(--ctl-line);
     background-color: var(--ctl-fill);
-    opacity: 0.5;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -595,7 +596,7 @@ html.light .stims-shell {
   }
 
   .ctl-btn:disabled {
-    opacity: 0.45;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
     transform: none;
   }
@@ -727,7 +728,9 @@ html.light .stims-shell {
       color var(--ctl-ease);
   }
 
-  .ctl-chip:hover:not(:disabled) {
+  /* Hover skips the on chip: its two pseudo-classes outrank
+     [aria-pressed="true"], so a chosen chip under the pointer looked off. */
+  .ctl-chip:hover:not(:disabled):not([aria-pressed="true"]) {
     border-color: var(--ctl-line-strong);
     background: var(--ctl-fill);
     color: var(--ctl-ink);
@@ -735,7 +738,7 @@ html.light .stims-shell {
 
   /* Border matches the fill rather than vanishing: in forced-colors the
      selected chip stays the outlined one instead of losing its shape. */
-  .ctl-chip[data-active="true"] {
+  .ctl-chip[aria-pressed="true"] {
     border-color: var(--ctl-accent);
     background: var(--ctl-accent);
     color: var(--ctl-on-accent);
@@ -743,7 +746,7 @@ html.light .stims-shell {
   }
 
   .ctl-chip:disabled {
-    opacity: 0.4;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -935,7 +938,7 @@ html.light .stims-shell {
     font-size: 0.92em;
   }
 
-  .ctl-chip[data-active="true"] .ctl-chip__count {
+  .ctl-chip[aria-pressed="true"] .ctl-chip__count {
     color: inherit;
     border-left-color: currentColor;
     opacity: 0.7;
@@ -970,7 +973,7 @@ html.light .stims-shell {
     transform: scale(0.9);
   }
 
-  .ctl-preset__fav[data-saved="true"] {
+  .ctl-preset__fav[aria-pressed="true"] {
     color: var(--ctl-saved);
   }
 
@@ -987,7 +990,7 @@ html.light .stims-shell {
     -webkit-mask: var(--ctl-heart) center / contain no-repeat;
   }
 
-  .ctl-preset__fav[data-saved="true"] .ctl-preset__fav-icon {
+  .ctl-preset__fav[aria-pressed="true"] .ctl-preset__fav-icon {
     mask: var(--ctl-heart-filled) center / contain no-repeat;
     -webkit-mask: var(--ctl-heart-filled) center / contain no-repeat;
   }
@@ -1020,7 +1023,7 @@ html.light .stims-shell {
 
   .ctl-preset:hover .ctl-preset__queue,
   .ctl-preset:focus-within .ctl-preset__queue,
-  .ctl-preset__queue[data-queued="true"] {
+  .ctl-preset__queue[aria-pressed="true"] {
     opacity: 1;
   }
 
@@ -1033,8 +1036,8 @@ html.light .stims-shell {
     transform: scale(0.9);
   }
 
-  .ctl-preset__queue[data-queued="true"],
-  .stims-preset-grid__queue[data-queued="true"] {
+  .ctl-preset__queue[aria-pressed="true"],
+  .stims-preset-grid__queue[aria-pressed="true"] {
     color: var(--ctl-accent);
   }
 
@@ -1051,7 +1054,7 @@ html.light .stims-shell {
     -webkit-mask: var(--ctl-queue) center / contain no-repeat;
   }
 
-  [data-queued="true"] > .ctl-preset__queue-icon {
+  [aria-pressed="true"] > .ctl-preset__queue-icon {
     mask: var(--ctl-queued) center / contain no-repeat;
     -webkit-mask: var(--ctl-queued) center / contain no-repeat;
   }
@@ -1083,11 +1086,11 @@ html.light .stims-shell {
     color: var(--ctl-saved);
   }
 
-  .stims-preset-grid__fav[data-saved="true"] {
+  .stims-preset-grid__fav[aria-pressed="true"] {
     color: var(--ctl-saved);
   }
 
-  .stims-preset-grid__fav[data-saved="true"] .ctl-preset__fav-icon {
+  .stims-preset-grid__fav[aria-pressed="true"] .ctl-preset__fav-icon {
     mask: var(--ctl-heart-filled) center / contain no-repeat;
     -webkit-mask: var(--ctl-heart-filled) center / contain no-repeat;
   }
@@ -1095,10 +1098,10 @@ html.light .stims-shell {
   @media (pointer: coarse) {
     .ctl-preset__fav,
     .ctl-preset__queue {
-      width: 44px;
-      min-width: 44px;
-      height: 44px;
-      min-height: 44px;
+      width: var(--touch-target-min);
+      min-width: var(--touch-target-min);
+      height: var(--touch-target-min);
+      min-height: var(--touch-target-min);
       margin-right: 0;
     }
   }
@@ -1393,9 +1396,11 @@ html.light .stims-shell {
     color: var(--ctl-ink);
   }
 
-  .ctl-viewtoggle__btn[data-active="true"] {
-    background: var(--ctl-fill-hover);
-    color: var(--ctl-ink);
+  /* On is amber here as on every other toggle. It was the hover grey, so
+     the chosen layout and the one under the pointer looked the same. */
+  .ctl-viewtoggle__btn[aria-pressed="true"] {
+    background: var(--ctl-accent-dim);
+    color: var(--ctl-accent);
   }
 
   /* 30px wide was the narrowest target in Browse on a phone. */
@@ -1696,7 +1701,7 @@ html.light .stims-shell {
   }
 
   .ctl-section .cta-button:disabled {
-    opacity: 0.4;
+    opacity: var(--disabled-opacity);
   }
 
   .ctl-section .stims-shell__youtube-feedback {

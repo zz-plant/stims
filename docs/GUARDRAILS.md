@@ -13,6 +13,7 @@ become fast feedback instead of a surprise at PR time.
 | Guard | Runs in | Enforces |
 | --- | --- | --- |
 | [`check:accessibility`](#checkaccessibility) | on demand | Accessibility & Optimization Audit Walks the DOM to detect common WCAG issues across home and panel states. |
+| [`check:affordances`](#checkaffordances) | `check:quick` | Fail on controls that opt out of the shared affordance rules. |
 | [`check:agent-action-ids`](#checkagent-action-ids) | `check:quick` | Guard against drift between the command palette's action-id catalog and the stage dock's `data-action` attributes. |
 | [`check:authoring-docs`](#checkauthoring-docs) | `check:quick` | Guards the authoring curriculum in docs/authoring/: |
 | [`check:authoring-examples`](#checkauthoring-examples) | on demand | Guards the authoring curriculum in docs/authoring/: |
@@ -61,6 +62,34 @@ become fast feedback instead of a surprise at PR time.
 Accessibility & Optimization Audit Walks the DOM to detect common WCAG issues across home and panel states.
 
 Run it directly: `bun run check:accessibility`
+
+## check:affordances
+
+Fail on controls that opt out of the shared affordance rules.
+
+Three rules, each one a place where the same idea used to be spelled a
+different way in every file, so the spellings drifted:
+
+1. Touch size. A size declaration of 44px (or 2.75rem) is the fingertip
+   minimum written out by hand. Use var(--touch-target-min) from
+   tokens.css, so there is one number to change and grep finds every
+   target. Literal 44px values in other properties (an inset, a shadow)
+   are not touch sizes and pass.
+2. Disabled. An `opacity` inside a rule for `:disabled`, `[disabled]` or
+   `[aria-disabled="true"]` must be var(--disabled-opacity). Disabled
+   controls ranged from 0.4 to 0.6, so "unavailable" and "a little quieter"
+   looked alike. A rule that resets to `opacity: 1` and draws the state
+   with colour instead passes.
+3. On state. In a React component, `aria-pressed` comes from ToggleButton
+   (src/js/frontend/ui/ToggleButton.tsx), which makes it the one styling
+   hook for "on". A hand-written `aria-pressed=` is the start of a fifth
+   spelling. The editor pane builds its DOM imperatively in .ts files and
+   sets aria-pressed with setAttribute; that is outside this rule.
+
+Roots default to src; a caller may pass roots as arguments, which is how
+the test suite runs this against fixtures.
+
+Run it directly: `bun run check:affordances`
 
 ## check:agent-action-ids
 

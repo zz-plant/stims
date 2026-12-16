@@ -159,7 +159,7 @@ html.light .stims-editor {
 }
 
 .stims-editor-describe__submit:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: default;
 }
 
@@ -181,7 +181,7 @@ html.light .stims-editor {
 @media (pointer: coarse) {
   .stims-editor-describe__input,
   .stims-editor-describe__submit {
-    min-height: 44px;
+    min-height: var(--touch-target-min);
   }
 }
 
@@ -345,7 +345,7 @@ html.light .stims-editor {
 }
 
 .stims-editor__btn:disabled {
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
   cursor: default;
 }
 
@@ -1407,7 +1407,7 @@ html.light .stims-editor {
 }
 
 .stims-editor__mod-mode:disabled {
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
   cursor: default;
 }
 
@@ -2432,17 +2432,17 @@ button.stims-editor__shader-diag:focus-visible {
   }
 
   .stims-editor__btn--icon {
-    min-width: 44px;
+    min-width: var(--touch-target-min);
   }
 
   .stims-editor__menu-item {
-    min-height: 44px;
+    min-height: var(--touch-target-min);
   }
 
   /* The collapse toggle was a bare glyph about 20px wide. Width costs the
      sheet no height, so it takes a full 44px column at the strip's end. */
   .stims-editor__dock-toggle {
-    min-width: 44px;
+    min-width: var(--touch-target-min);
   }
 }
 

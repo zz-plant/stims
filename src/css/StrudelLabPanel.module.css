@@ -67,7 +67,7 @@
 }
 
 .synthOnlyLabel input[type="checkbox"]:disabled {
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -155,7 +155,7 @@
 }
 
 .playButton:disabled {
-  opacity: 0.6;
+  opacity: var(--disabled-opacity);
   cursor: wait;
 }
 
@@ -166,7 +166,7 @@
 }
 
 .stopButton:disabled {
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
   cursor: default;
 }
 

@@ -187,7 +187,7 @@
    the palette, so every row needs to be a full target. */
 @media (pointer: coarse) {
   .option {
-    min-height: 44px;
+    min-height: var(--touch-target-min);
     align-items: center;
   }
 }
