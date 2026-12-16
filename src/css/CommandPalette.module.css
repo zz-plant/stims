@@ -67,11 +67,32 @@
   }
 }
 
+/* The search field and the shared dialog × on one row, ruled off from the
+   results. The rule moved from the input to the row so it runs under the ×. */
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  border-bottom: 1px solid var(--stims-line-soft, rgba(255, 255, 255, 0.08));
+}
+
+/* Two classes deep to outrank the phone rule in index.css that stretches every
+   .cta-button to the full row, which would push the field off the card. */
+.inputRow > :global(.stims-shell__dialog-close) {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: auto;
+  padding: 6px 8px;
+}
+
 .input {
+  flex: 1;
+  min-width: 0;
   width: 100%;
   padding: 14px 16px;
   border: none;
-  border-bottom: 1px solid var(--stims-line-soft, rgba(255, 255, 255, 0.08));
   border-radius: 0;
   background: transparent;
   color: var(--stims-ink, #ecece7);
