@@ -118,6 +118,41 @@ describe('flash safety controller', () => {
     expect(controller.getState().engaged).toBe(true);
   });
 
+  test('reports each decision it applies, flashes included', () => {
+    const heard: { flashed: boolean; engaged: boolean; at: number }[] = [];
+    const controller = createFlashController({
+      canvas: {} as HTMLCanvasElement,
+      sampler: scriptedSampler(strobe),
+      applyLuminanceScale: () => {},
+      subscribeToFrames: () => () => {},
+      onDecision: (decision, nowMs) =>
+        heard.push({
+          flashed: decision.flashed,
+          engaged: decision.engaged,
+          at: nowMs,
+        }),
+    });
+    for (let i = 0; i < 120; i += 1) controller.tick(i * FRAME_MS);
+    expect(heard.length).toBeGreaterThan(30);
+    expect(heard.some((d) => d.flashed)).toBe(true);
+    expect(heard.some((d) => d.engaged)).toBe(true);
+    expect(heard.at(-1)?.at).toBeCloseTo(119 * FRAME_MS);
+  });
+
+  test('a steady picture reports decisions with no flash', () => {
+    const heard: boolean[] = [];
+    const controller = createFlashController({
+      canvas: {} as HTMLCanvasElement,
+      sampler: scriptedSampler(() => 0.4),
+      applyLuminanceScale: () => {},
+      subscribeToFrames: () => () => {},
+      onDecision: (decision) => heard.push(decision.flashed),
+    });
+    for (let i = 0; i < 60; i += 1) controller.tick(i * FRAME_MS);
+    expect(heard.length).toBeGreaterThan(0);
+    expect(heard.every((flashed) => !flashed)).toBe(true);
+  });
+
   test('the closed loop converges instead of escalating to the ceiling', () => {
     // With the sample scaled by the mitigation in force, the observed swing
     // shrinks until it stops qualifying, so the governor should settle well

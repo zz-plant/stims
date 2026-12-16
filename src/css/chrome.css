@@ -248,6 +248,15 @@ html.light .stims-shell {
     user-select: all;
   }
 
+  /* A payload shown word for word, such as the last field report sent. */
+  .ctl-readout--block {
+    margin: 6px 0 0;
+    max-height: 220px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   /* ── Switch ────────────────────────────────────────────────────── */
   .ctl-switch {
     appearance: none;

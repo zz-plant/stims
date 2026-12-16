@@ -238,7 +238,62 @@ export type TelemetryEvent = {
   navigationType?: (typeof TELEMETRY_NAVIGATION_TYPES)[number];
   /** Which kind of app page the visit loaded, never its address. */
   page?: (typeof TELEMETRY_PAGES)[number];
+  /*
+   * The fields below ride only on a `field-report` row, sent only by a
+   * visitor who turned Field reports on (core/services/field-reports.ts).
+   * The endpoint drops them from every other event.
+   */
+  /** Frame rate at the 5th and 50th percentile of this view's frames. */
+  fpsP5?: number;
+  fpsP50?: number;
+  /** JavaScript heap in use, in MB, where the browser says (Chromium). */
+  heapMb?: number;
+  /** Textures the renderer holds when the view ends. */
+  gpuTextures?: number;
+  /** navigator.deviceMemory: the browser's own coarse bucket, in GB. */
+  deviceMemoryGb?: number;
+  /** Flashes the flash guard counted during the view, and how long it dimmed. */
+  flashes?: number;
+  dimmedMs?: number;
+  /** The deploy's commit, its first seven hex digits read as a number. */
+  build?: number;
+  /** Which view of this page load the report is: 1 for the first preset. */
+  viewIndex?: number;
+  /** The GPU's maker and how weak it is, never its name. */
+  gpuClass?: (typeof TELEMETRY_GPU_CLASSES)[number];
 };
+
+/** GPU makers a field report can name; anything else is `other`. */
+export const TELEMETRY_GPU_VENDORS = [
+  'apple',
+  'adreno',
+  'mali',
+  'powervr',
+  'intel',
+  'amd',
+  'nvidia',
+  'software',
+  'other',
+  'unknown',
+] as const;
+
+/** A vendor alone, or with the weak-GPU tier from core/gpu-name.ts. */
+export const TELEMETRY_GPU_CLASSES = TELEMETRY_GPU_VENDORS.flatMap(
+  (vendor) => [vendor, `${vendor}-mid`, `${vendor}-low`] as const,
+);
+
+/** The numeric field-report fields, in the order they are stored. */
+export const FIELD_REPORT_NUMBER_FIELDS = [
+  'fpsP5',
+  'fpsP50',
+  'heapMb',
+  'gpuTextures',
+  'deviceMemoryGb',
+  'flashes',
+  'dimmedMs',
+  'build',
+  'viewIndex',
+] as const;
 
 const RENDERER_VALUES = ['webgpu', 'webgl2', 'webgl1', 'canvas'] as const;
 
@@ -465,6 +520,16 @@ export const TelemetryEventSchema = contractSchema<TelemetryEvent>((input) => {
   if (input.page !== undefined) {
     if (!isOneOf(TELEMETRY_PAGES, input.page)) return null;
     result.page = input.page;
+  }
+  for (const field of FIELD_REPORT_NUMBER_FIELDS) {
+    if (input[field] !== undefined) {
+      if (!isNumber(input[field])) return null;
+      result[field] = input[field];
+    }
+  }
+  if (input.gpuClass !== undefined) {
+    if (!isOneOf(TELEMETRY_GPU_CLASSES, input.gpuClass)) return null;
+    result.gpuClass = input.gpuClass;
   }
   return result;
 });
