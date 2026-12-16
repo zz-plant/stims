@@ -50,6 +50,7 @@ export function buildCanvasInspectorHooks({
       openEditor();
       announce(`Opening the editor at ${control}.`);
     },
+    onStop: () => announce('Stopped inspecting the stage.'),
     readBase,
     setLive,
   };
