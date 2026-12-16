@@ -59,7 +59,7 @@ canvas {
     border-color var(--transition-base);
   z-index: var(--z-skip-link);
   min-height: 46px;
-  min-width: 44px;
+  min-width: var(--touch-target-min);
   display: inline-flex;
   align-items: center;
   justify-content: center;

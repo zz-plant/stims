@@ -252,7 +252,7 @@ A neutral, faintly warm black-and-off-white print with a single safelight amber,
 
 The stage fills the viewport and the chrome sits on it at the edges, leaving the frame clear. On the landing, one cover sheet about 34rem wide stands at the top left inside a 52rem column, with the source buttons, privacy note and starter strips below it as their own tabs and strips; the right of a 16:9 frame belongs to the preset. In the player the title card sits top left (clamp 16–56px inset, safe-area aware) and the dock strip runs along the bottom; the bottom edge is the dock's.
 
-Spacing runs on an 8px base (`--space-*`), with a 10px internal rhythm on the cover and between tabs in an action row (a joint that keeps them separate objects). Starter strips auto-fit at minmax(136px, 1fr) with an 8px gap; Browse cards auto-fill at minmax(132px, 1fr). Touch targets are 44px minimum; tabs are 46–48px tall.
+Spacing runs on an 8px base (`--space-*`), with a 10px internal rhythm on the cover and between tabs in an action row (a joint that keeps them separate objects). Starter strips auto-fit at minmax(136px, 1fr) with an 8px gap; Browse cards auto-fill at minmax(132px, 1fr). Touch targets are 44px minimum (`--touch-target-min`; `check:affordances` fails a literal 44px in its place); tabs are 46–48px tall.
 
 Breakpoints: 480px (action tabs stack full width), 640px (title card spans the viewport less 16px each side, the dock drops its number and rivet, menus go single-column), 1024px, 1280px (launch collapses to one column), 1440px. 390x844 portrait is a measured context.
 
@@ -289,7 +289,8 @@ Printed tabs, not pills: compact width, bold condensed labels, square-ish corner
 - **Outline:** transparent with a 1px rule-line-strong border and strong ink (Browse, Edit beside Start; source buttons). Hover lifts 2px and the border goes to print white.
 - **Ghost:** smaller (40px), rule-line border, muted label; hover fills with control fill.
 - **Focus:** 2px amber outline, 3px offset; on the white tab the outline stands off the fill rather than touching it.
-- **Disabled:** 50–55% opacity, no lift.
+- **Disabled:** `--disabled-opacity` (50%), no lift. `check:affordances` fails a disabled rule that dims to its own number.
+- **On (toggles):** a control that switches a state (saved, queued, full screen, a filter chip, a layout) is a `ToggleButton` (`src/js/frontend/ui/ToggleButton.tsx`), and `[aria-pressed="true"]` is the one hook for its lit look: amber, plus a change of shape where there is an icon (the star fills, the corners turn in). Amber on anything that is not on, focused or lit is a mistake: a rank, a label, a warning.
 
 ### Switches
 - **Style:** 40x24 die-cut track (4px) with a 16px square thumb (3px), sunk fill and a 1px rule-line-strong border when off.

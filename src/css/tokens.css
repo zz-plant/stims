@@ -252,7 +252,14 @@
 
   /* ── Layout ────────────────────────────────────────────────── */
   --section-gap: clamp(1.9rem, 2.8vw, 3rem);
+  /* The smallest thing a fingertip is asked to hit. Every coarse-pointer size
+     reads this token; check:affordances fails a literal 44px in its place. */
   --touch-target-min: 44px;
+
+  /* ── Control states ────────────────────────────────────────── */
+  /* A control that cannot be used right now: one opacity everywhere, so
+     "unavailable" never reads as "a little quieter". DESIGN.md: Disabled. */
+  --disabled-opacity: 0.5;
 
   /* ── Z-Index Scale ─────────────────────────────────────────-- */
   --z-ambient: 0;

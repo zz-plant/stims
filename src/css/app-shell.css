@@ -173,7 +173,7 @@ body[data-page="workspace"] {
     transition-duration: 60ms;
   }
   .stims-shell__starter-card:disabled {
-    opacity: 0.45;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
     transform: none;
   }
@@ -211,7 +211,7 @@ body[data-page="workspace"] {
   }
 
   .stims-shell__panel-loading .stims-shell__skeleton {
-    height: 44px;
+    height: var(--touch-target-min);
   }
 
   .stims-shell__panel-loading .stims-shell__skeleton:first-child {
@@ -303,14 +303,14 @@ body[data-page="workspace"] {
   a,
   input:not([type="checkbox"], [type="radio"]),
   select {
-    min-height: var(--touch-target-min, 44px);
+    min-height: var(--touch-target-min);
   }
   @media (pointer: coarse) {
     button,
     a,
     input:not([type="checkbox"], [type="radio"]),
     select {
-      min-height: max(var(--touch-target-min, 44px), 44px);
+      min-height: var(--touch-target-min);
     }
   }
   .cta-button svg[data-icon="spinner"] {
@@ -554,7 +554,7 @@ body[data-page="workspace"] {
   }
 
   .stims-shell__input:disabled {
-    opacity: 0.5;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
     background: var(--stims-white-02);
   }
@@ -826,8 +826,8 @@ body[data-page="workspace"] {
 
   .stims-stage-gizmo__handle {
     position: absolute;
-    width: 44px;
-    height: 44px;
+    width: var(--touch-target-min);
+    height: var(--touch-target-min);
     padding: 0;
     border: 0;
     background: transparent;
@@ -1124,7 +1124,7 @@ body[data-page="workspace"] {
      announced), and must still read as unavailable. */
   .stims-shell__launch-demo-link:disabled,
   .stims-shell__launch-demo-link[aria-disabled="true"] {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: default;
   }
 
@@ -1579,7 +1579,7 @@ body[data-page="workspace"] {
 
   .stims-shell__launch-cta:disabled,
   .stims-shell__launch-cta[aria-disabled="true"] {
-    opacity: 0.55;
+    opacity: var(--disabled-opacity);
     cursor: default;
   }
 
@@ -1898,7 +1898,7 @@ body[data-page="workspace"] {
   }
 
   .stims-shell__source-card:disabled {
-    opacity: 0.5;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
   }
 
@@ -2693,7 +2693,7 @@ body[data-page="workspace"] {
 
   .cta-button:disabled,
   .cta-button[disabled] {
-    opacity: 0.5;
+    opacity: var(--disabled-opacity);
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
@@ -2957,7 +2957,7 @@ body[data-page="workspace"] {
       border: 2px solid currentColor;
     }
 
-    .ctl-chip[data-active="true"],
+    .ctl-chip[aria-pressed="true"],
     .ctl-preset[data-active="true"],
     .ctl-option:has(.ctl-option__input:checked) {
       outline: 2px solid var(--stims-accent);
@@ -4059,7 +4059,7 @@ main.stims-shell[data-bottom-overlay="true"] .stims-shell__toast-stack {
 }
 
 .stims-shell__refine-textarea:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -4095,7 +4095,7 @@ main.stims-shell[data-bottom-overlay="true"] .stims-shell__toast-stack {
 }
 
 .stims-shell__refine-btn:disabled {
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
