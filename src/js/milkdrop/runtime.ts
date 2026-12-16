@@ -46,6 +46,10 @@ import type {
   AdaptiveQualityState,
 } from '../core/services/adaptive-quality-controller.ts';
 import {
+  readRendererTextures,
+  setFieldReportTexturesProbe,
+} from '../core/services/field-reports.ts';
+import {
   notePresetBackend,
   noteSubstitution,
 } from '../core/services/preset-telemetry.ts';
@@ -980,6 +984,9 @@ export function createMilkdropExperience({
     getRuntime: () => runtime,
     setRuntime: (nextRuntime) => {
       runtime = nextRuntime;
+      setFieldReportTexturesProbe(() =>
+        readRendererTextures(runtime?.toy.renderer),
+      );
     },
     getAdapter: () => adapter,
     setAdapter: (nextAdapter) => {

@@ -45,7 +45,7 @@ Start with [the app](https://toil.fyi), the [user guide](./USER_GUIDE.md), or [c
 | Shell, URL state, and engine ownership                 | [Architecture](./ARCHITECTURE.md), [source map](./agents/src-map.md)                                                                     |
 | Preset execution and audio signals                     | [Preset runtime](./MILKDROP_PRESET_RUNTIME.md), [EEL guest memory](./architecture/eel-guest-memory.md)                                   |
 | WebGPU and WebGL rendering                             | [Rendering backends](./ARCHITECTURE.md#rendering-backends), [WebGPU flags](./MILKDROP_PRESET_RUNTIME.md#webgpu-descriptor-rollout-flags) |
-| Measured runtime cost                                  | [Performance evidence](./RUNTIME_PERFORMANCE.md)                                                                                         |
+| Measured runtime cost                                  | [Performance evidence](./RUNTIME_PERFORMANCE.md), [opt-in field reports](./FIELD_REPORTS.md)                                             |
 | Reference capture and fidelity work                    | [Parity plan](./MILKDROP_PROJECTM_PARITY_PLAN.md)                                                                                        |
 | Typed visual/audio judgments, curation, and evaluation | [Decision models](./DECISION_MODELS.md)                                                                                                  |
 | Optional hosted endpoints                              | [API reference](./api.md), [OpenAPI schema](../public/openapi.json)                                                                      |

@@ -64,6 +64,7 @@ import {
 import { DEFAULT_BLEND_DURATION_SECONDS } from '../milkdrop/runtime/first-run-preset.ts';
 import { AudioSourcePanel } from './AudioSourcePanel.tsx';
 import type { EngineSnapshot } from './engine/engine-snapshot.ts';
+import { FieldReportsSection } from './FieldReportsSection.tsx';
 import { useTwoStepConfirm } from './hooks/use-two-step-confirm.ts';
 import {
   type PadActionChoice,
@@ -1091,6 +1092,7 @@ export function SettingsSheetPanel({
             </p>
           </section>
           <PerformanceSection />
+          <FieldReportsSection />
           <section className="ctl-section">
             <div className="ctl-section__head">
               <h3 className="ctl-section__title">Graphics</h3>
