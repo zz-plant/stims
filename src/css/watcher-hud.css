@@ -3,8 +3,9 @@
  *
  * Loaded with the app shell rather than the editor chunk because the HUD
  * toggles from the command palette and is meant to run with the editor
- * closed. The element is aria-hidden (a read-only instrument over the
- * visuals) and pointer-transparent, so it can never eat a stage tap. */
+ * closed. Its rows are aria-hidden (a read-only instrument over the
+ * visuals) and pointer-transparent, so they can never eat a stage tap; only
+ * the corner close button takes a pointer. */
 
 .stims-watch-hud {
   position: absolute;
@@ -14,7 +15,8 @@
   /* Bounded so even a full watch list can never grow down into the control
      dock on a phone (the 390x844 invariant in mobile-viewport-matrix). */
   max-height: 42%;
-  padding: 8px 10px;
+  /* Room on the right for the close button. */
+  padding: 8px 28px 8px 10px;
   overflow: hidden;
   border: 1px solid var(--stims-line-soft);
   border-radius: var(--radius-md);
@@ -22,6 +24,30 @@
   color: var(--stims-ink);
   font-size: 0.6875rem;
   pointer-events: none;
+}
+
+.stims-watch-hud__close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--stims-muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.stims-watch-hud__close:hover,
+.stims-watch-hud__close:focus-visible {
+  color: var(--stims-ink-strong);
 }
 
 .stims-watch-hud__rows {

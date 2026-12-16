@@ -25,7 +25,7 @@
 
 .header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
@@ -40,6 +40,7 @@
 }
 
 .pick {
+  margin-left: auto;
   padding: 2px 8px;
   border: 1px solid var(--stims-border);
   border-radius: var(--radius-sm);
@@ -51,6 +52,22 @@
 }
 
 .pick:hover {
+  color: var(--text-color);
+}
+
+/* Last in the header, beside "Add a slider", with the label kept left. */
+.close {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.close:hover {
   color: var(--text-color);
 }
 

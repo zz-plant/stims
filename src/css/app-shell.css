@@ -3290,8 +3290,10 @@ body[data-page="workspace"] {
   margin-bottom: 12px;
 }
 
+/* Flex like the plain head, top-aligned: the title and subtitle stack in one
+   block, with the close button beside the title. */
 .stims-shell__dialog-head--bordered {
-  display: block;
+  align-items: flex-start;
   padding: 4px 0 12px;
   border-bottom: 1px solid var(--stims-line-soft);
 }

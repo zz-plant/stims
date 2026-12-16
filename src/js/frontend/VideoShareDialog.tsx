@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styles from '../../css/VideoShareDialog.module.css';
 import { shareOrCopyLink } from '../utils/media/share-link.ts';
+import { DialogCloseButton } from './DialogCloseButton.tsx';
 import { captureSocialPreview } from './engine/capture-social-preview.ts';
 import {
   useBottomOverlaySignal,
@@ -147,7 +148,16 @@ export function VideoShareDialog({ onClose }: { onClose(): void }) {
   });
 
   return createPortal(
-    <div className="stims-shell__credits-overlay">
+    // The backdrop dismisses, as every other shell dialog's does, except
+    // while a publish is uploading: a stray tap beside the card must not
+    // cancel it. Close and Escape still do, on purpose.
+    // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard dismiss is Escape, handled above
+    // biome-ignore lint/a11y/noStaticElementInteractions: click-to-dismiss scrim; the dialog role belongs on the card it wraps
+    <div
+      className="stims-shell__credits-overlay"
+      onClick={busy ? undefined : close}
+    >
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: only keeps a tap on the card from reaching the scrim; keys go to its buttons */}
       <div
         ref={dialogRef}
         className={`stims-shell__credits-card ${styles.card}`}
@@ -156,8 +166,17 @@ export function VideoShareDialog({ onClose }: { onClose(): void }) {
         aria-modal="true"
         aria-labelledby="video-share-title"
         tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="video-share-title">Publish a video link</h2>
+        {/* The only Close was the last row of a card that scrolls on a
+            phone, under the link and its buttons. */}
+        <div className="stims-shell__dialog-head">
+          <h2 id="video-share-title">Publish a video link</h2>
+          <DialogCloseButton
+            label={busy ? 'Cancel publishing' : 'Close video link'}
+            onClose={close}
+          />
+        </div>
         <p>
           This publishes a small, silent preview and this preset’s code to
           Stims. Anyone with the link can view or copy them. Your audio stays in

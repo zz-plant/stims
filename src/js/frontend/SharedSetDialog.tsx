@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { containDialogKeydown } from '../core/modal-utils.ts';
 import { splitPresetDisplay } from '../milkdrop/preset-credit.ts';
 import type { PresetCatalogEntry } from './contracts.ts';
+import { DialogCloseButton } from './DialogCloseButton.tsx';
 import {
   useBottomOverlaySignal,
   useEscapeHandler,
@@ -91,15 +92,20 @@ export function SharedSetDialog({
         onClick={(e) => e.stopPropagation()}
         onKeyDown={containDialogKeydown}
       >
+        {/* Cancel is below the whole list, which a long set pushes off a
+            phone's screen; the header's × is the close in reach. */}
         <div className="stims-shell__dialog-head stims-shell__dialog-head--bordered">
-          <h2 className="stims-shell__dialog-title">{payload.title}</h2>
-          <p className="stims-shell__dialog-subtitle">
-            Shared preset set · {resolvedPresets.length}{' '}
-            {resolvedPresets.length === 1 ? 'preset' : 'presets'}
-            {missingCount > 0
-              ? ` (${validIds.length} available in this catalog)`
-              : ''}
-          </p>
+          <div>
+            <h2 className="stims-shell__dialog-title">{payload.title}</h2>
+            <p className="stims-shell__dialog-subtitle">
+              Shared preset set · {resolvedPresets.length}{' '}
+              {resolvedPresets.length === 1 ? 'preset' : 'presets'}
+              {missingCount > 0
+                ? ` (${validIds.length} available in this catalog)`
+                : ''}
+            </p>
+          </div>
+          <DialogCloseButton label="Close shared set" onClose={onClose} />
         </div>
 
         {existingQueueCount > 0 ? (

@@ -40,3 +40,37 @@ test('asking for the picker mounts it, and the first pin is a slider', () => {
     view.container.querySelector('input[type="range"][data-field="zoom"]'),
   ).not.toBeNull();
 });
+
+test('Escape closes the picker without a pin', () => {
+  view = renderWorkspace(createElement(PerformSurface));
+  act(() => openPerformPicker());
+  expect(view.container.querySelector('aside')).not.toBeNull();
+  act(() => {
+    document.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+  });
+  expect(view.container.querySelector('aside')).toBeNull();
+});
+
+test('one tap hides every slider and keeps the pins', () => {
+  view = renderWorkspace(createElement(PerformSurface));
+  act(() => openPerformPicker());
+  const zoom = [...view.container.querySelectorAll('button')].find(
+    (candidate) => candidate.textContent === 'Zoom',
+  );
+  view.click(zoom ?? null);
+  const hide = view.container.querySelector<HTMLButtonElement>(
+    'button[aria-label="Hide live sliders"]',
+  );
+  expect(hide).not.toBeNull();
+  view.click(hide);
+  expect(view.container.querySelector('aside')).toBeNull();
+  expect(getPinnedTargets().length).toBe(1);
+  // Asking for the picker again brings them back.
+  act(() => openPerformPicker());
+  expect(
+    view.container.querySelector('input[type="range"][data-field="zoom"]'),
+  ).not.toBeNull();
+  window.localStorage.removeItem('stims:perform-surface-hidden');
+});
