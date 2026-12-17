@@ -240,6 +240,7 @@
     "worktree:new": "bun run scripts/worktree-new.ts",
     "worktree:prune": "bun run scripts/worktree-prune.ts",
     "packages:split": "bun run scripts/split-package.ts",
+    "lab:preset-arithmetic": "bun run scripts/preset-lab-arithmetic.ts",
     "lab:revive-reactivity": "bun run scripts/preset-lab-revive-reactivity.ts"
   },
   "devDependencies": {
