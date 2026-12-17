@@ -157,6 +157,71 @@ describe('useVoiceVJ stays on the device', () => {
     expect(listening).toBe(false);
     expect(failures).toEqual(['unavailable']);
   });
+  test('starting, handling speech results, and stopping make zero external network calls', () => {
+    const networkCalls: string[] = [];
+    const origFetch = globalThis.fetch;
+    const origXhr = globalThis.XMLHttpRequest;
+    const origWs = globalThis.WebSocket;
+    const origSendBeacon = navigator.sendBeacon;
+
+    globalThis.fetch = ((input: unknown) => {
+      networkCalls.push(`fetch:${String(input)}`);
+      throw new Error('Unexpected fetch during local voice VJ');
+    }) as typeof fetch;
+    globalThis.XMLHttpRequest = class {
+      open(...args: unknown[]) {
+        networkCalls.push(`xhr:${String(args[1] ?? '')}`);
+        throw new Error('Unexpected XMLHttpRequest during local voice VJ');
+      }
+    } as unknown as typeof XMLHttpRequest;
+    globalThis.WebSocket = class {
+      constructor(url: unknown) {
+        networkCalls.push(`ws:${String(url)}`);
+        throw new Error('Unexpected WebSocket during local voice VJ');
+      }
+    } as unknown as typeof WebSocket;
+    Object.defineProperty(navigator, 'sendBeacon', {
+      configurable: true,
+      value: (url: unknown) => {
+        networkCalls.push(`beacon:${String(url)}`);
+        return false;
+      },
+    });
+
+    const received: string[] = [];
+    function CommandProbe({ enabled }: { enabled: boolean }) {
+      const voice = useVoiceVJ({
+        enabled,
+        onCommand: (phrase) => received.push(phrase),
+      });
+      listening = voice.listening;
+      return null;
+    }
+
+    try {
+      act(() => root.render(createElement(CommandProbe, { enabled: true })));
+      const rec = active();
+      expect(rec.processLocally).toBe(true);
+
+      act(() => {
+        rec.onresult?.({
+          results: [{ isFinal: true, 0: { transcript: 'slow down' } }],
+        });
+      });
+      expect(received).toEqual(['slow down']);
+
+      act(() => root.render(createElement(CommandProbe, { enabled: false })));
+      expect(networkCalls).toEqual([]);
+    } finally {
+      globalThis.fetch = origFetch;
+      globalThis.XMLHttpRequest = origXhr;
+      globalThis.WebSocket = origWs;
+      Object.defineProperty(navigator, 'sendBeacon', {
+        configurable: true,
+        value: origSendBeacon,
+      });
+    }
+  });
 });
 
 describe('mapVoicePhrase', () => {
