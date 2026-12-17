@@ -33,6 +33,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
+import type { EpisodeStore } from '../src/js/core/services/learning-loop-store.ts';
 import {
   synthesizedPresetToMilkSource,
   synthesizeEELPreset,
@@ -45,6 +46,14 @@ import {
   probePresetReactivity,
   type ReactivityProbeVerdict,
 } from '../src/js/milkdrop/reactivity-probe.ts';
+import {
+  DEFAULT_VISUAL_SCORE_THRESHOLD,
+  evaluatePresetVisuals,
+  judgePresetVisuals,
+  runClosedLoopVisualRepair,
+  type VisualEvaluationReport,
+  type VisualJudgment,
+} from '../src/js/milkdrop/visual-repair-loop.ts';
 import {
   compareMetricRecords,
   formatMetricDeltaLines,
@@ -73,6 +82,20 @@ export type GenerationPromptStatus =
   | 'compile-failed'
   | 'generation-failed';
 
+export type GenerationPromptVisualResult = {
+  luminanceMean: number;
+  luminanceStdDev: number;
+  motionEstimate: number;
+  flashCount: number;
+  visualScore: number;
+  disposition: VisualJudgment['disposition'];
+  scores: VisualJudgment['scores'];
+  repaired: boolean;
+  repairIterations: number;
+  usedFallback: boolean;
+  episodeId: string | null;
+};
+
 export type GenerationPromptResult = {
   prompt: string;
   status: GenerationPromptStatus;
@@ -86,6 +109,7 @@ export type GenerationPromptResult = {
   respondingVariables: string[];
   score: number;
   source: string | null;
+  visual?: GenerationPromptVisualResult;
 };
 
 export type GenerationBenchAggregate = {
@@ -101,6 +125,10 @@ export type GenerationBenchAggregate = {
   reactiveRate: number;
   meanReactivityScore: number;
   meanCompositeScore: number;
+  visualEvaluatedCount?: number;
+  visualAcceptedRate?: number;
+  meanVisualScore?: number;
+  repairedCount?: number;
 };
 
 export type GenerationBenchReport = {
@@ -217,6 +245,22 @@ function aggregateResults(
         .filter((value): value is number => value !== null),
     ),
     meanCompositeScore: mean(results.map((result) => result.score)),
+    ...(() => {
+      const visualResults = results
+        .map((r) => r.visual)
+        .filter((v): v is GenerationPromptVisualResult => v !== undefined);
+      if (visualResults.length === 0) return {};
+      const accepted = visualResults.filter(
+        (v) => v.disposition === 'accepted',
+      ).length;
+      const repaired = visualResults.filter((v) => v.repaired).length;
+      return {
+        visualEvaluatedCount: visualResults.length,
+        visualAcceptedRate: accepted / visualResults.length,
+        meanVisualScore: mean(visualResults.map((v) => v.visualScore)),
+        repairedCount: repaired,
+      };
+    })(),
   };
 }
 
@@ -226,19 +270,124 @@ function aggregateResults(
  * generator returns raw `.milk` source; a rejected promise becomes a
  * `generation-failed` record, never an aborted run.
  */
+function toVisualResult(
+  report: VisualEvaluationReport,
+  judgment: VisualJudgment,
+  repairMeta: {
+    repaired: boolean;
+    repairIterations: number;
+    usedFallback: boolean;
+    episodeId: string | null;
+  },
+): GenerationPromptVisualResult {
+  return {
+    luminanceMean: report.luminanceMean,
+    luminanceStdDev: report.luminanceStdDev,
+    motionEstimate: report.motionEstimate,
+    flashCount: report.flashCount,
+    visualScore: report.visualScore,
+    disposition: judgment.disposition,
+    scores: judgment.scores,
+    repaired: repairMeta.repaired,
+    repairIterations: repairMeta.repairIterations,
+    usedFallback: repairMeta.usedFallback,
+    episodeId: repairMeta.episodeId,
+  };
+}
+
 export async function runGenerationBench(options: {
   prompts: string[];
   provider: string;
   model: string | null;
   generate: (prompt: string, index: number) => Promise<string> | string;
+  visual?: boolean;
+  visualThreshold?: number;
+  episodeStore?: EpisodeStore;
   onResult?: (result: GenerationPromptResult) => void;
 }): Promise<GenerationBenchReport> {
   const results: GenerationPromptResult[] = [];
+  const visualThreshold =
+    options.visualThreshold ?? DEFAULT_VISUAL_SCORE_THRESHOLD;
   for (const [index, prompt] of options.prompts.entries()) {
     let result: GenerationPromptResult;
     try {
       const raw = await options.generate(prompt, index);
       result = scoreGeneratedPreset(prompt, raw, index);
+
+      if (options.visual && result.source !== null) {
+        const id = promptId(prompt, index);
+        if (result.status === 'ok') {
+          const compiled = compileMilkdropPresetSource(result.source, {
+            id,
+            title: `Bench: ${prompt.slice(0, 60)}`,
+            origin: 'generated',
+          });
+          const initialReport = evaluatePresetVisuals(compiled);
+          const initialJudgment = judgePresetVisuals(
+            prompt,
+            initialReport,
+            visualThreshold,
+          );
+          if (
+            initialJudgment.disposition === 'accepted' &&
+            initialReport.visualScore >= visualThreshold
+          ) {
+            result.visual = toVisualResult(initialReport, initialJudgment, {
+              repaired: false,
+              repairIterations: 0,
+              usedFallback: false,
+              episodeId: null,
+            });
+          } else {
+            const repairOutcome = await runClosedLoopVisualRepair({
+              prompt,
+              source: result.source,
+              presetId: id,
+              visualThreshold,
+              episodeStore: options.episodeStore,
+            });
+            result = scoreGeneratedPreset(
+              prompt,
+              repairOutcome.finalSource,
+              index,
+            );
+            result.visual = toVisualResult(
+              repairOutcome.finalVisualReport,
+              repairOutcome.finalJudgment,
+              {
+                repaired: repairOutcome.repaired,
+                repairIterations: repairOutcome.iterations,
+                usedFallback: repairOutcome.usedFallback,
+                episodeId: repairOutcome.episodeId,
+              },
+            );
+          }
+        } else {
+          // Route compile-failed presets through closed-loop repair when --visual is enabled.
+          const repairOutcome = await runClosedLoopVisualRepair({
+            prompt,
+            source: result.source,
+            presetId: id,
+            visualThreshold,
+            episodeStore: options.episodeStore,
+          });
+          result = scoreGeneratedPreset(
+            prompt,
+            repairOutcome.finalSource,
+            index,
+          );
+          result.visual = toVisualResult(
+            repairOutcome.finalVisualReport,
+            repairOutcome.finalJudgment,
+            {
+              repaired: repairOutcome.repaired,
+              repairIterations: repairOutcome.iterations,
+              usedFallback: repairOutcome.usedFallback,
+              episodeId: repairOutcome.episodeId,
+            },
+          );
+        }
+      }
     } catch (error) {
       result = {
         prompt,
@@ -302,8 +451,17 @@ export function formatGenerationBenchText(
     `Scored ${aggregate.promptCount} prompts from ${report.promptFile}: compile via the real compiler, reactivity via the probe.`,
   );
   lines.push('');
-  lines.push('| prompt | compile | reactivity | probe score | composite |');
-  lines.push('| --- | --- | --- | --- | --- |');
+  const hasVisual = report.results.some((r) => r.visual !== undefined);
+  lines.push(
+    hasVisual
+      ? '| prompt | compile | reactivity | probe score | visual | composite |'
+      : '| prompt | compile | reactivity | probe score | composite |',
+  );
+  lines.push(
+    hasVisual
+      ? '| --- | --- | --- | --- | --- | --- |'
+      : '| --- | --- | --- | --- | --- |',
+  );
   for (const result of report.results) {
     const compile =
       result.status === 'ok'
@@ -315,9 +473,18 @@ export function formatGenerationBenchText(
     const probeScore =
       result.reactivityScore === null ? '—' : result.reactivityScore.toFixed(3);
     const prompt = result.prompt.slice(0, 48);
-    lines.push(
-      `| ${prompt} | ${compile} | ${reactivity} | ${probeScore} | ${result.score.toFixed(1)} |`,
-    );
+    if (hasVisual) {
+      const vis = result.visual
+        ? `${result.visual.visualScore.toFixed(1)} (${result.visual.disposition}${result.visual.repaired ? ', repaired' : ''})`
+        : '—';
+      lines.push(
+        `| ${prompt} | ${compile} | ${reactivity} | ${probeScore} | ${vis} | ${result.score.toFixed(1)} |`,
+      );
+    } else {
+      lines.push(
+        `| ${prompt} | ${compile} | ${reactivity} | ${probeScore} | ${result.score.toFixed(1)} |`,
+      );
+    }
     if (result.failure) {
       lines.push(`  - generation failed: ${result.failure}`);
     }
@@ -339,6 +506,11 @@ export function formatGenerationBenchText(
   lines.push(
     `- mean reactivity score: ${aggregate.meanReactivityScore.toFixed(3)}, mean composite: ${aggregate.meanCompositeScore.toFixed(1)}`,
   );
+  if (aggregate.visualEvaluatedCount !== undefined) {
+    lines.push(
+      `- visual: mean score ${(aggregate.meanVisualScore ?? 0).toFixed(1)}/100, accepted ${((aggregate.visualAcceptedRate ?? 0) * 100).toFixed(1)}%, repaired ${aggregate.repairedCount ?? 0}/${aggregate.visualEvaluatedCount}`,
+    );
+  }
   return lines.join('\n');
 }
 
@@ -498,15 +670,6 @@ function buildGenerateFn(
 async function main() {
   const options = parseArgs(process.argv.slice(2));
 
-  if (options.visual) {
-    console.error(
-      'Note: --visual runs the compile + reactivity bench; per-preset visual capture ' +
-        '(luminance, motion, flash) is produced by `bun run lab:visual -- --preset <id>` ' +
-        'and aggregated via computeVisualReport in scripts/preset-lab-metrics.ts. ' +
-        'A full browser capture per bench prompt is tracked as a follow-up.',
-    );
-  }
-
   const repoRoot = repoRootFromScript();
   const prompts = loadBenchPrompts(repoRoot);
   const model = options.model || null;
@@ -515,11 +678,15 @@ async function main() {
     prompts,
     provider: options.provider,
     model,
+    visual: options.visual,
     generate: buildGenerateFn(options),
     onResult: (result) => {
+      const visualTail = result.visual
+        ? `, visual ${result.visual.visualScore.toFixed(1)} (${result.visual.disposition}${result.visual.repaired ? ', repaired' : ''})`
+        : '';
       const tail =
         result.status === 'ok'
-          ? `${result.reactivityVerdict} (probe ${result.reactivityScore?.toFixed(3)})`
+          ? `${result.reactivityVerdict} (probe ${result.reactivityScore?.toFixed(3)}${visualTail})`
           : (result.failure ?? `${result.status}`);
       console.error(`  ${result.prompt.slice(0, 48)} — ${tail}`);
     },
