@@ -298,24 +298,56 @@ export function getConservativeBundledCatalogProjectionDefaults(
   };
 }
 
+/**
+ * Compiled presets kept for reuse. Each holds its whole IR (equations,
+ * shaders, compatibility analysis): about 200 KB of heap on average, so an
+ * unbounded cache grew by about that much for every preset an autoplay
+ * session visited, and by another copy for every saved edit. 48 covers the
+ * curated prefetch (20) and recent history with room to spare; a preset
+ * evicted here only costs a recompile (a few ms) if it comes back.
+ */
+export const MAX_COMPILED_PRESET_CACHE_SIZE = 48;
+
 export function createCatalogAnalysis({
   compilePresetImpl = compileMilkdropPresetSource,
+  maxCacheSize = MAX_COMPILED_PRESET_CACHE_SIZE,
 }: {
   compilePresetImpl?: typeof compileMilkdropPresetSource;
+  maxCacheSize?: number;
 } = {}) {
-  const analysisCache = new Map<string, MilkdropCompiledPreset>();
+  // Insertion order is recency order: a hit moves its key to the end, and
+  // eviction takes from the front.
+  const analysisCache = new Map<
+    string,
+    { id: string; compiled: MilkdropCompiledPreset }
+  >();
   const analysisById = new Map<string, MilkdropCompiledPreset>();
   const analysisOptionsKey = 'compat';
+
+  const evictOldest = () => {
+    const oldest = analysisCache.keys().next();
+    if (oldest.done) return;
+    const evicted = analysisCache.get(oldest.value);
+    analysisCache.delete(oldest.value);
+    if (evicted && analysisById.get(evicted.id) === evicted.compiled) {
+      analysisById.delete(evicted.id);
+    }
+  };
 
   const getCompiled = (source: MilkdropPresetSource) => {
     const cacheKey = `${analysisOptionsKey}:${source.id}:${source.updatedAt ?? 0}:${source.raw}`;
     const cached = analysisCache.get(cacheKey);
     if (cached) {
-      return cached;
+      analysisCache.delete(cacheKey);
+      analysisCache.set(cacheKey, cached);
+      return cached.compiled;
     }
     const compiled = compilePresetImpl(source.raw, source);
-    analysisCache.set(cacheKey, compiled);
+    analysisCache.set(cacheKey, { id: source.id, compiled });
     analysisById.set(source.id, compiled);
+    while (analysisCache.size > Math.max(1, maxCacheSize)) {
+      evictOldest();
+    }
     return compiled;
   };
 

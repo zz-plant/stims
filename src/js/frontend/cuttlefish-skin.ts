@@ -56,6 +56,13 @@ export const SKIN_TIMING: Readonly<Record<SkinMode, SkinTiming>> = {
   still: { paintIntervalMs: 1000, timeConstantMs: 8000 },
 };
 
+/**
+ * How far the skin zooms into the stage's centre. At 1 the whole stage is
+ * squeezed into a few dozen pixels and its shapes vanish; at 2 they are big
+ * enough to make out on the mascot.
+ */
+export const SKIN_ZOOM = 2;
+
 export function resolveSkinMode({
   reduceFlashing,
   reducedMotion,
@@ -146,7 +153,8 @@ export function createSkinPainter({
     // Centre crop to the skin's aspect, as the presented stage copy does.
     const sourceWidth = Math.max(1, source.width);
     const sourceHeight = Math.max(1, source.height);
-    const scale = Math.max(width / sourceWidth, height / sourceHeight);
+    const scale =
+      Math.max(width / sourceWidth, height / sourceHeight) * SKIN_ZOOM;
     const cropWidth = width / scale;
     const cropHeight = height / scale;
     sampleContext.globalAlpha = 1;

@@ -9,7 +9,6 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import styles from '../../css/PacedBreathing.module.css';
-import { containDialogKeydown } from '../core/modal-utils.ts';
 import {
   type BreathingShape,
   getGuidedBreathing,
@@ -18,12 +17,7 @@ import {
   subscribeGuidedBreathing,
 } from '../core/services/guided-breathing.ts';
 import { isMobileDevice } from '../utils/browser/device-detect.ts';
-import { DialogCloseButton } from './DialogCloseButton.tsx';
-import {
-  useBottomOverlaySignal,
-  useEscapeHandler,
-} from './hooks/use-escape-handler.ts';
-import { useFocusTrap } from './hooks/use-focus-trap.ts';
+import { useEscapeHandler } from './hooks/use-escape-handler.ts';
 import {
   closeBreathingSetup,
   getBreathingSetupRequest,
@@ -33,6 +27,7 @@ import {
   stopPacedBreathing,
   subscribeBreathingSetup,
 } from './paced-breathing.ts';
+import { ShellDialog } from './ui/ShellDialog.tsx';
 
 const RATES = [4.5, 5, 5.5, 6, 7];
 const LENGTHS: Array<{ label: string; ms: number | null }> = [
@@ -89,22 +84,11 @@ export function PacedBreathingLayer({ liveMode }: { liveMode: boolean }) {
 }
 
 function BreathingSetup({ initialRate }: { initialRate: number }) {
-  const dialogRef = useRef<HTMLDivElement | null>(null);
   const [rate, setRate] = useState(
     RATES.includes(initialRate) ? initialRate : 6,
   );
   const [shape, setShape] = useState<BreathingShape>('even');
   const [lengthMs, setLengthMs] = useState<number | null>(10 * 60_000);
-
-  useFocusTrap({
-    active: true,
-    autoFocus: true,
-    restoreFocusOnUnmount: true,
-    externalContainerRef: dialogRef,
-    initialFocus: 'container',
-  });
-  useEscapeHandler(true, closeBreathingSetup);
-  useBottomOverlaySignal(true);
 
   const start = () => {
     closeBreathingSetup();
@@ -112,105 +96,92 @@ function BreathingSetup({ initialRate }: { initialRate: number }) {
   };
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard dismiss is Escape, handled above
-    // biome-ignore lint/a11y/noStaticElementInteractions: click-to-dismiss scrim; the dialog role belongs on the card it wraps
-    <div className="stims-shell__credits-overlay" onClick={closeBreathingSetup}>
-      <div
-        ref={dialogRef}
-        className="stims-shell__credits-card stims-shell__credits-card--narrow"
-        data-shell-dialog="true"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="paced-breathing-title"
-        tabIndex={-1}
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={containDialogKeydown}
-      >
-        <div className="stims-shell__dialog-head">
-          <h2 id="paced-breathing-title" className="stims-shell__dialog-title">
-            Paced breathing
-          </h2>
-          <DialogCloseButton
-            label="Close paced breathing"
-            onClose={closeBreathingSetup}
-          />
+    <ShellDialog
+      onClose={closeBreathingSetup}
+      labelledBy="paced-breathing-title"
+      closeLabel="Close paced breathing"
+      size="narrow"
+      heading={
+        <h2 id="paced-breathing-title" className="stims-shell__dialog-title">
+          Paced breathing
+        </h2>
+      }
+    >
+      <p className={`stims-shell__dialog-subtitle ${styles.intro}`}>
+        The picture swells as you breathe in and settles as you breathe out.
+        Works without a sensor or a microphone.
+      </p>
+
+      <fieldset className={styles.group}>
+        <legend className={styles.legend}>Breaths a minute</legend>
+        <div className={`ctl-options ${styles.row}`}>
+          {RATES.map((value) => (
+            <label key={value} className="ctl-option">
+              <input
+                type="radio"
+                name="breathing-rate"
+                className="ctl-option__input"
+                checked={rate === value}
+                onChange={() => setRate(value)}
+              />
+              <span className="ctl-option__label">{formatRate(value)}</span>
+            </label>
+          ))}
         </div>
-        <p className={`stims-shell__dialog-subtitle ${styles.intro}`}>
-          The picture swells as you breathe in and settles as you breathe out.
-          Works without a sensor or a microphone.
+      </fieldset>
+
+      <fieldset className={styles.group}>
+        <legend className={styles.legend}>In and out</legend>
+        <div className={`ctl-options ${styles.row}`}>
+          {SHAPES.map((option) => (
+            <label key={option.value} className="ctl-option">
+              <input
+                type="radio"
+                name="breathing-shape"
+                className="ctl-option__input"
+                checked={shape === option.value}
+                onChange={() => setShape(option.value)}
+              />
+              <span className="ctl-option__label">{option.label}</span>
+            </label>
+          ))}
+        </div>
+        <p className={styles.caution}>
+          Stop or slow down if you feel light-headed.
         </p>
+      </fieldset>
 
-        <fieldset className={styles.group}>
-          <legend className={styles.legend}>Breaths a minute</legend>
-          <div className={`ctl-options ${styles.row}`}>
-            {RATES.map((value) => (
-              <label key={value} className="ctl-option">
-                <input
-                  type="radio"
-                  name="breathing-rate"
-                  className="ctl-option__input"
-                  checked={rate === value}
-                  onChange={() => setRate(value)}
-                />
-                <span className="ctl-option__label">{formatRate(value)}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <fieldset className={styles.group}>
-          <legend className={styles.legend}>In and out</legend>
-          <div className={`ctl-options ${styles.row}`}>
-            {SHAPES.map((option) => (
-              <label key={option.value} className="ctl-option">
-                <input
-                  type="radio"
-                  name="breathing-shape"
-                  className="ctl-option__input"
-                  checked={shape === option.value}
-                  onChange={() => setShape(option.value)}
-                />
-                <span className="ctl-option__label">{option.label}</span>
-              </label>
-            ))}
-          </div>
-          <p className={styles.caution}>
-            Stop or slow down if you feel light-headed.
-          </p>
-        </fieldset>
-
-        <fieldset className={styles.group}>
-          <legend className={styles.legend}>Length</legend>
-          <div className={`ctl-options ${styles.row}`}>
-            {LENGTHS.map((option) => (
-              <label key={option.label} className="ctl-option">
-                <input
-                  type="radio"
-                  name="breathing-length"
-                  className="ctl-option__input"
-                  checked={lengthMs === option.ms}
-                  onChange={() => setLengthMs(option.ms)}
-                />
-                <span className="ctl-option__label">{option.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className={styles.actions}>
-          <button type="button" className="cta-button" onClick={start}>
-            Start
-          </button>
-          <button
-            type="button"
-            className="cta-button ghost"
-            onClick={closeBreathingSetup}
-          >
-            Cancel
-          </button>
+      <fieldset className={styles.group}>
+        <legend className={styles.legend}>Length</legend>
+        <div className={`ctl-options ${styles.row}`}>
+          {LENGTHS.map((option) => (
+            <label key={option.label} className="ctl-option">
+              <input
+                type="radio"
+                name="breathing-length"
+                className="ctl-option__input"
+                checked={lengthMs === option.ms}
+                onChange={() => setLengthMs(option.ms)}
+              />
+              <span className="ctl-option__label">{option.label}</span>
+            </label>
+          ))}
         </div>
+      </fieldset>
+
+      <div className={styles.actions}>
+        <button type="button" className="cta-button" onClick={start}>
+          Start
+        </button>
+        <button
+          type="button"
+          className="cta-button ghost"
+          onClick={closeBreathingSetup}
+        >
+          Cancel
+        </button>
       </div>
-    </div>
+    </ShellDialog>
   );
 }
 

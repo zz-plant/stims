@@ -13,7 +13,7 @@
       "type": "skill-md",
       "description": "Embed the Stims MilkDrop visualizer in another page and drive it over postMessage. Use when a page needs to play a specific preset, restyle what is playing, set demo or microphone audio, or receive playback telemetry from an embedded toil.fyi iframe.",
       "url": "https://toil.fyi/.well-known/agent-skills/stims-embed/SKILL.md",
-      "digest": "sha256:e285a99b8c2497d5f5a98e8e32ae30d6a896fd7a90acf119783dba5590a1e89a"
+      "digest": "sha256:abb7a1b177d67d16699bcd42384c53f163e95b65384506cf4828de5167e1471f"
     }
   ]
 }

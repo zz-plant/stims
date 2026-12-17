@@ -86,6 +86,11 @@ export type FlashControllerOptions = {
   governor?: FlashGovernorOptions;
   /** Minimum spacing between compared samples. */
   minSampleIntervalMs?: number;
+  /**
+   * Hears every decision, from either governor, after it is applied: for
+   * counting flashes and dimmed time, not for steering the mitigation.
+   */
+  onDecision?: (decision: FlashGovernorDecision, nowMs: number) => void;
 };
 
 export type FlashController = {
@@ -136,6 +141,7 @@ export function createFlashController(
     sampler = createFlashSampler(),
     compositedScale,
     minSampleIntervalMs = MIN_SAMPLE_INTERVAL_MS,
+    onDecision,
   } = options;
 
   // The governor used while the sampler cannot judge off the main thread.
@@ -215,6 +221,7 @@ export function createFlashController(
           if (!judged || capturedIn !== generation) return;
           lastJudged = judged;
           apply(judged.luminanceScale);
+          onDecision?.(judged, nowMs);
         },
       );
       if (captured) lastSampleMs = nowMs;
@@ -229,6 +236,7 @@ export function createFlashController(
         red,
       });
       apply(decision.luminanceScale);
+      onDecision?.(decision, nowMs);
     });
     // A capture refused because the readback is backed up is not a sample,
     // so the next frame tries again rather than waiting a cadence.

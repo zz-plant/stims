@@ -88,6 +88,61 @@ describe('milkdrop catalog store', () => {
     expect(enriched?.evidence.visual).toBe('not-captured');
   });
 
+  test('a bundled entry keeps its compiled projection after the compile is evicted', async () => {
+    globalThis.fetch = mock(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/milkdrop-presets/catalog.json')) {
+        return {
+          ok: true,
+          json: async () => ({
+            presets: ['first', 'second'].map((id, order) => ({
+              id,
+              title: id,
+              file: `/milkdrop-presets/${id}.milk`,
+              order,
+              expectedFidelityClass: 'fallback',
+              visualEvidenceTier: 'compile',
+            })),
+          }),
+        };
+      }
+      const match = url.match(/\/milkdrop-presets\/(\w+)\.milk$/);
+      if (match) {
+        return {
+          ok: true,
+          text: async () =>
+            `title=${match[1]}\nvideo_echo=1\nwavecode_0_enabled=1\n`,
+        };
+      }
+      return { ok: false };
+    }) as unknown as typeof fetch;
+
+    const store = createMilkdropCatalogStore({
+      dbName: 'milkdrop-catalog-store-evicted-projection-test',
+      catalogUrl: '/milkdrop-presets/catalog.json',
+      maxCompiledCacheSize: 1,
+    });
+    const find = async (id: string) =>
+      (await store.listPresets()).find((entry) => entry.id === id);
+
+    await store.getPresetSource('first');
+    const compiledFirst = await find('first');
+    expect(compiledFirst?.fidelityClass).toBe('partial');
+
+    // Compiling 'second' evicts 'first' from the one-slot cache.
+    await store.getPresetSource('second');
+    expect((await find('second'))?.fidelityClass).toBe('partial');
+    const afterEviction = await find('first');
+    expect(afterEviction).toBe(compiledFirst);
+
+    // A favorite toggled while evicted keeps the compiled projection too.
+    await store.setFavorite('first', true);
+    const favorited = await find('first');
+    expect(favorited?.isFavorite).toBe(true);
+    expect(favorited?.fidelityClass).toBe('partial');
+    expect(favorited?.featuresUsed).toContain('video-echo');
+  });
+
   test('defers bundled analysis until the preset is loaded on demand', async () => {
     let presetFetchCount = 0;
 

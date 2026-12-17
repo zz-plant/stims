@@ -417,6 +417,10 @@ export default defineConfig({
         cmd: ['bun', 'run', 'check:z-layers'],
       },
       {
+        label: 'Shared control rules',
+        cmd: ['bun', 'run', 'check:affordances'],
+      },
+      {
         label: 'Agent action id drift',
         cmd: ['bun', 'run', 'check:agent-action-ids'],
       },

@@ -2,6 +2,7 @@
 // POST /api/telemetry
 
 import {
+  FIELD_REPORT_NUMBER_FIELDS,
   isTelemetryEngineMajor,
   TELEMETRY_ARRIVALS,
   TELEMETRY_AUDIO_SOURCES,
@@ -10,6 +11,7 @@ import {
   TELEMETRY_FLASH_GUARD_STATES,
   TELEMETRY_FLASH_SAMPLERS,
   TELEMETRY_FOLDS,
+  TELEMETRY_GPU_CLASSES,
   TELEMETRY_NAVIGATION_TYPES,
   TELEMETRY_ORIENTATIONS,
   TELEMETRY_OS_FAMILIES,
@@ -48,6 +50,42 @@ function measured(input: unknown): number {
     : 0;
 }
 
+/**
+ * The event a visitor's opt-in field report arrives as. Only rows under this
+ * name get the columns below; every other event keeps its 19 blobs and 11
+ * doubles, so a stray field on another beacon is never stored.
+ */
+export const FIELD_REPORT_EVENT = 'field-report';
+
+/** Upper bounds, so a public endpoint stores readings and not arbitrary numbers. */
+const FIELD_REPORT_LIMITS: Record<
+  (typeof FIELD_REPORT_NUMBER_FIELDS)[number],
+  number
+> = {
+  fpsP5: 1000,
+  fpsP50: 1000,
+  heapMb: 65536,
+  gpuTextures: 100000,
+  deviceMemoryGb: 64,
+  flashes: 100000,
+  dimmedMs: 86400000,
+  build: 0xfffffff,
+  viewIndex: 1000,
+};
+
+function fieldReportColumns(data: TelemetryPayload): {
+  blobs: string[];
+  doubles: number[];
+} {
+  return {
+    blobs: [known(TELEMETRY_GPU_CLASSES, data.gpuClass)],
+    doubles: FIELD_REPORT_NUMBER_FIELDS.map((field) => {
+      const value = measured(data[field]);
+      return value <= FIELD_REPORT_LIMITS[field] ? value : 0;
+    }),
+  };
+}
+
 export async function onRequest(context: { request: Request; env: Env }) {
   const { request, env } = context;
 
@@ -69,13 +107,16 @@ export async function onRequest(context: { request: Request; env: Env }) {
 
     // Write to Cloudflare Workers Analytics Engine if configured
     if (env.STIMS_TELEMETRY) {
+      const fieldReport =
+        data.event === FIELD_REPORT_EVENT ? fieldReportColumns(data) : null;
       env.STIMS_TELEMETRY.writeDataPoint({
         blobs: [
           data.event.slice(0, 64),
           (data.renderer || 'unknown').slice(0, 16),
           (data.presetId || '').slice(0, 64),
-          (data.error || '').slice(0, 256),
-          request.headers.get('cf-ipcountry') || 'XX',
+          // A field report never carries error text or the visitor's country.
+          fieldReport ? '' : (data.error || '').slice(0, 256),
+          fieldReport ? '' : request.headers.get('cf-ipcountry') || 'XX',
           // Appended, never inserted: queries address blobs by position.
           known(TELEMETRY_ORIENTATIONS, data.orientation),
           known(TELEMETRY_DEVICES, data.device),
@@ -89,9 +130,12 @@ export async function onRequest(context: { request: Request; env: Env }) {
           known(TELEMETRY_FLASH_GUARD_STATES, data.flashGuard),
           known(TELEMETRY_FLASH_SAMPLERS, data.flashSampler),
           known(TELEMETRY_FOLDS, data.fold),
-          // Analytics Engine stores at most 20 blobs a row; these two make 19.
+          // Analytics Engine stores at most 20 blobs a row; these two make 19
+          // (a field report adds the 20th below).
           known(TELEMETRY_NAVIGATION_TYPES, data.navigationType),
           known(TELEMETRY_PAGES, data.page),
+          // blob20: the GPU class, on field reports only.
+          ...(fieldReport?.blobs ?? []),
         ],
         doubles: [
           data.fps || 0,
@@ -108,6 +152,10 @@ export async function onRequest(context: { request: Request; env: Env }) {
           measured(data.renderScale),
           // On a vital-* row 0 is a reading (no layout shift), not a gap.
           measured(data.vitalValue),
+          // double12-20, on field reports only, in FIELD_REPORT_NUMBER_FIELDS
+          // order: fpsP5, fpsP50, heapMb, gpuTextures, deviceMemoryGb,
+          // flashes, dimmedMs, build, viewIndex.
+          ...(fieldReport?.doubles ?? []),
         ],
         indexes: [data.event.slice(0, 32)],
       });

@@ -50,16 +50,18 @@ export const WEBGPU_MILKDROP_BACKEND_BEHAVIOR: MilkdropBackendBehavior = {
 
 export function getFeedbackBackendProfile(
   backend: 'webgl' | 'webgpu',
-  options?: { mobile?: boolean },
+  options?: { mobile?: boolean; lowTier?: boolean },
 ): FeedbackBackendProfile {
   const behavior =
     backend === 'webgpu'
       ? WEBGPU_MILKDROP_BACKEND_BEHAVIOR
       : WEBGL_MILKDROP_BACKEND_BEHAVIOR;
-  if (options?.mobile) {
+  if (options?.mobile || options?.lowTier) {
     // Phones are fill-rate bound long before a feedback-alias bound matters:
     // drop the supersampling base to 1.0 so the feedback passes rasterize at
     // display resolution (adaptive throttling can still shrink them further).
+    // Low- and mid-tier desktops (weak integrated GPUs, little memory) get the
+    // same base: 1.25x per axis is 56% more pixels in every feedback target.
     return {
       ...behavior.feedbackProfile,
       feedbackResolutionScale: 1.0,
