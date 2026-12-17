@@ -112,6 +112,236 @@ type WorkspaceShellOrchestrationArgs = {
   youtubePreviewRef: React.RefObject<HTMLDivElement | null>;
 };
 
+async function prewarmThreeAudioContext() {
+  // Pre-warm the shared Three.js AudioContext while we're still inside
+  // the user gesture (click/tap). On iOS Safari, AudioContext.resume()
+  // called outside a user gesture stays suspended — the context is
+  // created deep inside the engine after getUserMedia + engine mount,
+  // which breaks the gesture chain. Three.js uses a singleton context
+  // (AudioContext.getContext()), so resuming it here ensures the
+  // AudioListener created later reuses an already-running context.
+  try {
+    const { AudioContext: ThreeAudioContext } = await import('three');
+    const ctx = ThreeAudioContext.getContext() as unknown as AudioContext;
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
+  } catch {
+    // AudioContext not available — engine will handle the error.
+  }
+}
+
+const loadAudioAdvancedSources = () =>
+  import('../ui/audio-advanced-sources.ts');
+
+async function executeWorkspaceAudioStart({
+  audioStartInProgressRef,
+  commitRoute,
+  deviceId,
+  featuredPreset,
+  missingRequestedPreset,
+  presetOverride,
+  routeState,
+  setStatusMessage,
+  source,
+  startAudioSource,
+  youtubePreviewRef,
+}: {
+  audioStartInProgressRef: { current: boolean };
+  commitRoute: (nextState: SetStateAction<SessionRouteState>) => void;
+  deviceId?: string;
+  featuredPreset: PresetCatalogEntry | null | undefined;
+  missingRequestedPreset: boolean;
+  presetOverride?: string | null;
+  routeState: SessionRouteState;
+  setStatusMessage: (message: string | null) => void;
+  source: 'demo' | 'microphone' | 'tab' | 'youtube' | 'file';
+  startAudioSource: WorkspaceShellOrchestrationArgs['startAudioSource'];
+  youtubePreviewRef: React.RefObject<HTMLDivElement | null>;
+}): Promise<AudioStartOutcome> {
+  if (audioStartInProgressRef.current) {
+    return {
+      ok: false,
+      source: null,
+      message: 'Another audio source is still starting.',
+    };
+  }
+  audioStartInProgressRef.current = true;
+
+  // Starting any other source replaces file playback, and the file element
+  // loops, so without this it would keep playing underneath the new source.
+  // Each branch calls it only once its replacement is in hand: a denied
+  // microphone or a cancelled capture picker leaves the route on 'file', and
+  // disposing up front stopped the music while the dock still showed the
+  // track. `'file'` is excluded because that path runs `startAudioSource`
+  // directly after adopting its own handle; disposing here would tear it
+  // straight back down.
+  const replaceFileAudio = () => {
+    if (source !== 'file') {
+      disposeActiveFileAudio();
+    }
+  };
+
+  await prewarmThreeAudioContext();
+
+  try {
+    setStatusMessage(null);
+    const { nextRouteState, healMessage } = buildHealedPresetRoute(
+      routeState,
+      missingRequestedPreset,
+      featuredPreset,
+      source,
+      presetOverride,
+    );
+
+    if (healMessage) {
+      setStatusMessage(healMessage);
+    }
+
+    if (source === 'microphone') {
+      const inApp = isInAppBrowser();
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+        const insecure =
+          typeof window !== 'undefined' &&
+          window.isSecureContext === false &&
+          window.location?.protocol === 'http:' &&
+          !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+
+        if (inApp) {
+          const demoRouteState = {
+            ...nextRouteState,
+            audioSource: 'demo' as const,
+          };
+          replaceFileAudio();
+          commitRoute(demoRouteState);
+          await startAudioSource({
+            source: 'demo',
+            launchState: demoRouteState,
+          });
+          setStatusMessage(IN_APP_BROWSER_LIMITED_MIC_MESSAGE);
+          return {
+            ok: false,
+            source: 'demo',
+            message: IN_APP_BROWSER_LIMITED_MIC_MESSAGE,
+          };
+        }
+
+        const message = insecure
+          ? 'Microphone needs a secure connection. Open this site over HTTPS and try again.'
+          : 'Microphone capture is not available in this browser.';
+        setStatusMessage(message);
+        return { ok: false, source: null, message };
+      }
+
+      let permissionStream: MediaStream;
+      try {
+        permissionStream = await acquireMicrophoneStream({ deviceId });
+      } catch (error) {
+        if (inApp) {
+          const demoRouteState = {
+            ...nextRouteState,
+            audioSource: 'demo' as const,
+          };
+          replaceFileAudio();
+          commitRoute(demoRouteState);
+          await startAudioSource({
+            source: 'demo',
+            launchState: demoRouteState,
+          });
+          setStatusMessage(IN_APP_BROWSER_LIMITED_MIC_MESSAGE);
+          return {
+            ok: false,
+            source: 'demo',
+            message: IN_APP_BROWSER_LIMITED_MIC_MESSAGE,
+          };
+        }
+
+        const errName =
+          error instanceof DOMException ||
+          (error && typeof error === 'object' && 'name' in error)
+            ? (error as Error).name
+            : '';
+        const msg =
+          errName === 'NotAllowedError' || errName === 'PermissionDeniedError'
+            ? 'Microphone access was denied. Allow it from the address bar, or in macOS Privacy & Security / Windows Privacy Settings. Demo audio needs no permission.'
+            : errName === 'NotFoundError'
+              ? 'No microphone found. Connect one and try again.'
+              : errName === 'NotReadableError' || errName === 'TrackStartError'
+                ? 'Microphone is in use by another app (for example, Zoom or Teams). Close that app and try again.'
+                : error instanceof Error && error.message
+                  ? error.message
+                  : 'Could not reach the microphone.';
+        throw new Error(msg);
+      }
+
+      replaceFileAudio();
+      try {
+        await startAudioSource({
+          source,
+          stream: permissionStream,
+          launchState: nextRouteState,
+        });
+      } catch (error) {
+        permissionStream.getTracks().forEach((track) => track.stop());
+        throw error;
+      }
+      commitRoute(nextRouteState);
+      // Read back what the browser actually granted. Asking for the
+      // processing flags off is not the same as getting them off, and a
+      // gain-controlled feed looks fine while quietly flattening every
+      // beat the presets are supposed to move to.
+      const processingWarning =
+        describeInputProcessingWarning(permissionStream);
+      if (processingWarning) {
+        setStatusMessage(processingWarning);
+      }
+      return { ok: true, source };
+    }
+
+    if (source === 'demo') {
+      replaceFileAudio();
+      commitRoute(nextRouteState);
+      await startAudioSource({ source, launchState: nextRouteState });
+      return { ok: true, source };
+    }
+
+    const { captureDisplayAudioStream } = await loadAudioAdvancedSources();
+    const stream = await captureDisplayAudioStream({
+      unavailableMessage:
+        'Tab, system, and YouTube capture need a desktop browser. Use the microphone instead.',
+      missingAudioMessage:
+        source === 'youtube'
+          ? 'No YouTube audio track was captured. Re-share and enable Share tab audio.'
+          : 'No tab or system audio track was captured. Re-share and enable Share audio.',
+      // For YouTube the player lives in this tab, so pre-select it. For a
+      // plain tab/system capture the user is reaching for a different tab or desktop audio.
+      preferCurrentTab: source === 'youtube',
+      onEnded: () => {
+        setStatusMessage(
+          'Screen sharing stopped, so the audio feed ended. Start capture again to keep going.',
+        );
+      },
+    });
+    replaceFileAudio();
+    commitRoute(nextRouteState);
+    await startAudioSource({
+      source,
+      stream,
+      cropTarget: youtubePreviewRef.current,
+      launchState: nextRouteState,
+    });
+    return { ok: true, source };
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'Could not start the audio.';
+    setStatusMessage(message);
+    return { ok: false, source: null, message };
+  } finally {
+    audioStartInProgressRef.current = false;
+  }
+}
+
 export function useWorkspaceShellOrchestration({
   commitRoute,
   deferredSearch,
@@ -426,213 +656,24 @@ export function useWorkspaceShellOrchestration({
    * message to callers that report on their own (the agent bridge), which
    * otherwise had to read the status log and wait out a timeout.
    */
-  const handleAudioStart = async (
+  const handleAudioStart = (
     source: 'demo' | 'microphone' | 'tab' | 'youtube' | 'file',
     deviceId?: string,
     presetOverride?: string | null,
-  ): Promise<AudioStartOutcome> => {
-    if (audioStartInProgressRef.current) {
-      return {
-        ok: false,
-        source: null,
-        message: 'Another audio source is still starting.',
-      };
-    }
-    audioStartInProgressRef.current = true;
-
-    // Starting any other source replaces file playback, and the file element
-    // loops, so without this it would keep playing underneath the new source.
-    // Each branch calls it only once its replacement is in hand: a denied
-    // microphone or a cancelled capture picker leaves the route on 'file', and
-    // disposing up front stopped the music while the dock still showed the
-    // track. `'file'` is excluded because that path runs `startAudioSource`
-    // directly after adopting its own handle; disposing here would tear it
-    // straight back down.
-    const replaceFileAudio = () => {
-      if (source !== 'file') {
-        disposeActiveFileAudio();
-      }
-    };
-
-    // Pre-warm the shared Three.js AudioContext while we're still inside
-    // the user gesture (click/tap). On iOS Safari, AudioContext.resume()
-    // called outside a user gesture stays suspended — the context is
-    // created deep inside the engine after getUserMedia + engine mount,
-    // which breaks the gesture chain. Three.js uses a singleton context
-    // (AudioContext.getContext()), so resuming it here ensures the
-    // AudioListener created later reuses an already-running context.
-    try {
-      const { AudioContext: ThreeAudioContext } = await import('three');
-      const ctx = ThreeAudioContext.getContext() as unknown as AudioContext;
-      if (ctx.state === 'suspended') {
-        void ctx.resume();
-      }
-    } catch {
-      // AudioContext not available — engine will handle the error.
-    }
-
-    try {
-      setStatusMessage(null);
-      const { nextRouteState, healMessage } = buildHealedPresetRoute(
-        routeState,
-        shellState.missingRequestedPreset,
-        shellState.featuredPreset,
-        source,
-        presetOverride,
-      );
-
-      if (healMessage) {
-        setStatusMessage(healMessage);
-      }
-
-      if (source === 'microphone') {
-        const inApp = isInAppBrowser();
-
-        if (!navigator.mediaDevices?.getUserMedia) {
-          const insecure =
-            typeof window !== 'undefined' &&
-            window.isSecureContext === false &&
-            window.location?.protocol === 'http:' &&
-            !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(
-              window.location.hostname,
-            );
-
-          if (inApp) {
-            const demoRouteState = {
-              ...nextRouteState,
-              audioSource: 'demo' as const,
-            };
-            replaceFileAudio();
-            commitRoute(demoRouteState);
-            await startAudioSource({
-              source: 'demo',
-              launchState: demoRouteState,
-            });
-            setStatusMessage(IN_APP_BROWSER_LIMITED_MIC_MESSAGE);
-            return {
-              ok: false,
-              source: 'demo',
-              message: IN_APP_BROWSER_LIMITED_MIC_MESSAGE,
-            };
-          }
-
-          const message = insecure
-            ? 'Microphone needs a secure connection. Open this site over HTTPS and try again.'
-            : 'Microphone capture is not available in this browser.';
-          setStatusMessage(message);
-          return { ok: false, source: null, message };
-        }
-
-        let permissionStream: MediaStream;
-        try {
-          permissionStream = await acquireMicrophoneStream({ deviceId });
-        } catch (error) {
-          if (inApp) {
-            const demoRouteState = {
-              ...nextRouteState,
-              audioSource: 'demo' as const,
-            };
-            replaceFileAudio();
-            commitRoute(demoRouteState);
-            await startAudioSource({
-              source: 'demo',
-              launchState: demoRouteState,
-            });
-            setStatusMessage(IN_APP_BROWSER_LIMITED_MIC_MESSAGE);
-            return {
-              ok: false,
-              source: 'demo',
-              message: IN_APP_BROWSER_LIMITED_MIC_MESSAGE,
-            };
-          }
-
-          const errName =
-            error instanceof DOMException ||
-            (error && typeof error === 'object' && 'name' in error)
-              ? (error as Error).name
-              : '';
-          const msg =
-            errName === 'NotAllowedError' || errName === 'PermissionDeniedError'
-              ? 'Microphone access was denied. Allow it from the address bar, or in macOS Privacy & Security / Windows Privacy Settings. Demo audio needs no permission.'
-              : errName === 'NotFoundError'
-                ? 'No microphone found. Connect one and try again.'
-                : errName === 'NotReadableError' ||
-                    errName === 'TrackStartError'
-                  ? 'Microphone is in use by another app (for example, Zoom or Teams). Close that app and try again.'
-                  : error instanceof Error && error.message
-                    ? error.message
-                    : 'Could not reach the microphone.';
-          throw new Error(msg);
-        }
-
-        replaceFileAudio();
-        try {
-          await startAudioSource({
-            source,
-            stream: permissionStream,
-            launchState: nextRouteState,
-          });
-        } catch (error) {
-          permissionStream.getTracks().forEach((track) => track.stop());
-          throw error;
-        }
-        commitRoute(nextRouteState);
-        // Read back what the browser actually granted. Asking for the
-        // processing flags off is not the same as getting them off, and a
-        // gain-controlled feed looks fine while quietly flattening every
-        // beat the presets are supposed to move to.
-        const processingWarning =
-          describeInputProcessingWarning(permissionStream);
-        if (processingWarning) {
-          setStatusMessage(processingWarning);
-        }
-        return { ok: true, source };
-      }
-
-      if (source === 'demo') {
-        replaceFileAudio();
-        commitRoute(nextRouteState);
-        await startAudioSource({ source, launchState: nextRouteState });
-        return { ok: true, source };
-      }
-
-      const { captureDisplayAudioStream } = await import(
-        '../ui/audio-advanced-sources.ts'
-      );
-      const stream = await captureDisplayAudioStream({
-        unavailableMessage:
-          'Tab, system, and YouTube capture need a desktop browser. Use the microphone instead.',
-        missingAudioMessage:
-          source === 'youtube'
-            ? 'No YouTube audio track was captured. Re-share and enable Share tab audio.'
-            : 'No tab or system audio track was captured. Re-share and enable Share audio.',
-        // For YouTube the player lives in this tab, so pre-select it. For a
-        // plain tab/system capture the user is reaching for a different tab or desktop audio.
-        preferCurrentTab: source === 'youtube',
-        onEnded: () => {
-          setStatusMessage(
-            'Screen sharing stopped, so the audio feed ended. Start capture again to keep going.',
-          );
-        },
-      });
-      replaceFileAudio();
-      commitRoute(nextRouteState);
-      await startAudioSource({
-        source,
-        stream,
-        cropTarget: youtubePreviewRef.current,
-        launchState: nextRouteState,
-      });
-      return { ok: true, source };
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : 'Could not start the audio.';
-      setStatusMessage(message);
-      return { ok: false, source: null, message };
-    } finally {
-      audioStartInProgressRef.current = false;
-    }
-  };
+  ): Promise<AudioStartOutcome> =>
+    executeWorkspaceAudioStart({
+      audioStartInProgressRef,
+      commitRoute,
+      deviceId,
+      featuredPreset: shellState.featuredPreset,
+      missingRequestedPreset: shellState.missingRequestedPreset,
+      presetOverride,
+      routeState,
+      setStatusMessage,
+      source,
+      startAudioSource,
+      youtubePreviewRef,
+    });
 
   const handleAudioStop = () => {
     // The engine side is torn down by the route change, but a playing file is

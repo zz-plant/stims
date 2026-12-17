@@ -111,6 +111,83 @@ export function resolveInitialWorkspaceYouTubeUrl(
   return `https://www.youtube.com/watch?v=${videoId}${offset}`;
 }
 
+async function runYouTubePreviewLoad({
+  previewHost,
+  reference,
+  youtubeControllerRef,
+  onReady,
+  onVideoLoaded,
+  setYoutubeLoading,
+  setYoutubeReady,
+  setLoadedVideoKey,
+  setRecentYouTubeVideos,
+  setStatusMessage,
+}: {
+  previewHost: HTMLDivElement;
+  reference: NonNullable<ReturnType<typeof parseYouTubeVideoReference>>;
+  youtubeControllerRef: { current: YouTubeController | null };
+  onReady?: () => void;
+  onVideoLoaded?: (video: { id: string; startSeconds: number }) => void;
+  setYoutubeLoading: (value: boolean) => void;
+  setYoutubeReady: (value: boolean) => void;
+  setLoadedVideoKey: (value: string | null) => void;
+  setRecentYouTubeVideos: (videos: YouTubeVideo[]) => void;
+  setStatusMessage: (message: string | null) => void;
+}) {
+  try {
+    if (!youtubeControllerRef.current) {
+      youtubeControllerRef.current = new YouTubeController();
+    }
+
+    setYoutubeLoading(true);
+    setYoutubeReady(false);
+    setLoadedVideoKey(null);
+    previewHost.hidden = false;
+    // Resolve the player element *within* the host this hook holds a ref
+    // to, rather than by a document-wide id. Both AudioSourcePanel mounts
+    // render a player container; getElementById returned the home hero's
+    // copy, so loading a video from Settings put the iframe in the panel
+    // the user could not see. The ref is last-mount-wins, which is the
+    // visible one.
+    const playerHost = previewHost.querySelector<HTMLElement>(
+      '[data-youtube-player]',
+    );
+    if (!playerHost) {
+      throw new Error('YouTube player container is not mounted.');
+    }
+    await youtubeControllerRef.current.loadVideo(
+      playerHost,
+      reference,
+      (state) => {
+        if (state === 1) {
+          setYoutubeReady(true);
+          onReady?.();
+        }
+      },
+    );
+    setLoadedVideoKey(reference.canonicalUrl);
+    setRecentYouTubeVideos(readStoredRecentYouTubeVideos());
+    onVideoLoaded?.({
+      id: reference.id,
+      startSeconds: reference.startSeconds,
+    });
+    setStatusMessage(
+      "YouTube preview is ready. Capture this tab's audio next.",
+    );
+  } catch (error) {
+    setYoutubeReady(false);
+    setLoadedVideoKey(null);
+    previewHost.hidden = true;
+    setStatusMessage(
+      error instanceof Error
+        ? error.message
+        : 'Could not load the YouTube preview.',
+    );
+  } finally {
+    setYoutubeLoading(false);
+  }
+}
+
 export function useWorkspaceYouTubePreview({
   setStatusMessage,
   initialVideoId = null,
@@ -252,58 +329,18 @@ export function useWorkspaceYouTubePreview({
       return;
     }
 
-    try {
-      if (!youtubeControllerRef.current) {
-        youtubeControllerRef.current = new YouTubeController();
-      }
-
-      setYoutubeLoading(true);
-      setYoutubeReady(false);
-      setLoadedVideoKey(null);
-      previewHost.hidden = false;
-      // Resolve the player element *within* the host this hook holds a ref
-      // to, rather than by a document-wide id. Both AudioSourcePanel mounts
-      // render a player container; getElementById returned the home hero's
-      // copy, so loading a video from Settings put the iframe in the panel
-      // the user could not see. The ref is last-mount-wins, which is the
-      // visible one.
-      const playerHost = previewHost.querySelector<HTMLElement>(
-        '[data-youtube-player]',
-      );
-      if (!playerHost) {
-        throw new Error('YouTube player container is not mounted.');
-      }
-      await youtubeControllerRef.current.loadVideo(
-        playerHost,
-        reference,
-        (state) => {
-          if (state === 1) {
-            setYoutubeReady(true);
-            onLoaded?.();
-          }
-        },
-      );
-      setLoadedVideoKey(reference.canonicalUrl);
-      setRecentYouTubeVideos(readStoredRecentYouTubeVideos());
-      onVideoLoaded?.({
-        id: reference.id,
-        startSeconds: reference.startSeconds,
-      });
-      setStatusMessage(
-        "YouTube preview is ready. Capture this tab's audio next.",
-      );
-    } catch (error) {
-      setYoutubeReady(false);
-      setLoadedVideoKey(null);
-      previewHost.hidden = true;
-      setStatusMessage(
-        error instanceof Error
-          ? error.message
-          : 'Could not load the YouTube preview.',
-      );
-    } finally {
-      setYoutubeLoading(false);
-    }
+    await runYouTubePreviewLoad({
+      previewHost,
+      reference,
+      youtubeControllerRef,
+      onReady: onLoaded,
+      onVideoLoaded,
+      setYoutubeLoading,
+      setYoutubeReady,
+      setLoadedVideoKey,
+      setRecentYouTubeVideos,
+      setStatusMessage,
+    });
   };
 
   const handleYoutubeUrlKeyDown = (
