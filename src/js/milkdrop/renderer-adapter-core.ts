@@ -25,6 +25,7 @@ import {
   Vector2,
 } from 'three';
 import { SharedAudioGpuTextureManager } from '../core/audio-gpu-texture.ts';
+import { getDeviceTier } from '../core/device-profile.ts';
 import { disposeGeometry, disposeMaterial } from '../utils/three/three-dispose';
 import {
   type MilkdropBackendBehavior,
@@ -238,6 +239,21 @@ function interpolateShapeVisualInto(
  */
 const SPARE_DECK_TTL_MS = 30_000;
 
+/**
+ * Autoplay's dwell floor (30s) sits at SPARE_DECK_TTL_MS, so in autoplay the
+ * spare never expires and a second feedback chain stays allocated all
+ * session. On low- and mid-tier devices that chain is worth more as free
+ * memory than as a saved allocation at the next switch.
+ */
+function shouldKeepSpareDeckByDefault(): boolean {
+  try {
+    const tier = getDeviceTier();
+    return tier !== 'low' && tier !== 'mid';
+  } catch {
+    return true;
+  }
+}
+
 const now = () =>
   typeof performance !== 'undefined' ? performance.now() : Date.now();
 
@@ -410,6 +426,7 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
     feedback: MilkdropFeedbackManager;
     retiredAt: number;
   } | null = null;
+  private readonly keepSpareDeck: boolean;
   /** What the feedback managers were last sized and scaled to, so a deck
    * created mid-session matches the one it replaces. */
   private feedbackSize = { width: 1, height: 1 };
@@ -436,6 +453,7 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
     createFeedbackManager,
     batcher,
     webgpuOptimizationFlags = DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+    keepSpareDeck = shouldKeepSpareDeckByDefault(),
   }: {
     scene: Scene;
     camera: Camera;
@@ -445,7 +463,9 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
     createFeedbackManager: MilkdropFeedbackManagerFactory | null;
     batcher: MilkdropRendererBatcher | null;
     webgpuOptimizationFlags?: MilkdropWebGpuOptimizationFlags;
+    keepSpareDeck?: boolean;
   }) {
+    this.keepSpareDeck = keepSpareDeck;
     this.scene = scene;
     this.camera = camera;
     this.renderer = renderer;
@@ -761,15 +781,23 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
     return true;
   }
 
-  /** Ends a live crossfade; the outgoing deck becomes the spare. */
+  /**
+   * Ends a live crossfade; the outgoing deck becomes the spare, or is freed
+   * at once when this adapter keeps no spare.
+   */
   endLiveBlend() {
     if (!this.outgoingDeck) return;
     this.feedback?.setTransitionSource?.(null);
     this.spareDeck?.feedback.dispose();
-    this.spareDeck = {
-      feedback: this.outgoingDeck.feedback,
-      retiredAt: now(),
-    };
+    if (this.keepSpareDeck) {
+      this.spareDeck = {
+        feedback: this.outgoingDeck.feedback,
+        retiredAt: now(),
+      };
+    } else {
+      this.outgoingDeck.feedback.dispose();
+      this.spareDeck = null;
+    }
     this.outgoingDeck = null;
   }
 
@@ -1991,6 +2019,7 @@ export function createMilkdropRendererAdapterCore({
   createFeedbackManager,
   batcher,
   webgpuOptimizationFlags = DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+  keepSpareDeck,
 }: MilkdropRendererAdapterConfig) {
   const adapter = new ThreeMilkdropAdapter({
     scene,
@@ -2005,6 +2034,7 @@ export function createMilkdropRendererAdapterCore({
     createFeedbackManager: createFeedbackManager ?? null,
     batcher: batcher ?? null,
     webgpuOptimizationFlags,
+    keepSpareDeck,
   });
   if (preset) {
     adapter.setPreset(preset);

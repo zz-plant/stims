@@ -8,6 +8,8 @@ import {
 } from 'react';
 import styles from '../../css/PerformSurface.module.css';
 import { webMidiService } from '../core/services/webmidi-controller.ts';
+import { readStored, writeStored } from '../core/state/browser-storage.ts';
+import { useEscapeHandler } from './hooks/use-escape-handler.ts';
 import { listModulators } from './live-modulation.ts';
 import {
   describeParameterState,
@@ -22,7 +24,15 @@ import {
   subscribeToPinnedTargets,
   unpinTarget,
 } from './perform-pins.ts';
+import { UiIcon } from './UiIcon.tsx';
 import { useEngineSnapshot, useWorkspace } from './workspace-context.tsx';
+
+/**
+ * Whether the visitor put the sliders away. Kept, like the pins, so a hidden
+ * surface stays hidden on the next visit; the dock menu's "Add live
+ * sliders…" and the palette bring it back with the pins it had.
+ */
+const HIDDEN_STORAGE_KEY = 'stims:perform-surface-hidden';
 
 /**
  * The controls you chose, on the stage, while everything else stays in
@@ -48,6 +58,14 @@ export function PerformSurface() {
     getPinnedTargets,
   );
   const [picking, setPicking] = useState(false);
+  const [hidden, setHiddenState] = useState(
+    () => readStored(HIDDEN_STORAGE_KEY) === 'true',
+  );
+  const setHidden = useCallback((next: boolean) => {
+    setHiddenState(next);
+    // Unpersisted in private mode: it still hides for this visit.
+    writeStored(HIDDEN_STORAGE_KEY, next ? 'true' : 'false');
+  }, []);
   const [values, setValues] = useState<Record<string, number>>({});
   const [modulated, setModulated] = useState<string[]>([]);
 
@@ -56,7 +74,19 @@ export function PerformSurface() {
 
   // With nothing pinned this panel is absent, so the dock and the palette
   // are the only way to reach the picker the first time.
-  useEffect(() => subscribeToPerformPicker(() => setPicking(true)), []);
+  useEffect(
+    () =>
+      subscribeToPerformPicker(() => {
+        setHidden(false);
+        setPicking(true);
+      }),
+    [setHidden],
+  );
+
+  // The picker is a list over the stage, so Escape closes it as it closes
+  // every other one. With the picker shut the sliders keep no hold on Escape:
+  // they stay up while performing, and the header's × puts them away.
+  useEscapeHandler(picking, () => setPicking(false));
 
   // Modulators are bound through a non-React API; the same slow poll the HUD
   // uses is enough for a set that changes only when someone binds one.
@@ -126,7 +156,14 @@ export function PerformSurface() {
     setPicking(false);
   }, []);
 
-  if (pinned.length === 0 && !picking) return null;
+  // Putting the sliders away took one × per slider, and removed each one
+  // you had chosen. The header's × hides them all and keeps the choice.
+  const hide = () => {
+    setPicking(false);
+    setHidden(true);
+  };
+
+  if (!picking && (pinned.length === 0 || hidden)) return null;
 
   return (
     <aside className={styles.surface} aria-label="Live sliders">
@@ -140,6 +177,18 @@ export function PerformSurface() {
           data-action="perform-pin"
         >
           {picking ? 'Done adding' : 'Add a slider…'}
+        </button>
+        <button
+          type="button"
+          className={styles.close}
+          onClick={hide}
+          aria-label="Hide live sliders"
+          title="Hide live sliders. Add live sliders in the menu brings them back."
+        >
+          <UiIcon
+            name="close"
+            className="stims-icon-slot stims-icon-slot--sm"
+          />
         </button>
       </div>
 

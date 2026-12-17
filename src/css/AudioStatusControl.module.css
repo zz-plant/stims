@@ -102,11 +102,13 @@
   color: var(--stims-cool, #ecece7);
 }
 
-/* Connected and silent is the one state worth a warning colour — it is the
-   only one where something the visitor chose is not doing what they expect. */
+/* Connected and silent is the one state worth a warning — it is the only one
+   where something the visitor chose is not doing what they expect. It takes
+   the warn ink, not amber: --stims-warm was never defined, so this fell back
+   to the safelight, and amber means "on". */
 .trigger[data-signal="silent"],
 .trigger[data-signal="awaiting-gesture"] {
-  color: var(--stims-warm, #ffb21a);
+  color: var(--stims-warn);
 }
 
 /* ── Meter ───────────────────────────────────────────────────────────
@@ -208,7 +210,7 @@
 .nextStep {
   display: block;
   margin-top: 4px;
-  color: var(--stims-warm, #ffb21a);
+  color: var(--stims-warn);
 }
 
 .group {
@@ -290,13 +292,13 @@
    neighbours. */
 @media (pointer: coarse) {
   .trigger {
-    min-width: 44px;
-    height: 44px;
+    min-width: var(--touch-target-min);
+    height: var(--touch-target-min);
     padding: 0 10px;
   }
 
   /* The trigger grew; the rows it opens (~34px) did not. */
   .item {
-    min-height: 44px;
+    min-height: var(--touch-target-min);
   }
 }

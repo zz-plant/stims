@@ -1,15 +1,10 @@
 /** Explicit publishing; opening the dialog records and uploads nothing. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import styles from '../../css/VideoShareDialog.module.css';
 import { shareOrCopyLink } from '../utils/media/share-link.ts';
 import { captureSocialPreview } from './engine/capture-social-preview.ts';
-import {
-  useBottomOverlaySignal,
-  useEscapeHandler,
-} from './hooks/use-escape-handler.ts';
-import { useFocusTrap } from './hooks/use-focus-trap.ts';
 import { useTwoStepConfirm } from './hooks/use-two-step-confirm.ts';
+import { ShellDialog } from './ui/ShellDialog.tsx';
 import { codeForLocalShare } from './workspace-actions.ts';
 import { useEngineSnapshot, useWorkspace } from './workspace-context.tsx';
 
@@ -24,25 +19,15 @@ export function VideoShareDialog({ onClose }: { onClose(): void }) {
   useLayoutEffect(() => {
     snapshot.current = engineSnapshot;
   }, [engineSnapshot]);
-  const dialogRef = useRef<HTMLDivElement | null>(null);
   const controller = useRef<AbortController | null>(null);
   const [available, setAvailable] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [published, setPublished] = useState<Published | null>(null);
-  useFocusTrap({
-    active: true,
-    autoFocus: true,
-    restoreFocusOnUnmount: true,
-    externalContainerRef: dialogRef,
-    initialFocus: 'container',
-  });
   const close = () => {
     controller.current?.abort();
     onClose();
   };
-  useEscapeHandler(true, close);
-  useBottomOverlaySignal(true);
   useEffect(() => {
     const abort = new AbortController();
     void fetch('/api/flipbooks/', { signal: abort.signal })
@@ -146,96 +131,97 @@ export function VideoShareDialog({ onClose }: { onClose(): void }) {
     );
   });
 
-  return createPortal(
-    <div className="stims-shell__credits-overlay">
-      <div
-        ref={dialogRef}
-        className={`stims-shell__credits-card ${styles.card}`}
-        data-shell-dialog="true"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="video-share-title"
-        tabIndex={-1}
-      >
-        <h2 id="video-share-title">Publish a video link</h2>
-        <p>
-          This publishes a small, silent preview and this preset’s code to
-          Stims. Anyone with the link can view or copy them. Your audio stays in
-          your browser.
-        </p>
-        {available === false ? (
-          <p>Video publishing is unavailable. You can still use Share link.</p>
-        ) : null}
-        <p role="status">
-          {message ||
-            (available === null
-              ? 'Checking availability…'
-              : 'Nothing is captured until you choose Publish link.')}
-        </p>
-        {published ? (
-          <>
-            {/* A new tab: in this one the link replaced the live session,
+  return (
+    // The backdrop dismisses, as every other shell dialog's does, except
+    // while a publish is uploading: a stray tap beside the card must not
+    // cancel it. Close and Escape still do, on purpose.
+    <ShellDialog
+      onClose={close}
+      labelledBy="video-share-title"
+      closeLabel={busy ? 'Cancel publishing' : 'Close video link'}
+      heading={<h2 id="video-share-title">Publish a video link</h2>}
+      className={styles.card}
+      closeOnBackdrop={!busy}
+      portalTo={
+        document.fullscreenElement ??
+        document.querySelector('.stims-shell') ??
+        document.body
+      }
+    >
+      <p>
+        This publishes a small, silent preview and this preset’s code to Stims.
+        Anyone with the link can view or copy them. Your audio stays in your
+        browser.
+      </p>
+      {available === false ? (
+        <p>Video publishing is unavailable. You can still use Share link.</p>
+      ) : null}
+      <p role="status">
+        {message ||
+          (available === null
+            ? 'Checking availability…'
+            : 'Nothing is captured until you choose Publish link.')}
+      </p>
+      {published ? (
+        <>
+          {/* A new tab: in this one the link replaced the live session,
                 audio and any unsaved edit with the published page. */}
-            <p className={styles.shareUrl}>
-              <a
-                href={published.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open the public page in a new tab: ${published.url}`}
-              >
-                {published.url}
-              </a>
-            </p>
-            <button
-              type="button"
-              className="cta-button"
-              onClick={() => {
-                void shareOrCopyLink(published.url).then((result) =>
-                  setMessage(
-                    result === 'copied'
-                      ? 'Video link copied.'
-                      : result === 'shared'
-                        ? 'Video link shared.'
-                        : 'Use the link above to share.',
-                  ),
-                );
-              }}
+          <p className={styles.shareUrl}>
+            <a
+              href={published.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open the public page in a new tab: ${published.url}`}
             >
-              Share or copy link
-            </button>
-            {published.deleteToken ? (
-              <button
-                type="button"
-                className="cta-button ghost"
-                data-armed={confirmDelete.armed ? 'true' : undefined}
-                onClick={confirmDelete.press}
-                onBlur={confirmDelete.disarm}
-              >
-                {confirmDelete.armed
-                  ? 'Delete it for everyone'
-                  : 'Delete public link'}
-              </button>
-            ) : null}
-          </>
-        ) : (
+              {published.url}
+            </a>
+          </p>
           <button
             type="button"
-            className="cta-button primary"
-            disabled={!available || busy}
+            className="cta-button"
             onClick={() => {
-              void publish();
+              void shareOrCopyLink(published.url).then((result) =>
+                setMessage(
+                  result === 'copied'
+                    ? 'Video link copied.'
+                    : result === 'shared'
+                      ? 'Video link shared.'
+                      : 'Use the link above to share.',
+                ),
+              );
             }}
           >
-            {busy ? 'Publishing…' : 'Publish link'}
+            Share or copy link
           </button>
-        )}
-        <button type="button" className="cta-button ghost" onClick={close}>
-          {busy ? 'Cancel' : 'Close'}
+          {published.deleteToken ? (
+            <button
+              type="button"
+              className="cta-button ghost"
+              data-armed={confirmDelete.armed ? 'true' : undefined}
+              onClick={confirmDelete.press}
+              onBlur={confirmDelete.disarm}
+            >
+              {confirmDelete.armed
+                ? 'Delete it for everyone'
+                : 'Delete public link'}
+            </button>
+          ) : null}
+        </>
+      ) : (
+        <button
+          type="button"
+          className="cta-button primary"
+          disabled={!available || busy}
+          onClick={() => {
+            void publish();
+          }}
+        >
+          {busy ? 'Publishing…' : 'Publish link'}
         </button>
-      </div>
-    </div>,
-    document.fullscreenElement ??
-      document.querySelector('.stims-shell') ??
-      document.body,
+      )}
+      <button type="button" className="cta-button ghost" onClick={close}>
+        {busy ? 'Cancel' : 'Close'}
+      </button>
+    </ShellDialog>
   );
 }

@@ -72,6 +72,12 @@ export type MilkdropRendererAdapterConfig = {
   batcher?: MilkdropRendererBatcher | null;
   fallbackCustomWaves?: boolean;
   webgpuOptimizationFlags?: MilkdropWebGpuOptimizationFlags;
+  /**
+   * Keep the deck a live crossfade retires, for the next crossfade to reuse.
+   * Defaults to true except on low- and mid-tier devices, where a second
+   * resident feedback chain costs more memory than rebuilding one per switch.
+   */
+  keepSpareDeck?: boolean;
 };
 
 export type MilkdropRendererBatcher = {

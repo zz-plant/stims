@@ -33,6 +33,7 @@ import {
   subscribeToAccessibilityPreference,
 } from '../accessibility-preferences.ts';
 import { subscribeToFrameDrawn } from '../frame-drawn.ts';
+import { noteFieldReportFlashDecision } from './field-reports.ts';
 import {
   noteSubstitution,
   setPresetFlashGuardProbe,
@@ -66,6 +67,11 @@ export function createFlashSafetyController(
     ...options,
     sampler,
     isEnabled,
+    // Counts flashes and dimmed time for an opted-in field report.
+    onDecision: (decision, nowMs) => {
+      noteFieldReportFlashDecision(decision, nowMs);
+      options.onDecision?.(decision, nowMs);
+    },
   });
   setPresetFlashGuardProbe(() => ({
     enabled: isEnabled(),

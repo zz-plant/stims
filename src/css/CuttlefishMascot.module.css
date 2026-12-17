@@ -6,8 +6,8 @@
   position: relative;
   display: inline-block;
   flex-shrink: 0;
-  width: 3.6rem;
-  height: 1.8rem;
+  width: 4.2rem;
+  height: 2.1rem;
   margin: 0 2px;
   color: var(--ctl-ink-2);
   pointer-events: none;
@@ -41,10 +41,43 @@
 .liveSkin {
   display: block;
   mix-blend-mode: screen;
+  /* The skin is a few dozen pixels of a dimmed, slowed copy: lift its
+     colour so the preset reads on it. The filter is a fixed gain after the
+     low-pass, so it cannot add a flash the filter has taken out. */
+  filter: saturate(1.8) brightness(1.15) contrast(1.1);
 }
 
 .root[data-mode="calm"] .liveSkin {
-  opacity: 0.7;
+  filter: saturate(1.4) brightness(1.05);
+}
+
+/* Passing clouds: soft dark bands that sweep from head to tail. The layer is
+   wider than the body by two bands, and moves left by exactly one band's
+   width per loop (the bands lean 15 degrees, so one band is 1.4rem across
+   the stripes and 1.4rem / cos 15deg along the body), so the loop is
+   seamless. At 2.4s a loop, any point on the skin sees one band pass about
+   every two and a half seconds, far below three flashes a second. The ramps
+   are wide and the shade light so that even over a white skin drawn at ten
+   frames a second, no frame-to-frame step reaches a flash's 10% swing. */
+.clouds {
+  position: absolute;
+  inset: 0 -2.4rem 0 0;
+  background: repeating-linear-gradient(
+    105deg,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0.4) 0.7rem,
+    rgba(0, 0, 0, 0) 1.4rem
+  );
+  animation: cuttlefish-clouds 2.4s linear infinite;
+}
+
+.root[data-mode="calm"] .clouds {
+  animation-duration: 4.8s;
+}
+
+.root[data-mode="still"] .clouds,
+.root[data-placement="nameplate"] .clouds {
+  display: none;
 }
 
 .line {
@@ -55,7 +88,7 @@
 }
 
 .outline {
-  stroke-opacity: 0.7;
+  stroke-opacity: 0.95;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
@@ -69,8 +102,8 @@
 }
 
 .fin {
-  stroke-opacity: 0.55;
-  stroke-dasharray: 9 1.4;
+  stroke-opacity: 0.8;
+  stroke-dasharray: 3 2.6;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   animation: cuttlefish-fin 3.2s linear infinite;
@@ -93,12 +126,21 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* A pale eye with the W-shaped pupil cut out of it, so the pupil is the
-   skin itself. */
+/* A pale eye with the W-shaped pupil cut out of it. A dark ring and a dark
+   pupil drawn over the cut keep the eye readable when a pale preset turns
+   the skin around it light. */
 .eye {
   fill: var(--stims-on-stage-ink);
   fill-opacity: 0.85;
-  stroke: none;
+  stroke: var(--stims-on-stage-panel);
+  stroke-opacity: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.pupil {
+  stroke: var(--stims-on-stage-panel);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* After the nameplate on the opening card: sized to the wordmark, in its
@@ -122,12 +164,19 @@
 
 @keyframes cuttlefish-fin {
   to {
-    stroke-dashoffset: -20.8;
+    stroke-dashoffset: -16.8;
+  }
+}
+
+@keyframes cuttlefish-clouds {
+  to {
+    transform: translateX(-1.4494rem);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fin {
+  .fin,
+  .clouds {
     animation: none;
   }
 }

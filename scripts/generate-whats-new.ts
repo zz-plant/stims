@@ -50,6 +50,44 @@ const escapeHtml = (value: string) =>
     .replace(/>/gu, '&gt;')
     .replace(/"/gu, '&quot;');
 
+const REPO_BLOB_URL = 'https://github.com/zz-plant/stims/blob/main/';
+
+/** Resolve a changelog link: repo-relative paths point at the file on GitHub. */
+const resolveChangelogHref = (href: string): string | null => {
+  if (/^https:\/\//u.test(href)) return href;
+  if (href.startsWith('./')) return `${REPO_BLOB_URL}${href.slice(2)}`;
+  return null;
+};
+
+/**
+ * Render the inline Markdown that changelog lines use (`code`, **bold** and
+ * [text](link)) as HTML. Everything else is escaped, so a line can never
+ * inject markup. Code spans are set aside first, so `**` or `[` inside one
+ * stays literal, and a link's text may itself be a code span.
+ */
+export function renderInlineMarkdown(value: string): string {
+  const codeSpans: string[] = [];
+  const withPlaceholders = value.replace(/`([^`]+)`/gu, (_match, code) => {
+    codeSpans.push(`<code>${escapeHtml(code)}</code>`);
+    return `\uE000${codeSpans.length - 1}\uE000`;
+  });
+  return escapeHtml(withPlaceholders)
+    .replace(/\*\*([^*]+?)\*\*/gu, '<strong>$1</strong>')
+    .replace(
+      /\[([^\]]+)\]\(([^)\s]+)\)/gu,
+      (match, text: string, href: string) => {
+        const resolved = resolveChangelogHref(href.replace(/&amp;/gu, '&'));
+        return resolved
+          ? `<a href="${escapeHtml(resolved)}">${text}</a>`
+          : match;
+      },
+    )
+    .replace(
+      /\uE000(\d+)\uE000/gu,
+      (_match, index) => codeSpans[Number(index)],
+    );
+}
+
 type ChangeSection = { heading: string; items: string[] };
 type Release = {
   version: string;
@@ -260,7 +298,7 @@ ${image}
 <div class="wn-card__body">
 <h3 class="wn-card__title">${escapeHtml(highlight.title)}</h3>
 <time class="wn-card__date" datetime="${escapeHtml(highlight.date)}">${escapeHtml(formatDate(highlight.date))}</time>
-<p>${escapeHtml(highlight.blurb)}</p>
+<p>${renderInlineMarkdown(highlight.blurb)}</p>
 ${link}
 </div>
 </article>`;
@@ -288,7 +326,7 @@ function renderRelease(release: Release, expanded: boolean): string {
     .map(
       (section) =>
         `<h4>${escapeHtml(section.heading)}</h4>\n<ul>${section.items
-          .map((item) => `<li>${escapeHtml(item)}</li>`)
+          .map((item) => `<li>${renderInlineMarkdown(item)}</li>`)
           .join('\n')}</ul>`,
     )
     .join('\n');

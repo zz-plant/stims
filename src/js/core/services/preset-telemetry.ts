@@ -9,6 +9,11 @@
  */
 import type { TelemetryEvent } from '../edge-contracts.ts';
 import {
+  noteFieldReportFrame,
+  resetFieldReportView,
+  sendFieldReport,
+} from './field-reports.ts';
+import {
   readTelemetryContext,
   resolveTelemetryEndpoint,
 } from './telemetry-context.ts';
@@ -183,6 +188,7 @@ function flashGuardFields(): Partial<TelemetryEvent> {
 export function notePresetFrame(deltaMs: number, detail?: PresetFrameDetail) {
   framesSinceShown += 1;
   frameSpanMsSinceShown += deltaMs;
+  noteFieldReportFrame(deltaMs);
   if (!detail) return;
   for (const field of FRAME_AVERAGE_FIELDS) {
     const value = detail[field];
@@ -203,7 +209,7 @@ function send(presetId: string, dwellMs: number) {
     frameSpanMsSinceShown >= MIN_FPS_SPAN_MS
       ? Math.round((framesSinceShown * 10000) / frameSpanMsSinceShown) / 10
       : undefined;
-  const payload = JSON.stringify({
+  const dwell: TelemetryEvent = {
     event: dwellMs < SKIP_THRESHOLD_MS ? 'preset-skip' : 'preset-dwell',
     presetId,
     dwellMs: Math.round(dwellMs),
@@ -212,18 +218,20 @@ function send(presetId: string, dwellMs: number) {
     ...frameDetailFields(),
     ...flashGuardFields(),
     ...readTelemetryContext(),
-  });
+  };
   try {
     if (typeof navigator !== 'undefined' && 'sendBeacon' in navigator) {
       navigator.sendBeacon(
         endpoint,
-        new Blob([payload], { type: 'application/json' }),
+        new Blob([JSON.stringify(dwell)], { type: 'application/json' }),
       );
       transmitted++;
     }
   } catch {
     // Telemetry must never surface as a user-visible failure.
   }
+  // Sends nothing unless this visitor turned field reports on.
+  sendFieldReport(dwell, endpoint);
 }
 
 // webgl2 is the spelling the rest of the dataset uses for the WebGL path.
@@ -256,6 +264,7 @@ export function notePresetShown(
   framesSinceShown = 0;
   frameSpanMsSinceShown = 0;
   resetFrameDetail();
+  resetFieldReportView();
   activeRenderer = telemetryRenderer(backend);
   if (!pagehideInstalled && typeof window !== 'undefined') {
     pagehideInstalled = true;

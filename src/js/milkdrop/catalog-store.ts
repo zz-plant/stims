@@ -1,3 +1,9 @@
+/**
+ * Catalog Store — the MilkDrop preset catalog: bundled and saved presets,
+ * favorites, ratings and history, with compiled presets analysed on demand
+ * and catalog entries rebuilt only when what they depend on changes.
+ */
+
 import type { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import { createLogger } from '../core/logger.ts';
 import { sortMilkdropCatalogEntries } from './catalog-sort';
@@ -43,7 +49,12 @@ const yieldToMainThread = () =>
  */
 type BuiltBundledEntry = {
   manifest: MilkdropBundledCatalogEntry;
-  compiled: MilkdropCompiledPreset | null;
+  /**
+   * The compile this entry was projected from, held weakly: the analysis
+   * cache is bounded, and a strong reference here would keep every evicted
+   * compile (about 200 KB each) alive for the session.
+   */
+  compiled: WeakRef<MilkdropCompiledPreset> | null;
   favorite: boolean;
   rating: number | undefined;
   lastOpenedAt: number | undefined;
@@ -65,18 +76,24 @@ export function createMilkdropCatalogStore({
   catalogUrl = '/milkdrop-presets/catalog.json',
   libraryManifestUrls,
   compilePresetImpl,
+  maxCompiledCacheSize,
 }: {
   dbName?: string;
   catalogUrl?: string;
   libraryManifestUrls?: string[];
   compilePresetImpl?: typeof compileMilkdropPresetSource;
+  /** Overrides MAX_COMPILED_PRESET_CACHE_SIZE (tests). */
+  maxCompiledCacheSize?: number;
 } = {}): MilkdropCatalogStore {
   const persistence = createCatalogPersistence({ dbName });
   const bundledCatalog = createBundledCatalogLoader({
     catalogUrl,
     libraryManifestUrls,
   });
-  const analysis = createCatalogAnalysis({ compilePresetImpl });
+  const analysis = createCatalogAnalysis({
+    compilePresetImpl,
+    maxCacheSize: maxCompiledCacheSize,
+  });
 
   let prefetched = false;
 
@@ -97,16 +114,38 @@ export function createMilkdropCatalogStore({
     const rating = meta?.rating;
     const lastOpenedAt = meta?.lastOpenedAt;
     const built = builtBundledEntries.get(manifest.id);
-    if (
-      built &&
-      built.manifest === manifest &&
-      built.compiled === compiled &&
-      built.favorite === favorite &&
-      built.rating === rating &&
-      built.lastOpenedAt === lastOpenedAt &&
-      built.historyIndex === historyIndex
-    ) {
-      return built.entry;
+    // A compile evicted from the bounded analysis cache leaves the entry
+    // projected from it standing: same manifest, so the same projection.
+    const sameProjection =
+      built?.manifest === manifest &&
+      (compiled ? built.compiled?.deref() === compiled : true);
+    if (built && sameProjection) {
+      if (
+        built.favorite === favorite &&
+        built.rating === rating &&
+        built.lastOpenedAt === lastOpenedAt &&
+        built.historyIndex === historyIndex
+      ) {
+        return built.entry;
+      }
+      if (!compiled && built.compiled) {
+        const entry: MilkdropCatalogEntry = {
+          ...built.entry,
+          isFavorite: favorite,
+          rating: rating ?? 0,
+          lastOpenedAt,
+          historyIndex,
+        };
+        builtBundledEntries.set(manifest.id, {
+          ...built,
+          favorite,
+          rating,
+          lastOpenedAt,
+          historyIndex,
+          entry,
+        });
+        return entry;
+      }
     }
     const entry = compiled
       ? toCatalogEntry(compiled.source, compiled, meta, {
@@ -128,7 +167,7 @@ export function createMilkdropCatalogStore({
       : toBundledCatalogEntryFromManifest(manifest, meta, historyIndex);
     builtBundledEntries.set(manifest.id, {
       manifest,
-      compiled,
+      compiled: compiled ? new WeakRef(compiled) : null,
       favorite,
       rating,
       lastOpenedAt,
