@@ -79,3 +79,11 @@
   outline: 2px solid var(--stims-accent);
   outline-offset: 2px;
 }
+
+/* 32px is under the fingertip minimum. A mouse keeps the compact row. */
+@media (pointer: coarse) {
+  .action,
+  .field {
+    min-height: var(--touch-target-min);
+  }
+}

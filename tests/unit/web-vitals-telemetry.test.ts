@@ -224,7 +224,7 @@ describe('vital rows in the dataset', () => {
     return points[0];
   }
 
-  test('lands the value in double11 and the page context in blob19 and blob20', async () => {
+  test('lands the value in double11 and the page context in blob18 and blob19', async () => {
     const point = await post({
       event: 'vital-cls',
       vitalValue: 0,
@@ -254,7 +254,7 @@ describe('vital rows in the dataset', () => {
       r.title.startsWith('Core Web Vitals'),
     );
     expect(report?.sql).toContain('quantileWeighted(0.75)(double11, 1)');
-    expect(report?.sql).toContain('blob20 AS page');
+    expect(report?.sql).toContain('blob19 AS page');
     expect(GOOD_VITAL_THRESHOLDS).toEqual({
       'vital-lcp': 2500,
       'vital-inp': 200,

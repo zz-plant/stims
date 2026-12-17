@@ -1,4 +1,4 @@
-import { getDeviceTier } from '../core/device-profile.ts';
+import { getDeviceTier, isLowOrMidDeviceTier } from '../core/device-profile.ts';
 import { getActiveQualityPreset } from '../core/state/quality-preset-store.ts';
 import { isMobileDevice } from '../utils/browser/device-detect';
 import {
@@ -35,14 +35,21 @@ function shouldUse8BitFeedback(): boolean {
 export function resolveWebGLFeedbackBehavior({
   mobile,
   eightBit,
+  lowTier = false,
 }: {
   mobile: boolean;
   eightBit: boolean;
+  lowTier?: boolean;
 }): MilkdropBackendBehavior {
   return {
     ...WEBGL_MILKDROP_BACKEND_BEHAVIOR,
-    ...(mobile
-      ? { feedbackProfile: getFeedbackBackendProfile('webgl', { mobile }) }
+    ...(mobile || lowTier
+      ? {
+          feedbackProfile: getFeedbackBackendProfile('webgl', {
+            mobile,
+            lowTier,
+          }),
+        }
       : {}),
     useHalfFloatFeedback: !eightBit,
   };
@@ -58,6 +65,7 @@ export function createMilkdropWebGLFeedbackManager(
     resolveWebGLFeedbackBehavior({
       mobile: isMobileDevice(),
       eightBit: shouldUse8BitFeedback(),
+      lowTier: isLowOrMidDeviceTier(),
     }),
   );
 }

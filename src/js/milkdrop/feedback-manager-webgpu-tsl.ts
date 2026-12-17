@@ -83,6 +83,7 @@ import {
   type MilkdropShaderValueKind,
   resolveMilkdropShaderConstructorPattern,
 } from 'milkdrop-toolchain/src/shader-expression-shared.ts';
+import { isLowOrMidDeviceTier } from '../core/device-profile.ts';
 import { isMobileDevice } from '../utils/browser/device-detect';
 import {
   type FeedbackBackendProfile,
@@ -4851,6 +4852,9 @@ export function createMilkdropWebGPUFeedbackManager(
   return new WebGPUMilkdropFeedbackManager(
     width,
     height,
-    getFeedbackBackendProfile('webgpu', { mobile: isMobileDevice() }),
+    getFeedbackBackendProfile('webgpu', {
+      mobile: isMobileDevice(),
+      lowTier: isLowOrMidDeviceTier(),
+    }),
   );
 }

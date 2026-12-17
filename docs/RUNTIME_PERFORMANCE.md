@@ -31,6 +31,10 @@ rows into on target, simulation-bound, render or GPU-bound, and unattributed.
 Unattributed means cadence over 1.12x a 60 Hz budget with tracked work under
 0.85x of it, so the time went somewhere the runtime doesn't time.
 
+Visitors who opt in also send [field reports](./FIELD_REPORTS.md): frame-rate
+percentiles, memory and flash counts per preset, read with
+`bun run telemetry:report --field`.
+
 ### Unattributed cadence and the quality controller
 
 Unattributed loss reads as no pressure, because lowering quality can't fix a

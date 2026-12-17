@@ -1202,10 +1202,14 @@ class SharedMilkdropFeedbackManager
       // The scene's geometry is the one draw here that tests depth.
       depthBuffer: true,
     });
+    // samples: 0, not 1. three.js treats any samples > 0 as MSAA: without
+    // WEBGL_multisampled_render_to_texture (desktop browsers, iOS Safari) a
+    // 1-sample target gets a second RGBA16F renderbuffer the size of the
+    // texture plus a resolve blit every frame, and anti-aliases nothing.
     this.warpTarget = createWebGLFeedbackRenderTarget(width, height, {
       resolutionScale: this.currentFeedbackResolutionScale,
       useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-      samples: 1,
+      samples: 0,
       depthBuffer: false,
     });
     // Half-float regardless of the feedback format: these are coordinates,
@@ -1213,7 +1217,7 @@ class SharedMilkdropFeedbackManager
     this.warpUvTarget = createWebGLFeedbackRenderTarget(width, height, {
       resolutionScale: this.currentFeedbackResolutionScale,
       useHalfFloatFeedback: true,
-      samples: 1,
+      samples: 0,
       depthBuffer: false,
     });
     this.targets = [
@@ -1241,21 +1245,21 @@ class SharedMilkdropFeedbackManager
         resolutionScale:
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[0],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 1,
+        samples: 0,
         depthBuffer: false,
       }),
       createWebGLFeedbackRenderTarget(width, height, {
         resolutionScale:
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[1],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 1,
+        samples: 0,
         depthBuffer: false,
       }),
       createWebGLFeedbackRenderTarget(width, height, {
         resolutionScale:
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[2],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 1,
+        samples: 0,
         depthBuffer: false,
       }),
     ];
@@ -1264,21 +1268,21 @@ class SharedMilkdropFeedbackManager
         resolutionScale:
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[0],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 1,
+        samples: 0,
         depthBuffer: false,
       }),
       createWebGLFeedbackRenderTarget(width, height, {
         resolutionScale:
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[1],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 1,
+        samples: 0,
         depthBuffer: false,
       }),
       createWebGLFeedbackRenderTarget(width, height, {
         resolutionScale:
           this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[2],
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 1,
+        samples: 0,
         depthBuffer: false,
       }),
     ];

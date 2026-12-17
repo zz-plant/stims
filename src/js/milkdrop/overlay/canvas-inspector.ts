@@ -5,7 +5,8 @@
  * is active, the clicked pixel is converted to normalized MilkDrop mesh
  * coordinates and the preset's dataflow is consulted to name the per-pixel
  * controls that drive that spot and the audio signals behind them. A small
- * floating card renders the result; Escape or a click elsewhere dismisses it.
+ * floating card renders the result. Escape, or the card's ×, leaves inspect
+ * mode in one step; a click on another spot moves the card there.
  *
  * Each control in the card has an Edit code button that opens the editor on
  * the line that assigns it. Where the preset's base value reaches the
@@ -22,6 +23,7 @@ import {
   analyzePresetDataflow,
   type PresetDataflow,
 } from 'milkdrop-toolchain/src/preset-dataflow.ts';
+import { registerEscapeHandler } from '../../core/modal-utils.ts';
 import { baseReachesControl } from '../control-line.ts';
 
 export type InspectCoords = {
@@ -53,6 +55,8 @@ const DOCK_CLEARANCE = 96;
 
 /** What the card can do beyond naming controls; each part is optional. */
 export interface CanvasInspectorHooks {
+  /** Inspect mode was left from the stage (the card's × or Escape). */
+  onStop?: () => void;
   /** Open the editor on the line that assigns `control`. */
   editCode?: (control: string) => void;
   /** The preset's own per-frame value of `control`, before the slider. */
@@ -136,7 +140,7 @@ class CanvasInspector {
   private dataflow: PresetDataflow | null = null;
   private source: string | null = null;
   private hooks: CanvasInspectorHooks = {};
-  private dismissHandler: ((e: KeyboardEvent) => void) | null = null;
+  private releaseEscape: (() => void) | null = null;
   private clickHandler: ((e: MouseEvent) => void) | null = null;
   private attachedCanvas: HTMLCanvasElement | null = null;
 
@@ -186,10 +190,11 @@ class CanvasInspector {
     };
     canvas.addEventListener('click', this.clickHandler);
 
-    this.dismissHandler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') this.hideCard();
-    };
-    window.addEventListener('keydown', this.dismissHandler);
+    // Inspect mode had no way out on the stage: Escape only hid the card,
+    // and leaving took the ≡ menu (two taps) or Alt+I. Escape now leaves it,
+    // through the shared registry so a panel opened over the stage still
+    // takes Escape first.
+    this.releaseEscape = registerEscapeHandler(() => stopCanvasInspector());
   }
 
   detach() {
@@ -197,11 +202,14 @@ class CanvasInspector {
       this.attachedCanvas.removeEventListener('click', this.clickHandler);
     }
     this.clickHandler = null;
-    if (this.dismissHandler)
-      window.removeEventListener('keydown', this.dismissHandler);
-    this.dismissHandler = null;
+    this.releaseEscape?.();
+    this.releaseEscape = null;
     this.element.remove();
     this.hideCard();
+  }
+
+  get stopHook(): (() => void) | undefined {
+    return this.hooks.onStop;
   }
 
   updateDataflow(dataflow: PresetDataflow | null) {
@@ -224,10 +232,21 @@ class CanvasInspector {
     this.card.replaceChildren();
     this.card.hidden = false;
 
+    const head = document.createElement('div');
+    head.className = 'stims-canvas-inspector__top';
     const title = document.createElement('p');
     title.className = 'stims-canvas-inspector__title';
     title.textContent = 'What drives this spot';
-    this.card.appendChild(title);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'stims-canvas-inspector__close';
+    close.textContent = '×';
+    close.setAttribute('aria-label', 'Stop inspecting the stage');
+    close.title = 'Stop inspecting (Esc)';
+    close.setAttribute('aria-keyshortcuts', 'Escape');
+    close.addEventListener('click', () => stopCanvasInspector());
+    head.append(title, close);
+    this.card.appendChild(head);
 
     const where = document.createElement('p');
     where.className = 'stims-canvas-inspector__where';
@@ -351,6 +370,15 @@ export function toggleCanvasInspector(
   inspector = new CanvasInspector();
   inspector.attach(stage, canvas, dataflow, hooks, source);
   return true;
+}
+
+/** Leave inspect mode from the stage, and tell the shell it happened. */
+function stopCanvasInspector() {
+  if (!inspector) return;
+  const onStop = inspector.stopHook;
+  inspector.detach();
+  inspector = null;
+  onStop?.();
 }
 
 export function updateCanvasInspectorDataflow(dataflow: PresetDataflow | null) {

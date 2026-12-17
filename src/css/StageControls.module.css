@@ -142,7 +142,7 @@
   (pointer: coarse) and (max-height: 500px) {
   .editEntry {
     justify-content: center;
-    width: 44px;
+    width: var(--touch-target-min);
     padding: 0;
   }
 
@@ -208,12 +208,11 @@
 /* Saved and full screen are on/off states, so they light amber and change
    shape: a filled star, the inward corners (the icon swaps in the TSX). Saved
    used to move only from muted to ink, which is also what hover does. */
-.navBtn[data-saved="true"],
 .navBtn[aria-pressed="true"] {
   color: var(--ctl-accent);
 }
 
-.navBtn[data-saved="true"] svg path {
+.navBtn[data-action="save-preset"][aria-pressed="true"] svg path {
   fill: currentColor;
 }
 
@@ -742,7 +741,7 @@
    shift one grey step and still took the hover fill and pointer cursor. */
 .menuItem[aria-disabled="true"] {
   color: var(--ctl-ink-3);
-  opacity: 0.55;
+  opacity: var(--disabled-opacity);
   cursor: default;
 }
 
@@ -806,7 +805,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: var(--touch-target-min);
   padding: 8px 16px;
   border-radius: var(--radius-lg);
   background: var(--ctl-panel-bg, rgba(15, 15, 14, 0.97));
@@ -842,8 +841,8 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: var(--touch-target-min);
+    height: var(--touch-target-min);
     border-radius: var(--radius-lg);
     background: var(--ctl-panel-bg, rgba(15, 15, 14, 0.97));
     color: var(--stims-ink);
@@ -871,7 +870,7 @@
   justify-content: center;
   gap: 6px;
   min-width: min(280px, calc(100vw - 32px));
-  min-height: 44px;
+  min-height: var(--touch-target-min);
   padding: 8px 18px;
   border-radius: var(--radius-lg);
   background: var(--ctl-panel-bg, rgba(15, 15, 14, 0.97));
@@ -1014,22 +1013,22 @@
   .navBtn,
   .navBtn[data-primary="true"],
   .menuBtn {
-    width: 44px;
-    height: 44px;
+    width: var(--touch-target-min);
+    height: var(--touch-target-min);
   }
 
   .titleBtn,
   .editEntry {
-    height: 44px;
+    height: var(--touch-target-min);
   }
 
   .menuItem {
-    min-height: var(--touch-target-min, 44px);
+    min-height: var(--touch-target-min);
     padding: 11px 12px;
   }
 
   .menuOption {
-    min-height: var(--touch-target-min, 44px);
+    min-height: var(--touch-target-min);
     padding: 10px 6px;
   }
 
@@ -1063,9 +1062,9 @@
 /* ── Reduced-fidelity marker ─────────────────────────────────────────
    Shown only when the active backend is approximating the preset's
    shader text instead of executing it (19 of the 1201 shader-bearing
-   bundled presets, on WebGPU). Warm accent rather than a red alert:
-   this is a fact about the render, not an error the viewer must act
-   on — and at 0.6rem uppercase it reads as a label beside the title,
+   bundled presets, on WebGPU). Spec grey rather than a red alert or
+   amber: this is a fact about the render, not an error the viewer must
+   act on, and amber is kept for what is on — and at 0.6rem uppercase it reads as a label beside the title,
    not a badge competing with it. The full explanation is on the title
    button's tooltip and accessible name, so this stays one word. */
 .fidelityMark {
@@ -1075,9 +1074,9 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-stretch: var(--font-stretch-legend);
-  /* ink-2 weight of the warm accent: legible against the pill without
-     pulling the eye off the title it annotates. */
-  color: var(--stims-accent, #ff8a65);
+  /* Spec grey: legible against the pill without pulling the eye off the
+     title it annotates. */
+  color: var(--stims-muted);
   white-space: nowrap;
 }
 
@@ -1154,12 +1153,12 @@
 @media (min-width: 768px) and (pointer: coarse) {
   .navBtn,
   .menuBtn {
-    width: 44px;
-    height: 44px;
+    width: var(--touch-target-min);
+    height: var(--touch-target-min);
   }
 
   .editEntry {
-    height: 44px;
+    height: var(--touch-target-min);
   }
 }
 
@@ -1173,7 +1172,7 @@
   }
 
   .titleBtn {
-    height: 44px;
+    height: var(--touch-target-min);
     padding: 0 8px;
     max-width: none;
     font-size: inherit;

@@ -50,6 +50,17 @@ describe('stage watch HUD', () => {
     expect(stage.querySelector('.stims-watch-hud')).toBeNull();
   });
 
+  test('its own close button takes it off the stage in one tap', () => {
+    expect(toggleWatcherHud(stage)).toBe(true);
+    const close = stage.querySelector<HTMLButtonElement>(
+      '.stims-watch-hud__close',
+    );
+    expect(close?.getAttribute('aria-label')).toBe('Hide variable graphs');
+    close?.click();
+    expect(stage.querySelector('.stims-watch-hud')).toBeNull();
+    expect(isWatchHudActive()).toBe(false);
+  });
+
   test('with no stage the toggle is a no-op that reports off', () => {
     expect(toggleWatcherHud(null)).toBe(false);
     expect(isWatchHudActive()).toBe(false);

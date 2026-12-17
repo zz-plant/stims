@@ -70,6 +70,7 @@ import {
 } from './shortcut-registry.ts';
 import { getSyncSessionState, subscribeSyncSession } from './sync-session.ts';
 import { UiIcon } from './UiIcon.tsx';
+import { ToggleButton } from './ui/ToggleButton.tsx';
 import {
   cameraMenuLabel,
   castMenuLabel,
@@ -1445,12 +1446,10 @@ export function StageControls({
           </button>
 
           {currentPresetId ? (
-            <button
-              type="button"
+            <ToggleButton
               className={styles.navBtn}
               data-action="save-preset"
-              data-saved={String(presetSaved)}
-              aria-pressed={presetSaved}
+              pressed={presetSaved}
               aria-label={presetSaved ? 'Remove from saved' : 'Save preset'}
               data-hint={withHint(
                 presetSaved ? 'Remove from saved' : 'Save preset',
@@ -1466,7 +1465,7 @@ export function StageControls({
                 name="star"
                 className="stims-icon-slot stims-icon-slot--sm"
               />
-            </button>
+            </ToggleButton>
           ) : null}
 
           {/* The transport control every visualizer is expected to have.
@@ -1519,11 +1518,10 @@ export function StageControls({
             />
           </button>
 
-          <button
-            type="button"
+          <ToggleButton
             className={styles.navBtn}
             data-action="toggle-fullscreen"
-            aria-pressed={isFullscreen}
+            pressed={isFullscreen}
             aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
             data-hint={withHint(
               isFullscreen ? 'Exit full screen' : 'Full screen',
@@ -1543,7 +1541,7 @@ export function StageControls({
               name={isFullscreen ? 'shrink' : 'expand'}
               className="stims-icon-slot stims-icon-slot--sm"
             />
-          </button>
+          </ToggleButton>
 
           <button
             ref={menuBtnRef}

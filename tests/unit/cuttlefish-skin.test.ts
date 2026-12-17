@@ -17,6 +17,12 @@ import { greyCanvas } from '../grey-canvas.ts';
 const FRAME_MS = 1000 / 60;
 const WIDTH = 48;
 const HEIGHT = 27;
+/**
+ * The live skin's CSS filter lifts it after the low-pass (brightness 1.15
+ * and contrast 1.1, a slope of about 1.27 at most), so swings on screen are
+ * up to that much larger. The strobe tests score the skin with this gain.
+ */
+const CSS_GAIN = 1.3;
 
 function rig(
   mode: SkinMode,
@@ -74,7 +80,7 @@ function strobe(
     stage.level = ((now / 1000) * hz) % 1 < duty ? 255 : 0;
     painter.paint(now);
     stageFrames.push(frameOf(stage.level, red));
-    skinFrames.push(frameOf(skin.level ?? 0, red));
+    skinFrames.push(frameOf(Math.min(255, (skin.level ?? 0) * CSS_GAIN), red));
   }
   const options = { width: WIDTH, height: HEIGHT, deltaMs: FRAME_MS };
   return {

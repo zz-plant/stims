@@ -22,6 +22,7 @@ import {
   publishQuickSelectEntries,
   quickSelectDigit,
 } from './quick-select.ts';
+import { ToggleButton } from './ui/ToggleButton.tsx';
 
 /** What the queue is for, where nothing else on these tiles says so. */
 export const QUEUE_ADD_HINT =
@@ -180,39 +181,35 @@ const GridTile = memo(function GridTile({
           also select the preset. Follows the roving index rather than being
           statically tabbable — otherwise each mounted tile adds a tab stop
           and Tab walks a wall of stars instead of leaving the grid. */}
-      <button
-        type="button"
+      <ToggleButton
         className="stims-preset-grid__fav"
-        data-saved={String(Boolean(entry.isFavorite))}
+        pressed={Boolean(entry.isFavorite)}
         aria-label={
           entry.isFavorite
             ? `Remove ${entry.title} from saved`
             : `Save ${entry.title}`
         }
         title={entry.isFavorite ? 'Remove from saved' : 'Save preset'}
-        aria-pressed={Boolean(entry.isFavorite)}
         tabIndex={tabbable ? 0 : -1}
         onClick={() => onToggleFavorite(entry)}
       >
         <span className="ctl-preset__fav-icon" aria-hidden="true" />
-      </button>
+      </ToggleButton>
       {/* Same placement rules as the star, for the same reasons. */}
-      <button
-        type="button"
+      <ToggleButton
         className="stims-preset-grid__queue"
-        data-queued={String(queued)}
+        pressed={queued}
         aria-label={
           queued
             ? `Remove ${entry.title} from the queue`
             : `Queue ${entry.title}`
         }
         title={queued ? QUEUE_REMOVE_HINT : QUEUE_ADD_HINT}
-        aria-pressed={queued}
         tabIndex={tabbable ? 0 : -1}
         onClick={() => onToggleQueued(entry)}
       >
         <span className="ctl-preset__queue-icon" aria-hidden="true" />
-      </button>
+      </ToggleButton>
     </div>
   );
 });

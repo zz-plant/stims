@@ -70,6 +70,13 @@ export type MilkdropLiveTilePoolOptions = {
    * pool sheds engines instead of competing with a struggling stage.
    */
   capacityProvider?: () => number;
+  /**
+   * How long a fully released tile keeps its engine (a WebGL context, a
+   * compiled preset and a feedback chain) warm for a quick re-acquire, such
+   * as scrolling back or reopening Browse. After that it is disposed even
+   * without capacity pressure, so closing Browse gives the memory back.
+   */
+  releasedEngineTtlMs?: number;
   tileSize?: number;
   stepIntervalMs?: number;
   /** Stepping budget per scheduler tick, so a burst of due tiles cannot eat
@@ -109,6 +116,8 @@ type TileRecord = {
   lastActiveAt: number;
   nextStepAt: number;
   bootStarted: boolean;
+  /** When refCount last fell to 0; null while held. */
+  releasedAt: number | null;
 };
 
 export function createMilkdropDefaultTileEngine(init: {
@@ -214,10 +223,14 @@ function defaultCancelFrame(handle: number) {
   clearTimeout(handle);
 }
 
+const DEFAULT_RELEASED_ENGINE_TTL_MS = 20_000;
+
 export function createMilkdropLiveTilePool(
   options: MilkdropLiveTilePoolOptions,
 ): MilkdropLiveTilePool {
   const maxEngines = options.maxEngines ?? 10;
+  const releasedEngineTtlMs =
+    options.releasedEngineTtlMs ?? DEFAULT_RELEASED_ENGINE_TTL_MS;
   const tileSize = options.tileSize ?? 128;
   const stepIntervalMs = options.stepIntervalMs ?? 66;
   const maxStepMsPerTick = options.maxStepMsPerTick ?? 6;
@@ -336,6 +349,18 @@ export function createMilkdropLiveTilePool(
     }
   }
 
+  function destroyExpiredReleased(at: number) {
+    for (const record of [...records.values()]) {
+      if (
+        record.refCount === 0 &&
+        record.releasedAt !== null &&
+        at - record.releasedAt >= releasedEngineTtlMs
+      ) {
+        destroyRecord(record);
+      }
+    }
+  }
+
   function bootNext() {
     // Boot at most one tile per tick; compile is 10-60ms and synchronous, so
     // a scroll that reveals a row of tiles staggers instead of hitching.
@@ -387,6 +412,7 @@ export function createMilkdropLiveTilePool(
     const deltaMs = Math.min(100, tickStart - lastTickAt);
     lastTickAt = tickStart;
 
+    destroyExpiredReleased(tickStart);
     bootNext();
 
     const live = [...records.values()].filter(
@@ -459,6 +485,7 @@ export function createMilkdropLiveTilePool(
       lastActiveAt: now(),
       nextStepAt: 0,
       bootStarted: false,
+      releasedAt: null,
     };
     if (!existing) {
       record.canvas.width = tileSize;
@@ -469,6 +496,7 @@ export function createMilkdropLiveTilePool(
       bootQueue.push(record);
     }
     record.refCount += 1;
+    record.releasedAt = null;
     record.lastActiveAt = now();
     if (
       existing &&
@@ -494,8 +522,11 @@ export function createMilkdropLiveTilePool(
         }
         released = true;
         record.refCount = Math.max(0, record.refCount - 1);
-        // Keep released engines warm for LRU revival; capacity pressure from
-        // evictForCapacity reclaims them when needed.
+        // Released engines stay warm for LRU revival until capacity pressure
+        // (evictForCapacity) or releasedEngineTtlMs reclaims them.
+        if (record.refCount === 0) {
+          record.releasedAt = now();
+        }
       },
     };
   }

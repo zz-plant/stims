@@ -66,19 +66,32 @@ class WatcherHud {
   constructor() {
     this.element = document.createElement('div');
     this.element.className = HUD_CLASS;
+
     // The HUD is a read-only instrument over a running stage; it must never
-    // eat a tap meant for the visuals. Its rows have no interactions.
-    this.element.setAttribute('aria-hidden', 'true');
+    // eat a tap meant for the visuals. Its rows have no interactions and are
+    // hidden from assistive tech; only the close button takes a pointer, so
+    // the HUD comes off in one tap instead of a trip through the palette.
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'stims-watch-hud__close';
+    close.textContent = '\u00d7';
+    close.setAttribute('aria-label', 'Hide variable graphs');
+    close.title = 'Hide variable graphs';
+    close.addEventListener('click', () => {
+      hideWatcherHud();
+    });
 
     this.rowsLayer = document.createElement('div');
     this.rowsLayer.className = 'stims-watch-hud__rows';
+    this.rowsLayer.setAttribute('aria-hidden', 'true');
 
     this.hint = document.createElement('p');
     this.hint.className = 'stims-watch-hud__hint';
+    this.hint.setAttribute('aria-hidden', 'true');
     this.hint.textContent =
       'Watching nothing yet. Pin variables in the editor\u2019s Inspect tab to plot them here.';
 
-    this.element.append(this.rowsLayer, this.hint);
+    this.element.append(close, this.rowsLayer, this.hint);
   }
 
   attach(stage: HTMLElement) {
@@ -245,14 +258,19 @@ export function isWatchHudActive(): boolean {
   return hud !== null;
 }
 
+/** Take the HUD off the stage (its own close button, or the toggle). */
+function hideWatcherHud() {
+  hud?.detach();
+  hud = null;
+}
+
 /**
  * Show or hide the HUD over `stage`. Returns the state now in effect, so the
  * calling surface (command palette, agent action) can announce it.
  */
 export function toggleWatcherHud(stage: HTMLElement | null): boolean {
   if (hud) {
-    hud.detach();
-    hud = null;
+    hideWatcherHud();
     return false;
   }
   if (!stage) return false;
