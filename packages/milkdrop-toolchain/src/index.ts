@@ -183,6 +183,21 @@ export {
   diffCouplings,
   PERCEPTUAL_CHANNELS,
 } from './perceptual-channels.ts';
+export type {
+  ArithmeticPresetInput,
+  PresetArithmeticExpression,
+  PresetArithmeticOptions,
+  PresetArithmeticResult,
+  PresetRegisterUsage,
+  RegisterRemapPlan,
+} from './preset-arithmetic.ts';
+export {
+  analyzePresetRegisterUsage,
+  blendPresetsArithmetic,
+  parsePresetArithmeticExpression,
+  planRegisterRemapping,
+  rewriteIdentifiersInLine,
+} from './preset-arithmetic.ts';
 export type { PresetDataflow, VariableDataflow } from './preset-dataflow.ts';
 export {
   analyzePresetDataflow,
