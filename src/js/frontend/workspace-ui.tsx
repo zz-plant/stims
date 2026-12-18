@@ -74,6 +74,7 @@ export function WorkspaceStagePanel({
   // A room display (core/room-mode.ts) shows the picture and nothing else:
   // no controls to reach for, no names over the visuals, no notices.
   const roomMode = isRoomModeRequested();
+  const hideOverlays = Boolean(ui.routeState.hideOverlays);
   // A paced breathing session (#1625) is the stage and its guide, nothing
   // else: the chrome returns when it ends.
   const breathing = useSyncExternalStore(
@@ -81,7 +82,7 @@ export function WorkspaceStagePanel({
     () => getGuidedBreathing() !== null,
     () => false,
   );
-  const stageChrome = stageReady && !roomMode && !breathing;
+  const stageChrome = stageReady && !roomMode && !breathing && !hideOverlays;
 
   return (
     <section
@@ -93,7 +94,10 @@ export function WorkspaceStagePanel({
         activePresetId={activePresetId}
         activePresetTitle={engine.selectedPreset?.title ?? null}
         launchAperture={
-          !getArrivalPresetId() && !ui.routeState.previewMode && !roomMode
+          !getArrivalPresetId() &&
+          !ui.routeState.previewMode &&
+          !roomMode &&
+          !hideOverlays
         }
         stageRef={ui.stageRef}
         liveMode={liveMode}
@@ -134,7 +138,7 @@ export function WorkspaceStagePanel({
         {/* An unrecognized ?tool= used to be dropped silently, landing you on
             the stage with no idea the link had asked for anything. Name the
             value back, the same way an unknown experience slug does. */}
-        {!invalidExperienceSlug && invalidPanel ? (
+        {!hideOverlays && !invalidExperienceSlug && invalidPanel ? (
           <div className="active-toy-status is-error">
             <div className="active-toy-status__content">
               <h2>Unknown panel</h2>
@@ -145,7 +149,7 @@ export function WorkspaceStagePanel({
             </div>
           </div>
         ) : null}
-        {invalidExperienceSlug ? (
+        {!hideOverlays && invalidExperienceSlug ? (
           <div className="active-toy-status is-error">
             <div className="active-toy-status__content">
               <h2>Link no longer works</h2>
@@ -156,17 +160,19 @@ export function WorkspaceStagePanel({
             </div>
           </div>
         ) : null}
-        {roomMode ? null : (
+        {roomMode || hideOverlays ? null : (
           <FlashProtectionNotice onOpenSetting={onOpenFlashSetting} />
         )}
         {/* The D/Y stage utilities. Live mode only: there is nothing to cut
             on the launch page, and unmounting with the session releases any
             latched blackout. */}
         {stageReady ? <StageUtilitiesOverlay stageRef={ui.stageRef} /> : null}
-        {roomMode ? null : <PacedBreathingLayer liveMode={stageReady} />}
+        {roomMode || hideOverlays ? null : (
+          <PacedBreathingLayer liveMode={stageReady} />
+        )}
         {/* Toasts are chrome too, and one landed on the guide's label. */}
-        {breathing ? null : <WorkspaceToast toast={ui.toast} />}
-        {strudelLabEnabled ? <StrudelLabPanel /> : null}
+        {breathing || hideOverlays ? null : <WorkspaceToast toast={ui.toast} />}
+        {strudelLabEnabled && !hideOverlays ? <StrudelLabPanel /> : null}
       </StimsStageFrame>
     </section>
   );

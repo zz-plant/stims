@@ -114,6 +114,18 @@ body[data-page="workspace"] {
     display: none;
   }
 
+  :scope[data-hide-overlays="true"] .stims-shell__stage-hero,
+  :scope[data-hide-overlays="true"] .stims-shell__toast,
+  :scope[data-hide-overlays="true"] .stims-shell__toast-stack,
+  :scope[data-hide-overlays="true"] .stims-shell__embed-brand,
+  :scope[data-hide-overlays="true"] .stims-shell__title-card,
+  :scope[data-hide-overlays="true"] .stims-shell__mobile-notice,
+  :scope[data-hide-overlays="true"] .stims-shell__rotate-hint,
+  :scope[data-hide-overlays="true"] .stims-shell__midi-hud,
+  :scope[data-hide-overlays="true"] .stims-shell__debug-hud {
+    display: none;
+  }
+
   /* A room display (`?room=1`, core/room-mode.ts) is the picture alone,
      edge to edge, with no pointer drawn over it. Nobody in the room is
      meant to aim at anything. */
