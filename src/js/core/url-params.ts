@@ -29,6 +29,7 @@ export interface RoutingURLParams {
   audioSource: AudioSource | null;
   agentMode: boolean;
   previewMode: boolean;
+  hideOverlays: boolean;
   invalidExperienceSlug: string | null;
   /** A ?tool=/?panel= value that matched no known panel, for shell feedback. */
   invalidPanel: string | null;
@@ -405,6 +406,7 @@ export function parseURLParams(
         get('preview') === 'true' ||
         get('embed') === 'true' ||
         get('chromeless') === 'true',
+      hideOverlays: parseBoolParam(get('overlays')) === false,
       invalidExperienceSlug:
         legacyExperience && legacyExperience !== 'milkdrop'
           ? legacyExperience

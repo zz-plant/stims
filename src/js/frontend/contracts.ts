@@ -57,6 +57,7 @@ export type SessionRouteState = {
   audioSource: AudioSource | null;
   agentMode: boolean;
   previewMode?: boolean;
+  hideOverlays?: boolean;
   invalidExperienceSlug?: string | null;
   invalidPanel?: string | null;
   /** Video carried by a shared link, so the recipient lands on the same track. */

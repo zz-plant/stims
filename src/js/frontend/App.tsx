@@ -441,6 +441,7 @@ function StimsWorkspaceAppShell() {
   // `?room=1`: a screen nobody operates (core/room-mode.ts). Cached after the
   // first read; it cannot change without a navigation.
   const roomMode = isRoomModeRequested();
+  const hideOverlays = Boolean(ui.routeState.hideOverlays);
   useEffect(() => (roomMode ? installRoomInputLock() : undefined), [roomMode]);
   // The playing preset's page: its name is the document's h1 and the section
   // under the stage. Embeds are chromeless and get neither. Keyed on the
@@ -452,14 +453,14 @@ function StimsWorkspaceAppShell() {
   // (engine-route-publish.ts).
   const presetPage = usePresetPageContent(
     engine.catalog,
-    liveMode && !ui.routeState.previewMode && !roomMode
+    liveMode && !ui.routeState.previewMode && !roomMode && !hideOverlays
       ? (engine.selectedPreset?.id ?? null)
       : null,
   );
   // A hub page's list, until a preset page takes the space under the stage.
   const collectionPage = useCollectionPageContent(
     engine.catalog,
-    presetPage || ui.routeState.previewMode || roomMode
+    presetPage || ui.routeState.previewMode || roomMode || hideOverlays
       ? null
       : (ui.routeState.discovery ?? null),
   );
@@ -1453,6 +1454,7 @@ function StimsWorkspaceAppShell() {
       data-mode={liveMode ? 'live' : 'home'}
       data-active-preset-id={engineSnapshot?.activePresetId ?? undefined}
       data-preview={ui.routeState.previewMode ? 'true' : undefined}
+      data-hide-overlays={hideOverlays ? 'true' : undefined}
       data-room={roomMode ? 'true' : undefined}
       data-sheet-open={
         ui.routeState.panel && !stageAnchoredToolOpen ? 'true' : undefined
@@ -1502,9 +1504,11 @@ function StimsWorkspaceAppShell() {
       ) : null}
       {/* On the dark ground the shell paints in every theme, as the details
           above are. Embeds are chromeless and get none. */}
-      {ui.routeState.previewMode || roomMode ? null : <SiteIndexFooter />}
+      {ui.routeState.previewMode || roomMode || hideOverlays ? null : (
+        <SiteIndexFooter />
+      )}
 
-      {ui.routeState.previewMode ? (
+      {ui.routeState.previewMode && !hideOverlays ? (
         <a
           className="stims-shell__embed-brand"
           data-embed-brand-link
@@ -1517,7 +1521,7 @@ function StimsWorkspaceAppShell() {
         </a>
       ) : null}
 
-      {roomMode ? null : <GlobalMediaIntake />}
+      {roomMode || hideOverlays ? null : <GlobalMediaIntake />}
 
       <SidePanel
         open={ui.routeState.panel !== null}
@@ -1591,13 +1595,13 @@ function StimsWorkspaceAppShell() {
         </Suspense>
       </SidePanel>
 
-      {offline ? (
+      {offline && !hideOverlays ? (
         <div className="stims-shell__mobile-notice" role="status">
           Offline: saved presets and cached previews still work.
         </div>
       ) : null}
 
-      {showRotateHint ? (
+      {showRotateHint && !hideOverlays ? (
         <div className="stims-shell__rotate-hint" role="status">
           <span>Turn your phone sideways for a bigger picture.</span>
         </div>
@@ -1611,6 +1615,7 @@ function StimsWorkspaceAppShell() {
           exactly when those panels open, so unmounting on panel-open made
           them unreachable. */}
       {/* A paced breathing session is the stage and its guide only. */}
+      {hideOverlays ? null : (
       <div className="stims-shell__toast-stack" hidden={breathing}>
         <SilentAudioNotice active={liveMode} />
         {engine.audioActive ? null : (
@@ -1682,9 +1687,10 @@ function StimsWorkspaceAppShell() {
           onDismiss={() => setAudioMatch(null)}
         />
       </div>
+      )}
 
       <SyncSessionBridge />
-      <LiveParameterHud />
+      {hideOverlays ? null : <LiveParameterHud />}
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
@@ -1727,7 +1733,7 @@ function StimsWorkspaceAppShell() {
         onLoadQueue={handleLoadSharedSetQueue}
         onSaveSet={handleSaveSharedSet}
       />
-      <HudOverlay />
+      {hideOverlays ? null : <HudOverlay />}
     </main>
   );
 }

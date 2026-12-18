@@ -39,6 +39,7 @@ const SESSION_ROUTE_SEARCH_KEYS = [
   'preview',
   'embed',
   'chromeless',
+  'overlays',
   'yt',
   't',
   'set',
@@ -61,6 +62,7 @@ export function readSessionRouteStateFromSearch(
       unattendedSource) as AudioSource | null,
     agentMode: parsed.routing.agentMode,
     previewMode: parsed.routing.previewMode,
+    hideOverlays: parsed.routing.hideOverlays,
     invalidExperienceSlug: parsed.routing.invalidExperienceSlug,
     invalidPanel: parsed.routing.invalidPanel,
     youtubeVideoId: parsed.routing.youtubeVideoId,
@@ -143,6 +145,9 @@ export function buildSessionRouteSearch(
   }
   if (state.previewMode) {
     nextSearch.embedded = 'true';
+  }
+  if (state.hideOverlays) {
+    nextSearch.overlays = '0';
   }
   if (state.invalidExperienceSlug) {
     nextSearch.experience = state.invalidExperienceSlug;
