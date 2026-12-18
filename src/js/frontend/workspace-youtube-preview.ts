@@ -1,3 +1,8 @@
+/**
+ * Owns the workspace YouTube URL input, preview player lifecycle, and transport
+ * polling for tab-audio capture; leaves route persistence and audio capture to
+ * the workspace controller and audio hooks.
+ */
 import type { KeyboardEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { removeStored } from '../core/state/browser-storage.ts';

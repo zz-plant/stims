@@ -39,6 +39,7 @@ describe('frontend url state', () => {
       audioSource: 'demo',
       agentMode: true,
       previewMode: false,
+      hideOverlays: false,
       invalidExperienceSlug: null,
       invalidPanel: null,
       youtubeVideoId: null,
