@@ -101,3 +101,32 @@
   outline: 2px solid var(--stims-on-stage-accent);
   outline-offset: 2px;
 }
+
+/* Title row: the card's name and a close button that leaves the mode in one
+   step, like the × on the shell dialogs. */
+.stims-canvas-inspector__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stims-canvas-inspector__close {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--stims-on-stage-muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stims-canvas-inspector__close:hover,
+.stims-canvas-inspector__close:focus-visible {
+  color: var(--stims-on-stage-ink-strong);
+}

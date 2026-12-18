@@ -6,7 +6,10 @@
  * Its skin here is the preset that is playing, slowed through a low-pass
  * filter so the mascot can never strobe (cuttlefish-skin.ts has the filter
  * and the reasoning). Until a preset's colour has faded in it shows its
- * resting skin: a field of chromatophore dots.
+ * resting skin: a field of chromatophore dots. Over either one, slow dark
+ * bands sweep from head to tail, like the "passing clouds" a hunting
+ * cuttlefish plays down its body: the one motion here big enough to read at
+ * pill size, and too slow (under one band a second past any point) to flash.
  *
  * Its manners:
  * - It never startles. Nothing about it changes faster than the filter
@@ -263,6 +266,7 @@ export function CuttlefishMascot({
           ))}
         </svg>
         <canvas ref={skinRef} className={styles.liveSkin} />
+        <span className={styles.clouds} />
       </span>
       <svg
         className={styles.line}
@@ -300,6 +304,7 @@ export function CuttlefishMascot({
           ry={EYE.ry}
           mask={`url(#${pupilMaskId})`}
         />
+        <path className={styles.pupil} d={PUPIL_PATH} />
       </svg>
     </span>
   );

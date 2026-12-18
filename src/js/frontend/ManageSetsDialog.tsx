@@ -1,12 +1,4 @@
-import type { RefObject } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { containDialogKeydown } from '../core/modal-utils.ts';
-import { DialogCloseButton } from './DialogCloseButton.tsx';
-import {
-  useBottomOverlaySignal,
-  useEscapeHandler,
-} from './hooks/use-escape-handler.ts';
-import { useFocusTrap } from './hooks/use-focus-trap.ts';
 import { useTwoStepConfirm } from './hooks/use-two-step-confirm.ts';
 import {
   buildPresetSetShareUrl,
@@ -16,6 +8,7 @@ import {
   type SavedPresetSet,
   saveNamedSet,
 } from './preset-sets.ts';
+import { ShellDialog } from './ui/ShellDialog.tsx';
 
 export function ManageSetsDialog({
   open,
@@ -30,23 +23,11 @@ export function ManageSetsDialog({
   onLoadQueue: (presetIds: string[]) => void;
   onNotify: (message: string) => void;
 }) {
-  const dialogRef = useRef<HTMLDivElement | null>(null);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
   const saveTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [sets, setSets] = useState<SavedPresetSet[]>([]);
   const [newTitle, setNewTitle] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-
-  useFocusTrap({
-    active: open,
-    autoFocus: true,
-    restoreFocusOnUnmount: true,
-    externalContainerRef: dialogRef as RefObject<HTMLDivElement | null>,
-    initialFocus: 'container',
-  });
-
-  useEscapeHandler(open, onClose);
-  useBottomOverlaySignal(open);
 
   useEffect(() => {
     if (open) {
@@ -113,110 +94,93 @@ export function ManageSetsDialog({
   };
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape handles keyboard dismiss
-    // biome-ignore lint/a11y/noStaticElementInteractions: backdrop click dismiss
-    <div className="stims-shell__credits-overlay" onClick={onClose}>
-      <div
-        ref={dialogRef}
-        className="stims-shell__credits-card stims-shell__credits-card--compact"
-        data-shell-dialog="true"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Preset sets"
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={containDialogKeydown}
-      >
-        <div className="stims-shell__dialog-head">
-          <h2 className="stims-shell__dialog-title">Preset sets</h2>
-          <DialogCloseButton
-            label="Close preset sets dialog"
-            onClose={onClose}
-          />
-        </div>
-
-        {isSaving ? (
-          <form
-            className="stims-shell__set-form"
-            onSubmit={handleSaveCurrent}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopPropagation();
-                cancelSaving();
+    <ShellDialog
+      onClose={onClose}
+      label="Preset sets"
+      closeLabel="Close preset sets dialog"
+      size="compact"
+      heading={<h2 className="stims-shell__dialog-title">Preset sets</h2>}
+    >
+      {isSaving ? (
+        <form
+          className="stims-shell__set-form"
+          onSubmit={handleSaveCurrent}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              e.stopPropagation();
+              cancelSaving();
+            }
+          }}
+        >
+          <label className="stims-shell__set-field">
+            Set name
+            <input
+              ref={titleInputRef}
+              type="text"
+              className="stims-shell__input"
+              value={newTitle}
+              onChange={(e) =>
+                setNewTitle(e.target.value.slice(0, MAX_SET_TITLE_LENGTH))
               }
-            }}
-          >
-            <label className="stims-shell__set-field">
-              Set name
-              <input
-                ref={titleInputRef}
-                type="text"
-                className="stims-shell__input"
-                value={newTitle}
-                onChange={(e) =>
-                  setNewTitle(e.target.value.slice(0, MAX_SET_TITLE_LENGTH))
-                }
-                placeholder={`Set (${currentQueueIds.length} presets)`}
-              />
-            </label>
-            <div className="stims-shell__set-actions">
-              <button
-                type="button"
-                className="cta-button ghost"
-                onClick={cancelSaving}
-              >
-                Cancel
-              </button>
-              <button type="submit" className="cta-button primary">
-                Save
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className="stims-shell__set-trigger">
+              placeholder={`Set (${currentQueueIds.length} presets)`}
+            />
+          </label>
+          <div className="stims-shell__set-actions">
             <button
-              ref={saveTriggerRef}
               type="button"
-              className="cta-button secondary"
-              onClick={() => setIsSaving(true)}
-              disabled={currentQueueIds.length === 0}
-              data-action="save-current-queue-as-set"
+              className="cta-button ghost"
+              onClick={cancelSaving}
             >
-              + Save the queue as a set ({currentQueueIds.length}{' '}
-              {currentQueueIds.length === 1 ? 'preset' : 'presets'})
+              Cancel
+            </button>
+            <button type="submit" className="cta-button primary">
+              Save
             </button>
           </div>
-        )}
-
-        {sets.length > 0 && currentQueueIds.length > 0 ? (
-          <p className="stims-shell__set-note">
-            Loading a set replaces your current queue ({currentQueueIds.length}{' '}
-            {currentQueueIds.length === 1 ? 'preset' : 'presets'}).
-          </p>
-        ) : null}
-
-        <div className="stims-shell__set-list">
-          {sets.length === 0 ? (
-            <p className="stims-shell__set-empty">
-              No saved sets yet. Queue some presets, then save the queue as a
-              set.
-            </p>
-          ) : (
-            sets.map((set) => (
-              <SavedSetRow
-                key={set.id}
-                set={set}
-                replacesQueue={currentQueueIds.length > 0}
-                onLoad={() => handleLoad(set)}
-                onCopyLink={() => void handleCopyLink(set)}
-                onDelete={() => handleDelete(set.id, set.title)}
-              />
-            ))
-          )}
+        </form>
+      ) : (
+        <div className="stims-shell__set-trigger">
+          <button
+            ref={saveTriggerRef}
+            type="button"
+            className="cta-button secondary"
+            onClick={() => setIsSaving(true)}
+            disabled={currentQueueIds.length === 0}
+            data-action="save-current-queue-as-set"
+          >
+            + Save the queue as a set ({currentQueueIds.length}{' '}
+            {currentQueueIds.length === 1 ? 'preset' : 'presets'})
+          </button>
         </div>
+      )}
+
+      {sets.length > 0 && currentQueueIds.length > 0 ? (
+        <p className="stims-shell__set-note">
+          Loading a set replaces your current queue ({currentQueueIds.length}{' '}
+          {currentQueueIds.length === 1 ? 'preset' : 'presets'}).
+        </p>
+      ) : null}
+
+      <div className="stims-shell__set-list">
+        {sets.length === 0 ? (
+          <p className="stims-shell__set-empty">
+            No saved sets yet. Queue some presets, then save the queue as a set.
+          </p>
+        ) : (
+          sets.map((set) => (
+            <SavedSetRow
+              key={set.id}
+              set={set}
+              replacesQueue={currentQueueIds.length > 0}
+              onLoad={() => handleLoad(set)}
+              onCopyLink={() => void handleCopyLink(set)}
+              onDelete={() => handleDelete(set.id, set.title)}
+            />
+          ))
+        )}
       </div>
-    </div>
+    </ShellDialog>
   );
 }
 

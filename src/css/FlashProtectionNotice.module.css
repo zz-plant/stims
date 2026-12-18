@@ -37,3 +37,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* The notice's one button was about 30px tall on a phone. */
+@media (pointer: coarse) {
+  .button {
+    min-height: var(--touch-target-min);
+  }
+}

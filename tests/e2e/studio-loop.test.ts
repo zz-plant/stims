@@ -328,7 +328,7 @@ requiredBrowserTest(
       expect(saved.ok).toBe(true);
       // The dock's star reads the same store the palette action writes.
       await page
-        .locator('[data-action="save-preset"][data-saved="true"]')
+        .locator('[data-action="save-preset"][aria-pressed="true"]')
         .first()
         .waitFor({ timeout: CLICK_TIMEOUT_MS });
       const afterSave = await bounded(getAgentState(page));

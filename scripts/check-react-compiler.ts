@@ -31,15 +31,9 @@ const KNOWN_BAILOUTS: Record<string, string> = {
   'src/js/frontend/PresetGrid.tsx':
     'By design: uses useVirtualizer, like BrowsePresetList.',
 
-  // Open debt in #1540, enumerated so it cannot grow silently.
-  'src/js/frontend/workspace-hooks.ts':
-    'DEBT: import(), try/finally, reassigned local, refs during render.',
-  'src/js/frontend/workspace-shell-hooks.ts':
-    'DEBT: import(), try/finally, throw inside try, reassigned local.',
-  'src/js/frontend/workspace-youtube-preview.ts':
-    'DEBT: try/finally, throw inside try.',
+  // By design: the agent bridge reads refs directly during render.
   'src/js/frontend/hooks/use-agent-state-install.ts':
-    'DEBT: refs during render (the agent bridge reads refs by design).',
+    'By design (#1540): agent bridge reads refs directly to expose live state.',
 };
 
 function lineOf(source: string, offset: number): number {

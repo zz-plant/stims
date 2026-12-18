@@ -45,6 +45,7 @@ import {
 } from './quick-select.ts';
 import { SkeletonPresetCard } from './SkeletonPresetCard.tsx';
 import { UiIcon } from './UiIcon.tsx';
+import { ToggleButton } from './ui/ToggleButton.tsx';
 import { togglePresetQueuedAction } from './workspace-actions.ts';
 import { useEngineSnapshot, useWorkspace } from './workspace-context.tsx';
 import {
@@ -949,11 +950,9 @@ export function BrowseSheetPanel({
             role="group"
             aria-label="Result layout"
           >
-            <button
-              type="button"
+            <ToggleButton
               className="ctl-viewtoggle__btn"
-              data-active={String(gridView)}
-              aria-pressed={gridView}
+              pressed={gridView}
               title="Grid view"
               onClick={() => setView(true)}
             >
@@ -963,12 +962,10 @@ export function BrowseSheetPanel({
                 aria-hidden="true"
               />
               <span className="stims-shell__sr-only">Grid view</span>
-            </button>
-            <button
-              type="button"
+            </ToggleButton>
+            <ToggleButton
               className="ctl-viewtoggle__btn"
-              data-active={String(!gridView)}
-              aria-pressed={!gridView}
+              pressed={!gridView}
               title="List view"
               onClick={() => setView(false)}
             >
@@ -978,7 +975,7 @@ export function BrowseSheetPanel({
                 aria-hidden="true"
               />
               <span className="stims-shell__sr-only">List view</span>
-            </button>
+            </ToggleButton>
           </div>
         </div>
 
@@ -987,22 +984,16 @@ export function BrowseSheetPanel({
           className="ctl-scroller"
           aria-label="Preset collections"
         >
-          <button
-            type="button"
+          <ToggleButton
             className="ctl-chip"
-            data-active={String(routeState.collectionTag === null)}
-            aria-pressed={routeState.collectionTag === null}
+            pressed={routeState.collectionTag === null}
             onClick={() => onCollectionTagChange(null)}
           >
             All
-          </button>
-          <button
-            type="button"
+          </ToggleButton>
+          <ToggleButton
             className="ctl-chip"
-            data-active={String(
-              routeState.collectionTag === 'collection:favorites',
-            )}
-            aria-pressed={routeState.collectionTag === 'collection:favorites'}
+            pressed={routeState.collectionTag === 'collection:favorites'}
             onClick={() =>
               onCollectionTagChange(
                 routeState.collectionTag === 'collection:favorites'
@@ -1017,14 +1008,12 @@ export function BrowseSheetPanel({
                 {engine.favoritePresets.length.toLocaleString()}
               </span>
             ) : null}
-          </button>
+          </ToggleButton>
           {featuredTags.map((tag) => (
-            <button
+            <ToggleButton
               key={tag}
-              type="button"
               className="ctl-chip"
-              data-active={String(routeState.collectionTag === tag)}
-              aria-pressed={routeState.collectionTag === tag}
+              pressed={routeState.collectionTag === tag}
               onClick={() =>
                 onCollectionTagChange(
                   routeState.collectionTag === tag ? null : tag,
@@ -1037,7 +1026,7 @@ export function BrowseSheetPanel({
                   {collectionCounts.get(tag)?.toLocaleString()}
                 </span>
               ) : null}
-            </button>
+            </ToggleButton>
           ))}
         </nav>
 

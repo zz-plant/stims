@@ -91,6 +91,7 @@ export type AgentBridgeCommand =
   | { type: 'toil:load_preset'; presetId?: string; milkSource?: string }
   | { type: 'toil:apply_tweak'; tweak: string }
   | { type: 'toil:set_audio'; source: AgentAudioSource }
+  | { type: 'toil:audio_frame'; bands: number[] }
   | { type: 'toil:request_telemetry' }
   | { type: 'toil:midi_set'; target: string; value: number }
   | { type: 'toil:midi_cc'; cc: number; value: number }
@@ -234,6 +235,9 @@ export interface AgentBridgeCallbacks {
   onApplyTweak?: (tweak: string) => Promise<AgentCommandResult>;
   /** Resolves once the stage is playing `source`, or the start failed. */
   onSetAudio?: (source: AgentAudioSource) => Promise<AgentCommandResult>;
+  /** One frame of the embedding page's spectrum, 0..1 per band, low to high.
+   * Sent many times a second, so it answers synchronously. */
+  onAudioFrame?: (bands: number[]) => AgentCommandResult;
   /** Claude (via an MCP session_midi_set call) asking for a target by
    * name — e.g. "warp" — with a value already in that target's range.
    * Reports delivery to the stage, not a compile: it is a live control. */
@@ -332,6 +336,10 @@ function replyTargetOf(event: MessageEvent): ReplyTarget | null {
   return null;
 }
 
+/** A host's spectrum meter rarely has more than this many bands; a longer
+ * array is a mistake, not a finer meter. */
+const MAX_AUDIO_FRAME_BANDS = 128;
+
 function isRequestId(value: unknown): value is string | number {
   return (
     (typeof value === 'string' && value.length > 0) ||
@@ -357,6 +365,11 @@ export function initAgentBridge(callbacks?: AgentBridgeCallbacks): () => void {
     applyEditorFields: async (updates) =>
       (await callbacks?.applyEditorFields?.(updates)) ?? null,
   };
+
+  // Audio frames arrive ~30 times a second. Answering each one would bury the
+  // host in status messages, so only a change of outcome is reported: the
+  // first frame, and any frame that lands differently from the one before.
+  let lastAudioFrameOutcome: string | null = null;
 
   const handleMessage = (event: MessageEvent) => {
     if (!event.data || typeof event.data !== 'object') {
@@ -471,6 +484,32 @@ export function initAgentBridge(callbacks?: AgentBridgeCallbacks): () => void {
           { source },
           onSetAudio && (() => onSetAudio(source)),
         );
+        break;
+      }
+
+      case 'toil:audio_frame': {
+        const raw: unknown = data.bands;
+        const bands =
+          Array.isArray(raw) &&
+          raw.length > 0 &&
+          raw.length <= MAX_AUDIO_FRAME_BANDS &&
+          raw.every((v) => typeof v === 'number' && Number.isFinite(v))
+            ? (raw as number[])
+            : null;
+        const result: AgentCommandResult = !bands
+          ? {
+              success: false,
+              reason: `Send bands as 1 to ${MAX_AUDIO_FRAME_BANDS} finite numbers from 0 to 1, low to high.`,
+            }
+          : (callbacks?.onAudioFrame?.(bands) ?? {
+              success: false,
+              reason: 'audio_frame is not available on this page.',
+            });
+        const outcome = `${result.success}:${result.reason ?? ''}`;
+        if (outcome !== lastAudioFrameOutcome) {
+          lastAudioFrameOutcome = outcome;
+          reply('audio_frame', result);
+        }
         break;
       }
 

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import {
+  createCatalogAnalysis,
   deriveFidelityTier,
   getValidatedCatalogOverrides,
 } from '../../src/js/milkdrop/catalog-store-analysis.ts';
@@ -116,4 +117,37 @@ test('deriveFidelityTier returns semantic-only when the compiler can parse but n
   expect(
     deriveFidelityTier('some-compilable-preset', { isCompiled: true }),
   ).toBe('semantic-only');
+});
+
+test('the compiled-preset cache keeps only the most recently used presets', () => {
+  const compiles: string[] = [];
+  const analysis = createCatalogAnalysis({
+    maxCacheSize: 2,
+    compilePresetImpl: (raw, source) => {
+      compiles.push(source?.id ?? '');
+      return compileMilkdropPresetSource(raw, source);
+    },
+  });
+  const source = (id: string) => ({
+    id,
+    title: id,
+    raw: `title=${id}\n`,
+    origin: 'bundled' as const,
+  });
+
+  const first = analysis.getCompiled(source('a'));
+  analysis.getCompiled(source('b'));
+  // A hit refreshes recency, so 'b' is now the oldest.
+  expect(analysis.getCompiled(source('a'))).toBe(first);
+  analysis.getCompiled(source('c'));
+
+  expect(analysis.getCachedCompiled('a')).toBe(first);
+  expect(analysis.getCachedCompiled('b')).toBeNull();
+  expect(analysis.getCachedCompiled('c')).not.toBeNull();
+  expect(compiles).toEqual(['a', 'b', 'c']);
+
+  // An evicted preset just compiles again when it comes back.
+  analysis.getCompiled(source('b'));
+  expect(compiles).toEqual(['a', 'b', 'c', 'b']);
+  expect(analysis.getCachedCompiled('a')).toBeNull();
 });

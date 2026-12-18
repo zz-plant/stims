@@ -43,8 +43,7 @@ import {
   type PalettePresetResult,
   type PaletteResult,
 } from './command-palette-registry.ts';
-import { useEscapeHandler } from './hooks/use-escape-handler.ts';
-import { useFocusTrap } from './hooks/use-focus-trap.ts';
+import { DialogCloseButton } from './DialogCloseButton.tsx';
 import { useLatestRef } from './hooks/use-latest-ref.ts';
 import {
   eventMatchesShortcut,
@@ -52,6 +51,7 @@ import {
   type ShortcutOverrides,
   shortcutHintFor,
 } from './shortcut-registry.ts';
+import { useShellDialog } from './ui/ShellDialog.tsx';
 
 export type CommandPaletteProps = {
   open: boolean;
@@ -135,21 +135,19 @@ export function CommandPalette({
 
   // Focus lands on the input on open and returns to the previously focused
   // element on close (useFocusTrap snapshots document.activeElement).
-  const containerRef = useFocusTrap<HTMLDivElement>({
-    active: open,
-    autoFocus: true,
-    restoreFocusOnUnmount: true,
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  useShellDialog({
+    open,
+    onClose,
+    containerRef,
     initialFocusRef: inputRef,
+    holdsBottom: false,
   });
 
-  // The palette is the innermost overlay while it is open, so the shared
-  // stack closes it and nothing behind it. It used to stop the event itself,
-  // which worked only because React dispatches before the document listener.
-  //
-  // Gated on `open`: this component stays mounted while closed, so
-  // registering unconditionally put a no-op handler permanently on top of the
-  // stack and swallowed Escape for every panel underneath it.
-  useEscapeHandler(open, onClose);
+  // Escape goes through the shared stack inside useShellDialog, so the
+  // palette closes and nothing behind it. It is gated on `open`: this
+  // component stays mounted while closed, and an unconditional handler sat on
+  // top of the stack and swallowed Escape for every panel underneath it.
 
   // Fresh palette each open; keyed on `open` so a reopened palette never
   // flashes the previous session's query/highlight.
@@ -266,32 +264,35 @@ export function CommandPalette({
         onClick={(event) => event.stopPropagation()}
         role="presentation"
       >
-        <input
-          ref={inputRef}
-          className={styles.input}
-          type="text"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActiveIndex(0);
-          }}
-          onKeyDown={handleInputKeyDown}
-          placeholder="Search actions and presets…"
-          spellCheck={false}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          // aria-activedescendant keeps DOM focus in the input while arrows
-          // move the highlighted option — the listbox pattern for combo
-          // inputs, so typing never has to re-target.
-          role="combobox"
-          aria-expanded="true"
-          aria-controls="stims-cmdk-listbox"
-          aria-activedescendant={
-            results.length > 0 ? optionDomId(highlightIndex) : undefined
-          }
-          aria-label="Search actions and presets"
-        />
+        <div className={styles.inputRow}>
+          <input
+            ref={inputRef}
+            className={styles.input}
+            type="text"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={handleInputKeyDown}
+            placeholder="Search actions and presets…"
+            spellCheck={false}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            // aria-activedescendant keeps DOM focus in the input while arrows
+            // move the highlighted option — the listbox pattern for combo
+            // inputs, so typing never has to re-target.
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="stims-cmdk-listbox"
+            aria-activedescendant={
+              results.length > 0 ? optionDomId(highlightIndex) : undefined
+            }
+            aria-label="Search actions and presets"
+          />
+          <DialogCloseButton label="Close command palette" onClose={onClose} />
+        </div>
         <div
           ref={listRef}
           id="stims-cmdk-listbox"

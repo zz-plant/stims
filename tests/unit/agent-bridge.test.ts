@@ -375,6 +375,65 @@ describe('agent bridge replies report what actually happened', () => {
     });
   });
 
+  test('audio_frame reports only a change of outcome, not every frame', () => {
+    const fed: number[][] = [];
+    let accept = false;
+    cleanup = initAgentBridge({
+      onAudioFrame: (bands) => {
+        fed.push(bands);
+        return accept
+          ? { success: true }
+          : { success: false, reason: 'No demo audio is playing.' };
+      },
+    });
+
+    for (let i = 0; i < 5; i += 1) {
+      post({ type: 'toil:audio_frame', bands: [0.5, 0.2] });
+    }
+    accept = true;
+    for (let i = 0; i < 5; i += 1) {
+      post({ type: 'toil:audio_frame', bands: [0.5, 0.2] });
+    }
+
+    expect(fed).toHaveLength(10);
+    expect(replies).toEqual([
+      {
+        type: 'toil:status',
+        action: 'audio_frame',
+        success: false,
+        reason: 'No demo audio is playing.',
+      },
+      { type: 'toil:status', action: 'audio_frame', success: true },
+    ]);
+  });
+
+  test('audio_frame refuses bands that are not a short list of numbers', () => {
+    const fed: number[][] = [];
+    cleanup = initAgentBridge({
+      onAudioFrame: (bands) => {
+        fed.push(bands);
+        return { success: true };
+      },
+    });
+
+    post({ type: 'toil:audio_frame', bands: [0.1, Number.NaN] });
+
+    expect(fed).toEqual([]);
+    expect(replies).toHaveLength(1);
+    expect(replies[0]).toMatchObject({ action: 'audio_frame', success: false });
+    expect(String(replies[0].reason)).toContain('finite numbers');
+  });
+
+  test('audio_frame tells the host to start demo audio first when none is playing', () => {
+    installAppBridge({});
+
+    post({ type: 'toil:audio_frame', bands: [0.4, 0.3, 0.2] });
+
+    expect(replies).toHaveLength(1);
+    expect(replies[0]).toMatchObject({ action: 'audio_frame', success: false });
+    expect(String(replies[0].reason)).toContain('toil:set_audio');
+  });
+
   test('set_audio reports why a start failed, straight from the start path', async () => {
     installAppBridge({
       handleAudioStart: async () => ({

@@ -71,6 +71,20 @@ export function getDeviceTier(): DeviceTier {
   return tier;
 }
 
+/**
+ * The low and mid tiers: limited memory or cores, or a GPU known to struggle.
+ * Where a feature trades memory or fill rate for a little extra quality,
+ * these devices take the cheaper side.
+ */
+export function isLowOrMidDeviceTier(): boolean {
+  try {
+    const tier = getDeviceTier();
+    return tier === 'low' || tier === 'mid';
+  } catch {
+    return false;
+  }
+}
+
 function getHardwareTier(): DeviceTier {
   const signals = getHardwareSignals();
   if (signals.isSmartTv) {

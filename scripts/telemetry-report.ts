@@ -8,7 +8,10 @@
 // Requires CLOUDFLARE_API_TOKEN (Account Analytics:Read) and
 // CLOUDFLARE_ACCOUNT_ID, the same env vars wrangler itself uses.
 //
-// Usage: bun run telemetry:report [--days=7]
+// Usage: bun run telemetry:report [--days=7] [--field]
+//
+// `--field` prints the opt-in field reports instead (event `field-report`,
+// see src/js/core/services/field-reports.ts and docs/FIELD_REPORTS.md).
 
 import { CLSThresholds, INPThresholds, LCPThresholds } from 'web-vitals';
 
@@ -76,12 +79,17 @@ async function resolveCredentials(): Promise<{
 //         surface,                           (since 2026-10-27)
 //         os, engine, androidWebView,        (since 2026-11-03)
 //         qualityStep, flashGuard, flashSampler,  (#1641)
-//         fold]                              (since 2026-11-04)
+//         fold,                              (since 2026-11-04)
+//         navigationType, page,              (web-vitals)
+//         gpuClass]                          (field-report rows only)
 //         '' on rows and clients older than the field
 // doubles: [fps, audioLatencyMs, timestamp, dwellMs,
 //           engineMajor,  (since 2026-11-03; 0 when older or unknown)
-//           simulationMs, renderMs, gpuMs, cadenceMs, renderScale]  (#1641;
+//           simulationMs, renderMs, gpuMs, cadenceMs, renderScale,  (#1641;
 //           0 when older or unmeasured)
+//           vitalValue,
+//           fpsP5, fpsP50, heapMb, gpuTextures, deviceMemoryGb, flashes,
+//           dimmedMs, build, viewIndex]  (field-report rows only)
 // indexes: [event]
 
 interface Report {
@@ -464,14 +472,14 @@ export function buildReports(days: number): Report[] {
       // is within the "good" threshold. `good` is the share of rows that are.
       // `page` is the landing page class; '' is a row from before it existed.
       title: `Core Web Vitals by page and device (last ${days}d)`,
-      sql: `SELECT blob1 AS metric, blob20 AS page, blob7 AS device,
+      sql: `SELECT blob1 AS metric, blob19 AS page, blob7 AS device,
                    COUNT() AS samples,
                    quantileWeighted(0.75)(double11, 1) AS p75,
                    SUM(IF(double11 <= ${GOOD_VITAL_SQL}, 1, 0)) / COUNT() AS good
             FROM ${DATASET}
             WHERE ${inWindow}
               AND blob1 IN ('vital-lcp', 'vital-inp', 'vital-cls')
-            GROUP BY blob1, blob20, blob7 ORDER BY metric, page, samples DESC`,
+            GROUP BY blob1, blob19, blob7 ORDER BY metric, page, samples DESC`,
       columns: ['metric', 'page', 'device', 'samples', 'p75', 'good'],
     },
     {
@@ -484,6 +492,101 @@ export function buildReports(days: number): Report[] {
       columns: ['presetId', 'renderer', 'count'],
     },
   ];
+}
+
+/**
+ * The opt-in field reports (`--field`). Percentile columns are medians across
+ * reports: `p5_fps` is the typical view's slowest-5% frame rate. A build is
+ * the deploy commit's first seven hex digits, stored as a number in double19;
+ * `formatFieldReportRow` turns it back into hex.
+ */
+export function buildFieldReports(days: number): Report[] {
+  const inWindow = `${reportWindow(days)} AND blob1 = 'field-report'`;
+  const perfColumns = `COUNT() AS reports,
+                   quantileWeighted(0.5)(double1, 1) AS median_fps,
+                   quantileWeighted(0.5)(double12, 1) AS p5_fps,
+                   quantileWeighted(0.5)(double14, 1) AS median_heap_mb,
+                   MAX(double14) AS max_heap_mb,
+                   quantileWeighted(0.5)(double15, 1) AS median_textures,
+                   SUM(double17) AS flashes,
+                   SUM(double18) / 1000 AS dimmed_s`;
+  const perf = [
+    'reports',
+    'median_fps',
+    'p5_fps',
+    'median_heap_mb',
+    'max_heap_mb',
+    'median_textures',
+    'flashes',
+    'dimmed_s',
+  ];
+  return [
+    {
+      title: `Field reports by build (last ${days}d)`,
+      sql: `SELECT double19 AS build, ${perfColumns} FROM ${DATASET}
+            WHERE ${inWindow}
+            GROUP BY double19 ORDER BY MAX(timestamp) DESC LIMIT 10`,
+      columns: ['build', ...perf],
+    },
+    {
+      title: `Field reports by device and GPU (last ${days}d)`,
+      sql: `SELECT blob7 AS device, blob20 AS gpu, blob2 AS renderer,
+                   ${perfColumns} FROM ${DATASET}
+            WHERE ${inWindow}
+            GROUP BY blob7, blob20, blob2 ORDER BY reports DESC LIMIT 30`,
+      columns: ['device', 'gpu', 'renderer', ...perf],
+    },
+    {
+      // Heap that keeps climbing with each preset watched is a leak; heap
+      // that levels off is a cache doing its job.
+      title: `Heap by presets watched in one visit (last ${days}d)`,
+      sql: `SELECT IF(double20 <= 1, '1', IF(double20 <= 5, '2-5', IF(double20 <= 15, '6-15', '16+'))) AS views,
+                   COUNT() AS reports,
+                   quantileWeighted(0.5)(double14, 1) AS median_heap_mb,
+                   quantileWeighted(0.9)(double14, 1) AS p90_heap_mb,
+                   quantileWeighted(0.5)(double15, 1) AS median_textures
+            FROM ${DATASET}
+            WHERE ${inWindow} AND double14 > 0
+            GROUP BY views ORDER BY views`,
+      columns: [
+        'views',
+        'reports',
+        'median_heap_mb',
+        'p90_heap_mb',
+        'median_textures',
+      ],
+    },
+    {
+      title: `Slowest presets on real devices (last ${days}d, 3+ reports)`,
+      sql: `SELECT blob3 AS presetId, blob7 AS device, ${perfColumns} FROM ${DATASET}
+            WHERE ${inWindow} AND blob3 != ''
+            GROUP BY blob3, blob7 HAVING reports >= 3
+            ORDER BY p5_fps ASC LIMIT 20`,
+      columns: ['presetId', 'device', ...perf],
+    },
+    {
+      title: `Presets that flashed through the guard (last ${days}d)`,
+      sql: `SELECT blob3 AS presetId, blob15 AS flash_guard, ${perfColumns} FROM ${DATASET}
+            WHERE ${inWindow} AND double17 > 0
+            GROUP BY blob3, blob15 ORDER BY flashes DESC LIMIT 20`,
+      columns: ['presetId', 'flash_guard', ...perf],
+    },
+  ];
+}
+
+/** A build number back to the seven hex digits `git log --oneline` prints. */
+export function formatFieldReportRow(
+  row: Record<string, unknown>,
+): Record<string, unknown> {
+  if (!('build' in row)) return row;
+  const build = Number(row.build);
+  return {
+    ...row,
+    build:
+      Number.isFinite(build) && build > 0
+        ? build.toString(16).padStart(7, '0')
+        : 'unknown',
+  };
 }
 
 function printTable(columns: string[], rows: Record<string, unknown>[]) {
@@ -542,11 +645,12 @@ async function main() {
   const daysArg = process.argv.find((a) => a.startsWith('--days='));
   const days = daysArg ? Number(daysArg.split('=')[1]) : 7;
 
-  for (const report of buildReports(days)) {
+  const field = process.argv.includes('--field');
+  for (const report of field ? buildFieldReports(days) : buildReports(days)) {
     console.log(`\n${report.title}`);
     try {
       const rows = await runQuery(report.sql, creds);
-      printTable(report.columns, rows);
+      printTable(report.columns, field ? rows.map(formatFieldReportRow) : rows);
     } catch (err) {
       console.log(
         `  query failed: ${err instanceof Error ? err.message : err}`,

@@ -1,0 +1,21 @@
+{
+  "schema": "stims.flash-safe-presets/v1",
+  "source": "zz-plant/stims",
+  "presets": {
+    "new": {
+      "id": "eos-glowsticks-v2-03-music",
+      "title": "Eo.S. - Glowsticks v2 03 Music",
+      "flashAudit": "WCAG flash governor does not dim"
+    },
+    "experimental": {
+      "id": "shifter-curlique",
+      "title": "Shifter - Curlique",
+      "flashAudit": "0 flashes/s in WCAG audit"
+    },
+    "classics": {
+      "id": "geiss-casino",
+      "title": "Geiss - Casino",
+      "flashAudit": "WCAG flash governor does not dim"
+    }
+  }
+}

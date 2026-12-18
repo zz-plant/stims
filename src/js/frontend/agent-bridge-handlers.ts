@@ -10,6 +10,10 @@
  */
 import type { RefObject } from 'react';
 import {
+  feedHostAudioFrame,
+  type HostAudioFrameOutcome,
+} from '../core/host-audio-feed.ts';
+import {
   VIRTUAL_CLAUDE_DEVICE_ID,
   webMidiService,
 } from '../core/services/webmidi-controller.ts';
@@ -83,6 +87,27 @@ function describeAppliedSource(
     };
   }
   return { success: true, state };
+}
+
+function describeHostAudioFrame(
+  outcome: HostAudioFrameOutcome,
+): AgentCommandResult {
+  switch (outcome) {
+    case 'fed':
+      return { success: true };
+    case 'suspended':
+      return {
+        success: false,
+        reason:
+          'Audio is paused until the page may play sound. Give the iframe allow="autoplay" and send frames after the viewer taps the host page.',
+      };
+    default:
+      return {
+        success: false,
+        reason:
+          'No demo audio is playing to replace. Send toil:set_audio with source "demo" first; frames then stand in for its music.',
+      };
+  }
 }
 
 async function startAudioForAgent(
@@ -273,6 +298,7 @@ export function buildAgentBridgeCallbacks({
       applyTweakForAgent(engineRef.current, engineSnapshotRef, tweak),
     onSetAudio: (source) =>
       startAudioForAgent(engineRef.current, source, audioCommitTimeoutMs),
+    onAudioFrame: (bands) => describeHostAudioFrame(feedHostAudioFrame(bands)),
     // Lets an MCP session_midi_set/session_midi_cc call "perform" on the
     // live stage through the exact same virtual-device pipeline a
     // physical controller uses — see webmidi-controller.ts. A live control

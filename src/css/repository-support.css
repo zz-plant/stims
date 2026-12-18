@@ -45,7 +45,7 @@
 .stims-editor-intro button {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--touch-target-min);
   padding: 8px 12px;
   border: 1px solid var(--stims-line);
   border-radius: var(--radius-md);
@@ -66,7 +66,7 @@
 }
 
 .stims-editor-intro button:disabled {
-  opacity: 0.5;
+  opacity: var(--disabled-opacity);
   cursor: default;
 }
 

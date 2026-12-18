@@ -36,6 +36,11 @@ import workletSource from 'audio-reactive/worklet?worklet';
 import type { Camera, Object3D } from 'three';
 import { Audio, AudioListener, PositionalAudio } from 'three';
 import { isInAppBrowser } from '../utils/browser/device-detect.ts';
+import {
+  type HostAudioFrameOutcome,
+  resampleHostBands,
+  setHostAudioSink,
+} from './host-audio-feed.ts';
 import { createLogger } from './logger.ts';
 import { queryMicrophonePermissionState } from './services/microphone-permission-service.ts';
 import { getMockAudioParams } from './url-params.ts';
@@ -1319,6 +1324,7 @@ export function stopAllAudioForBfcache() {
 
   if (cachedDemoAudio) {
     try {
+      setHostAudioSink(null);
       cachedDemoAudio.teardown();
     } catch (err) {
       logger.log(
@@ -1382,10 +1388,27 @@ export function createSyntheticAudioStream({
   return { stream: destination.stream, cleanup, resume };
 }
 
+/** Host frames stop counting this long after the last one, and the demo
+ * track comes back, so a host that stops sending doesn't leave a frozen
+ * spectrum on stage. */
+const HOST_FRAME_STALE_MS = 600;
+const HOST_FRAME_ATTACK_SECONDS = 0.015;
+const HOST_FRAME_RELEASE_SECONDS = 0.12;
+/** Per-band sine level at a full band; 32 of them at once sum well under
+ * clipping before the demo bus's own gain. */
+const HOST_BAND_GAIN = 0.09;
+const HOST_BAND_COUNT = 32;
+/** Log-spaced from 40 Hz to 16 kHz, the span a host's 32-band meter covers. */
+const HOST_BAND_FREQUENCIES = Array.from(
+  { length: HOST_BAND_COUNT },
+  (_, i) => 40 * (16_000 / 40) ** (i / (HOST_BAND_COUNT - 1)),
+);
+
 let cachedDemoAudio: {
   stream: MediaStream;
   teardown: () => Promise<void> | void;
   resume: () => Promise<void>;
+  applyHostFrame: (bands: readonly number[]) => HostAudioFrameOutcome;
 } | null = null;
 let cachedDemoUsers = 0;
 
@@ -1399,6 +1422,12 @@ function createProceduralDemoAudio() {
   registerMediaStream(destination.stream);
   mainGain.connect(destination);
 
+  // The procedural music goes through its own bus so host frames (below) can
+  // take its place without tearing the graph down.
+  const musicBus = context.createGain();
+  musicBus.gain.value = 1;
+  musicBus.connect(mainGain);
+
   // ── Arpeggiator ──────────────────────────────────────────────
   // Cycles through notes of a chord at 8th-note tempo.
   // Each step retunes the oscillator and shapes with a quick envelope.
@@ -1409,7 +1438,7 @@ function createProceduralDemoAudio() {
   const voiceEnv = context.createGain();
   voiceEnv.gain.value = 0;
   voice.connect(voiceEnv);
-  voiceEnv.connect(mainGain);
+  voiceEnv.connect(musicBus);
 
   const chord = [220, 277.2, 329.6, 440, 554.4]; // A3, C#4, E4, A4, C#5
   const bpm = 112;
@@ -1468,7 +1497,7 @@ function createProceduralDemoAudio() {
       kickGain.gain.setValueAtTime(0.45, now);
       kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
       kick.connect(kickGain);
-      kickGain.connect(mainGain);
+      kickGain.connect(musicBus);
       kick.start(now);
       kick.stop(now + 0.2);
     }
@@ -1484,7 +1513,7 @@ function createProceduralDemoAudio() {
     hatGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
     hat.connect(hipass);
     hipass.connect(hatGain);
-    hatGain.connect(mainGain);
+    hatGain.connect(musicBus);
     hat.start(now);
     hat.stop(now + 0.08);
   };
@@ -1500,10 +1529,60 @@ function createProceduralDemoAudio() {
   const subGain = context.createGain();
   subGain.gain.value = 0.18;
   sub.connect(subGain);
-  subGain.connect(mainGain);
+  subGain.connect(musicBus);
 
   voice.start();
   sub.start();
+
+  // ── Host frames ──────────────────────────────────────────────
+  // An embedding page that plays its own music can't hand that audio across
+  // origins, but it can send its spectrum. Each band drives a sine at the
+  // band's centre, so the analyser below measures the host's music rather
+  // than the demo track, and every preset reacts the way it would to sound.
+  let hostBank: { oscillator: OscillatorNode; gain: GainNode }[] | null = null;
+  let hostStaleTimer: ReturnType<typeof setTimeout> | null = null;
+  const releaseHostFrames = () => {
+    hostStaleTimer = null;
+    if (stopped) return;
+    const now = context.currentTime;
+    for (const band of hostBank ?? []) {
+      band.gain.gain.setTargetAtTime(0, now, HOST_FRAME_RELEASE_SECONDS);
+    }
+    musicBus.gain.setTargetAtTime(1, now, HOST_FRAME_RELEASE_SECONDS);
+  };
+  const applyHostFrame = (bands: readonly number[]): HostAudioFrameOutcome => {
+    if (stopped) return 'stopped';
+    if (context.state !== 'running') {
+      void context.resume().catch(() => {});
+      return 'suspended';
+    }
+    if (!hostBank) {
+      hostBank = HOST_BAND_FREQUENCIES.map((hz) => {
+        const oscillator = context.createOscillator();
+        oscillator.type = 'sine';
+        oscillator.frequency.value = hz;
+        const gain = context.createGain();
+        gain.gain.value = 0;
+        oscillator.connect(gain);
+        gain.connect(mainGain);
+        oscillator.start();
+        return { oscillator, gain };
+      });
+    }
+    const now = context.currentTime;
+    musicBus.gain.setTargetAtTime(0, now, HOST_FRAME_ATTACK_SECONDS);
+    const levels = resampleHostBands(bands, hostBank.length);
+    for (let i = 0; i < hostBank.length; i += 1) {
+      hostBank[i].gain.gain.setTargetAtTime(
+        levels[i] * HOST_BAND_GAIN,
+        now,
+        HOST_FRAME_ATTACK_SECONDS,
+      );
+    }
+    if (hostStaleTimer !== null) clearTimeout(hostStaleTimer);
+    hostStaleTimer = setTimeout(releaseHostFrames, HOST_FRAME_STALE_MS);
+    return 'fed';
+  };
 
   // ── Teardown ─────────────────────────────────────────────────
   const resume = async () => {
@@ -1519,9 +1598,14 @@ function createProceduralDemoAudio() {
       clearInterval(intervalId);
       intervalId = null;
     }
+    if (hostStaleTimer !== null) {
+      clearTimeout(hostStaleTimer);
+      hostStaleTimer = null;
+    }
     try {
       voice.stop();
       sub.stop();
+      for (const band of hostBank ?? []) band.oscillator.stop();
     } catch (err) {
       logger.log('Failed to stop demo audio oscillators:', err);
     }
@@ -1533,6 +1617,12 @@ function createProceduralDemoAudio() {
     voiceEnv.disconnect();
     sub.disconnect();
     subGain.disconnect();
+    for (const band of hostBank ?? []) {
+      band.oscillator.disconnect();
+      band.gain.disconnect();
+    }
+    hostBank = null;
+    musicBus.disconnect();
     mainGain.disconnect();
     unregisterMediaStream(destination.stream);
     unregisterAudioContext(context);
@@ -1543,12 +1633,18 @@ function createProceduralDemoAudio() {
     }
   };
 
-  return { stream: destination.stream, teardown: disconnect, resume };
+  return {
+    stream: destination.stream,
+    teardown: disconnect,
+    resume,
+    applyHostFrame,
+  };
 }
 
 export function getCachedDemoAudioStream() {
   if (!cachedDemoAudio) {
     cachedDemoAudio = createProceduralDemoAudio();
+    setHostAudioSink(cachedDemoAudio.applyHostFrame);
   }
 
   cachedDemoUsers += 1;
@@ -1562,6 +1658,7 @@ export function getCachedDemoAudioStream() {
       released = true;
       cachedDemoUsers = Math.max(0, cachedDemoUsers - 1);
       if (cachedDemoUsers === 0 && cachedDemoAudio) {
+        setHostAudioSink(null);
         await cachedDemoAudio.teardown();
         cachedDemoAudio = null;
       }

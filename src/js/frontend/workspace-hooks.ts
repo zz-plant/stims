@@ -91,6 +91,112 @@ const ATTRACT_LIVENESS_CONFIRM_MS = 1200;
  */
 const LAUNCH_PAINT_WAIT_MS = 1500;
 
+const loadMilkdropEngineAdapter = () =>
+  import('./engine/milkdrop-engine-adapter.ts').then(
+    ({ createMilkdropEngineAdapter }) => createMilkdropEngineAdapter(),
+  );
+
+function createEngineAccessor() {
+  let current: MilkdropEngineAdapter | null = null;
+  const set = (adapter: MilkdropEngineAdapter | null) => {
+    current = adapter;
+  };
+  const get = () => current;
+  return {
+    set,
+    actions: createForwardedEngineActions(get),
+    preview: {
+      pausePreview: () => current?.pausePreview(),
+      resumePreview: () => current?.resumePreview(),
+    },
+  };
+}
+
+function createEngineAdapterFactory({
+  engineRef,
+  setEngineAccessor,
+  engineAdapterPromiseRef,
+  engineUnsubscribeRef,
+  engineSnapshotRef,
+  sessionDisposedRef,
+  setEngineSnapshot,
+}: {
+  engineRef: { current: MilkdropEngineAdapter | null };
+  setEngineAccessor: (adapter: MilkdropEngineAdapter | null) => void;
+  engineAdapterPromiseRef: { current: Promise<MilkdropEngineAdapter> | null };
+  engineUnsubscribeRef: { current: (() => void) | null };
+  engineSnapshotRef: { current: EngineSnapshot | null };
+  sessionDisposedRef: { current: boolean };
+  setEngineSnapshot: Dispatch<SetStateAction<EngineSnapshot | null>>;
+}) {
+  return createLazyFactory({
+    name: 'EngineAdapter',
+    factory: loadMilkdropEngineAdapter,
+    // Subscribing here rather than in `factory` keeps a superseded adapter
+    // from overwriting the live session's unsubscribe: `install` runs only
+    // after createLazyFactory has confirmed this call still owns the slot.
+    install: (adapter) => {
+      engineUnsubscribeRef.current = adapter.subscribe((snapshot) => {
+        engineSnapshotRef.current = snapshot;
+        setEngineSnapshot(snapshot);
+      });
+    },
+    getRef: () => engineRef.current,
+    setRef: (adapter) => {
+      engineRef.current = adapter;
+      setEngineAccessor(adapter);
+    },
+    getPromiseRef: () => engineAdapterPromiseRef.current,
+    setPromiseRef: (p) => {
+      engineAdapterPromiseRef.current = p;
+    },
+    cleanup: (adapter) => adapter.dispose(),
+    isDisposed: () => sessionDisposedRef.current,
+  });
+}
+
+async function mountEngineAdapter({
+  stageRef,
+  ensureEngineMountPromiseRef,
+  ensureEngineAdapter,
+  intent,
+}: {
+  stageRef: { current: HTMLDivElement | null };
+  ensureEngineMountPromiseRef: {
+    current: Promise<MilkdropEngineAdapter> | null;
+  };
+  ensureEngineAdapter: () => Promise<MilkdropEngineAdapter>;
+  intent: LaunchIntent;
+}): Promise<MilkdropEngineAdapter> {
+  const stage = stageRef.current;
+  if (!stage) {
+    throw new Error('The visualizer stage is not ready yet.');
+  }
+
+  if (ensureEngineMountPromiseRef.current) {
+    return ensureEngineMountPromiseRef.current;
+  }
+
+  const mountPromise = (async () => {
+    reportLoadStatus('runtime');
+    const adapter = await ensureEngineAdapter();
+    if (adapter.isMounted()) {
+      return adapter;
+    }
+
+    await adapter.mount(stage, intent);
+    return adapter;
+  })();
+
+  ensureEngineMountPromiseRef.current = mountPromise;
+
+  try {
+    return await mountPromise;
+  } finally {
+    ensureEngineMountPromiseRef.current = null;
+  }
+}
+
 export function useWorkspaceRouteState() {
   const [routeState, setRouteState] = useState<SessionRouteState>(() =>
     readSessionRouteState(),
@@ -180,9 +286,8 @@ export function useWorkspaceSessionState({
   const deferredSearch = useDeferredValue(searchQuery);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<MilkdropEngineAdapter | null>(null);
-  const [forwardedEngineActions] = useState(() =>
-    createForwardedEngineActions(() => engineRef.current),
-  );
+  const [engineAccessor] = useState(createEngineAccessor);
+  const forwardedEngineActions = engineAccessor.actions;
   const engineSnapshotRef = useRef<EngineSnapshot | null>(null);
   const sessionDisposedRef = useRef(false);
   const engineAdapterPromiseRef = useRef<Promise<MilkdropEngineAdapter> | null>(
@@ -262,14 +367,10 @@ export function useWorkspaceSessionState({
     refreshCatalogActivity,
   } = useCatalogLoading();
 
-  const previewEngineRef = useRef({
-    pausePreview: () => engineRef.current?.pausePreview(),
-    resumePreview: () => engineRef.current?.resumePreview(),
-  });
   const { presetPreviews, requestPresetPreviews, refreshPresetPreviews } =
     usePresetPreviews({
       stageRef,
-      engine: previewEngineRef.current,
+      engine: engineAccessor.preview,
       engineSnapshot,
       fallbackCatalogReady,
       isDisposed: () => sessionDisposedRef.current,
@@ -315,67 +416,25 @@ export function useWorkspaceSessionState({
     statusMessage,
   });
 
-  const ensureEngineAdapter = useEffectEvent(
-    createLazyFactory({
-      name: 'EngineAdapter',
-      factory: () =>
-        import('./engine/milkdrop-engine-adapter.ts').then(
-          ({ createMilkdropEngineAdapter }) => createMilkdropEngineAdapter(),
-        ),
-      // Subscribing here rather than in `factory` keeps a superseded adapter
-      // from overwriting the live session's unsubscribe: `install` runs only
-      // after createLazyFactory has confirmed this call still owns the slot.
-      install: (adapter) => {
-        engineUnsubscribeRef.current = adapter.subscribe((snapshot) => {
-          engineSnapshotRef.current = snapshot;
-          setEngineSnapshot(snapshot);
-        });
-      },
-      getRef: () => engineRef.current,
-      setRef: (adapter) => {
-        engineRef.current = adapter;
-      },
-      getPromiseRef: () => engineAdapterPromiseRef.current,
-      setPromiseRef: (p) => {
-        engineAdapterPromiseRef.current = p;
-      },
-      cleanup: (adapter) => adapter.dispose(),
-      isDisposed: () => sessionDisposedRef.current,
-    }),
+  const ensureEngineAdapter = useEffectEvent(() =>
+    createEngineAdapterFactory({
+      engineRef,
+      setEngineAccessor: engineAccessor.set,
+      engineAdapterPromiseRef,
+      engineUnsubscribeRef,
+      engineSnapshotRef,
+      sessionDisposedRef,
+      setEngineSnapshot,
+    })(),
   );
 
-  const ensureEngineMounted = useEffectEvent(
-    async (launchIntent?: LaunchIntent) => {
-      const stage = stageRef.current;
-      if (!stage) {
-        throw new Error('The visualizer stage is not ready yet.');
-      }
-
-      if (ensureEngineMountPromiseRef.current) {
-        return ensureEngineMountPromiseRef.current;
-      }
-
-      const intent = launchIntent ?? buildLaunchIntent(routeState);
-
-      const mountPromise = (async () => {
-        reportLoadStatus('runtime');
-        const adapter = await ensureEngineAdapter();
-        if (adapter.isMounted()) {
-          return adapter;
-        }
-
-        await adapter.mount(stage, intent);
-        return adapter;
-      })();
-
-      ensureEngineMountPromiseRef.current = mountPromise;
-
-      try {
-        return await mountPromise;
-      } finally {
-        ensureEngineMountPromiseRef.current = null;
-      }
-    },
+  const ensureEngineMounted = useEffectEvent((launchIntent?: LaunchIntent) =>
+    mountEngineAdapter({
+      stageRef,
+      ensureEngineMountPromiseRef,
+      ensureEngineAdapter,
+      intent: launchIntent ?? buildLaunchIntent(routeState),
+    }),
   );
 
   useStageCanvasSync(stageRef);
@@ -484,6 +543,7 @@ export function useWorkspaceSessionState({
         engineUnsubscribeRef.current = null;
         engineRef.current?.dispose();
         engineRef.current = null;
+        engineAccessor.set(null);
         engineAdapterPromiseRef.current = null;
         ensureEngineMountPromiseRef.current = null;
       }, 0);

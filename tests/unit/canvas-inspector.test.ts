@@ -190,6 +190,30 @@ describe('canvas inspector card', () => {
     view.done();
   });
 
+  test('the card close button leaves inspect mode in one tap', () => {
+    let stops = 0;
+    const view = mount({ onStop: () => stops++ });
+    const close = view.stage.querySelector<HTMLButtonElement>(
+      'button[aria-label="Stop inspecting the stage"]',
+    );
+    expect(close).not.toBeNull();
+    close?.click();
+    expect(isCanvasInspectorActive()).toBe(false);
+    expect(stops).toBe(1);
+    view.stage.remove();
+  });
+
+  test('Escape leaves inspect mode, not just the card', () => {
+    let stops = 0;
+    const view = mount({ onStop: () => stops++ });
+    document.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(isCanvasInspectorActive()).toBe(false);
+    expect(stops).toBe(1);
+    view.stage.remove();
+  });
+
   test('scaleAboutNeutral keeps identity at 1x', () => {
     expect(scaleAboutNeutral('zoom', 0.97, 1)).toBeCloseTo(0.97, 6);
     expect(scaleAboutNeutral('dx', -0.01, 1)).toBeCloseTo(-0.01, 6);

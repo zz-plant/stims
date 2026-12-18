@@ -81,6 +81,9 @@
   --stims-on-stage-panel: #0f0f0e;
   --stims-on-stage-panel-strong: #0f0f0e;
   --stims-on-stage-accent: #ffb21a;
+  /* The launch hero's TREBLE band is written in this green. The light theme's
+     #176b37 measures 2.9:1 on the stage panel, under AA. */
+  --stims-on-stage-good: #8fd694;
   --stims-on-stage-on-accent: #141210;
   --stims-on-stage-skeleton-fill: rgba(255, 255, 255, 0.06);
   --stims-on-stage-skeleton-sheen: rgba(255, 255, 255, 0.1);
@@ -249,7 +252,14 @@
 
   /* ── Layout ────────────────────────────────────────────────── */
   --section-gap: clamp(1.9rem, 2.8vw, 3rem);
+  /* The smallest thing a fingertip is asked to hit. Every coarse-pointer size
+     reads this token; check:affordances fails a literal 44px in its place. */
   --touch-target-min: 44px;
+
+  /* ── Control states ────────────────────────────────────────── */
+  /* A control that cannot be used right now: one opacity everywhere, so
+     "unavailable" never reads as "a little quieter". DESIGN.md: Disabled. */
+  --disabled-opacity: 0.5;
 
   /* ── Z-Index Scale ─────────────────────────────────────────-- */
   --z-ambient: 0;

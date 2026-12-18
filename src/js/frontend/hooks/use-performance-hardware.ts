@@ -61,7 +61,7 @@ export function usePerformanceHardware({
   // biome-ignore lint/correctness/useExhaustiveDependencies: shell-lifetime hardware wiring reads latest values through refs
   useEffect(() => {
     return deferToIdle(() => {
-      webMidiService.initialize();
+      void webMidiService.initializeIfGranted();
 
       // The live-performance runtime owns `window.__stims_live` (ramps, Strudel
       // patterns, signal measurement) on top of the four controls this effect

@@ -69,6 +69,7 @@
     "check:commit-msg": "bun run scripts/check-commit-msg.ts",
     "check:css-scale": "bun run scripts/check-css-scale.ts",
     "check:z-layers": "bun run scripts/check-z-layers.ts",
+    "check:affordances": "bun run scripts/check-affordances.ts",
     "check:dead-code": "bun run scripts/check-dead-code.ts",
     "check:dependency-overrides": "bun run scripts/check-dependency-overrides.ts",
     "check:design": "bun run scripts/check-design.ts",
@@ -239,6 +240,7 @@
     "worktree:new": "bun run scripts/worktree-new.ts",
     "worktree:prune": "bun run scripts/worktree-prune.ts",
     "packages:split": "bun run scripts/split-package.ts",
+    "lab:preset-arithmetic": "bun run scripts/preset-lab-arithmetic.ts",
     "lab:revive-reactivity": "bun run scripts/preset-lab-revive-reactivity.ts"
   },
   "devDependencies": {

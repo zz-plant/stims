@@ -178,9 +178,12 @@ const appReady = new Promise<void>((resolve) => {
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker
     .register('/service-worker.js')
-    .then((reg) => {
-      void reg.update();
-    })
+    .then((reg) =>
+      // A failed update check (offline, or the script fetch refused) keeps
+      // the worker already installed. Unhandled, it logged a console error
+      // on every load that could not reach the network.
+      reg.update().catch(() => {}),
+    )
     .catch(() => {
       // Registration is refused in private windows, embedded browser panes
       // and behind some content policies. Offline caching is the only thing

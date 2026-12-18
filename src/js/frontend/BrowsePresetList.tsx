@@ -27,6 +27,7 @@ import { PresetSignals } from './PresetSignals.tsx';
 import { openPresetInPlace, presetPageHref } from './preset-link.ts';
 import { runPresetPromoteTransition } from './promote-transition.ts';
 import { quickSelectDigit } from './quick-select.ts';
+import { ToggleButton } from './ui/ToggleButton.tsx';
 import { describePresetMood } from './workspace-helpers.ts';
 
 // Measured rendered row height (52px content) plus the 2px gap the old
@@ -375,10 +376,9 @@ export function BrowsePresetList({
                   </span>
                 </span>
               </a>
-              <button
-                type="button"
+              <ToggleButton
                 className="ctl-preset__queue"
-                data-queued={String(queuedPresetIdSet.has(entry.id))}
+                pressed={queuedPresetIdSet.has(entry.id)}
                 aria-label={
                   queuedPresetIdSet.has(entry.id)
                     ? `Remove ${entry.title} from the queue`
@@ -389,26 +389,23 @@ export function BrowsePresetList({
                     ? QUEUE_REMOVE_HINT
                     : QUEUE_ADD_HINT
                 }
-                aria-pressed={queuedPresetIdSet.has(entry.id)}
                 onClick={() => onToggleQueued(entry)}
               >
                 <span className="ctl-preset__queue-icon" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
+              </ToggleButton>
+              <ToggleButton
                 className="ctl-preset__fav"
-                data-saved={String(Boolean(entry.isFavorite))}
+                pressed={Boolean(entry.isFavorite)}
                 aria-label={
                   entry.isFavorite
                     ? `Remove ${entry.title} from saved`
                     : `Save ${entry.title}`
                 }
                 title={entry.isFavorite ? 'Remove from saved' : 'Save preset'}
-                aria-pressed={Boolean(entry.isFavorite)}
                 onClick={() => onToggleFavorite(entry)}
               >
                 <span className="ctl-preset__fav-icon" aria-hidden="true" />
-              </button>
+              </ToggleButton>
             </li>
           );
         })}
