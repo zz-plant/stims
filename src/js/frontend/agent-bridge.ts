@@ -88,11 +88,23 @@ export type AgentCommandResult = {
   reason?: string;
 } & Record<string, unknown>;
 
+export interface HostUniformsPayload {
+  warp?: number;
+  decay?: number;
+  zoom?: number;
+  rot?: number;
+  energy?: number;
+  bar?: number;
+  beat?: number;
+  movementId?: string;
+}
+
 export type AgentBridgeCommand =
   | { type: 'toil:load_preset'; presetId?: string; milkSource?: string }
   | { type: 'toil:apply_tweak'; tweak: string }
   | { type: 'toil:set_audio'; source: AgentAudioSource }
   | { type: 'toil:audio_frame'; bands: number[]; intent?: HostMusicalIntent }
+  | ({ type: 'toil:uniforms' } & HostUniformsPayload)
   | { type: 'toil:request_telemetry' }
   | { type: 'toil:midi_set'; target: string; value: number }
   | { type: 'toil:midi_cc'; cc: number; value: number }
@@ -242,6 +254,10 @@ export interface AgentBridgeCallbacks {
     bands: number[],
     intent?: HostMusicalIntent,
   ) => AgentCommandResult;
+  /** Live continuous uniform/trajectory updates from an embedding host
+   * (e.g. channel.kanav.net's `toil:uniforms`). Applied synchronously
+   * without recompiling the active preset. */
+  onUniforms?: (uniforms: HostUniformsPayload) => AgentCommandResult;
   /** Claude (via an MCP session_midi_set call) asking for a target by
    * name — e.g. "warp" — with a value already in that target's range.
    * Reports delivery to the stage, not a compile: it is a live control. */
@@ -370,10 +386,12 @@ export function initAgentBridge(callbacks?: AgentBridgeCallbacks): () => void {
       (await callbacks?.applyEditorFields?.(updates)) ?? null,
   };
 
-  // Audio frames arrive ~30 times a second. Answering each one would bury the
-  // host in status messages, so only a change of outcome is reported: the
-  // first frame, and any frame that lands differently from the one before.
+  // Audio frames and live uniform ticks arrive many times a second. Answering
+  // each one would bury the host in status messages, so only a change of
+  // outcome is reported: the first frame, and any frame that lands differently
+  // from the one before.
   let lastAudioFrameOutcome: string | null = null;
+  let lastUniformsOutcome: string | null = null;
 
   const handleMessage = (event: MessageEvent) => {
     if (!event.data || typeof event.data !== 'object') {
@@ -513,6 +531,45 @@ export function initAgentBridge(callbacks?: AgentBridgeCallbacks): () => void {
         if (outcome !== lastAudioFrameOutcome) {
           lastAudioFrameOutcome = outcome;
           reply('audio_frame', result);
+        }
+        break;
+      }
+
+      case 'toil:uniforms': {
+        const uniforms: HostUniformsPayload = {};
+        let hasNumeric = false;
+        for (const key of [
+          'warp',
+          'decay',
+          'zoom',
+          'rot',
+          'energy',
+          'bar',
+          'beat',
+        ] as const) {
+          const rawValue = data[key];
+          if (typeof rawValue === 'number' && Number.isFinite(rawValue)) {
+            uniforms[key] = rawValue;
+            hasNumeric = true;
+          }
+        }
+        if (typeof data.movementId === 'string' && data.movementId) {
+          uniforms.movementId = data.movementId;
+        }
+        const result: AgentCommandResult = !hasNumeric
+          ? {
+              success: false,
+              reason:
+                'Send at least one finite uniform (warp, decay, zoom, rot, energy, bar, or beat).',
+            }
+          : (callbacks?.onUniforms?.(uniforms) ?? {
+              success: false,
+              reason: 'uniforms is not available on this page.',
+            });
+        const outcome = `${result.success}:${result.reason ?? ''}`;
+        if (outcome !== lastUniformsOutcome) {
+          lastUniformsOutcome = outcome;
+          reply('uniforms', result);
         }
         break;
       }

@@ -12,6 +12,7 @@ import type { RefObject } from 'react';
 import {
   feedHostAudioFrame,
   type HostAudioFrameOutcome,
+  type HostMusicalIntent,
 } from '../core/host-audio-feed.ts';
 import {
   VIRTUAL_CLAUDE_DEVICE_ID,
@@ -22,6 +23,7 @@ import {
   type AgentAudioSource,
   type AgentBridgeCallbacks,
   type AgentCommandResult,
+  type HostUniformsPayload,
   toAgentEditorState,
 } from './agent-bridge.ts';
 import {
@@ -87,6 +89,99 @@ function describeAppliedSource(
     };
   }
   return { success: true, state };
+}
+
+const clampRange = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+/**
+ * Routes continuous host uniforms (warp, decay, zoom, rot, energy, beat)
+ * directly into MilkDrop's non-compiling live modulation pipeline.
+ */
+export function applyHostUniforms(
+  uniforms: HostUniformsPayload,
+): AgentCommandResult {
+  if (!getLastCommittedCore()?.presetId) return NOTHING_ON_STAGE;
+  const candidates: Array<[string, number]> = [];
+  if (typeof uniforms.warp === 'number' && Number.isFinite(uniforms.warp)) {
+    candidates.push(['warp', clampRange(uniforms.warp, 0, 2)]);
+  }
+  if (typeof uniforms.decay === 'number' && Number.isFinite(uniforms.decay)) {
+    candidates.push(['decay', clampRange(uniforms.decay, 0.85, 1)]);
+  }
+  if (typeof uniforms.zoom === 'number' && Number.isFinite(uniforms.zoom)) {
+    candidates.push(['zoom', clampRange(uniforms.zoom, 0.8, 1.2)]);
+  }
+  if (typeof uniforms.rot === 'number' && Number.isFinite(uniforms.rot)) {
+    candidates.push(['rot', clampRange(uniforms.rot, -0.2, 0.2)]);
+  }
+  if (typeof uniforms.energy === 'number' && Number.isFinite(uniforms.energy)) {
+    candidates.push(['q1', clampRange(uniforms.energy, 0, 1)]);
+  }
+  if (typeof uniforms.beat === 'number' && Number.isFinite(uniforms.beat)) {
+    const beatPhase =
+      uniforms.beat > 1
+        ? uniforms.beat - Math.floor(uniforms.beat)
+        : uniforms.beat;
+    candidates.push(['q2', clampRange(beatPhase, 0, 1)]);
+  }
+  if (candidates.length === 0) {
+    return {
+      success: false,
+      reason:
+        'Send at least one finite uniform (warp, decay, zoom, rot, energy, or beat).',
+    };
+  }
+  const applied: string[] = [];
+  for (const [target, value] of candidates) {
+    if (
+      webMidiService.injectTargetValue(VIRTUAL_CLAUDE_DEVICE_ID, target, value)
+    ) {
+      applied.push(target);
+    }
+  }
+  if (applied.length === 0) {
+    return {
+      success: false,
+      reason:
+        'The "Claude (MCP)" MIDI device is turned off in Performance settings.',
+    };
+  }
+  return { success: true, applied };
+}
+
+/**
+ * Maps lookahead musical intention (tension, flourish, breakdown, section)
+ * onto live MilkDrop registers without triggering shader recompiles.
+ */
+export function applyHostMusicalIntent(intent: HostMusicalIntent): string[] {
+  if (!getLastCommittedCore()?.presetId) return [];
+  const applied: string[] = [];
+  const inject = (target: string, value: number) => {
+    if (
+      webMidiService.injectTargetValue(VIRTUAL_CLAUDE_DEVICE_ID, target, value)
+    ) {
+      applied.push(target);
+    }
+  };
+  if (typeof intent.tension === 'number' && Number.isFinite(intent.tension)) {
+    inject('q3', clampRange(intent.tension, 0, 1));
+  }
+  if (typeof intent.flourish === 'number' && Number.isFinite(intent.flourish)) {
+    inject('q4', clampRange(intent.flourish, 0, 1));
+  }
+  if (
+    typeof intent.breakdown === 'number' &&
+    Number.isFinite(intent.breakdown)
+  ) {
+    const b = clampRange(intent.breakdown, 0, 1);
+    inject('decay', 0.94 + b * 0.055);
+  }
+  if (typeof intent.section === 'number' && Number.isFinite(intent.section)) {
+    const s = clampRange(intent.section, 0, 1);
+    inject('rot', (s - 0.5) * 0.08);
+  }
+  return applied;
 }
 
 function describeHostAudioFrame(
@@ -298,8 +393,14 @@ export function buildAgentBridgeCallbacks({
       applyTweakForAgent(engineRef.current, engineSnapshotRef, tweak),
     onSetAudio: (source) =>
       startAudioForAgent(engineRef.current, source, audioCommitTimeoutMs),
-    onAudioFrame: (bands, intent) =>
-      describeHostAudioFrame(feedHostAudioFrame(bands, intent)),
+    onAudioFrame: (bands, intent) => {
+      const outcome = feedHostAudioFrame(bands, intent);
+      if (outcome === 'fed' && intent) {
+        applyHostMusicalIntent(intent);
+      }
+      return describeHostAudioFrame(outcome);
+    },
+    onUniforms: (uniforms) => applyHostUniforms(uniforms),
     // Lets an MCP session_midi_set/session_midi_cc call "perform" on the
     // live stage through the exact same virtual-device pipeline a
     // physical controller uses — see webmidi-controller.ts. A live control

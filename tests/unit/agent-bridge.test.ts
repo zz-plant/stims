@@ -1036,6 +1036,78 @@ describe('agent bridge replies report what actually happened', () => {
       expect(mapped).toMatchObject({ success: true, target: 'warp' });
       expect(mapped.normalized).toBeCloseTo(2, 5);
     });
+
+    test('toil:uniforms drives live MilkDrop registers and deduplicates steady-state status replies', async () => {
+      installAppBridge({});
+      const delivered: Array<[string | undefined, number | undefined]> = [];
+      const unsubscribe = webMidiService.onControlChange(
+        (_cc, _raw, target, value) => delivered.push([target, value]),
+      );
+
+      // Before a preset is on stage, report failure once despite repeated ticks.
+      post({ type: 'toil:uniforms', warp: 1.2, energy: 0.7 });
+      post({ type: 'toil:uniforms', warp: 1.3, energy: 0.8 });
+      expect(replies).toHaveLength(1);
+      expect(replies[0]).toMatchObject({ action: 'uniforms', success: false });
+
+      // Once a preset is on stage, clamp and inject live registers without spamming status.
+      emitAgentCommit(stageCore);
+      post({
+        type: 'toil:uniforms',
+        warp: 1.4,
+        decay: 0.96,
+        energy: 0.75,
+        beat: 2.25,
+        movementId: 'nocturne-2',
+      });
+      post({
+        type: 'toil:uniforms',
+        warp: 1.5,
+        energy: 0.8,
+      });
+      unsubscribe();
+
+      expect(replies).toHaveLength(2);
+      expect(replies[1]).toMatchObject({
+        action: 'uniforms',
+        success: true,
+        applied: ['warp', 'decay', 'q1', 'q2'],
+      });
+      expect(delivered).toContainEqual(['warp', 1.4]);
+      expect(delivered).toContainEqual(['decay', 0.96]);
+      expect(delivered).toContainEqual(['q1', 0.75]);
+      expect(delivered).toContainEqual(['q2', 0.25]);
+    });
+
+    test('applyHostMusicalIntent maps lookahead tension/flourish/breakdown/section to live registers', async () => {
+      const { applyHostMusicalIntent } = await import(
+        '../../src/js/frontend/agent-bridge-handlers.ts'
+      );
+      const delivered: Array<[string | undefined, number | undefined]> = [];
+      const unsubscribe = webMidiService.onControlChange(
+        (_cc, _raw, target, value) => delivered.push([target, value]),
+      );
+
+      // Idle stage does nothing.
+      expect(applyHostMusicalIntent({ tension: 0.8 })).toEqual([]);
+
+      emitAgentCommit(stageCore);
+      const applied = applyHostMusicalIntent({
+        tension: 0.82,
+        flourish: 0.6,
+        breakdown: 1,
+        section: 0.75,
+      });
+      unsubscribe();
+
+      expect(applied).toEqual(['q3', 'q4', 'decay', 'rot']);
+      expect(delivered).toContainEqual(['q3', 0.82]);
+      expect(delivered).toContainEqual(['q4', 0.6]);
+      const decayEntry = delivered.find(([t]) => t === 'decay');
+      expect(decayEntry?.[1]).toBeCloseTo(0.995, 5);
+      const rotEntry = delivered.find(([t]) => t === 'rot');
+      expect(rotEntry?.[1]).toBeCloseTo(0.02, 5);
+    });
   });
 
   describe('run', () => {
