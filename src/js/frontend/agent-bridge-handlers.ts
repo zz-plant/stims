@@ -298,7 +298,8 @@ export function buildAgentBridgeCallbacks({
       applyTweakForAgent(engineRef.current, engineSnapshotRef, tweak),
     onSetAudio: (source) =>
       startAudioForAgent(engineRef.current, source, audioCommitTimeoutMs),
-    onAudioFrame: (bands) => describeHostAudioFrame(feedHostAudioFrame(bands)),
+    onAudioFrame: (bands, intent) =>
+      describeHostAudioFrame(feedHostAudioFrame(bands, intent)),
     // Lets an MCP session_midi_set/session_midi_cc call "perform" on the
     // live stage through the exact same virtual-device pipeline a
     // physical controller uses — see webmidi-controller.ts. A live control

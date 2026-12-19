@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   feedHostAudioFrame,
+  getHostMusicalIntent,
   resampleHostBands,
   setHostAudioSink,
 } from '../../src/js/core/host-audio-feed.ts';
@@ -35,5 +36,24 @@ describe('feedHostAudioFrame', () => {
     setHostAudioSink(null);
     expect(feedHostAudioFrame([0.5])).toBe('idle');
     expect(seen).toEqual([[0.5, 0.1]]);
+  });
+
+  test('stores clamped musical intention lookahead and expires after 600ms', () => {
+    setHostAudioSink(() => 'fed');
+    expect(
+      feedHostAudioFrame(
+        [0.4, 0.6],
+        { tension: 1.5, breakdown: 0.75, flourish: -0.2, section: 0.5 },
+        1000,
+      ),
+    ).toBe('fed');
+    expect(getHostMusicalIntent(1200)).toEqual({
+      tension: 1,
+      breakdown: 0.75,
+      flourish: 0,
+      section: 0.5,
+    });
+    expect(getHostMusicalIntent(1700)).toBeNull();
+    setHostAudioSink(null);
   });
 });

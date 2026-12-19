@@ -1,6 +1,7 @@
 // Agent Bridge & Telemetry System for toil.fyi
 // Handles iframe postMessage communication & quantitative telemetry reporting
 
+import type { HostMusicalIntent } from '../core/host-audio-feed.ts';
 import { parseURLParams } from '../core/url-params.ts';
 import type { AgentRunOptions } from './agent-state.ts';
 import { isRemoteCommandId } from './command-registry.ts';
@@ -91,7 +92,7 @@ export type AgentBridgeCommand =
   | { type: 'toil:load_preset'; presetId?: string; milkSource?: string }
   | { type: 'toil:apply_tweak'; tweak: string }
   | { type: 'toil:set_audio'; source: AgentAudioSource }
-  | { type: 'toil:audio_frame'; bands: number[] }
+  | { type: 'toil:audio_frame'; bands: number[]; intent?: HostMusicalIntent }
   | { type: 'toil:request_telemetry' }
   | { type: 'toil:midi_set'; target: string; value: number }
   | { type: 'toil:midi_cc'; cc: number; value: number }
@@ -237,7 +238,10 @@ export interface AgentBridgeCallbacks {
   onSetAudio?: (source: AgentAudioSource) => Promise<AgentCommandResult>;
   /** One frame of the embedding page's spectrum, 0..1 per band, low to high.
    * Sent many times a second, so it answers synchronously. */
-  onAudioFrame?: (bands: number[]) => AgentCommandResult;
+  onAudioFrame?: (
+    bands: number[],
+    intent?: HostMusicalIntent,
+  ) => AgentCommandResult;
   /** Claude (via an MCP session_midi_set call) asking for a target by
    * name — e.g. "warp" — with a value already in that target's range.
    * Reports delivery to the stage, not a compile: it is a live control. */
@@ -501,7 +505,7 @@ export function initAgentBridge(callbacks?: AgentBridgeCallbacks): () => void {
               success: false,
               reason: `Send bands as 1 to ${MAX_AUDIO_FRAME_BANDS} finite numbers from 0 to 1, low to high.`,
             }
-          : (callbacks?.onAudioFrame?.(bands) ?? {
+          : (callbacks?.onAudioFrame?.(bands, data.intent) ?? {
               success: false,
               reason: 'audio_frame is not available on this page.',
             });
