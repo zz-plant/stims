@@ -1,4 +1,5 @@
 import { ShaderMaterial } from 'three';
+import '../../src/js/milkdrop/renderer-backends/webgpu-procedural-materials.ts';
 import type { MilkdropRuntimeSignals } from '../../src/js/milkdrop/types.ts';
 
 export type RenderTreeNode = {
