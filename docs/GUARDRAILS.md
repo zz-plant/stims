@@ -50,6 +50,7 @@ become fast feedback instead of a surprise at PR time.
 | [`check:site-styles-identical`](#checksite-styles-identical) | `check:quick` | Fails when the package sites' shared stylesheet diverges. |
 | [`check:skill-index`](#checkskill-index) | `check:quick` | Keep the agent skill set discoverable and well-formed. |
 | [`check:stale-paths`](#checkstale-paths) | `check:quick` | Guard against references to the pre-`src/` tree. |
+| [`check:test-density`](#checktest-density) | `check:quick` | Reports unit-test coverage density, file-size distribution, and source-grep debt across tests/unit/ and src/js/. |
 | [`check:test-source-greps`](#checktest-source-greps) | `check:quick` | Fails when a test reads a production source file as text. |
 | [`check:unused-exports`](#checkunused-exports) | on demand | Detect exported symbols with zero importers — the "remove dead code" pattern that recurred 12+ times in the last 400 commits. Codex PRs introduced exports that nothing imported; they survived merge and were purged weeks later in bulk. |
 | [`check:webgpu-target-sampling`](#checkwebgpu-target-sampling) | `check:quick` | Blocks a bare `.sample()` against one of the WebGPU feedback manager's own render targets. |
@@ -893,6 +894,23 @@ examined it, so rewriting their paths would misrepresent the record. The
 guard covers material that is meant to be acted on today.
 
 Run it directly: `bun run check:stale-paths`
+
+## check:test-density
+
+Reports unit-test coverage density, file-size distribution, and source-grep debt across tests/unit/ and src/js/.
+
+Keeps the suite in the balanced sweet spot: prevents giant multi-thousand-line
+unit test monoliths from returning (>1,500 LOC), tracks micro-file
+fragmentation (<35 LOC), compares test LOC density per src/js/ domain, and
+guards against new `DEBT:` source-text grep entries in
+agent-ergonomics.config.ts.
+
+Usage:
+  bun run test:density           # print human-readable density report
+  bun run test:density -- --json # print machine-readable JSON report
+  bun run test:density -- --check # exit 1 on monoliths (>1500 LOC) or DEBT entries
+
+Run it directly: `bun run check:test-density`
 
 ## check:test-source-greps
 

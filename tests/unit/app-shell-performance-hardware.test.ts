@@ -1,35 +1,42 @@
-import { expect, test } from 'bun:test';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { describe, expect, test } from 'bun:test';
+import { createElement } from 'react';
+import { SettingsSheetPanel } from '../../src/js/frontend/SettingsSheetPanel.tsx';
+import { getDomWindow } from '../environment/dom.ts';
+import { renderWorkspace } from '../frontend-harness.tsx';
 
-const root = path.resolve(import.meta.dir, '../..');
+describe('settings performance hardware surface', () => {
+  test('exposes the live MIDI controller connect action under Hardware and MIDI without legacy XR controls', () => {
+    const domWindow = getDomWindow();
+    const previousUrl = domWindow?.location.href ?? 'about:blank';
+    domWindow?.happyDOM.setURL('https://toil.fyi/');
+    const rendered = renderWorkspace(
+      createElement(SettingsSheetPanel, {
+        onCompatibilityModeChange: () => {},
+        onMotionPreferenceChange: () => {},
+        onOpenShortcuts: () => {},
+        onOpenCredits: () => {},
+      }),
+    );
 
-test('settings exposes the live MIDI product control', async () => {
-  const [settingsSource, hardwareSource, appSource, hookSource] =
-    await Promise.all([
-      readFile(
-        path.join(root, 'src/js/frontend/SettingsSheetPanel.tsx'),
-        'utf8',
-      ),
-      readFile(
-        path.join(root, 'src/js/frontend/PerformanceHardwareSection.tsx'),
-        'utf8',
-      ),
-      readFile(path.join(root, 'src/js/frontend/App.tsx'), 'utf8'),
-      readFile(
-        path.join(root, 'src/js/frontend/hooks/use-performance-hardware.ts'),
-        'utf8',
-      ),
-    ]);
+    try {
+      const hardwareTab =
+        rendered.container.querySelector<HTMLButtonElement>('#tab-hardware');
+      expect(hardwareTab).not.toBeNull();
+      rendered.click(hardwareTab);
 
-  expect(settingsSource).toContain('<PerformanceHardwareSection');
-  expect(hardwareSource).toContain('Connect MIDI controller');
-  // The live engine binding is wired at the App shell level (not inside
-  // this settings-only panel) so a controller keeps driving the visuals
-  // after Settings is closed — see hooks/use-performance-hardware.ts.
-  expect(hookSource).toContain('bindMidiToMilkdropControls');
-  expect(appSource).toContain('usePerformanceHardware');
-  // The WebXR stage was retired (research-bucket scaffolding with no
-  // device-backed proof); the section must not reference it anymore.
-  expect(hardwareSource).not.toContain('XrStage');
+      const connectButton = rendered.container.querySelector<HTMLButtonElement>(
+        '[data-action="midi-connect"]',
+      );
+      expect(connectButton).not.toBeNull();
+      expect(connectButton?.textContent).toBe('Connect MIDI controller');
+
+      const text = rendered.text();
+      expect(text).toContain('Controllers');
+      expect(text).not.toContain('XrStage');
+      expect(text).not.toContain('WebXR');
+    } finally {
+      rendered.dispose();
+      domWindow?.happyDOM.setURL(previousUrl);
+    }
+  });
 });

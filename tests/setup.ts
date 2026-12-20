@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, mock } from 'bun:test';
+import { afterEach, beforeEach, jest, mock } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import './environment/install.ts';
@@ -77,6 +77,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  jest.useRealTimers();
   resetRenderPreferenceStore();
   resetMotionPreferenceState();
   resetSettingsPanelState();

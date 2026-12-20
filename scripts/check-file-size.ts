@@ -46,12 +46,6 @@ const KNOWN_EXCEEDANCES: Exceedance[] = [
     reason:
       'the pre-CSS-modules global stylesheet; surfaces are migrating to per-surface files under src/css/shell/ and colocated *.module.css',
   },
-  {
-    path: 'tests/unit/milkdrop-renderer-adapter.test.ts',
-    limit: 5299,
-    reason:
-      'the dual-backend renderer adapter contract; splits along backend seams (webgl vs webgpu) when it next grows',
-  },
 ];
 
 function exceedanceFor(path: string): Exceedance | undefined {

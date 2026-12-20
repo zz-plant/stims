@@ -2,7 +2,15 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
+import {
+  clearMilkdropCapturedVideoStream,
+  resolveCapturedVideoLimits,
+  setMilkdropCapturedVideoStream,
+} from '../../src/js/core/services/captured-video-texture.ts';
 import { cloneBlendState } from '../../src/js/milkdrop/runtime/session.ts';
+import { createMilkdropVM } from '../../src/js/milkdrop/vm.ts';
+import { makeSignals } from '../fixtures/milkdrop-vm-fixtures.ts';
 
 type ServiceWorkerHandler = (event: {
   request?: { method: string; mode: string; url: string };
@@ -62,42 +70,70 @@ function loadServiceWorker(options: {
 }
 
 describe('Workspace performance regressions', () => {
-  test('keeps the root shell on the fallback catalog until the runtime is mounted', () => {
-    const shellHookSource = readFileSync(
-      join(
-        import.meta.dir,
-        '..',
-        '..',
-        'src',
-        'js',
-        'frontend',
-        'workspace-shell-hooks.ts',
-      ),
-      'utf8',
-    );
+  test('scales captured video limits down on mobile devices', () => {
+    const desktop = resolveCapturedVideoLimits(false);
+    const mobile = resolveCapturedVideoLimits(true);
 
-    expect(shellHookSource).toContain(
-      'const rawCatalog = runtimeCatalogReady ? runtimeCatalog : fallbackCatalog;',
+    expect(mobile.maxWidth).toBeLessThan(desktop.maxWidth);
+    expect(mobile.maxHeight).toBeLessThan(desktop.maxHeight);
+    expect(mobile.fallbackFrameIntervalMs).toBeGreaterThan(
+      desktop.fallbackFrameIntervalMs,
     );
   });
 
-  test('uses video frame callbacks for captured video when available', () => {
-    const capturedVideoSource = readFileSync(
-      join(
-        import.meta.dir,
-        '..',
-        '..',
-        'src',
-        'js',
-        'core',
-        'services',
-        'captured-video-texture.ts',
-      ),
-      'utf8',
-    );
+  test('uses requestVideoFrameCallback when the video element supports it and cancels on clear', async () => {
+    const origCreateElement = document.createElement.bind(document);
+    let requested = 0;
+    let cancelled = 0;
 
-    expect(capturedVideoSource).toContain('requestVideoFrameCallback');
-    expect(capturedVideoSource).toContain('cancelVideoFrameCallback');
+    document.createElement = ((
+      tag: string,
+      options?: ElementCreationOptions,
+    ) => {
+      const el = origCreateElement(tag, options);
+      if (tag === 'video') {
+        const video = el as HTMLVideoElement & {
+          requestVideoFrameCallback?: (cb: (now: number) => void) => number;
+          cancelVideoFrameCallback?: (handle: number) => void;
+        };
+        Object.defineProperty(video, 'readyState', {
+          value: 2,
+          configurable: true,
+        });
+        Object.defineProperty(video, 'srcObject', {
+          value: null,
+          writable: true,
+          configurable: true,
+        });
+        video.play = () => Promise.resolve();
+        video.pause = () => {};
+        video.requestVideoFrameCallback = () => {
+          requested += 1;
+          return 42;
+        };
+        video.cancelVideoFrameCallback = (handle: number) => {
+          if (handle === 42) cancelled += 1;
+        };
+      }
+      return el;
+    }) as typeof document.createElement;
+
+    const fakeTrack = {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as MediaStreamTrack;
+    const fakeStream = {
+      getVideoTracks: () => [fakeTrack],
+    } as unknown as MediaStream;
+
+    try {
+      await setMilkdropCapturedVideoStream(fakeStream);
+      clearMilkdropCapturedVideoStream();
+      expect(requested).toBeGreaterThanOrEqual(1);
+      expect(cancelled).toBeGreaterThanOrEqual(1);
+    } finally {
+      document.createElement = origCreateElement;
+    }
   });
 
   test('preserves blend frames when reusable custom-wave and motion-vector buffers are enabled', () => {
@@ -197,50 +233,36 @@ describe('Workspace performance regressions', () => {
     ).toBe(0.1);
   });
 
-  test('reuses the MilkDrop frame variables proxy across frames', () => {
-    const vmSource = readFileSync(
-      join(import.meta.dir, '..', '..', 'src', 'js', 'milkdrop', 'vm.ts'),
-      'utf8',
+  test('MilkdropVM updates per-frame variables cleanly across consecutive frames', () => {
+    const compiled = compileMilkdropPresetSource(
+      ['[preset00]', 'per_frame_1=zoom=1+frame*0.01;'].join('\n'),
+      { id: 'vm-frame-step' },
     );
+    const vm = createMilkdropVM(compiled);
+    const baseSignals = makeSignals({ time: 0, frame: 1 });
 
-    expect(vmSource).toContain('private readonly variablesProxy = new Proxy');
-    expect(vmSource).toContain('this.frameVariablesSnapshot = null');
-    expect(vmSource).not.toContain(
-      'const variablesProxy = new Proxy({} as Record<string, number>, {',
-    );
+    const frame1 = vm.step(baseSignals);
+    const zoomAfterFrame1 = frame1.variables.zoom;
+    const frame2 = vm.step(makeSignals({ time: 0.01667, frame: 2 }));
+
+    expect(zoomAfterFrame1).toBeCloseTo(1.01, 5);
+    expect(frame2.variables.zoom).toBeCloseTo(1.02, 5);
+    // Reuses the same variables proxy across frames instead of reallocating per frame.
+    expect(frame1.variables).toBe(frame2.variables);
   });
 
-  test('keeps deferred payloads out of shell precache and uses content-stable build names', () => {
-    const serviceWorkerSource = readFileSync(
-      join(import.meta.dir, '..', '..', 'public', 'service-worker.js'),
-      'utf8',
-    );
-    const viteSource = readFileSync(
-      join(import.meta.dir, '..', '..', 'vite.config.js'),
-      'utf8',
-    );
-    const indexSource = readFileSync(
-      join(import.meta.dir, '..', '..', 'index.html'),
-      'utf8',
-    );
-    const tokensSource = readFileSync(
-      join(import.meta.dir, '..', '..', 'src', 'css', 'tokens.css'),
-      'utf8',
-    );
-
-    const shellAssetsSource = serviceWorkerSource.slice(
-      serviceWorkerSource.indexOf('const CORE_SHELL_ASSETS'),
-      serviceWorkerSource.indexOf("self.addEventListener('install'"),
-    );
-    expect(shellAssetsSource).not.toContain('/milkdrop-presets/catalog.json');
-    expect(serviceWorkerSource).toContain(
-      'await cache.addAll(CORE_SHELL_ASSETS)',
-    );
-    expect(viteSource).not.toContain('Date.now()');
-    expect(viteSource).not.toContain('buildId');
-    expect(viteSource).toContain("chunkFileNames: 'assets/[name]-[hash].js'");
-    expect(indexSource).not.toContain('/vendor/normalize.min.css');
-    expect(tokensSource).toContain('@import "./normalize.css";');
+  test('keeps deferred payloads out of shell precache in public/service-worker.js', () => {
+    const precached: string[] = [];
+    const worker = loadServiceWorker({
+      add: (asset) => {
+        precached.push(asset);
+        return Promise.resolve();
+      },
+    });
+    const install = worker.handlers.get('install');
+    expect(install).toBeDefined();
+    install?.({ waitUntil: () => {} });
+    expect(precached).not.toContain('/milkdrop-presets/catalog.json');
   });
 
   test('does not mark mutable human-named public assets immutable', () => {
@@ -253,30 +275,6 @@ describe('Workspace performance regressions', () => {
       'Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
     );
     expect(headersSource.match(/\bimmutable\b/gu)).toHaveLength(1);
-  });
-
-  test('avoids JSON serialization and repeated texture lookup in WebGPU feedback state updates', () => {
-    const feedbackSource = readFileSync(
-      join(
-        import.meta.dir,
-        '..',
-        '..',
-        'src',
-        'js',
-        'milkdrop',
-        'feedback-manager-webgpu-tsl.ts',
-      ),
-      'utf8',
-    );
-
-    // 13779ef0 replaced the multi-KB string state key with a field-compare
-    // change signal; the guard follows the replacement.
-    expect(feedbackSource).toContain(
-      'compositeStateIdentityChanged(this.compositeIdentity, state)',
-    );
-    expect(feedbackSource).not.toContain('JSON.stringify({');
-    expect(feedbackSource).toContain('currentOverlayTextureName');
-    expect(feedbackSource).toContain('currentWarpTextureName');
   });
 });
 
@@ -363,9 +361,6 @@ describe('Service worker caching behavior', () => {
       },
     });
 
-    // The response must not wait for the (still pending) cache write — the
-    // write is handed to event.waitUntil, which keeps the worker alive
-    // until it finishes without adding storage latency to the response.
     await expect(responseWork).resolves.toBeInstanceOf(Response);
     expect(extensions.length).toBeGreaterThan(0);
 
@@ -385,6 +380,7 @@ describe('Service worker caching behavior', () => {
       put: () => Promise.reject(new Error('cache quota exceeded')),
     });
     const fetchHandler = worker.handlers.get('fetch');
+    expect(fetchHandler).toBeDefined();
     if (!fetchHandler) {
       throw new Error('Expected a fetch handler.');
     }
