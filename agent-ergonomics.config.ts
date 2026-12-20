@@ -461,6 +461,10 @@ export default defineConfig({
         cmd: ['bun', 'run', 'check:test-source-greps'],
       },
       {
+        label: 'Unit test density',
+        cmd: ['bun', 'run', 'check:test-density'],
+      },
+      {
         label: 'First-run preset evidence freshness',
         cmd: ['bun', 'run', 'check:first-run-evidence'],
       },
@@ -608,25 +612,14 @@ export default defineConfig({
       'tests/unit/milkdrop-overlay-stacking.test.ts':
         'src/css/tokens.css z-index scale — the cascade is the behaviour and jsdom does not compute stacking contexts.',
 
-      // Known debt, enumerated so it cannot grow silently. Each of these asserts
-      // component or CSS source text and should become a behavioural test or move
-      // to tests/e2e/chrome-visual-contract.test.ts. See the 2026-08-25 audit.
-      'tests/unit/app-shell-minimal-surfaces.test.ts':
-        'DEBT: greps panel components and app-shell.css for copy and selectors.',
-      'tests/unit/app-shell-passive-guidance.test.ts':
-        'DEBT (reduced): the audio-match toast is rendered with fake timers now; the remaining greps are App.tsx wiring and toast/hint copy, pending a harness mount of those surfaces.',
-      'tests/unit/app-shell-performance-hardware.test.ts':
-        'DEBT: greps for hardware-tier branching.',
-      'tests/unit/app-shell-performance-regression.test.ts':
-        'DEBT: greps for import specifiers and memo/cache spellings.',
+      // Remaining allowlisted reads are cross-artifact CSS/entry-graph wiring
+      // contracts without a style engine or full App shell mount in unit tests.
       'tests/unit/app-shell-route-sync.test.ts':
         'The route-sync test renders the real hook now; the remaining source read is the toast attribute/media-query pair, a cross-artifact presentational contract with no layout engine in this suite.',
       'tests/unit/app-shell-skip-flow.test.tsx':
         'Renders the real StimsStageFrame for the focus-target and data-mode halves; the remaining reads are the App.tsx anchor (the shell does not mount in this suite) and the CSS rules (no style engine).',
       'tests/unit/app-shell-stage-tools.test.tsx':
         'The no-backdrop invariant renders the real SidePanel both ways; the remaining read is the App.tsx wiring of stageAnchored to the editor panel, since the shell does not mount here.',
-      'tests/unit/app-shell-ui-simplification.test.ts':
-        'DEBT: greps eight components for copy.',
       'tests/unit/arrival-url.test.ts':
         'The snapshot module gets a full behavioural suite (frozen-at-load, survives replaceState) in this same file; the two remaining greps are entry-graph structure — app.ts must eagerly import the snapshot (that eager import IS the load-time pin) and NewHomePage must read it rather than live location.search — wiring contracts no harness in this suite mounts to observe.',
       'tests/unit/assisted-edit-gate.test.ts':
@@ -635,8 +628,6 @@ export default defineConfig({
         'Generates its rows from the live registry; the source read is a dangling-reference check, not a copy assertion.',
       'tests/unit/mobile-viewport-matrix.test.ts':
         'Reduced to declarations a rendered check cannot observe (safe-area env() math, live-mode rules needing a booted engine); the overflow and short-landscape invariants moved to chrome-visual-contract e2e as computed measurements.',
-      'tests/unit/primitive-rasterization-fidelity.test.ts':
-        'DEBT: greps renderer source for rasterisation constants.',
       'tests/unit/workspace-first-fold-actions.test.tsx':
         'Renders the real NewHomePage/AudioSourcePanel through the harness; the one remaining read checks app-shell.css styles the classes the RENDERED page produces (no style engine here).',
     },

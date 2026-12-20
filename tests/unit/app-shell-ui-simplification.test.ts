@@ -1,136 +1,93 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { type ComponentProps, createElement } from 'react';
+import { AudioSourcePanel } from '../../src/js/frontend/AudioSourcePanel.tsx';
+import { BrowseSheetPanel } from '../../src/js/frontend/BrowseSheetPanel.tsx';
+import { NewHomePage } from '../../src/js/frontend/NewHomePage.tsx';
+import { StageControls } from '../../src/js/frontend/StageControls.tsx';
+import { StimsStageFrame } from '../../src/js/frontend/StimsStageFrame.tsx';
+import { makePresetEntry, renderWorkspace } from '../frontend-harness.tsx';
 
 describe('Workspace shell UI simplification regression', () => {
-  test('keeps the shell copy lean around launch, presets, and tuning', () => {
-    const appSource = readFileSync(
-      join(import.meta.dir, '..', '..', 'src', 'js', 'frontend', 'App.tsx'),
-      'utf8',
-    );
-    const uiSource = readFileSync(
-      join(
-        import.meta.dir,
-        '..',
-        '..',
-        'src',
-        'js',
-        'frontend',
-        'workspace-ui.tsx',
-      ),
-      'utf8',
-    );
-    const stageSource = readFileSync(
-      join(
-        import.meta.dir,
-        '..',
-        '..',
-        'src',
-        'js',
-        'frontend',
-        'StimsStageFrame.tsx',
-      ),
-      'utf8',
-    );
-    const stageControlsSource = readFileSync(
-      join(
-        import.meta.dir,
-        '..',
-        '..',
-        'src',
-        'js',
-        'frontend',
-        'StageControls.tsx',
-      ),
-      'utf8',
-    );
-    const audioSourcePanelSource = readFileSync(
-      join(
-        import.meta.dir,
-        '..',
-        '..',
-        'src',
-        'js',
-        'frontend',
-        'AudioSourcePanel.tsx',
-      ),
-      'utf8',
-    );
-    const browseSource = readFileSync(
-      join(
-        import.meta.dir,
-        '..',
-        '..',
-        'src',
-        'js',
-        'frontend',
-        'BrowseSheetPanel.tsx',
-      ),
-      'utf8',
-    );
-    const homeSource = readFileSync(
-      join(
-        import.meta.dir,
-        '..',
-        '..',
-        'src',
-        'js',
-        'frontend',
-        'NewHomePage.tsx',
-      ),
-      'utf8',
-    );
-    // The boot-time "lighter graphics mode" toast this used to check for
-    // lean copy was removed entirely in 6f8db66c ("drop boot backend
-    // toast") — there's no copy left to assert here. Coverage for that
-    // decision now lives in app-shell-toast-regression.test.ts.
-    expect(stageSource).toContain('Now playing:');
-    expect(appSource).not.toContain('className="top-nav stims-shell__nav"');
-    expect(uiSource).not.toContain('Launch deck');
-    expect(uiSource).not.toContain('Single-route workspace');
-    expect(stageSource).toContain('className="stims-shell__stage-frame"');
-    expect(stageControlsSource).toContain('${styles.pill} stims-stock');
-    // The name rides in data-hint (shown on hover and focus) with the
-    // current keyboard shortcut appended through withHint().
-    expect(stageControlsSource).toContain("withHint('Play a random preset'");
-    expect(uiSource).toContain(
-      'const stageReady = liveMode && !missingRequestedPreset;',
-    );
-    expect(homeSource).toContain('Browse presets');
-    // The four source cards each keep one short line of copy saying what the
-    // source is. The wording changed when the cards were rebuilt around a
-    // leading icon (the uppercase kicker labels and the decorative shader
-    // identicons went with it), so these assert the current lines.
-    expect(audioSourcePanelSource).toContain('No permission needed');
-    expect(audioSourcePanelSource).toContain(
-      'Asks for microphone access; hears the room',
-    );
-    expect(audioSourcePanelSource).toContain(
-      'Opens the share picker: any tab, Spotify, or system audio',
-    );
-    // The section heading names the whole section, never one of its children.
-    expect(audioSourcePanelSource).not.toContain(
-      "canCaptureDisplayAudio ? 'YouTube playback' : 'Audio source'",
-    );
-    // Browse used to paginate in batches of 30 behind a "Show N more"
-    // button; both views are virtualized now, so the batch constant, the
-    // `visible` slice and that button are all gone. The contract that
-    // replaced them is that the result set is windowed rather than paged —
-    // asserted properly against rendered output in preset-grid.test.tsx and
-    // browse-list-view.test.tsx, and guarded here only against the paging UI
-    // creeping back.
-    expect(browseSource).not.toContain('BATCH_SIZE');
-    expect(browseSource).not.toContain('hiddenCount');
-    expect(browseSource).toContain("import { UiIcon } from './UiIcon.tsx';");
-    expect(browseSource).toContain('aria-label="Play a random preset"');
-  });
+  test('renders lean launch, stage, audio, and browse surfaces without legacy chrome', () => {
+    const home = renderWorkspace(createElement(NewHomePage));
+    try {
+      const homeText = home.text();
+      expect(homeText).toContain('Browse presets');
+      expect(homeText).not.toContain('Launch deck');
+      expect(homeText).not.toContain('Single-route workspace');
+      expect(
+        home.container.querySelector('.top-nav.stims-shell__nav'),
+      ).toBeNull();
+    } finally {
+      home.dispose();
+    }
 
-  test('renders SidePanel when routeState.panel is not null', () => {
-    const appSource = readFileSync(
-      join(import.meta.dir, '..', '..', 'src', 'js', 'frontend', 'App.tsx'),
-      'utf8',
+    const stageRef = { current: null as HTMLDivElement | null };
+    const stage = renderWorkspace(
+      createElement(
+        StimsStageFrame,
+        {
+          activePresetId: 'preset-alpha',
+          activePresetTitle: 'Alpha',
+          liveMode: true,
+          stageRef,
+        } as ComponentProps<typeof StimsStageFrame>,
+        null,
+      ),
     );
-    expect(appSource).toContain('<SidePanel');
-    expect(appSource).toContain('open={ui.routeState.panel !== null');
+    try {
+      expect(
+        stage.container.querySelector('.stims-shell__stage-frame'),
+      ).not.toBeNull();
+      expect(stage.text()).toContain('Now playing: Alpha');
+    } finally {
+      stage.dispose();
+    }
+
+    const dock = renderWorkspace(
+      createElement(StageControls, {
+        isFullscreen: false,
+        onToggleFullscreen: () => {},
+      }),
+    );
+    try {
+      expect(dock.container.querySelector('.stims-stock')).not.toBeNull();
+      const nextBtn = dock.container.querySelector<HTMLButtonElement>(
+        '[data-action="next-preset"]',
+      );
+      expect(nextBtn?.getAttribute('data-hint')).toContain(
+        'Play a random preset',
+      );
+    } finally {
+      dock.dispose();
+    }
+
+    const audio = renderWorkspace(createElement(AudioSourcePanel));
+    try {
+      const audioText = audio.text();
+      expect(audioText).toContain('No permission needed');
+      expect(audioText).toContain('Asks for microphone access; hears the room');
+      expect(audioText).not.toContain('YouTube playback');
+    } finally {
+      audio.dispose();
+    }
+
+    const browse = renderWorkspace(
+      createElement(BrowseSheetPanel, {
+        onCollectionTagChange: () => {},
+        onImport: () => {},
+      }),
+      {
+        engine: {
+          catalog: [makePresetEntry({ id: 'p1', title: 'One' })],
+        },
+      },
+    );
+    try {
+      expect(browse.byLabel('Play a random preset')).not.toBeNull();
+      expect(browse.text()).not.toMatch(/Show \d+ more/i);
+    } finally {
+      browse.dispose();
+    }
   });
 });

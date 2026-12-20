@@ -1,50 +1,117 @@
 import { describe, expect, jest, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AudioMatchToast } from '../../src/js/frontend/AudioMatchToast.tsx';
-
-function frontendSource(file: string) {
-  return readFileSync(
-    join(import.meta.dir, '..', '..', 'src', 'js', 'frontend', file),
-    'utf8',
-  );
-}
+import {
+  ContextualHelp,
+  useHelpHints,
+} from '../../src/js/frontend/ContextualHelp.tsx';
+import { WorkspaceToast } from '../../src/js/frontend/WorkspaceToast.tsx';
 
 describe('passive first-use guidance', () => {
-  test('lets transient guidance clear itself without dismissal controls', () => {
-    const app = frontendSource('App.tsx');
-    const contextualHelp = frontendSource('ContextualHelp.tsx');
-    const toast = frontendSource('WorkspaceToast.tsx');
-    const workspaceUi = frontendSource('workspace-ui.tsx');
+  test('WorkspaceToast and ContextualHelp render passive status surfaces with no dismiss buttons', () => {
+    (
+      globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
+    ).IS_REACT_ACT_ENVIRONMENT = true;
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
 
-    expect(toast).not.toContain('stims-shell__toast-dismiss');
-    expect(toast).not.toContain('Dismiss');
-    expect(workspaceUi).toContain('<WorkspaceToast toast={ui.toast} />');
+    try {
+      act(() => {
+        root.render(
+          createElement(
+            'div',
+            null,
+            createElement(WorkspaceToast, {
+              toast: { message: 'Preset saved', tone: 'info' },
+            }),
+            createElement(ContextualHelp, {
+              anchor: 'stage',
+              hint: {
+                id: 'first-play',
+                message: 'Press → for another preset',
+                autoHideMs: 7000,
+                anchor: 'stage',
+              },
+            }),
+            createElement(ContextualHelp, {
+              anchor: 'panel',
+              hint: {
+                id: 'first-play',
+                message: 'Press → for another preset',
+                autoHideMs: 7000,
+                anchor: 'stage',
+              },
+            }),
+          ),
+        );
+      });
 
-    expect(contextualHelp).not.toContain('aria-label="Dismiss hint"');
-    expect(contextualHelp).not.toContain('closeButton');
-    // The hint element now names the slot it is being rendered into, because
-    // there are two: the stage's bottom-centre toast area, and the side panel
-    // for hints that describe a panel. What this guards is unchanged — the
-    // hint carries no dismiss control and clears itself.
-    expect(app).toContain(
-      '<ContextualHelp hint={visibleHint} anchor="stage" />',
-    );
-    expect(app).toContain(
-      '<ContextualHelp hint={visibleHint} anchor="panel" />',
-    );
+      expect(
+        container.querySelector('.stims-shell__toast')?.textContent,
+      ).toContain('Preset saved');
+      expect(container.querySelectorAll('button')).toHaveLength(0);
+      expect(container.querySelectorAll('[data-anchor="stage"]')).toHaveLength(
+        1,
+      );
+      // A stage-addressed hint must not render in the panel slot.
+      expect(container.querySelectorAll('[data-anchor="panel"]')).toHaveLength(
+        0,
+      );
+    } finally {
+      act(() => root.unmount());
+      container.remove();
+    }
+  });
 
-    expect(app).toContain('onDismiss={() => setAudioMatch(null)}');
+  test('useHelpHints shows an unseen hint once, auto-hides it, and remembers it across triggers', () => {
+    (
+      globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
+    ).IS_REACT_ACT_ENVIRONMENT = true;
+    localStorage.removeItem('stims:seen-hints');
+    jest.useFakeTimers();
+
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    let triggerShow: ((id: string) => void) | null = null;
+
+    function Harness() {
+      const { visibleHint, showHint } = useHelpHints();
+      triggerShow = showHint;
+      return createElement(ContextualHelp, {
+        hint: visibleHint,
+        anchor: 'panel',
+      });
+    }
+
+    try {
+      act(() => root.render(createElement(Harness)));
+      expect(container.querySelector('[data-anchor="panel"]')).toBeNull();
+
+      act(() => triggerShow?.('editor-open'));
+      expect(
+        container.querySelector('[data-anchor="panel"]')?.textContent,
+      ).toContain('Edits run live');
+
+      act(() => {
+        jest.advanceTimersByTime(6500);
+      });
+      expect(container.querySelector('[data-anchor="panel"]')).toBeNull();
+
+      // Re-triggering the same hint stays quiet because it was already seen.
+      act(() => triggerShow?.('editor-open'));
+      expect(container.querySelector('[data-anchor="panel"]')).toBeNull();
+    } finally {
+      act(() => root.unmount());
+      container.remove();
+      localStorage.removeItem('stims:seen-hints');
+      jest.useRealTimers();
+    }
   });
 
   test('the audio-match toast self-clears, pauses while held, and can be dismissed while held', () => {
-    // Renders the real component with fake timers instead of regex-matching
-    // its effect body. The behaviour under guard: it dismisses itself after
-    // its own timeout, the timer pauses while hovered or focused (a fixed
-    // deadline expires before a keyboard user can Tab to the action), and,
-    // because a held toast never expires, it carries a dismiss button.
     (
       globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
     ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -66,63 +133,40 @@ describe('passive first-use guidance', () => {
         ),
       );
 
-    render();
-    const toast = container.querySelector('.stims-shell__audio-match');
-    expect(toast).not.toBeNull();
+    try {
+      render();
+      const toast = container.querySelector('.stims-shell__audio-match');
+      expect(toast).not.toBeNull();
 
-    // Held toasts do not expire... (pointerover, not pointerenter: enter
-    // does not bubble, and React listens at the root and derives
-    // onPointerEnter from over/out pairs)
-    act(() => {
-      toast?.dispatchEvent(new Event('pointerover', { bubbles: true }));
-    });
-    act(() => {
-      jest.advanceTimersByTime(60_000);
-    });
-    expect(dismissed).toBe(0);
+      act(() => {
+        toast?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+      });
+      act(() => {
+        jest.advanceTimersByTime(60_000);
+      });
+      expect(dismissed).toBe(0);
 
-    // ...and releasing restarts the clock, after which it self-clears.
-    act(() => {
-      toast?.dispatchEvent(new Event('pointerout', { bubbles: true }));
-    });
-    act(() => {
-      jest.advanceTimersByTime(60_000);
-    });
-    expect(dismissed).toBe(1);
+      act(() => {
+        toast?.dispatchEvent(new Event('pointerout', { bubbles: true }));
+      });
+      act(() => {
+        jest.advanceTimersByTime(60_000);
+      });
+      expect(dismissed).toBe(1);
 
-    // A held toast leaves when its dismiss button is pressed, without
-    // waiting for a timer that is paused. (The parent never cleared `match`,
-    // so the same toast is still mounted.)
-    act(() => {
-      toast?.dispatchEvent(new Event('pointerover', { bubbles: true }));
-    });
-    const dismiss = container.querySelector<HTMLButtonElement>(
-      'button[aria-label="Dismiss suggestion"]',
-    );
-    expect(dismiss).not.toBeNull();
-    act(() => dismiss?.click());
-    expect(dismissed).toBe(2);
-
-    act(() => root.unmount());
-    container.remove();
-    jest.useRealTimers();
-  });
-
-  test('keeps optional install and rotate notices non-blocking', () => {
-    const app = frontendSource('App.tsx');
-
-    expect(app).not.toContain('Not now');
-    expect(app).not.toContain('Got it');
-    // Asserts the behaviour (the hint is remembered so it shows once), not
-    // the call spelling. Pinning the literal `localStorage.setItem(...)` made
-    // this guard fail the moment those writes moved behind a safe-storage
-    // helper, even though nothing about the behaviour changed.
-    expect(app).toContain("readStored('stims:rotate-hint-dismissed')");
-    expect(app).toMatch(
-      /(?:localStorage\.setItem|writeStored)\(\s*'stims:rotate-hint-dismissed',\s*'true'/,
-    );
-    expect(app).toContain(
-      'window.setTimeout(() => setShowRotateHint(false), 4200)',
-    );
+      act(() => {
+        toast?.dispatchEvent(new Event('pointerover', { bubbles: true }));
+      });
+      const dismiss = container.querySelector<HTMLButtonElement>(
+        'button[aria-label="Dismiss suggestion"]',
+      );
+      expect(dismiss).not.toBeNull();
+      act(() => dismiss?.click());
+      expect(dismissed).toBe(2);
+    } finally {
+      act(() => root.unmount());
+      container.remove();
+      jest.useRealTimers();
+    }
   });
 });

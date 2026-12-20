@@ -1,0 +1,994 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  compileMilkdropPresetSource,
+  evaluateMilkdropShaderControlExpressions,
+  evaluateMilkdropShaderControlProgram,
+} from 'milkdrop-toolchain/src/compiler.ts';
+import { buildMainWaveFrame } from '../../src/js/milkdrop/vm/frame-generation.ts';
+import type { WaveFrameBuffers } from '../../src/js/milkdrop/vm/shared.ts';
+import { createMilkdropVM } from '../../src/js/milkdrop/vm.ts';
+import {
+  applyNativeWebGpuMaterialCompatibilityFlags,
+  DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+} from '../../src/js/milkdrop/webgpu-optimization-flags.ts';
+import { makeSignals } from '../fixtures/milkdrop-vm-fixtures.ts';
+
+describe('milkdrop vm descriptors, shaders, and wave state', () => {
+  test('builds motion vector overlays from per-pixel transforms', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Motion Overlay
+motion_vectors=1
+motion_vectors_x=6
+motion_vectors_y=4
+mv_r=0.2
+mv_g=0.5
+mv_b=1
+mv_a=0.28
+per_pixel_1=zoom=1.08; rot=0.12; warp=0.35;
+      `.trim(),
+      { id: 'motion-overlay' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 2 }));
+
+    expect(frameState.motionVectors.length).toBeGreaterThan(0);
+    expect(frameState.motionVectors[0]?.positions).toHaveLength(6);
+    expect(frameState.motionVectors[0]?.color.b).toBeCloseTo(1, 6);
+    expect(frameState.motionVectors[0]?.alpha).toBeGreaterThanOrEqual(0.28);
+  });
+
+  test('uses legacy motion vector counts and spacing controls without canonical enable flags', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Legacy Motion Overlay
+nMotionVectorsX=3
+nMotionVectorsY=2
+mv_dx=0.1
+mv_dy=-0.05
+mv_l=0.15
+mv_r=0.4
+mv_g=0.8
+mv_b=1
+mv_a=0.5
+per_frame_init_1=mv_x=4;mv_y=3;
+per_pixel_1=zoom=1.1; rot=0.08; warp=0.2;
+      `.trim(),
+      { id: 'legacy-motion-overlay' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 2 }));
+
+    expect(frameState.variables.motion_vectors_x).toBeCloseTo(4, 6);
+    expect(frameState.variables.motion_vectors_y).toBeCloseTo(3, 6);
+    expect(frameState.motionVectors).toHaveLength(12);
+    expect(frameState.motionVectors[0]?.color.g).toBeCloseTo(0.8, 6);
+    expect(frameState.motionVectors[0]?.alpha).toBeCloseTo(0.5, 6);
+    expect(frameState.motionVectors[0]?.positions[0]).toBeGreaterThan(-0.95);
+    expect(frameState.motionVectors[0]?.positions[1]).toBeLessThan(0.95);
+    const firstVectorDx =
+      (frameState.motionVectors[0]?.positions[3] ?? 0) -
+      (frameState.motionVectors[0]?.positions[0] ?? 0);
+    const firstVectorDy =
+      (frameState.motionVectors[0]?.positions[4] ?? 0) -
+      (frameState.motionVectors[0]?.positions[1] ?? 0);
+    expect(Math.hypot(firstVectorDx, firstVectorDy)).toBeCloseTo(0.2175, 3);
+  });
+
+  test('applies bundled mv_x/mv_y init aliases for legacy motion-vector presets', () => {
+    const source = readFileSync(
+      join(
+        process.cwd(),
+        'public',
+        'milkdrop-presets',
+        'eos-glowsticks-v2-03-music.milk',
+      ),
+      'utf8',
+    );
+    const preset = compileMilkdropPresetSource(source, {
+      id: 'eos-glowsticks-v2-03-music',
+      title: 'eos-glowsticks-v2-03-music.milk',
+      origin: 'bundled',
+    });
+
+    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 2 }));
+
+    expect(frameState.variables.motion_vectors_x).toBeCloseTo(64, 6);
+    expect(frameState.variables.motion_vectors_y).toBeCloseTo(48, 6);
+    // This preset parks mv_a=0, so the fully transparent 64x48 grid must be
+    // skipped instead of paying a per-pixel program run per cell.
+    expect(frameState.motionVectors).toHaveLength(0);
+  });
+
+  test('preserves prior frame wave samples for velocity-driven main wave animation', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Wave Velocity History
+wave_mode=4
+wave_x=0.5
+wave_y=0.5
+wave_scale=1
+      `.trim(),
+      { id: 'wave-velocity-history' },
+    );
+
+    const vm = createMilkdropVM(preset);
+    vm.step(makeSignals({ frame: 1, frequencyValue: 32, time: 0.25 }));
+    const withHistory = vm.step(
+      makeSignals({ frame: 2, frequencyValue: 224, time: 0.25 }),
+    );
+    const withoutHistory = createMilkdropVM(preset).step(
+      makeSignals({ frame: 2, frequencyValue: 224, time: 0.25 }),
+    );
+
+    expect(withHistory.mainWave.positions).not.toEqual(
+      withoutHistory.mainWave.positions,
+    );
+  });
+
+  test('maps custom-wave value aliases onto the runtime sample channels', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Wave Alias Runtime
+wavecode_0_enabled=1
+wavecode_0_samples=8
+wavecode_0_spectrum=1
+wave_0_per_point1=x = value + value1;
+wave_0_per_point2=y = value2;
+      `.trim(),
+      { id: 'wave-alias-runtime' },
+    );
+
+    const normalizedValue = 160 / 255;
+    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 1 }));
+    const firstPoint = frameState.customWaves[0]?.positions;
+
+    expect(firstPoint).toBeDefined();
+    expect(firstPoint?.[0]).toBeCloseTo((normalizedValue * 2 - 0.5) * 2, 6);
+    expect(firstPoint?.[1]).toBeCloseTo((normalizedValue - 0.5) * 2, 6);
+  });
+
+  test('applies legacy cx/cy/sx/sy/dx/dy mesh transforms', () => {
+    const baseline = createMilkdropVM(
+      compileMilkdropPresetSource(
+        `
+title=Mesh Baseline
+mesh_density=8
+zoom=1
+warp=0
+rot=0
+        `.trim(),
+        { id: 'mesh-baseline' },
+      ),
+    ).step(makeSignals({ frame: 2 }));
+
+    const transformed = createMilkdropVM(
+      compileMilkdropPresetSource(
+        `
+title=Mesh Transform
+mesh_density=8
+zoom=1
+warp=0
+rot=0
+cx=0.5
+cy=0.5
+sx=0.5
+sy=1.4
+dx=0.1
+dy=-0.1
+        `.trim(),
+        { id: 'mesh-transform' },
+      ),
+    ).step(makeSignals({ frame: 2 }));
+
+    expect(transformed.mesh.positions[0]).toBeGreaterThan(
+      baseline.mesh.positions[0] ?? -Infinity,
+    );
+    expect(transformed.mesh.positions[1]).toBeLessThan(
+      baseline.mesh.positions[1] ?? Infinity,
+    );
+    expect(transformed.mesh.positions[10]).toBeLessThan(
+      baseline.mesh.positions[10] ?? Infinity,
+    );
+  });
+
+  test('emits procedural mesh and motion-vector descriptors on webgpu-safe presets', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Procedural GPU Hints
+motion_vectors=1
+motion_vectors_x=6
+motion_vectors_y=4
+mesh_density=14
+zoom=1.1
+rot=0.14
+warp=0.2
+warpanimspeed=1.5
+      `.trim(),
+      { id: 'procedural-gpu-hints' },
+    );
+
+    const vm = createMilkdropVM(preset);
+    vm.setRenderBackend('webgpu');
+    const frameState = vm.step(makeSignals({ frame: 3 }));
+
+    expect(frameState.mesh.positions).toHaveLength(0);
+    expect(frameState.motionVectors).toHaveLength(0);
+    expect(frameState.gpuGeometry.meshField).not.toBeNull();
+    expect(frameState.gpuGeometry.meshField?.density).toBeGreaterThan(0);
+    expect(frameState.gpuGeometry.motionVectorField).not.toBeNull();
+    expect(frameState.gpuGeometry.motionVectorField?.countX).toBe(6);
+  });
+
+  test('updates its descriptor plan when the resolved backend flags change', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Resolved Backend Flags
+mesh_density=14
+zoom=1.1
+rot=0.14
+warp=0.2
+      `.trim(),
+      { id: 'resolved-backend-flags' },
+    );
+    const vm = createMilkdropVM(preset);
+    vm.setRenderBackend('webgpu');
+    vm.setWebGpuOptimizationFlags(
+      applyNativeWebGpuMaterialCompatibilityFlags(
+        DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+      ),
+    );
+
+    const compatibleFrame = vm.step(makeSignals({ frame: 1 }));
+    expect(compatibleFrame.mesh.positions.length).toBeGreaterThan(0);
+    expect(compatibleFrame.gpuGeometry.meshField).toBeNull();
+
+    vm.setWebGpuOptimizationFlags(DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS);
+    const optimizedFrame = vm.step(makeSignals({ frame: 2 }));
+    expect(optimizedFrame.mesh.positions).toHaveLength(0);
+    expect(optimizedFrame.gpuGeometry.meshField).not.toBeNull();
+  });
+
+  test('emits lowered per-pixel field descriptors on supported webgpu presets', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Procedural GPU Per Pixel
+motion_vectors=1
+motion_vectors_x=5
+motion_vectors_y=3
+mesh_density=12
+per_pixel_1=q1=sin(time+x*3);
+per_pixel_2=x=x+q1*0.04;
+per_pixel_3=warp=warp+abs(y)*0.1;
+      `.trim(),
+      { id: 'procedural-gpu-per-pixel' },
+    );
+
+    const vm = createMilkdropVM(preset);
+    vm.setRenderBackend('webgpu');
+    const frameState = vm.step(makeSignals({ frame: 7, time: 1.25 }));
+
+    expect(frameState.mesh.positions).toHaveLength(0);
+    expect(frameState.motionVectors).toHaveLength(0);
+    expect(frameState.gpuGeometry.meshField?.program?.temporaries).toEqual([
+      'q1',
+    ]);
+    expect(frameState.gpuGeometry.meshField?.signals.time).toBeCloseTo(1.25, 6);
+    expect(
+      frameState.gpuGeometry.motionVectorField?.program?.statements,
+    ).toHaveLength(3);
+  });
+
+  test('keeps legacy motion-vector controls on webgpu descriptor fields even when mesh descriptors stay procedural', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Legacy Motion Vector CPU Fallback
+motion_vectors=1
+motion_vectors_x=5
+motion_vectors_y=3
+mv_l=0.18
+mesh_density=12
+zoom=1.08
+rot=0.1
+warp=0.2
+      `.trim(),
+      { id: 'legacy-motion-vector-cpu-fallback' },
+    );
+
+    const vm = createMilkdropVM(preset);
+    vm.setRenderBackend('webgpu');
+    const first = vm.step(makeSignals({ frame: 1, time: 0.2 }));
+    const second = vm.step(makeSignals({ frame: 2, time: 0.4 }));
+
+    expect(first.mesh.positions).toHaveLength(0);
+    expect(first.gpuGeometry.meshField).not.toBeNull();
+    expect(first.gpuGeometry.motionVectorField).not.toBeNull();
+    expect(first.gpuGeometry.motionVectorField?.legacyControls).toBe(true);
+    expect(first.motionVectors).toHaveLength(0);
+    expect(second.motionVectors).toHaveLength(0);
+    expect(second.gpuGeometry.motionVectorField?.signals.time).toBeCloseTo(
+      0.4,
+      6,
+    );
+  });
+
+  test('applies mv_l on webgpu exactly when the cpu path does', () => {
+    const base = `
+title=Motion Vector Length Parity
+motion_vectors=1
+motion_vectors_x=6
+motion_vectors_y=4
+mv_a=0.6
+mesh_density=12
+zoom=1.08
+rot=0.1
+warp=0.2
+    `.trim();
+    const cases = [
+      // No mv_l anywhere: the default 0.9 must not rescale either backend.
+      { id: 'mv-length-modern', source: base, legacy: false },
+      // Scripted only: the compiler flags this as legacy, so both backends
+      // have to apply it.
+      {
+        id: 'mv-length-scripted',
+        source: `${base}\nper_frame_init_1=mv_l=0.2;`,
+        legacy: true,
+      },
+    ];
+
+    for (const { id, source, legacy } of cases) {
+      const preset = compileMilkdropPresetSource(source, { id });
+      const cpuVm = createMilkdropVM(preset);
+      cpuVm.setRenderBackend('webgl');
+      const gpuVm = createMilkdropVM(preset);
+      gpuVm.setRenderBackend('webgpu');
+      const signals = makeSignals({ frame: 3, time: 0.3 });
+      const cpu = cpuVm.step(signals);
+      const gpu = gpuVm.step(signals);
+
+      // A CPU vector spans 1.45x its mesh-space delta; aspect 1 keeps the
+      // scene scale at 1.
+      const cpuLengths = cpu.motionVectors.map(
+        ({ positions }) =>
+          Math.hypot(positions[3] - positions[0], positions[4] - positions[1]) /
+          1.45,
+      );
+      expect(cpuLengths.length).toBeGreaterThan(0);
+      const field = gpu.gpuGeometry.motionVectorField;
+      expect(field).not.toBeNull();
+      expect(field?.legacyControls).toBe(legacy);
+
+      if (legacy) {
+        expect(field?.explicitLength).toBeCloseTo(0.2, 6);
+        for (const length of cpuLengths) {
+          expect(length).toBeCloseTo(0.2, 5);
+        }
+      } else {
+        expect(field?.explicitLength).toBe(0);
+        expect(Math.max(...cpuLengths)).toBeLessThan(0.9);
+      }
+    }
+  });
+
+  test('keeps waveform-driven main-wave geometry on webgpu line-wave presets', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Procedural Wave Hints
+wave_mode=5
+wave_usedots=0
+wave_scale=1.2
+wave_mystery=0.35
+wave_x=0.58
+wave_y=0.42
+mesh_density=16
+      `.trim(),
+      { id: 'procedural-wave-hints' },
+    );
+
+    const vm = createMilkdropVM(preset, {
+      ...DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+      proceduralMainWave: false,
+    });
+    vm.setRenderBackend('webgpu');
+    const firstFrame = vm.step(makeSignals({ frame: 1, time: 0.15 }));
+    const secondFrame = vm.step(makeSignals({ frame: 2, time: 0.3 }));
+
+    expect(firstFrame.mainWave.positions.length).toBeGreaterThan(0);
+    expect(firstFrame.gpuGeometry.mainWave).toBeNull();
+    expect(secondFrame.mainWave.positions.length).toBeGreaterThan(0);
+    expect(secondFrame.gpuGeometry.mainWave).toBeNull();
+  });
+
+  test('builds closed waveform loops from time-domain data and volume-modulated alpha', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Waveform Loop
+wave_mode=0
+wave_usedots=0
+wave_additive=1
+wave_a=0.9
+bModWaveAlphaByVolume=1
+modwavealphastart=0.2
+modwavealphaend=0.6
+      `.trim(),
+      { id: 'waveform-loop' },
+    );
+
+    const vm = createMilkdropVM(preset);
+    const frameState = vm.step(
+      makeSignals({ frame: 2, beatPulse: 0.2, frequencyValue: 220 }),
+    );
+
+    expect(frameState.mainWave.closed).toBe(true);
+    expect(frameState.mainWave.positions.length).toBeGreaterThan(0);
+    expect(frameState.mainWave.alpha).toBeGreaterThan(0.6);
+  });
+
+  test('emits procedural custom-wave descriptors on webgpu-safe custom waves', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Procedural Custom Wave Hints
+wavecode_0_enabled=1
+wavecode_0_samples=40
+wavecode_0_spectrum=1
+wavecode_0_scaling=1.15
+wavecode_0_mystery=0.25
+wavecode_0_usedots=0
+wavecode_0_x=0.55
+wavecode_0_y=0.45
+wavecode_0_r=0.8
+wavecode_0_g=0.4
+wavecode_0_b=1
+wavecode_0_a=0.35
+wave_0_per_point1=x = x + value1 * 0.1;
+wave_0_per_point2=y = y + sin(sample * pi) * 0.05;
+      `.trim(),
+      { id: 'procedural-custom-wave-hints' },
+    );
+
+    const vm = createMilkdropVM(preset);
+    vm.setRenderBackend('webgpu');
+    const frameState = vm.step(makeSignals({ frame: 4, time: 0.2 }));
+
+    expect(frameState.customWaves).toHaveLength(1);
+    expect(frameState.customWaves[0]?.positions).toHaveLength(0);
+    expect(frameState.gpuGeometry.customWaves).toHaveLength(1);
+    expect(
+      frameState.gpuGeometry.customWaves[0]?.samples.length,
+    ).toBeGreaterThan(0);
+    expect(frameState.gpuGeometry.customWaves[0]?.fieldProgram).not.toBeNull();
+  });
+
+  test('keeps cpu geometry on webgl for presets that are procedural on webgpu', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=WebGL Fallback Geometry
+motion_vectors=1
+motion_vectors_x=6
+motion_vectors_y=4
+mesh_density=14
+wave_mode=5
+wave_usedots=0
+wavecode_0_enabled=1
+wavecode_0_samples=40
+wavecode_0_spectrum=1
+wavecode_0_usedots=0
+      `.trim(),
+      { id: 'webgl-fallback-geometry' },
+    );
+
+    const vm = createMilkdropVM(preset);
+    vm.setRenderBackend('webgl');
+    const frameState = vm.step(makeSignals({ frame: 2, time: 0.2 }));
+
+    expect(frameState.mainWave.positions.length).toBeGreaterThan(0);
+    expect(frameState.customWaves[0]?.positions.length).toBeGreaterThan(0);
+    expect(frameState.mesh.positions.length).toBeGreaterThan(0);
+    expect(frameState.motionVectors.length).toBeGreaterThan(0);
+    expect(frameState.gpuGeometry.mainWave).toBeNull();
+    expect(frameState.gpuGeometry.customWaves).toHaveLength(0);
+    expect(frameState.gpuGeometry.meshField).toBeNull();
+    expect(frameState.gpuGeometry.motionVectorField).toBeNull();
+  });
+
+  test('uses mesh history when building motion vector overlays across frames', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Motion History
+motion_vectors=1
+motion_vectors_x=5
+motion_vectors_y=3
+mv_a=0.25
+per_pixel_1=zoom=1.06 + beat_pulse * 0.05; rot=rot + 0.04; warp=0.24 + bass_att * 0.1;
+      `.trim(),
+      { id: 'motion-history' },
+    );
+
+    const vm = createMilkdropVM(preset);
+    const first = vm.step(makeSignals({ frame: 1, beatPulse: 0.15 }));
+    const second = vm.step(makeSignals({ frame: 2, beatPulse: 0.35 }));
+
+    expect(first.motionVectors.length).toBeGreaterThan(0);
+    expect(second.motionVectors.length).toBeGreaterThan(0);
+    expect(second.motionVectors[0]?.positions).not.toEqual(
+      first.motionVectors[0]?.positions,
+    );
+  });
+
+  test('warp animation speed changes per-pixel mesh deformation over time', () => {
+    const slowPreset = compileMilkdropPresetSource(
+      `
+title=Warp Slow
+warp=0.6
+fWarpAnimSpeed=0.4
+      `.trim(),
+      { id: 'warp-slow' },
+    );
+    const fastPreset = compileMilkdropPresetSource(
+      `
+title=Warp Fast
+warp=0.6
+fWarpAnimSpeed=2.2
+      `.trim(),
+      { id: 'warp-fast' },
+    );
+
+    const slowState = createMilkdropVM(slowPreset).step(
+      makeSignals({ frame: 4, time: 2.4 }),
+    );
+    const fastState = createMilkdropVM(fastPreset).step(
+      makeSignals({ frame: 4, time: 2.4 }),
+    );
+
+    expect(slowState.mesh.positions).not.toEqual(fastState.mesh.positions);
+  });
+
+  test('modulated wave alpha affects frame post state; fShader=0 keeps the feedback loop', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Wave Mod
+wave_a=0.8
+fModWaveAlphaStart=1.2
+fModWaveAlphaEnd=0.25
+bModWaveAlphaByVolume=1
+fShader=0
+      `.trim(),
+      { id: 'wave-mod' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(
+      makeSignals({ frame: 5, time: 2.1, beatPulse: 0.35 }),
+    );
+
+    // fShader is MilkDrop's hue-shader amount, not a switch for the warp and
+    // decay stage, which MilkDrop runs for every preset.
+    expect(frameState.post.shaderEnabled).toBe(true);
+    expect(frameState.mainWave.alpha).toBeGreaterThan(0.04);
+    expect(frameState.mainWave.alpha).toBeLessThanOrEqual(0.8);
+  });
+
+  test('carries shader subset, border style, and feedback flags into post visuals', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Post Flags
+warp_shader=warp=0.7; hue=0.25
+comp_shader=mix=0.3; brighten=0.4; tint=1,0.7,0.5
+texture_wrap=1
+feedback_texture=1
+ob_size=0.015
+ob_border=1
+ib_size=0.025
+ib_border=1
+      `.trim(),
+      { id: 'post-flags' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 6 }));
+
+    expect(frameState.post.textureWrap).toBe(true);
+    expect(frameState.post.feedbackTexture).toBe(true);
+    expect(frameState.post.shaderControls.warpScale).toBeCloseTo(0.7, 6);
+    expect(frameState.post.shaderControls.mixAlpha).toBeCloseTo(0.3, 6);
+    expect(frameState.borders[0]?.styled).toBe(true);
+    expect(frameState.borders[1]?.styled).toBe(true);
+  });
+
+  test('carries shader transform controls into post visuals', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Shader Transform VM
+warp_shader=dx=0.06; dy=-0.03; rot=0.22; zoom=1.1
+      `.trim(),
+      { id: 'shader-transform-vm' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 7 }));
+
+    expect(frameState.post.shaderControls.offsetX).toBeCloseTo(0.06, 6);
+    expect(frameState.post.shaderControls.offsetY).toBeCloseTo(-0.03, 6);
+    expect(frameState.post.shaderControls.rotation).toBeCloseTo(0.22, 6);
+    expect(frameState.post.shaderControls.zoom).toBeCloseTo(1.1, 6);
+  });
+
+  test('evaluates centered uv transform zoom against live signals', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Centered UV Zoom VM
+warp_shader=uv=(uv-0.5)/(1.0+bass*0.1)+0.5
+      `.trim(),
+      { id: 'centered-uv-zoom-vm' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 7 }));
+
+    // The warp program applies the transform itself, so the uniform-only
+    // stand-in stays neutral: a zoom here would land on top of it.
+    expect(frameState.post.shaderPrograms.warp).not.toBeNull();
+    expect(frameState.post.shaderControls.zoom).toBe(1);
+
+    // What a backend that could not run the text would use instead:
+    // `(uv-0.5)/(1+bass*0.1)+0.5` zooms in by 1+bass*0.1; with bass=0.7 that
+    // is 1.07. The centered transform keeps the offset at 0.
+    const warpOnly = preset.ir.shaderText.stageControls?.warp;
+    expect(warpOnly).toBeDefined();
+    const standIn = evaluateMilkdropShaderControlExpressions({
+      controls: warpOnly?.controls ?? preset.ir.shaderText.controls,
+      expressions:
+        warpOnly?.expressions ?? preset.ir.shaderText.controlExpressions,
+      env: { bass: 0.7 },
+    });
+    expect(standIn.zoom).toBeCloseTo(1.07, 6);
+    expect(standIn.offsetX).toBeCloseTo(0, 6);
+    expect(standIn.offsetY).toBeCloseTo(0, 6);
+  });
+
+  test('carries shader color controls into post visuals', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Shader Color VM
+comp_shader=saturation=1.25; contrast=1.1; r=1.05; g=0.9; b=0.7
+      `.trim(),
+      { id: 'shader-color-vm' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 8 }));
+
+    expect(frameState.post.shaderControls.saturation).toBeCloseTo(1.25, 6);
+    expect(frameState.post.shaderControls.contrast).toBeCloseTo(1.1, 6);
+    expect(frameState.post.shaderControls.colorScale.r).toBeCloseTo(1.05, 6);
+    expect(frameState.post.shaderControls.colorScale.g).toBeCloseTo(0.9, 6);
+    expect(frameState.post.shaderControls.colorScale.b).toBeCloseTo(0.7, 6);
+  });
+
+  test('evaluates runtime-driven shader expressions against live signals and registers', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Shader Runtime VM
+per_frame_1=q1=q1+0.25;
+warp_shader=dx=bass_att*0.1; rot=time*0.5; zoom=1+q1*0.1
+comp_shader=mix=beat_pulse*0.5; saturation=1+mid_att*0.5; tint=1, mid, treb_att+0.2
+      `.trim(),
+      { id: 'shader-runtime-vm' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(
+      makeSignals({ frame: 9, time: 0.8, beatPulse: 0.3 }),
+    );
+
+    expect(frameState.variables.q1).toBeCloseTo(0.25, 6);
+    expect(frameState.post.shaderControls.offsetX).toBeCloseTo(0.06, 6);
+    expect(frameState.post.shaderControls.rotation).toBeCloseTo(0.4, 6);
+    expect(frameState.post.shaderControls.zoom).toBeCloseTo(1.025, 6);
+    expect(frameState.post.shaderControls.mixAlpha).toBeCloseTo(0.15, 6);
+    expect(frameState.post.shaderControls.saturation).toBeCloseTo(1.225, 6);
+    expect(frameState.post.shaderControls.tint.g).toBeCloseTo(0.5, 6);
+    expect(frameState.post.shaderControls.tint.b).toBeCloseTo(0.55, 6);
+  });
+
+  test('evaluates shader declarations and compound assignments per frame', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Shader Extended VM
+per_frame_1=q1=q1+0.5;
+warp_shader=float dx = 0.01; dx += if(above(bass_att,0.5), q1*0.02, 0); rot = mix(0, time, 0.5)
+comp_shader=const mix = 0.05; mix += step(0.2, beat_pulse) * 0.2; tint += 0.1, mod(mid, 0.3), fmod(treb_att + 0.2, 0.4)
+      `.trim(),
+      { id: 'shader-extended-vm' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(
+      makeSignals({ frame: 10, time: 0.8, beatPulse: 0.3 }),
+    );
+
+    expect(frameState.variables.q1).toBeCloseTo(0.5, 6);
+    expect(frameState.post.shaderControls.offsetX).toBeCloseTo(0.02, 6);
+    expect(frameState.post.shaderControls.rotation).toBeCloseTo(0.4, 6);
+    expect(frameState.post.shaderControls.mixAlpha).toBeCloseTo(0.25, 6);
+    expect(frameState.post.shaderControls.tint.r).toBeCloseTo(1.1, 6);
+    expect(frameState.post.shaderControls.tint.g).toBeCloseTo(1.2, 6);
+    expect(frameState.post.shaderControls.tint.b).toBeCloseTo(1.15, 6);
+  });
+
+  test('evaluates shader temp variables against live signal values', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Shader Temp VM
+warp_shader=float drift = bass_att * 0.05; dx = drift; rot = drift * 4
+comp_shader=const pulse = beat_pulse * 0.4; mix = pulse; tint = 1, pulse + 0.2, pulse + 0.4
+      `.trim(),
+      { id: 'shader-temp-vm' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(
+      makeSignals({ frame: 11, time: 0.5, beatPulse: 0.3 }),
+    );
+
+    expect(frameState.post.shaderControls.offsetX).toBeCloseTo(0.03, 6);
+    expect(frameState.post.shaderControls.rotation).toBeCloseTo(0.12, 6);
+    expect(frameState.post.shaderControls.mixAlpha).toBeCloseTo(0.12, 6);
+    expect(frameState.post.shaderControls.tint.g).toBeCloseTo(0.32, 6);
+    expect(frameState.post.shaderControls.tint.b).toBeCloseTo(0.52, 6);
+  });
+
+  test('evaluates vector shader temp variables against live signal values', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Shader Vector Temp VM
+warp_shader=vec2 drift = vec2(bass_att * 0.05, -treb_att * 0.04); uv += drift;
+comp_shader=vec3 wash = vec3(1 + bass_att * 0.2, 0.8 + mid * 0.1, 0.6 + beat_pulse * 0.2); ret = tex2d(sampler_main, uv).rgb * wash;
+      `.trim(),
+      { id: 'shader-vector-temp-vm' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(
+      makeSignals({ frame: 12, time: 0.5, beatPulse: 0.3 }),
+    );
+
+    // Both programs run their temps themselves; the stand-in stays neutral.
+    expect(frameState.post.shaderControls.offsetX).toBe(0);
+    expect(frameState.post.shaderControls.colorScale.r).toBe(1);
+
+    // The stand-in evaluates the same temps against the same signals
+    // (bass_att 0.6, treb_att 0.35, mid 0.5, beat_pulse 0.3).
+    const standIn = evaluateMilkdropShaderControlProgram({
+      warp: preset.ir.shaderText.warp,
+      comp: preset.ir.shaderText.comp,
+      env: { bass_att: 0.6, treb_att: 0.35, mid: 0.5, beat_pulse: 0.3 },
+    });
+    expect(standIn.offsetX).toBeCloseTo(0.03, 6);
+    expect(standIn.offsetY).toBeCloseTo(-0.014, 6);
+    expect(standIn.colorScale.r).toBeCloseTo(1.12, 6);
+    expect(standIn.colorScale.g).toBeCloseTo(0.85, 6);
+    expect(standIn.colorScale.b).toBeCloseTo(0.66, 6);
+  });
+
+  test('a comp program that samples a volume texture draws it itself', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Direct Shader Program VM
+comp_shader=ret = mix(tex2d(sampler_main, uv).rgb, 1.0 - tex3D(sampler_fw_noisevol_lq, float3(uv, time / 10.0)).xyz, 0.35)
+      `.trim(),
+      { id: 'direct-shader-program-vm' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(
+      makeSignals({ frame: 12 }),
+    );
+
+    expect(frameState.post.shaderPrograms.warp).toBeNull();
+    expect(frameState.post.shaderPrograms.comp).toEqual(
+      expect.objectContaining({
+        source:
+          'ret = mix(tex2d(sampler_main, uv).rgb, 1.0 - tex3D(sampler_fw_noisevol_lq, float3(uv, time / 10.0)).xyz, 0.35)',
+        execution: expect.objectContaining({
+          kind: 'direct-feedback-program',
+          stage: 'comp',
+          supportedBackends: ['webgl', 'webgpu'],
+          requiresControlFallback: false,
+        }),
+      }),
+    );
+    // No texture overlay on top of the program's own mix: laid over it, the
+    // overlay replaced cotc-goody-aurora-totalis's comp output with bare noise.
+    expect(frameState.post.shaderControls.textureLayer.source).toBe('none');
+    // The stand-in a backend that could not run it would use instead.
+    // noisevol* is projectM's generated 32^3 white-noise volume
+    // (PerlinNoise.cpp), not the simplex marble PNG it used to alias onto.
+    const standIn = preset.ir.shaderText.stageControls?.comp.controls;
+    expect(standIn?.textureLayer.source).toBe('noisevol');
+    expect(standIn?.textureLayer.mode).toBe('mix');
+    expect(standIn?.textureLayer.inverted).toBe(true);
+    expect(standIn?.textureLayer.amount).toBeCloseTo(0.35, 6);
+  });
+
+  test('renders ninth shape slot beyond the previous ceiling', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Extended Shape Slot Nine
+shape_9_enabled=1
+shape_9_sides=8
+shape_9_rad=0.16
+shape_9_a=0.28
+shape_9_r=0.8
+shape_9_g=0.9
+shape_9_b=0.5
+wavecode_8_enabled=1
+wave_8_per_point1=y=y+0.015;
+      `.trim(),
+      { id: 'extended-shape-slot-nine' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(
+      makeSignals({ frame: 12 }),
+    );
+
+    expect(frameState.shapes.some((shape) => shape.key === 'shape_9')).toBe(
+      true,
+    );
+    expect(frameState.customWaves).toHaveLength(1);
+  });
+
+  test('renders legacy max-slot custom wave and shape aliases at runtime', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Legacy Max Runtime Slots
+wavecode_32_enabled=1
+wavecode_32_samples=64
+wave_32_per_point1=x=x+0.02;
+shapecode_32_enabled=1
+shapecode_32_sides=6
+shape_32_per_frame1=rad=0.24;
+      `.trim(),
+      { id: 'legacy-max-runtime-slots' },
+    );
+
+    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 9 }));
+
+    expect(frameState.customWaves).toHaveLength(1);
+    expect(frameState.customWaves[0]?.positions.length).toBeGreaterThan(0);
+    expect(frameState.shapes.some((shape) => shape.key === 'shape_32')).toBe(
+      true,
+    );
+    expect(
+      frameState.shapes.find((shape) => shape.key === 'shape_32')?.sides,
+    ).toBe(6);
+  });
+
+  test('detail scale affects main-wave density and setPreset resets q/t registers', () => {
+    const presetA = compileMilkdropPresetSource(
+      `
+title=Preset A
+per_frame_1=q1=q1+1;
+per_frame_2=t1=t1+1;
+      `.trim(),
+      { id: 'preset-a' },
+    );
+    const presetB = compileMilkdropPresetSource('title=Preset B', {
+      id: 'preset-b',
+    });
+
+    const vm = createMilkdropVM(presetA);
+    const highDetail = vm.step(makeSignals({ frame: 1, beatPulse: 0.2 }));
+    vm.setDetailScale(0.5);
+    const lowDetail = vm.step(makeSignals({ frame: 2, beatPulse: 0.2 }));
+
+    expect(lowDetail.mainWave.positions.length).toBeLessThan(
+      highDetail.mainWave.positions.length,
+    );
+
+    vm.setPreset(presetB);
+    const resetSignals = makeSignals({ frame: 3, beatPulse: 0.2 });
+    const resetFrame = vm.step(resetSignals);
+    const freshVm = createMilkdropVM(presetB);
+    freshVm.setDetailScale(0.5);
+    const freshFrame = freshVm.step(resetSignals);
+    expect(resetFrame.presetId).toBe('preset-b');
+    expect(resetFrame.variables.q1).toBe(0);
+    expect(resetFrame.variables.t1).toBe(0);
+    expect(resetFrame.mainWave.positions).toEqual(
+      freshFrame.mainWave.positions,
+    );
+  });
+
+  test('renders distinct geometry across the main wave modes', () => {
+    const signatures = new Map<string, number[]>();
+    const alphas: number[] = [];
+
+    for (let mode = 0; mode < 8; mode += 1) {
+      const preset = compileMilkdropPresetSource(
+        `
+title=Wave Mode ${mode}
+wave_mode=${mode}
+wave_mystery=0.42
+wave_a=0.3
+        `.trim(),
+        { id: `wave-mode-${mode}` },
+      );
+
+      const frameState = createMilkdropVM(preset).step(
+        makeSignals({ frame: 3, beatPulse: 0.2 }),
+      );
+
+      expect(frameState.mainWave.positions.length).toBeGreaterThan(0);
+      const signature = Array.from(frameState.mainWave.positions.slice(0, 18))
+        .map((value) => value.toFixed(3))
+        .join(',');
+      signatures.set(signature, [...(signatures.get(signature) ?? []), mode]);
+      alphas.push(frameState.mainWave.alpha);
+    }
+
+    // MilkDrop draws modes 2 and 3 (CenteredSpiro / CenteredSpiroVolume)
+    // with identical vertex positions; mode 3 differs only in
+    // treble-modulated alpha. Every other mode has unique geometry.
+    expect(signatures.size).toBe(7);
+    const collisions = [...signatures.values()].filter(
+      (modes) => modes.length > 1,
+    );
+    expect(collisions).toEqual([[2, 3]]);
+    expect(alphas[3]).not.toBeCloseTo(alphas[2] ?? 0, 6);
+  });
+
+  test('keeps the main wave stateful across successive frames', () => {
+    const preset = compileMilkdropPresetSource(
+      `
+title=Wave History
+wave_mode=1
+wave_mystery=0.55
+      `.trim(),
+      { id: 'wave-history' },
+    );
+    const vm = createMilkdropVM(preset);
+    const first = vm.step(makeSignals({ frame: 1, beatPulse: 0.1 }));
+    const second = vm.step(makeSignals({ frame: 2, beatPulse: 0.3 }));
+
+    expect(second.mainWave.positions).not.toEqual(first.mainWave.positions);
+  });
+
+  test('double-buffers main-wave samples and retains resized frame buffers', () => {
+    const buffers: WaveFrameBuffers = {
+      liveSamples: new Float32Array(0),
+      previousSamples: new Float32Array(0),
+      smoothedSamples: new Float32Array(0),
+      momentumSamples: new Float32Array(0),
+    };
+    const build = (
+      frame: number,
+      detailScale: number,
+      previousSamples: Float32Array,
+      previousMomentum: Float32Array,
+    ) =>
+      buildMainWaveFrame({
+        state: { wave_mode: 1, wave_smoothing: 0.72 },
+        signals: makeSignals({ frame }),
+        detailScale,
+        previousSamples,
+        previousMomentum,
+        buffers,
+        useProcedural: false,
+      });
+
+    const first = build(1, 1, new Float32Array(0), new Float32Array(0));
+    const firstLive = buffers.liveSamples;
+    const firstMomentum = first.nextMomentum;
+    expect(buffers.smoothedSamples).toBe(first.nextSamples);
+    expect(buffers.momentumSamples).toBe(firstMomentum);
+
+    const second = build(2, 1, first.nextSamples, firstMomentum);
+    expect(second.nextSamples).not.toBe(first.nextSamples);
+    expect(buffers.previousSamples).toBe(first.nextSamples);
+    expect(buffers.liveSamples).toBe(firstLive);
+    expect(second.nextMomentum).toBe(firstMomentum);
+
+    const third = build(3, 1, second.nextSamples, second.nextMomentum);
+    expect(third.nextSamples).toBe(first.nextSamples);
+
+    const resized = build(4, 0.5, third.nextSamples, third.nextMomentum);
+    expect(resized.nextSamples).not.toBe(third.nextSamples);
+    expect(resized.nextSamples.length).not.toBe(third.nextSamples.length);
+    expect(buffers.liveSamples).not.toBe(firstLive);
+    expect(buffers.smoothedSamples).toBe(resized.nextSamples);
+    expect(buffers.momentumSamples).toBe(resized.nextMomentum);
+  });
+});
