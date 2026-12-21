@@ -1120,7 +1120,9 @@ requiredBrowserTest(
             '.stims-shell__editor-host',
           ) as HTMLElement | null;
           const items = Array.from(
-            document.querySelectorAll('.stims-editor__toolbar > *'),
+            document.querySelectorAll(
+              '.stims-editor__toolbar > *:not([hidden])',
+            ),
           ).map((item) => item.getBoundingClientRect());
           return {
             inside: Boolean(

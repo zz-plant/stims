@@ -50,6 +50,13 @@ afterAll(async () => {
   await s?.stop();
 }, 30000);
 
+async function revealBrowseFilters(page: Page) {
+  const tools = page.getByRole('button', { name: 'Tools', exact: true });
+  await tools.waitFor();
+  const filters = page.getByRole('button', { name: 'Filters', exact: true });
+  if (await filters.isVisible()) await filters.click();
+}
+
 async function openPanel(panel: string, theme: 'dark' | 'light' = 'dark') {
   const page = await (browser as Browser).newPage({
     viewport: { width: 1280, height: 900 },
@@ -647,6 +654,8 @@ chromeTest(
         await page.goto(`${server?.url}/?agent=true&panel=browse`, {
           waitUntil: 'domcontentloaded',
         });
+        await revealBrowseFilters(page);
+        await page.getByRole('button', { name: 'Tools', exact: true }).click();
         await page.waitForSelector('.ctl-browse-filters .ctl-chip', {
           timeout: 30000,
         });
@@ -695,6 +704,7 @@ chromeTest(
         await page.goto(`${server?.url}/?agent=true&panel=browse`, {
           waitUntil: 'domcontentloaded',
         });
+        await revealBrowseFilters(page);
         await page.waitForSelector('.ctl-browse-filters .ctl-select', {
           timeout: 30000,
         });
