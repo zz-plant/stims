@@ -548,7 +548,7 @@ export function useWorkspaceSessionState({
         ensureEngineMountPromiseRef.current = null;
       }, 0);
     };
-  }, []);
+  }, [engineAccessor]);
 
   useEffect(() => {
     if (!engineRef.current?.isMounted()) {

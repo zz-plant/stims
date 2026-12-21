@@ -392,6 +392,8 @@ export function BrowseSheetPanel({
   const routeState = ui.routeState;
   const searchQuery = ui.searchQuery;
 
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>(readSortMode);
   const [randomSeed, setRandomSeed] = useState(() => Date.now());
   const [localSearch, setLocalSearch] = useState(searchQuery);
@@ -434,6 +436,8 @@ export function BrowseSheetPanel({
     // the toggle still works. writeStored already swallows that.
     writeStored('stims:browse-view', next ? 'grid' : 'list');
   };
+  const refinementCount =
+    Number(authorFilter !== null) + Number(sortMode !== 'curated');
   const clearFilters = () => {
     setLocalSearch('');
     ui.setSearchQuery('');
@@ -863,6 +867,16 @@ export function BrowseSheetPanel({
           </button>
           <button
             type="button"
+            className="ctl-btn"
+            aria-expanded={toolsOpen}
+            onClick={() => setToolsOpen(!toolsOpen)}
+          >
+            Tools
+          </button>
+        </div>
+        <div className="ctl-browse-searchrow" hidden={!toolsOpen}>
+          <button
+            type="button"
             className="ctl-btn ctl-btn--icon ctl-compass-toggle"
             aria-expanded={showCompass}
             aria-label="Map of looks"
@@ -1009,6 +1023,14 @@ export function BrowseSheetPanel({
               </span>
             ) : null}
           </ToggleButton>
+          <button
+            type="button"
+            className="ctl-chip ctl-browse-filter-toggle"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen(!filtersOpen)}
+          >
+            Filters{refinementCount ? ' · ' + refinementCount : ''}
+          </button>
           {featuredTags.map((tag) => (
             <ToggleButton
               key={tag}
@@ -1036,7 +1058,7 @@ export function BrowseSheetPanel({
             filters it belongs with — and in grid view that bar rendered
             after the whole result set, i.e. off-screen. The count rides
             along here because it is the readout for exactly these controls. */}
-        <div className="ctl-browse-refine">
+        <div className="ctl-browse-refine" data-expanded={filtersOpen}>
           {authorOptions.length > 0 ? (
             <select
               className="ctl-select"
@@ -1090,6 +1112,19 @@ export function BrowseSheetPanel({
             </button>
           ) : null}
 
+          {refinementCount > 0 ? (
+            <button
+              className="ctl-btn"
+              type="button"
+              onClick={() => {
+                setAuthorFilter(null);
+                setSortMode('curated');
+                writeStored('stims:browse-sort', 'curated');
+              }}
+            >
+              Reset filters
+            </button>
+          ) : null}
           {/* The unit is a separate span so it can drop on narrow panels:
               this row is exactly full at ~348px and the word "presets" was
               taking 44px the two selects needed, leaving them to render as
@@ -1109,7 +1144,10 @@ export function BrowseSheetPanel({
         </div>
 
         {flashHiddenCount > 0 ? (
-          <p className="ctl-browse-applied" aria-live="polite">
+          <details className="ctl-disclosure">
+            <summary>
+              {flashHiddenCount.toLocaleString()} hidden · Reduce flashing on
+            </summary>
             <span>
               {`Reduce flashing is hiding ${flashHiddenCount.toLocaleString()} preset${
                 flashHiddenCount === 1 ? '' : 's'
@@ -1127,7 +1165,7 @@ export function BrowseSheetPanel({
             >
               Turn off Reduce flashing
             </button>
-          </p>
+          </details>
         ) : null}
 
         {hasFilter ? (

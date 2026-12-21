@@ -15,8 +15,8 @@ import {
  */
 
 /** Triggers the first-play hint and renders both hint slots. */
-function HintProbe() {
-  const { visibleHint, showHint } = useHelpHints();
+function HintProbe({ panelOpen = false }: { panelOpen?: boolean } = {}) {
+  const { visibleHint, showHint } = useHelpHints(panelOpen);
   return (
     <>
       <button type="button" onClick={() => showHint('first-play')}>
@@ -29,6 +29,35 @@ function HintProbe() {
 }
 
 describe('the first-play hint', () => {
+  test('panels defer unseen stage tips and dismiss visible ones without replay', () => {
+    localStorage.removeItem('stims:seen-hints');
+    (
+      globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
+    ).IS_REACT_ACT_ENVIRONMENT = true;
+
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    const render = (panelOpen: boolean) =>
+      act(() => root.render(<HintProbe panelOpen={panelOpen} />));
+    const trigger = () => act(() => container.querySelector('button')?.click());
+    const tip = () => container.querySelector('[role="status"]');
+    try {
+      render(true);
+      trigger();
+      expect(tip()).toBeNull();
+      render(false);
+      trigger();
+      expect(tip()).not.toBeNull();
+      render(true);
+      expect(tip()).toBeNull();
+      render(false);
+      trigger();
+      expect(tip()).toBeNull();
+    } finally {
+      act(() => root.unmount());
+      localStorage.removeItem('stims:seen-hints');
+    }
+  });
   test('names the key into the editor alongside the other two routes', () => {
     localStorage.removeItem('stims:seen-hints');
     (

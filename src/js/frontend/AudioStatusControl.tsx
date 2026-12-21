@@ -60,7 +60,7 @@ const QUICK_SOURCES = [
   label: string;
 }>;
 
-const SOURCE_NAMES: Record<string, string> = {
+export const SOURCE_NAMES: Record<string, string> = {
   demo: 'Demo audio',
   microphone: 'Microphone',
   tab: 'Tab or system audio',

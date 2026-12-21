@@ -107,7 +107,7 @@ async function withPage(
 }
 
 const startButton = (page: Page) =>
-  page.getByRole('button', { name: 'Start visualizer' }).first();
+  page.getByRole('button', { name: 'Play demo' }).first();
 
 async function startDemo(page: Page) {
   await startButton(page).waitFor({ state: 'visible', timeout: 60000 });

@@ -292,7 +292,13 @@ export class EditorPanel {
   ) => void;
   private disposeMenuDismiss: (() => void) | null = null;
   private suppressEditorChange = false;
+  private readonly applyButton: HTMLButtonElement;
   private hasBufferedEdits = false;
+
+  private setBufferedEdits(pending: boolean) {
+    this.hasBufferedEdits = pending;
+    this.applyButton.hidden = !pending;
+  }
   private bufferedEditDebounceId: number | null = null;
   /** Identity of the preset the buffer currently belongs to, so a preset
    * switch can be told apart from the session echoing back the user's own
@@ -520,6 +526,8 @@ export class EditorPanel {
       ariaLabel: 'Apply to stage now (Cmd/Ctrl+Enter)',
       onClick: () => this.applyCurrentSource(),
     });
+    this.applyButton = applyButton;
+    this.setBufferedEdits(false);
     applyButton.dataset.action = 'apply';
 
     // Back to the preset as shipped (or as saved, for one you made). This
@@ -785,7 +793,7 @@ export class EditorPanel {
         // dozens of whole-document scans — far too much to run undebounced on
         // every keystroke. 80ms trailing keeps feedback near-instant at
         // typing pauses without paying per character.
-        this.hasBufferedEdits = true;
+        this.setBufferedEdits(true);
         if (this.bufferedEditDebounceId !== null) {
           window.clearTimeout(this.bufferedEditDebounceId);
         }
@@ -1732,7 +1740,7 @@ export class EditorPanel {
     if (presetChanged) {
       // Old preset's variables, min/max and sparklines would mislead.
       this.inspectPane.resetHistory();
-      this.hasBufferedEdits = false;
+      this.setBufferedEdits(false);
       this.clearEditorDebounce();
     }
     if (presetLoaded) {
@@ -1784,7 +1792,7 @@ export class EditorPanel {
       this.audioSourcesDataflow = null;
     }
     if (nextSource === this.editor.state.doc.toString()) {
-      this.hasBufferedEdits = false;
+      this.setBufferedEdits(false);
     }
     if (presetLoaded) {
       this.resetEditorHistory();
@@ -2359,7 +2367,7 @@ export class EditorPanel {
   }
 
   private applyCurrentSource() {
-    this.hasBufferedEdits = true;
+    this.setBufferedEdits(true);
     if (this.lastSessionState) {
       this.renderSessionState(this.lastSessionState);
     }
@@ -2986,7 +2994,7 @@ export class EditorPanel {
     // Same commit path as every other Tune control: mark the draft queued,
     // repaint, and flush to the engine at the control rate rather than the
     // typing debounce, so a drag recompiles steadily instead of in bursts.
-    this.hasBufferedEdits = true;
+    this.setBufferedEdits(true);
     this.callbacks.onTuneControlCommit?.();
     if (this.lastSessionState) {
       this.renderSessionState(this.lastSessionState);
@@ -3397,7 +3405,7 @@ export class EditorPanel {
       changes: { from: 0, to: doc.length, insert: next },
       scrollIntoView: false,
     });
-    this.hasBufferedEdits = true;
+    this.setBufferedEdits(true);
     this.callbacks.onTuneControlCommit?.();
     if (this.lastSessionState) {
       this.renderSessionState(this.lastSessionState);
@@ -3909,7 +3917,7 @@ export class EditorPanel {
         changes: { from: 0, to: doc.length, insert: newDoc },
         scrollIntoView: false,
       });
-      this.hasBufferedEdits = true;
+      this.setBufferedEdits(true);
       this.callbacks.onTuneControlCommit?.();
       if (this.lastSessionState) {
         this.renderSessionState(this.lastSessionState);

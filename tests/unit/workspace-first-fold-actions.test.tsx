@@ -82,14 +82,9 @@ describe('workspace first-fold launch hierarchy', () => {
       );
       expect(nameplateFish?.getAttribute('aria-hidden')).toBe('true');
       expect(nameplateFish?.getAttribute('data-active')).toBe('false');
-      // What the demo is, said directly under the pair of buttons — not as
-      // the last sentence of a paragraph below them.
-      const actions = container.querySelector(
-        '.stims-shell__launch-actions-minimal',
-      );
-      expect(actions?.nextElementSibling?.textContent).toContain(
-        'built-in synth loop',
-      );
+      expect(
+        container.querySelector('[data-demo-audio-btn]')?.textContent,
+      ).toBe('Play demo');
     } finally {
       rendered.dispose();
     }
@@ -418,7 +413,6 @@ describe('workspace first-fold launch hierarchy', () => {
       for (const className of [
         'stims-shell__launch-center',
         'stims-shell__launch-nameplate',
-        'stims-shell__launch-note',
         'stims-shell__launch-sources-inline',
         'stims-shell__launch-showcase',
         'stims-shell__launch-footer',

@@ -38,7 +38,7 @@ requiredBrowserTest(
         waitUntil: 'domcontentloaded',
       });
       await page
-        .getByRole('button', { name: 'Start visualizer' })
+        .getByRole('button', { name: 'Play demo' })
         .click({ timeout: 45000 });
       await waitForAgentState(
         page,

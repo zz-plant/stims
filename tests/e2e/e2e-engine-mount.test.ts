@@ -831,7 +831,7 @@ browserTest(
         for (const el of document.querySelectorAll(
           '#app .stims-shell__launch-tagline',
         )) {
-          if (el.textContent?.startsWith('Thousands of presets for MilkDrop')) {
+          if (el.textContent?.startsWith('Play music, see how')) {
             record.generic.push(performance.now());
           }
         }

@@ -96,18 +96,14 @@ try {
   await page.goto(`${origin.origin}/?agent=true&renderer=webgl`, {
     waitUntil: 'domcontentloaded',
   });
-  await page
-    .getByRole('button', { name: 'Start visualizer', exact: true })
-    .waitFor();
+  await page.getByRole('button', { name: 'Play demo', exact: true }).waitFor();
   previousClipboard = await page
     .evaluate(() => navigator.clipboard.readText())
     .catch(() => null);
   const start = (Date.now() - recordedAt) / 1000;
   await page.screenshot({ path: join(OUTPUT, '01-launch.png') });
   await page.waitForTimeout(2500);
-  await page
-    .getByRole('button', { name: 'Start visualizer', exact: true })
-    .click();
+  await page.getByRole('button', { name: 'Play demo', exact: true }).click();
   await page.waitForFunction(
     () => (window.__STIMS_AGENT_TELEMETRY__?.audioEnergy ?? 0) > 0,
     undefined,
