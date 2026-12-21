@@ -100,7 +100,9 @@ describe('editor panel change propagation', () => {
       throw new Error('Expected the editor controls to exist.');
     }
 
+    expect(applyButton.hidden).toBe(true);
     snippetButton.click();
+    expect(applyButton.hidden).toBe(false);
     expect(harness.onEditorSourceChange).not.toHaveBeenCalled();
 
     applyButton.click();

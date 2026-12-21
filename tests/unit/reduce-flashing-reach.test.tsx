@@ -228,7 +228,7 @@ describe('Settings opened from the stage notice', () => {
       expect(
         rendered.container.querySelector('[role="tab"][aria-selected="true"]')
           ?.textContent,
-      ).toBe('Appearance and device');
+      ).toBe('Device');
       await act(
         () =>
           new Promise<void>((resolve) =>
@@ -252,7 +252,7 @@ describe('Settings opened from the stage notice', () => {
       expect(
         rendered.container.querySelector('[role="tab"][aria-selected="true"]')
           ?.textContent,
-      ).toBe('Playback and audio');
+      ).toBe('Playback');
     } finally {
       rendered.dispose();
     }

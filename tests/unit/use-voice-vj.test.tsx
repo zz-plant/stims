@@ -164,10 +164,13 @@ describe('useVoiceVJ stays on the device', () => {
     const origWs = globalThis.WebSocket;
     const origSendBeacon = navigator.sendBeacon;
 
-    globalThis.fetch = ((input: unknown) => {
-      networkCalls.push(`fetch:${String(input)}`);
-      throw new Error('Unexpected fetch during local voice VJ');
-    }) as typeof fetch;
+    globalThis.fetch = Object.assign(
+      (input: unknown) => {
+        networkCalls.push(`fetch:${String(input)}`);
+        throw new Error('Unexpected fetch during local voice VJ');
+      },
+      { preconnect: origFetch.preconnect },
+    );
     globalThis.XMLHttpRequest = class {
       open(...args: unknown[]) {
         networkCalls.push(`xhr:${String(args[1] ?? '')}`);

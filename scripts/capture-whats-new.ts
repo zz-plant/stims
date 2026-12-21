@@ -96,7 +96,7 @@ async function main() {
     await page.goto(`${BASE}/?agent=true`, { waitUntil: 'domcontentloaded' });
     await waitForAgent(page);
     await page
-      .getByRole('button', { name: 'Start visualizer' })
+      .getByRole('button', { name: 'Play demo' })
       .waitFor({ state: 'visible' });
     await page.waitForTimeout(5000);
     await shoot(page, 'swatchbook-landing.png');

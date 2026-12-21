@@ -219,17 +219,20 @@ export function EditorSurface() {
           shared={shared}
           onCopyLink={copyShareLink}
         />
-        <EditorDescribeChange
-          key={`describe-${engineSnapshot?.activePresetId}`}
-          source={sessionState?.source ?? ''}
-          onChange={(source) => engine.updateEditorSource(source)}
-        />
-        <FirstEditGuide
-          key={engineSnapshot?.activePresetId}
-          source={sessionState?.source ?? ''}
-          warpShader={sessionState?.latestCompiled?.ir.shaderText.warp}
-          onChange={(source) => engine.updateEditorSource(source)}
-        />
+        <details className="ctl-disclosure">
+          <summary>Try an edit</summary>
+          <EditorDescribeChange
+            key={`describe-${engineSnapshot?.activePresetId}`}
+            source={sessionState?.source ?? ''}
+            onChange={(source) => engine.updateEditorSource(source)}
+          />
+          <FirstEditGuide
+            key={engineSnapshot?.activePresetId}
+            source={sessionState?.source ?? ''}
+            warpShader={sessionState?.latestCompiled?.ir.shaderText.warp}
+            onChange={(source) => engine.updateEditorSource(source)}
+          />
+        </details>
         <input
           ref={importInputRef}
           type="file"

@@ -420,6 +420,7 @@ html.light .stims-editor {
   box-shadow: var(--stims-shadow-soft);
 }
 
+.stims-editor__btn[hidden],
 .stims-editor__menu[hidden] {
   display: none;
 }

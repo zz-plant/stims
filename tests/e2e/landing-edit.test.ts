@@ -122,6 +122,7 @@ requiredBrowserTest(
       await page
         .locator('.stims-editor__code .cm-content')
         .waitFor({ timeout: EDITOR_TIMEOUT_MS });
+      await page.getByText('Try an edit', { exact: true }).click();
       await page
         .locator('.stims-editor-intro')
         .waitFor({ timeout: EDITOR_TIMEOUT_MS });

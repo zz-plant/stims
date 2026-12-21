@@ -48,7 +48,7 @@
   }
 
   /* A short sideways window (594x368: iPhone Duo's outer display held
-     sideways with Safari's bar showing) keeps Start visualizer on the first
+     sideways with Safari's bar showing) keeps Play demo on the first
      screen by dropping the cover's band graph and tightening the sheet. The
      rivet moves to the top-right corner, where the nameplate leaves room. */
   @media (orientation: landscape) and (max-height: 420px) {

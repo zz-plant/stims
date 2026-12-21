@@ -399,12 +399,12 @@ requiredBrowserTest(
 );
 
 requiredBrowserTest(
-  'a short sideways window shows Start visualizer without scrolling',
+  'a short sideways window shows Play demo without scrolling',
   async () => {
     const viewport = { width: 594, height: 368 };
     const page = await openPhone(viewport);
     try {
-      const start = page.getByRole('button', { name: 'Start visualizer' });
+      const start = page.getByRole('button', { name: 'Play demo' });
       await start.waitFor({ state: 'visible', timeout: 30000 });
       await page.evaluate(() => document.fonts.ready);
       const position = await start.boundingBox();

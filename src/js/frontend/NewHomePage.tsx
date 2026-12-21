@@ -387,12 +387,11 @@ export function NewHomePage({
             showEditVisual={engine.attractPreviewLive}
             editTitle={attractTitle}
           />
-          {/* Sits under the button it describes. As the last sentence of a
-            paragraph below both buttons it arrived after the choice it was
-            meant to inform. */}
-          <p className="stims-shell__launch-note">
-            {RESUME_SOURCE_NOTE[resume?.session.source ?? 'demo']}
-          </p>
+          {resume ? (
+            <p className="stims-shell__launch-note">
+              {RESUME_SOURCE_NOTE[resume.session.source]}
+            </p>
+          ) : null}
         </div>
         <AudioSources resume={resume} />
         {resume || deepLink ? null : (
@@ -572,7 +571,7 @@ function Header({
       <p className="stims-shell__launch-tagline">
         {discovery
           ? discovery.description
-          : 'Thousands of presets for MilkDrop, the visualizer that shipped with Winamp, reacting to whatever you play. Open one to see which sounds drive it, then change its code while it runs.'}
+          : 'Play music, see how it shapes a MilkDrop preset, and edit the code live.'}
       </p>
     </>
   );
@@ -700,7 +699,7 @@ function Actions({
           onClick={onPlayDemo}
           {...ctaFocusProps}
         >
-          {isStarting ? 'Starting…' : 'Start visualizer'}
+          {isStarting ? 'Starting…' : 'Play demo'}
         </button>
       )}
       {/* Buttons above go disabled when the preset catalog failed to

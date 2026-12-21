@@ -1873,3 +1873,40 @@ html.light .stims-shell {
     --ctl-ease: 0.01ms linear;
   }
 }
+
+.ctl-disclosure > summary {
+  cursor: pointer;
+  padding-block: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-height: var(--touch-target-min);
+}
+
+.ctl-browse-searchrow[hidden] {
+  display: none;
+}
+
+.ctl-browse-refine {
+  flex-wrap: wrap;
+}
+
+@container browse-panel (width < 820px) {
+  .ctl-browse-refine[data-expanded="false"] {
+    display: none;
+  }
+
+  .ctl-browse-searchrow .ctl-browse-searchfield {
+    flex-basis: 140px;
+  }
+
+  .ctl-browse-filters {
+    gap: 6px;
+    padding-block: 8px;
+  }
+}
+
+@container browse-panel (min-width: 820px) {
+  .ctl-scroller .ctl-browse-filter-toggle {
+    display: none;
+  }
+}

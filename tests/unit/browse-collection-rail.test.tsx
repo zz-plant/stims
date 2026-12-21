@@ -49,6 +49,7 @@ describe('browse collection rail', () => {
     expect(railChips(rendered.container)).toEqual([
       'All',
       '★ Saved',
+      'Filters',
       'Cream of the Crop',
       'Slow Patterns',
       'Hall of Fame',

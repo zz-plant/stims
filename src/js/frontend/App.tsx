@@ -480,7 +480,9 @@ function StimsWorkspaceAppShell() {
   const shortcutsRef = useRef<HTMLDivElement | null>(null);
   const creditsRef = useRef<HTMLDivElement | null>(null);
 
-  const { visibleHint, showHint, dismissHint } = useHelpHints();
+  const { visibleHint, showHint, dismissHint } = useHelpHints(
+    Boolean(ui.routeState.panel),
+  );
   // Read inside effects below, which must not re-run as the hint changes:
   // it is handed to a lazy panel, and a new function each time a hint changes
   // would re-render that panel for no reason.
@@ -1170,13 +1172,7 @@ function StimsWorkspaceAppShell() {
     if (audioLiveSinceRef.current === null) {
       audioLiveSinceRef.current = performance.now();
     }
-    // Waits for Browse to close: it is about the stage, and would take Browse's
-    // own hint off screen, moving the cards below it.
-    if (
-      showRotateHint ||
-      awaitingAudioGesture ||
-      ui.routeState.panel === 'browse'
-    ) {
+    if (showRotateHint || awaitingAudioGesture || ui.routeState.panel) {
       return;
     }
     const timer = window.setTimeout(
@@ -1616,77 +1612,77 @@ function StimsWorkspaceAppShell() {
           them unreachable. */}
       {/* A paced breathing session is the stage and its guide only. */}
       {hideOverlays ? null : (
-      <div className="stims-shell__toast-stack" hidden={breathing}>
-        <SilentAudioNotice active={liveMode} />
-        {engine.audioActive ? null : (
-          <VisualSessionControls
-            session={visualSession}
-            onStart={() => engine.startVisualMotion()}
-            onPause={() => engine.setPlaybackPaused(true)}
-            onResume={() => engine.setPlaybackPaused(false)}
-            onStill={() => engine.setVisualDriver('still')}
-            onMove={() => engine.setVisualDriver('autonomous')}
-            onExit={() => {
-              engine.stopVisualSession();
-              ui.commitRoute((current) => ({
-                ...current,
-                visualDriver: null,
-                sceneConfig: null,
-              }));
-            }}
-            configuration={engineSnapshot?.experienceConfiguration ?? null}
-            configurableScene={engineSnapshot?.configurableScene ?? null}
-            listSavedConfigurations={engine.listSavedExperienceConfigurations}
-            onSaveConfiguration={(name) =>
-              engine.saveExperienceConfiguration(name).then((result) => {
-                if (!result) return false;
-                ui.setStatusMessage(
-                  result.ok
-                    ? `Saved “${result.name}” on this device.`
-                    : result.message,
-                );
-                return result.ok;
-              })
-            }
-            onCopyConfigurationLink={() => {
-              void engine.getExperienceConfigurationLink().then((result) => {
-                if (!result) return;
-                if (!result.ok) {
-                  ui.setStatusMessage(result.message);
-                  return;
-                }
-                const url = buildSceneConfigShareUrl(window.location.href, {
-                  presetId: result.presetId,
-                  driver: result.driver,
-                  token: result.token,
-                });
-                void navigator.clipboard.writeText(url).then(
-                  () => ui.setStatusMessage('Link to these settings copied.'),
-                  () =>
-                    ui.setStatusMessage(
-                      'Could not reach the clipboard, so the link was not copied.',
-                    ),
-                );
-              });
-            }}
-            onLoadConfiguration={(id) => {
-              if (!engine.loadSavedExperienceConfiguration(id)) {
-                ui.setStatusMessage(
-                  'That saved configuration is no longer on this device.',
-                );
+        <div className="stims-shell__toast-stack" hidden={breathing}>
+          <SilentAudioNotice active={liveMode} />
+          {engine.audioActive ? null : (
+            <VisualSessionControls
+              session={visualSession}
+              onStart={() => engine.startVisualMotion()}
+              onPause={() => engine.setPlaybackPaused(true)}
+              onResume={() => engine.setPlaybackPaused(false)}
+              onStill={() => engine.setVisualDriver('still')}
+              onMove={() => engine.setVisualDriver('autonomous')}
+              onExit={() => {
+                engine.stopVisualSession();
+                ui.commitRoute((current) => ({
+                  ...current,
+                  visualDriver: null,
+                  sceneConfig: null,
+                }));
+              }}
+              configuration={engineSnapshot?.experienceConfiguration ?? null}
+              configurableScene={engineSnapshot?.configurableScene ?? null}
+              listSavedConfigurations={engine.listSavedExperienceConfigurations}
+              onSaveConfiguration={(name) =>
+                engine.saveExperienceConfiguration(name).then((result) => {
+                  if (!result) return false;
+                  ui.setStatusMessage(
+                    result.ok
+                      ? `Saved “${result.name}” on this device.`
+                      : result.message,
+                  );
+                  return result.ok;
+                })
               }
-            }}
-          />
-        )}
-        <ContextualHelp hint={visibleHint} anchor="stage" />
-        {/* One notice at a time: the match waits while a stage hint is up
+              onCopyConfigurationLink={() => {
+                void engine.getExperienceConfigurationLink().then((result) => {
+                  if (!result) return;
+                  if (!result.ok) {
+                    ui.setStatusMessage(result.message);
+                    return;
+                  }
+                  const url = buildSceneConfigShareUrl(window.location.href, {
+                    presetId: result.presetId,
+                    driver: result.driver,
+                    token: result.token,
+                  });
+                  void navigator.clipboard.writeText(url).then(
+                    () => ui.setStatusMessage('Link to these settings copied.'),
+                    () =>
+                      ui.setStatusMessage(
+                        'Could not reach the clipboard, so the link was not copied.',
+                      ),
+                  );
+                });
+              }}
+              onLoadConfiguration={(id) => {
+                if (!engine.loadSavedExperienceConfiguration(id)) {
+                  ui.setStatusMessage(
+                    'That saved configuration is no longer on this device.',
+                  );
+                }
+              }}
+            />
+          )}
+          <ContextualHelp hint={visibleHint} anchor="stage" />
+          {/* One notice at a time: the match waits while a stage hint is up
             (its dismiss clock waits with it). */}
-        <AudioMatchToast
-          match={visibleHint?.anchor === 'stage' ? null : audioMatchWithName}
-          onSelect={engine.handlePresetSelection}
-          onDismiss={() => setAudioMatch(null)}
-        />
-      </div>
+          <AudioMatchToast
+            match={visibleHint?.anchor === 'stage' ? null : audioMatchWithName}
+            onSelect={engine.handlePresetSelection}
+            onDismiss={() => setAudioMatch(null)}
+          />
+        </div>
       )}
 
       <SyncSessionBridge />

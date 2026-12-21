@@ -41,7 +41,9 @@ describe('embedded player branding', () => {
     );
 
     expect(appSource).toContain('data-hide-overlays={hideOverlays');
-    expect(appSource).toContain('{ui.routeState.previewMode && !hideOverlays ? (');
+    expect(appSource).toContain(
+      '{ui.routeState.previewMode && !hideOverlays ? (',
+    );
     expect(workspaceUi).toContain('!hideOverlays');
     expect(appShellCss).toContain(':scope[data-hide-overlays="true"]');
   });

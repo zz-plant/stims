@@ -116,33 +116,36 @@ function markHintSeen(id: string) {
   }
 }
 
-export function useHelpHints() {
+export function useHelpHints(panelOpen = false) {
   const [visibleHint, setVisibleHint] = useState<HelpHint | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showHint = useCallback((id: string) => {
-    const seen = getSeenHints();
-    if (seen.has(id)) return;
+  const showHint = useCallback(
+    (id: string) => {
+      const seen = getSeenHints();
+      if (seen.has(id)) return;
 
-    const hint = HINTS.find((h) => h.id === id);
-    if (!hint) return;
+      const hint = HINTS.find((h) => h.id === id);
+      if (!hint || (panelOpen && hint.anchor === 'stage')) return;
 
-    markHintSeen(id);
-    setVisibleHint({
-      id: hint.id,
-      autoHideMs: hint.autoHideMs,
-      anchor: hint.anchor,
-      message:
-        typeof hint.message === 'function' ? hint.message() : hint.message,
-    });
+      markHintSeen(id);
+      setVisibleHint({
+        id: hint.id,
+        autoHideMs: hint.autoHideMs,
+        anchor: hint.anchor,
+        message:
+          typeof hint.message === 'function' ? hint.message() : hint.message,
+      });
 
-    if (hideTimer.current) clearTimeout(hideTimer.current);
-    hideTimer.current = Number.isFinite(hint.autoHideMs)
-      ? setTimeout(() => {
-          setVisibleHint(null);
-        }, hint.autoHideMs)
-      : null;
-  }, []);
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+      hideTimer.current = Number.isFinite(hint.autoHideMs)
+        ? setTimeout(() => {
+            setVisibleHint(null);
+          }, hint.autoHideMs)
+        : null;
+    },
+    [panelOpen],
+  );
 
   const dismissHint = useCallback(() => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
@@ -155,7 +158,11 @@ export function useHelpHints() {
     };
   }, []);
 
-  return { visibleHint, showHint, dismissHint };
+  const blocked = panelOpen && visibleHint?.anchor === 'stage';
+  useEffect(() => {
+    if (blocked) dismissHint();
+  }, [blocked, dismissHint]);
+  return { visibleHint: blocked ? null : visibleHint, showHint, dismissHint };
 }
 
 export function ContextualHelp({

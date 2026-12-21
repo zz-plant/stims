@@ -6,6 +6,7 @@
 import {
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -63,6 +64,7 @@ import {
 } from '../core/theme-preferences.ts';
 import { DEFAULT_BLEND_DURATION_SECONDS } from '../milkdrop/runtime/first-run-preset.ts';
 import { AudioSourcePanel } from './AudioSourcePanel.tsx';
+import { SOURCE_NAMES } from './AudioStatusControl.tsx';
 import type { EngineSnapshot } from './engine/engine-snapshot.ts';
 import { FieldReportsSection } from './FieldReportsSection.tsx';
 import { useTwoStepConfirm } from './hooks/use-two-step-confirm.ts';
@@ -834,6 +836,15 @@ export function SettingsSheetPanel({
 }) {
   const { ui, engine } = useWorkspace();
   const { engineSnapshot } = useEngineSnapshot();
+  const source = engineSnapshot?.audioSource;
+  const chooser = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const current = chooser.current;
+    if (!source || !current?.open) return;
+    if (current.contains(document.activeElement))
+      current.querySelector('summary')?.focus();
+    current.open = false;
+  }, [source]);
   // Read straight from the theme store rather than threading two more props
   // through App: it is a module singleton with its own subscribe, and the
   // snapshot is a primitive, so there is nothing for a prop to add.
@@ -928,6 +939,7 @@ export function SettingsSheetPanel({
       >
         <button
           id="tab-playback"
+          aria-label="Playback and audio"
           type="button"
           role="tab"
           aria-selected={activeTab === 'playback'}
@@ -936,10 +948,11 @@ export function SettingsSheetPanel({
           className={`ctl-tab ${activeTab === 'playback' ? 'ctl-tab--active' : ''}`}
           onClick={() => setActiveTab('playback')}
         >
-          Playback and audio
+          Playback
         </button>
         <button
           id="tab-hardware"
+          aria-label="Hardware and MIDI"
           type="button"
           role="tab"
           aria-selected={activeTab === 'hardware'}
@@ -948,10 +961,11 @@ export function SettingsSheetPanel({
           className={`ctl-tab ${activeTab === 'hardware' ? 'ctl-tab--active' : ''}`}
           onClick={() => setActiveTab('hardware')}
         >
-          Hardware and MIDI
+          Hardware
         </button>
         <button
           id="tab-graphics"
+          aria-label="Visuals and display"
           type="button"
           role="tab"
           aria-selected={activeTab === 'graphics'}
@@ -960,10 +974,11 @@ export function SettingsSheetPanel({
           className={`ctl-tab ${activeTab === 'graphics' ? 'ctl-tab--active' : ''}`}
           onClick={() => setActiveTab('graphics')}
         >
-          Visuals and display
+          Visuals
         </button>
         <button
           id="tab-accessibility"
+          aria-label="Device and appearance"
           type="button"
           role="tab"
           aria-selected={activeTab === 'accessibility'}
@@ -972,13 +987,20 @@ export function SettingsSheetPanel({
           className={`ctl-tab ${activeTab === 'accessibility' ? 'ctl-tab--active' : ''}`}
           onClick={() => setActiveTab('accessibility')}
         >
-          Appearance and device
+          Device
         </button>
       </div>
       {activeTab === 'playback' ? (
         <div role="tabpanel" id="panel-playback" aria-labelledby="tab-playback">
           <section className="ctl-section">
-            <AudioSourcePanel />
+            <details ref={chooser} className="ctl-disclosure">
+              <summary>
+                Audio ·{' '}
+                {source ? (SOURCE_NAMES[source] ?? source) : 'No source'} ·
+                Change
+              </summary>
+              <AudioSourcePanel />
+            </details>
           </section>
 
           <section className="ctl-section">
