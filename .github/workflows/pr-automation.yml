@@ -1,28 +1,57 @@
 name: PR automation
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened, ready_for_review]
+  # Fork and Dependabot PRs have read-only pull_request tokens. Label them
+  # from the default branch when CI is requested, without waiting for CI.
+  workflow_run:
+    workflows: [CI]
+    types: [requested]
 
-permissions:
-  pull-requests: read
+permissions: {}
 
 jobs:
   label:
     name: Apply path labels
-    if: contains(fromJson('["opened","synchronize","reopened","ready_for_review"]'), github.event.action)
+    if: >-
+      (github.event_name == 'pull_request' && github.event.action != 'edited' &&
+       github.event.pull_request.head.repo.id == github.event.repository.id &&
+       github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot[bot]') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
+       (github.event.workflow_run.head_repository.id != github.event.repository.id ||
+        github.event.workflow_run.actor.login == 'dependabot[bot]'))
     runs-on: ubuntu-latest
-    # Applying a label is a write. The workflow-level `pull-requests: read`
-    # above keeps validate-pr-body read-only; only this job is granted write.
-    # Safe under pull_request_target because labeler never checks out or
-    # executes PR-authored code.
     permissions:
+      contents: read
       pull-requests: write
     steps:
+      # workflow_run can omit pull_requests for forks. Resolve the current
+      # open PR through GitHub, never a checkout, cache or uploaded artifact.
+      - name: Find the open pull request for this run
+        if: github.event_name == 'workflow_run'
+        id: lookup
+        uses: actions/github-script@v9
+        with:
+          result-encoding: string
+          script: |
+            const run = context.payload.workflow_run;
+            if (!run.head_repository || !run.head_branch) return "";
+            const { data } = await github.rest.pulls.list({
+              ...context.repo,
+              state: "open",
+              head: `${run.head_repository.owner.login}:${run.head_branch}`,
+              per_page: 100
+            });
+            const pr = data.find(({ head }) =>
+              head.repo?.id === run.head_repository.id && head.sha === run.head_sha
+            );
+            return pr ? String(pr.number) : "";
       - name: Label pull request by changed files
+        if: github.event_name == 'pull_request' || steps.lookup.outputs.result != ''
         uses: actions/labeler@v7
         with:
-          repo-token: "${{ secrets.GITHUB_TOKEN }}"
+          pr-number: ${{ github.event.pull_request.number || steps.lookup.outputs.result }}
 
   validate-pr-body:
     name: Validate PR description
