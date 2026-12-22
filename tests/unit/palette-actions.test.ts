@@ -85,7 +85,7 @@ describe('palette actions', () => {
 
     actions.find((action) => action.id === 'toggle-watcher-hud')?.run();
     await announced(
-      'Variable watch HUD on — it plots the variables you pin in Inspect.',
+      'Variable watch HUD on. It plots the variables you pin in Inspect.',
     );
     expect(stage.querySelector('.stims-watch-hud')).not.toBeNull();
     expect(label(actions, 'toggle-watcher-hud')).toBe(

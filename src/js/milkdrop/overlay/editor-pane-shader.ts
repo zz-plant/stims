@@ -51,7 +51,7 @@ import type { EditorPaneHost } from './editor-pane-host.ts';
 /** The Shader pane's pointer for presets with no shader blocks. Kept to
  * one sentence: the authoring guide is the documentation, not the pane. */
 const NO_SHADER_BLOCKS_HINT =
-  'No shader blocks in this preset — its look comes from equations alone. docs/authoring/06-shaders.md shows how to add a warp or comp shader.';
+  'This preset has no shader blocks, only equations. docs/authoring/06-shaders.md shows how to add a warp or comp shader.';
 
 const NO_COMPILE_FAILURES_HINT =
   'No shader compile failures recorded on any backend.';

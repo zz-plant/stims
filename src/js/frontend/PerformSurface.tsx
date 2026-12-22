@@ -278,8 +278,8 @@ export function PerformSurface() {
                 discover it mid-set. */}
             {state.overridden ? (
               <p className={styles.warning} id={`perform-warning-${target}`}>
-                This preset recomputes {target} every frame — the slider has no
-                effect here.
+                This preset recomputes {target} every frame, so this slider has
+                no effect.
               </p>
             ) : null}
           </div>

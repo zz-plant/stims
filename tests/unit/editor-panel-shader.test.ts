@@ -183,7 +183,9 @@ describe('editor panel Shader tab', () => {
   test('a preset without shader blocks says so and points at the docs', () => {
     const panel = mount(PLAIN_SOURCE);
     expect(segmentRows(panel)).toHaveLength(0);
-    expect(pane(panel)?.textContent).toContain('No shader blocks');
+    expect(pane(panel)?.textContent).toContain(
+      'This preset has no shader blocks',
+    );
     expect(pane(panel)?.textContent).toContain('docs/authoring/06-shaders.md');
     panel.dispose();
   });

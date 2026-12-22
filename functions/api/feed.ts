@@ -32,7 +32,7 @@ export async function onRequest(context: EventContext): Promise<Response> {
       id: presetUrl,
       url: presetUrl,
       title: `${title}${authorCredit}`,
-      summary: `Watch "${title}"${authorCredit} react live to your music in your browser on Stims — no install, no plugins required.`,
+      summary: `Play "${title}"${authorCredit} to your own music in your browser, with nothing to install.`,
       image: imageUrl,
       banner_image: imageUrl,
       date_published: new Date().toISOString(),
@@ -52,7 +52,7 @@ export async function onRequest(context: EventContext): Promise<Response> {
     home_page_url: url.origin,
     feed_url: `${url.origin}/api/feed`,
     description:
-      'Live feed of MilkDrop audio visualizers and presets running in your browser on Stims.',
+      'MilkDrop presets featured on Stims. Each one plays in your browser.',
     icon: `${url.origin}/icons/icon-512.png`,
     favicon: `${url.origin}/icons/favicon-32.png`,
     items,

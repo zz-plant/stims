@@ -231,7 +231,7 @@ export function useKeyboardShortcuts({
           setStatusMessageRef.current?.(
             numbered.length === 0
               ? `Open Browse${browseKey ? ` (${browseKey})` : ''} to pick presets by number.`
-              : `No preset ${key} — only ${numbered.length} in view.`,
+              : `There is no preset ${key}. Only ${numbered.length} in view.`,
           );
         }
       } else if (eventMatchesShortcut(event, 'help', shortcutOverrides)) {

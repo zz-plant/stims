@@ -86,7 +86,7 @@ describe('copyRemixLinkAction', () => {
 
     const url = new URL(calls[0]);
     expect(decodePresetCodeFromHash(url.hash)).toBe(unicodeSource);
-    expect(messages[0]).toContain('carries your unsaved edits');
+    expect(messages[0]).toContain('includes your unsaved edits');
   });
 
   it('does not claim edits when the hash could not be built', async () => {
@@ -105,7 +105,7 @@ describe('copyRemixLinkAction', () => {
     });
 
     const shared = calls[0];
-    const claimed = messages[0].includes('carries your unsaved edits');
+    const claimed = messages[0].includes('includes your unsaved edits');
     expect(claimed).toBe(shared.includes('#code='));
   });
 
@@ -179,7 +179,7 @@ describe('copyRemixLinkAction', () => {
     expect(url.hash).toContain('#code=z1~');
     expect(calls[0].length).toBeLessThanOrEqual(16_000);
     expect(decodePresetCodeFromHash(url.hash)).toBe(large);
-    expect(messages[0]).toContain('carries your unsaved edits');
+    expect(messages[0]).toContain('includes your unsaved edits');
   });
 
   it('offers file export when there is no clipboard', async () => {

@@ -114,9 +114,9 @@ export function PresetLineageSection({
       </h3>
       <ul className="ctl-lineage__list">{tree.map(renderNode)}</ul>
       <p className="ctl-lineage__note">
-        Grouped by the credit convention in preset titles — evidence of a shared
-        lineage, not proof of one. Variants hang under the original because
-        titles do not say which sibling came from which
+        Grouped by the credits in preset titles, which suggest a shared lineage
+        but don't prove one. Variants are all listed under the original because
+        titles don't say which came from which
         {hasRecorded
           ? '; a remix made here is linked to the preset it came from.'
           : '.'}

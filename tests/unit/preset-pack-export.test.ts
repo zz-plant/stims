@@ -138,7 +138,7 @@ describe('exportUserPresets', () => {
       { shipped: 'zoom=1\n' },
     );
     expect(await actions.exportUserPresets()).toBe(0);
-    expect(statuses.at(-1)).toContain('Nothing of yours to export yet');
+    expect(statuses.at(-1)).toContain('You have no presets to export yet');
     await expect(pack()).rejects.toThrow('nothing was downloaded');
   });
 });

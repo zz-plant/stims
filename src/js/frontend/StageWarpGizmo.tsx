@@ -181,7 +181,7 @@ export function StageWarpGizmo() {
         }
         title={
           driven
-            ? 'The preset reassigns cx/cy every frame — this marker shows the literal value in the draft, not where the warp is centered.'
+            ? 'The preset recomputes cx/cy every frame. This marker shows the value written in the draft, so the warp may be centered somewhere else.'
             : 'Drag to move the warp center. Arrow keys nudge; hold Shift for coarse steps. Edits cx/cy in the code.'
         }
         onPointerDown={(event) => {

@@ -39,7 +39,7 @@ export const COOKBOOK: readonly Recipe[] = [
     id: 'smooth-signal',
     title: 'Smooth a jumpy signal',
     summary: 'A calmer bass value in q1 for anything that twitches.',
-    how: 'Each frame keeps 90% of the old value and takes 10% of the new one — a one-pole low-pass filter. Raise 0.9 for slower, smoother motion. q1 carries the result to waves, shapes, and shaders.',
+    how: 'Each frame keeps 90% of the old value and takes 10% of the new one. This is a one-pole low-pass filter. Raise 0.9 for slower, smoother motion. q1 carries the result to waves, shapes, and shaders.',
     code: {
       perFrame: ['q1 = 0.9*q1 + 0.1*bass;', 'zoom = zoom + 0.05*(q1 - 1);'],
     },
@@ -47,7 +47,7 @@ export const COOKBOOK: readonly Recipe[] = [
   {
     id: 'beat-trigger',
     title: 'Trigger on a beat, once',
-    summary: 'A flash on each strong kick, never twice in a row.',
+    summary: 'One flash for each strong kick.',
     how: 'above(bass, 1.4) is 1 on a loud kick, and above(time, q2) is 1 only once the cooldown has passed, so both together fire at most every 0.3 s. q3 jumps to 1 on a hit, decays, and drives the border.',
     code: {
       init: ['q2 = 0; q3 = 0;'],
@@ -87,7 +87,7 @@ export const COOKBOOK: readonly Recipe[] = [
     id: 'tunnel',
     title: 'Tunnel',
     summary: 'The edges rush toward you faster than the middle.',
-    how: 'Per-pixel code runs for each point of the warp mesh, and rad is that point’s distance from the center. Zooming more where rad is large pulls the edges in faster, and the eye reads that as depth.',
+    how: 'Per-pixel code runs for each point of the warp mesh, and rad is that point’s distance from the center. Zooming more where rad is large pulls the edges in faster, which looks like depth.',
     code: { perPixel: ['zoom = zoom + 0.06*rad;'] },
   },
   {

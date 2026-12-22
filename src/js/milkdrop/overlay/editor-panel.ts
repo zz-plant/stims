@@ -1704,7 +1704,7 @@ export class EditorPanel {
               note.title =
                 'Derived from the static dataflow of both sources: which sounds each control and drawn part can reach, not what is audible right now.';
               const heading = document.createElement('strong');
-              heading.textContent = 'What changed in how it listens: ';
+              heading.textContent = 'What changed in how it reacts to sound: ';
               note.append(heading, `${formatAudioReachSummary(reach)}.`);
               output.appendChild(note);
             }
@@ -2173,7 +2173,7 @@ export class EditorPanel {
       cell.chip.disabled = driven.length === 0;
       cell.chip.title =
         state === 'static'
-          ? `${cell.label} is a literal value in this preset — the control owns it.`
+          ? `${cell.label} is a fixed value in this preset, so this control sets it.`
           : state === 'bound'
             ? `MIDI/MCP is driving ${bound.join(', ')}.`
             : state === 'driven'
@@ -2182,7 +2182,7 @@ export class EditorPanel {
                 }, so the control's value is overwritten.${
                   audio?.length === 0 ? ' No audio reaches it.' : ''
                 } Click to jump to the equation.`
-              : `MIDI/MCP is bound to ${bound.join(', ')}, but this preset's own equations reassign ${driven.join(', ')} every frame — no visible effect. Click to jump to the equation.`;
+              : `MIDI/MCP is bound to ${bound.join(', ')}, but this preset's equations recompute ${driven.join(', ')} every frame, so it has no visible effect. Click to jump to the equation.`;
       cell.chip.setAttribute(
         'aria-label',
         `${cell.label} value source: ${state}${
@@ -2737,7 +2737,7 @@ export class EditorPanel {
     hintSummary.textContent = 'How Tune works';
     const hintBody = document.createElement('p');
     hintBody.textContent =
-      'Controls rewrite the matching line in the draft, so every move stays inspectable as code. The chip beside each one says whether the draft owns that value (set) or the preset recomputes it per frame (eq), and from which audio — naming every driving band (eq · bass, mid, treb). midi means a MIDI control or an agent drives it; eq ⚠ means one does, but the equations overwrite it every frame. Click an eq chip to jump to the equation doing it. The ⏺ beside a slider maps it to the next MIDI knob or fader you move; + and × choose whether audio modulation adds to the value or multiplies it.';
+      'Moving a control rewrites the matching line in the draft. The chip beside each control says whether that line sets the value (set) or an equation recomputes it every frame (eq), and which audio bands drive it (eq · bass, mid, treb). midi means a MIDI control or an agent drives it; eq ⚠ means one does, but the equations overwrite it every frame. Click an eq chip to jump to that equation. The ⏺ beside a slider maps it to the next MIDI knob or fader you move; + and × choose whether audio modulation adds to the value or multiplies it.';
     hint.append(hintSummary, hintBody);
     panel.appendChild(hint);
 
@@ -3973,7 +3973,7 @@ export class EditorPanel {
     container.className = 'stims-editor__proposal';
     const heading = document.createElement('div');
     heading.className = 'stims-editor__proposal-head';
-    heading.textContent = `${label} — review the proposed change`;
+    heading.textContent = `${label}: review the proposed change`;
     const lines = buildDiffElement(
       computeSourceDiff(currentSource, nextSource),
     );

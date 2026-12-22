@@ -275,9 +275,9 @@ export async function startOrCopyWatchParty(
     announce(
       wasHosting
         ? 'Watch party link copied.'
-        : 'Watch party started — link copied.',
+        : 'Watch party started and link copied.',
     );
   } catch {
-    announce('Watch party is live — copy the link from the address bar.');
+    announce('Watch party is live. Copy the link from the address bar.');
   }
 }

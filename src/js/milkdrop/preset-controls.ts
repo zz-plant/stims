@@ -636,7 +636,7 @@ export const COLOR_GROUPS: ColorGroupConfig[] = [
     rgb: ['mv_r', 'mv_g', 'mv_b'],
     alpha: { key: 'mv_a', defaultValue: 0 },
     defaultRgb: [1, 1, 1],
-    hint: 'Alpha defaults to 0 — the grid is invisible until you raise it.',
+    hint: 'Alpha defaults to 0, so the grid is invisible until you raise it.',
   },
   {
     label: 'Outer border',
