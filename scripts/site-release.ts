@@ -83,7 +83,14 @@ function deployedVersion(): string | null {
 /** Deploys dist/ and returns the new version's id, or null if unreported. */
 function deploy(): { ok: boolean; version: string | null } {
   const dir = mkdtempSync(join(tmpdir(), 'stims-release-'));
-  const outputFile = join(dir, 'wrangler.ndjson');
+  // Workers Builds reads the version id for its GitHub check from where it
+  // told Wrangler to write, so write there when it says.
+  const outputFile =
+    process.env.WRANGLER_OUTPUT_FILE_PATH ||
+    join(
+      process.env.WRANGLER_OUTPUT_FILE_DIRECTORY || dir,
+      `wrangler-output-release-${Date.now()}.json`,
+    );
   try {
     const result = wrangler(['deploy'], {
       WRANGLER_OUTPUT_FILE_PATH: outputFile,
@@ -95,7 +102,7 @@ function deploy(): { ok: boolean; version: string | null } {
         .split('\n')
         .filter(Boolean)
         .map((line) => JSON.parse(line) as Record<string, unknown>)
-        .find(({ type }) => type === 'deploy');
+        .findLast(({ type }) => type === 'deploy');
       const id = entry?.version_id;
       return { ok: true, version: typeof id === 'string' ? id : null };
     } catch {
