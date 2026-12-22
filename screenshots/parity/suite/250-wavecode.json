@@ -2,12 +2,12 @@
   "version": 1,
   "presetId": "250-wavecode",
   "title": "250 Wavecode",
-  "stimsArtifactId": "stims-capture--milkdrop--preset--250-wavecode--20260901223447",
-  "projectmImagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/250-wavecode.png",
+  "stimsArtifactId": "stims-capture--milkdrop--preset--250-wavecode--20261222055224",
+  "projectmImagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/250-wavecode.png",
   "projectmReference": {
-    "imagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/250-wavecode.png",
+    "imagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/250-wavecode.png",
     "imageSha256": "11d661549b609ced9ffad531e5e0a089728ef3c6a0c43c46b21cdb0d3334141d",
-    "metadataPath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/250-wavecode.meta.json",
+    "metadataPath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/250-wavecode.meta.json",
     "metadataSha256": "ffe5448d2f8858b3da9bcb31aaaf0d4a76d30b5c0d951b59ae5506e96a409cf4"
   },
   "requiredBackend": "webgpu",
@@ -24,28 +24,28 @@
     "width": 1280,
     "height": 720,
     "totalPixels": 921600,
-    "mismatchedPixels": 68054,
-    "mismatchRatio": 0.07384331597222223,
+    "mismatchedPixels": 737903,
+    "mismatchRatio": 0.8006759982638889,
     "maxChannelDelta": 255,
-    "meanAbsoluteError": 0.028776518246187363,
-    "rmse": 0.13929547014540516,
+    "meanAbsoluteError": 0.4090347704475309,
+    "rmse": 0.5947970814552707,
     "exactMatch": false,
     "threshold": 16
   },
   "noise": {
     "noiseBand": {
-      "min": 0.07320638020833334,
-      "max": 0.07955837673611112,
-      "width": 0.0063519965277777785,
+      "min": 0.8004861111111111,
+      "max": 0.8006814236111112,
+      "width": 0.0001953125000000444,
       "repeats": 7,
       "backend": "webgpu",
-      "measuredAt": "2026-09-01T21:53:55.409Z",
+      "measuredAt": "2026-12-22T05:53:49.625Z",
       "contended": false
     },
     "baselineMismatchRatio": 0.07384331597222223,
-    "mismatchDelta": 0,
-    "noiseResolution": 0.00769618580663909,
-    "changeVerdict": "no-measurable-change"
+    "mismatchDelta": 0.7268326822916666,
+    "noiseResolution": 0.0001953125000000444,
+    "changeVerdict": "regressed"
   },
   "status": "fail",
   "referenceSignal": "weak"

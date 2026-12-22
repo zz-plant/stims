@@ -205,7 +205,7 @@ Measured parameter optimization (LL-09) stays research until source/parameter ch
 
 ### Proof floor — maintained, not expanded
 
-**The floor is not green.** The last suite run (2026-09-01) graded the 13 certified references: 1 pass, 10 fail, 2 whose reference shows no signal. The feedback clamp (#1223, 2026-09-23) landed after that run and has not been measured. `measured-results.json` (2026-07-29) still marks 250-wavecode, 300-beatdetect, and glowsticks as passing; the suite grades the first two as failing (7.38% and 5.88% against a 2% limit) and the third as no-signal. CI grades the tooling against synthetic fixtures only. Re-measuring needs a WebGPU device, which headless Chromium does not expose.
+**The floor is not green.** The last suite run (2026-12-21, at `9397a4cd`) graded the 13 certified references: 1 pass, 10 fail, 2 whose reference shows no signal. Four presets scored worse than on 2026-09-01 by more than their noise band (250-wavecode, 300-beatdetect, parallel-universe, cubetrace) and none is traced to a commit; the [scoreboard](./MILKDROP_PROJECTM_PARITY_PLAN.md#current-scoreboard) has the numbers. `measured-results.json` (2026-07-29) still marks 250-wavecode, 300-beatdetect, and glowsticks as passing; the suite grades the first two as failing (80.07% and 26.40% against a 2% limit) and the third as no-signal. CI grades the tooling against synthetic fixtures only.
 
 The [parity plan](./MILKDROP_PROJECTM_PARITY_PLAN.md#open-work) holds the full ordered list and its evidence.
 - Re-run capture, suite, and noise; demote the results the suite contradicts.

@@ -2,12 +2,12 @@
   "version": 1,
   "presetId": "261-compshader-noisevol_lq",
   "title": "261 Compshader Noisevol LQ",
-  "stimsArtifactId": "stims-capture--milkdrop--preset--261-compshader-noisevol_lq--20260901223454",
-  "projectmImagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/261-compshader-noisevol_lq.png",
+  "stimsArtifactId": "stims-capture--milkdrop--preset--261-compshader-noisevol_lq--20261222055229",
+  "projectmImagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/261-compshader-noisevol_lq.png",
   "projectmReference": {
-    "imagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/261-compshader-noisevol_lq.png",
+    "imagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/261-compshader-noisevol_lq.png",
     "imageSha256": "63d5bdcd6cb043e72867049d5c16be47d4230c3a58686b11685b0b77f093bc3a",
-    "metadataPath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/261-compshader-noisevol_lq.meta.json",
+    "metadataPath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/261-compshader-noisevol_lq.meta.json",
     "metadataSha256": "c5915fa49f56f32ec732a50b590b1aea66c18aa12d4f26762bb9b839627692d4"
   },
   "requiredBackend": "webgpu",
@@ -24,28 +24,28 @@
     "width": 1280,
     "height": 720,
     "totalPixels": 921600,
-    "mismatchedPixels": 708203,
-    "mismatchRatio": 0.7684494357638889,
-    "maxChannelDelta": 218,
-    "meanAbsoluteError": 0.17616924530228759,
-    "rmse": 0.2225066602089914,
+    "mismatchedPixels": 695568,
+    "mismatchRatio": 0.7547395833333334,
+    "maxChannelDelta": 217,
+    "meanAbsoluteError": 0.1721975464665033,
+    "rmse": 0.21774945513316368,
     "exactMatch": false,
     "threshold": 16
   },
   "noise": {
     "noiseBand": {
-      "min": 0.7496137152777778,
-      "max": 0.7862315538194444,
-      "width": 0.03661783854166667,
+      "min": 0.7447265625,
+      "max": 0.7564496527777778,
+      "width": 0.011723090277777737,
       "repeats": 7,
       "backend": "webgpu",
-      "measuredAt": "2026-09-01T21:54:38.591Z",
+      "measuredAt": "2026-12-22T05:54:33.086Z",
       "contended": false
     },
     "baselineMismatchRatio": 0.7684494357638889,
-    "mismatchDelta": 0,
-    "noiseResolution": 0.03661783854166667,
-    "changeVerdict": "no-measurable-change"
+    "mismatchDelta": -0.013709852430555558,
+    "noiseResolution": 0.011723090277777737,
+    "changeVerdict": "improved"
   },
   "status": "fail",
   "referenceSignal": "ok"
