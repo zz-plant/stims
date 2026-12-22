@@ -1,7 +1,7 @@
 /**
  * Fail on controls that opt out of the shared affordance rules.
  *
- * Three rules, each one a place where the same idea used to be spelled a
+ * Five rules, each one a place where the same idea used to be spelled a
  * different way in every file, so the spellings drifted:
  *
  * 1. Touch size. A size declaration of 44px (or 2.75rem) is the fingertip
@@ -19,6 +19,17 @@
  *    hook for "on". A hand-written `aria-pressed=` is the start of a fifth
  *    spelling. The editor pane builds its DOM imperatively in .ts files and
  *    sets aria-pressed with setAttribute; that is outside this rule.
+ * 4. Name label. The label an icon-only button shows on hover, focus and
+ *    press-and-hold comes from IconButton, ToggleButton's `hint` or
+ *    buttonHint() (src/js/frontend/ui/), styled once in
+ *    ButtonHint.module.css. A hand-written `data-hint=` in a component, or
+ *    a `[data-hint]` rule in any other stylesheet, is how the dock ended up
+ *    the only place where press-and-hold worked.
+ * 5. Edge fade. A sideways strip with the `ctl-scroller` class fades the edge
+ *    that has more to scroll to, and only useScrollerOverflow (or
+ *    watchScrollerOverflow, for DOM built in .ts) sets the attributes that
+ *    fade reads. A file that renders the class without calling either ships
+ *    a strip that clips its last item with no sign there is more.
  *
  * Roots default to src; a caller may pass roots as arguments, which is how
  * the test suite runs this against fixtures.
@@ -31,6 +42,8 @@ const ROOTS = ARG_ROOTS.length > 0 ? ARG_ROOTS : ['src'];
 
 const TOKENS_FILE = `css${sep}tokens.css`;
 const TOGGLE_FILE = `ui${sep}ToggleButton.tsx`;
+const UI_DIR = `frontend${sep}ui${sep}`;
+const HINT_CSS = `css${sep}ButtonHint.module.css`;
 
 type Offence = { file: string; line: number; rule: string; text: string };
 
@@ -40,7 +53,7 @@ function walk(dir: string): string[] {
     if (entry === 'node_modules' || entry.startsWith('.')) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) out = out.concat(walk(full));
-    else if (['.css', '.tsx'].includes(extname(full))) out.push(full);
+    else if (['.css', '.ts', '.tsx'].includes(extname(full))) out.push(full);
   }
   return out;
 }
@@ -55,6 +68,11 @@ const DISABLED_SELECTOR =
  */
 const LITERAL_OPACITY = /\bopacity\s*:\s*0?\.\d+\s*(?:!important\s*)?;/;
 const JSX_ARIA_PRESSED = /\saria-pressed\s*=/;
+const JSX_DATA_HINT = /\sdata-hint\s*=/;
+const CSS_DATA_HINT = /\[data-hint[\]=]/;
+/** The strip class itself, not one of its BEM parts (`ctl-scroller__…`). */
+const SCROLLER_CLASS = /\bctl-scroller(?![\w-])/;
+const SCROLLER_HOOK = /\b(?:useScrollerOverflow|watchScrollerOverflow)\s*\(/;
 
 /** Strips comments but keeps every newline, so line numbers still match. */
 function stripCssComments(source: string): string {
@@ -71,7 +89,16 @@ function checkCss(file: string, raw: string) {
   if (file.endsWith(TOKENS_FILE)) return;
   const source = stripCssComments(raw);
   const lines = source.split('\n');
+  const ownsHint = file.endsWith(HINT_CSS);
   lines.forEach((line, i) => {
+    if (!ownsHint && CSS_DATA_HINT.test(line)) {
+      offences.push({
+        file,
+        line: i + 1,
+        rule: 'name label: style it once, in ButtonHint.module.css',
+        text: line.trim(),
+      });
+    }
     if (TOUCH_SIZE.test(line)) {
       offences.push({
         file,
@@ -103,26 +130,52 @@ function checkCss(file: string, raw: string) {
   }
 }
 
-function checkTsx(file: string, source: string) {
-  if (file.endsWith(TOGGLE_FILE)) return;
-  source.split('\n').forEach((line, i) => {
-    if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
-    if (JSX_ARIA_PRESSED.test(line)) {
+function isCommentLine(line: string): boolean {
+  return /^\s*(\/\/|\*|\/\*)/.test(line);
+}
+
+function checkScript(file: string, source: string) {
+  const lines = source.split('\n');
+  const inUi = file.includes(UI_DIR);
+  if (file.endsWith('.tsx')) {
+    lines.forEach((line, i) => {
+      if (isCommentLine(line)) return;
+      if (!file.endsWith(TOGGLE_FILE) && JSX_ARIA_PRESSED.test(line)) {
+        offences.push({
+          file,
+          line: i + 1,
+          rule: 'on state: render a ToggleButton instead of aria-pressed',
+          text: line.trim(),
+        });
+      }
+      if (!inUi && JSX_DATA_HINT.test(line)) {
+        offences.push({
+          file,
+          line: i + 1,
+          rule: 'name label: use IconButton, or ToggleButton with hint',
+          text: line.trim(),
+        });
+      }
+    });
+  }
+  if (!SCROLLER_HOOK.test(source)) {
+    lines.forEach((line, i) => {
+      if (isCommentLine(line) || !SCROLLER_CLASS.test(line)) return;
       offences.push({
         file,
         line: i + 1,
-        rule: 'on state: render a ToggleButton instead of aria-pressed',
+        rule: 'edge fade: a ctl-scroller strip needs useScrollerOverflow',
         text: line.trim(),
       });
-    }
-  });
+    });
+  }
 }
 
 for (const root of ROOTS) {
   for (const file of walk(root)) {
     const source = readFileSync(file, 'utf8');
     if (file.endsWith('.css')) checkCss(file, source);
-    else checkTsx(file, source);
+    else checkScript(file, source);
   }
 }
 
@@ -139,5 +192,5 @@ if (offences.length > 0) {
   process.exit(1);
 }
 console.log(
-  '✓ Controls use the shared touch size, disabled and on-state rules',
+  '✓ Controls use the shared touch size, disabled, on-state, name label and edge fade rules',
 );

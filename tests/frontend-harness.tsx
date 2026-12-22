@@ -120,6 +120,7 @@ export function makeEngineValue(
     catalog: [],
     catalogError: null,
     catalogReady: true,
+    retryCatalogLoad: noop,
     collectionTags: [],
     engineReady: true,
     favoritePresets: [],

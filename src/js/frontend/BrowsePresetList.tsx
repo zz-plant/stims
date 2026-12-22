@@ -384,7 +384,8 @@ export function BrowsePresetList({
                     ? `Remove ${entry.title} from the queue`
                     : `Queue ${entry.title}`
                 }
-                title={
+                hintAlign="end"
+                hint={
                   queuedPresetIdSet.has(entry.id)
                     ? QUEUE_REMOVE_HINT
                     : QUEUE_ADD_HINT
@@ -401,7 +402,8 @@ export function BrowsePresetList({
                     ? `Remove ${entry.title} from saved`
                     : `Save ${entry.title}`
                 }
-                title={entry.isFavorite ? 'Remove from saved' : 'Save preset'}
+                hint={entry.isFavorite ? 'Remove from saved' : 'Save preset'}
+                hintAlign="end"
                 onClick={() => onToggleFavorite(entry)}
               >
                 <span className="ctl-preset__fav-icon" aria-hidden="true" />

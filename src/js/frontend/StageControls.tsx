@@ -70,6 +70,7 @@ import {
 } from './shortcut-registry.ts';
 import { getSyncSessionState, subscribeSyncSession } from './sync-session.ts';
 import { UiIcon } from './UiIcon.tsx';
+import { IconButton } from './ui/IconButton.tsx';
 import { ToggleButton } from './ui/ToggleButton.tsx';
 import {
   cameraMenuLabel,
@@ -1295,67 +1296,49 @@ export function StageControls({
             />
           ) : null}
           <AudioStatusControl onActivity={signalActivity} />
-          <button
-            type="button"
+          <IconButton
             className={styles.navBtn}
             data-primary="true"
             data-action="previous-preset"
-            aria-label="Back to the last preset"
-            data-hint={withHint('Back to the last preset', 'previous-preset')}
-            aria-keyshortcuts={ariaKeyShortcutsFor(
-              'previous-preset',
-              shortcutOverrides,
-            )}
+            label="Back to the last preset"
+            actionId="previous-preset"
             onClick={handlePrevious}
           >
             <UiIcon
               name="arrow-left"
               className="stims-icon-slot stims-icon-slot--sm"
             />
-          </button>
+          </IconButton>
           {/* The wandering trio reads left to right as Back, Nearby,
               Surprise me — one step back, a small step sideways, a big step
               anywhere. Nearby is not primary: it is the considered move, and
               giving all three the same weight would leave the bar with no
               answer to "what do I press?" again. */}
-          <button
-            type="button"
+          <IconButton
             className={styles.navBtn}
             data-action="nearby-preset"
-            aria-label="Play a similar-looking preset"
-            data-hint={withHint(
-              'Play a similar-looking preset',
-              'nearby-preset',
-            )}
-            aria-keyshortcuts={ariaKeyShortcutsFor(
-              'nearby-preset',
-              shortcutOverrides,
-            )}
+            label="Play a similar-looking preset"
+            actionId="nearby-preset"
             onClick={handleNearby}
           >
             <UiIcon
               name="nearby"
               className="stims-icon-slot stims-icon-slot--sm"
             />
-          </button>
-          <button
-            type="button"
+          </IconButton>
+          <IconButton
             className={styles.navBtn}
             data-primary="true"
             data-action="next-preset"
-            aria-label="Play a random preset"
-            data-hint={withHint('Play a random preset', 'next-preset')}
-            aria-keyshortcuts={ariaKeyShortcutsFor(
-              'next-preset',
-              shortcutOverrides,
-            )}
+            label="Play a random preset"
+            actionId="next-preset"
             onClick={handleShuffle}
           >
             <UiIcon
               name="shuffle"
               className="stims-icon-slot stims-icon-slot--sm"
             />
-          </button>
+          </IconButton>
 
           {/* In the bar, not floating above it. As a separate pill over the
               bar's right end it read as a notification rather than a control,
@@ -1451,7 +1434,7 @@ export function StageControls({
               data-action="save-preset"
               pressed={presetSaved}
               aria-label={presetSaved ? 'Remove from saved' : 'Save preset'}
-              data-hint={withHint(
+              hint={withHint(
                 presetSaved ? 'Remove from saved' : 'Save preset',
                 'save-preset',
               )}
@@ -1475,17 +1458,13 @@ export function StageControls({
               holds the frame and keeps the session; stopping lives in the
               menu under a label that says where it goes. */}
           {engineSnapshot?.audioSource ? (
-            <button
-              type="button"
+            <IconButton
               className={styles.navBtn}
               data-action="toggle-playback"
               data-paused={String(playbackPaused)}
-              aria-label={playbackLabel}
-              data-hint={playbackHint}
-              aria-keyshortcuts={ariaKeyShortcutsFor(
-                'toggle-playback',
-                shortcutOverrides,
-              )}
+              label={playbackLabel}
+              hint={playbackHint}
+              actionId="toggle-playback"
               onClick={() => {
                 signalActivity();
                 pulseHaptic(10);
@@ -1496,34 +1475,32 @@ export function StageControls({
                 name={playbackPaused ? 'play' : 'pause'}
                 className="stims-icon-slot stims-icon-slot--sm"
               />
-            </button>
+            </IconButton>
           ) : null}
 
           {/* Below 640px this is the first row of ≡ Create and share instead:
               the bar has no width left for it there. */}
-          <button
+          <IconButton
             ref={shareBtnRef}
-            type="button"
             className={styles.navBtn}
             data-action="open-share"
             aria-expanded={showMenu && menuView === 'share'}
             aria-haspopup="menu"
-            aria-label="Share"
-            data-hint="Share"
+            label="Share"
             onClick={() => toggleMenuView('share')}
           >
             <UiIcon
               name="share"
               className="stims-icon-slot stims-icon-slot--sm"
             />
-          </button>
+          </IconButton>
 
           <ToggleButton
             className={styles.navBtn}
             data-action="toggle-fullscreen"
             pressed={isFullscreen}
             aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
-            data-hint={withHint(
+            hint={withHint(
               isFullscreen ? 'Exit full screen' : 'Full screen',
               'toggle-fullscreen',
             )}
@@ -1543,21 +1520,20 @@ export function StageControls({
             />
           </ToggleButton>
 
-          <button
+          <IconButton
             ref={menuBtnRef}
-            type="button"
             className={styles.menuBtn}
             aria-expanded={showMenu && menuView === 'all'}
             aria-haspopup="menu"
-            aria-label="More actions"
-            data-hint="More actions"
+            label="More actions"
+            hintAlign="end"
             onClick={() => toggleMenuView('all')}
           >
             <UiIcon
               name="menu"
               className="stims-icon-slot stims-icon-slot--sm"
             />
-          </button>
+          </IconButton>
         </div>
       </div>
 
@@ -1711,14 +1687,13 @@ export function StageControls({
         {/* Changing the preset is the commonest thing done on a phone, and
             the bar is folded most of the time there, so it would cost a tap
             to unfold first. Hidden with a pointer, which unfolds by moving. */}
-        <button
+        <IconButton
           ref={foldedNextRef}
-          type="button"
           className={styles.foldedNext}
           data-action="next-preset"
           data-visible={String(!visible)}
-          aria-label="Play a random preset"
-          title={withHint('Play a random preset', 'next-preset')}
+          label="Play a random preset"
+          actionId="next-preset"
           inert={visible || undefined}
           onClick={() => {
             keepFoldedUntilRef.current =
@@ -1735,13 +1710,11 @@ export function StageControls({
             name="shuffle"
             className="stims-icon-slot stims-icon-slot--sm"
           />
-        </button>
-        <button
-          type="button"
+        </IconButton>
+        <IconButton
           className={styles.handle}
           data-visible={String(!visible)}
-          aria-label="Show controls"
-          title="Show controls"
+          label="Show controls"
           // Hidden by `visibility` in CSS, which already removes it from the
           // tab order; `inert` additionally keeps a mid-transition frame from
           // catching a click aimed at the transport underneath it.
@@ -1757,7 +1730,7 @@ export function StageControls({
           {/* A bare chevron on an unlabeled pill was the only visible UI on
               an idle stage; first-time visitors had to guess what it did. */}
           <span>Controls</span>
-        </button>
+        </IconButton>
       </div>
       {videoShareOpen ? (
         <Suspense fallback={null}>

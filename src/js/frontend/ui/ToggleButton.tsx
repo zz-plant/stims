@@ -12,11 +12,20 @@
  * (DESIGN.md: amber means lit) and check:affordances can fail any button that
  * hand-writes `aria-pressed` instead of coming through here.
  *
+ * A toggle that shows only an icon passes `hint`, which gives it the same
+ * name label as IconButton: hover, keyboard focus, press-and-hold on touch.
+ *
  * Usage:
  *   <ToggleButton pressed={saved} className="ctl-preset__fav"
- *     aria-label="Save preset" onClick={toggle}>…</ToggleButton>
+ *     aria-label="Save preset" hint="Save preset" onClick={toggle}>…
+ *   </ToggleButton>
  */
 import type { ButtonHTMLAttributes, Ref } from 'react';
+import {
+  type ButtonHintOptions,
+  buttonHint,
+  joinClassNames,
+} from './button-hint.ts';
 
 export type ToggleButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -24,9 +33,34 @@ export type ToggleButtonProps = Omit<
 > & {
   /** Whether the state this button switches is on. */
   pressed: boolean;
+  /** The name label for an icon-only toggle. */
+  hint?: string;
+  hintAlign?: ButtonHintOptions['align'];
+  hintSide?: ButtonHintOptions['side'];
   ref?: Ref<HTMLButtonElement>;
 };
 
-export function ToggleButton({ pressed, ref, ...rest }: ToggleButtonProps) {
-  return <button {...rest} ref={ref} type="button" aria-pressed={pressed} />;
+export function ToggleButton({
+  pressed,
+  hint,
+  hintAlign,
+  hintSide,
+  className,
+  ref,
+  ...rest
+}: ToggleButtonProps) {
+  const { className: hintClass, ...hintAttributes } = buttonHint(hint, {
+    align: hintAlign,
+    side: hintSide,
+  });
+  return (
+    <button
+      {...rest}
+      {...hintAttributes}
+      ref={ref}
+      type="button"
+      aria-pressed={pressed}
+      className={joinClassNames(hintClass, className)}
+    />
+  );
 }

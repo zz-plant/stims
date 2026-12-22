@@ -24,6 +24,7 @@ import { currentFoldLayout } from '../utils/foldable-viewport.ts';
 import { useEscapeHandler } from './hooks/use-escape-handler.ts';
 import { useFocusTrap } from './hooks/use-focus-trap.ts';
 import { UiIcon } from './UiIcon.tsx';
+import { IconButton } from './ui/IconButton.tsx';
 
 const isMobileSheet = () => {
   if (typeof window === 'undefined') return false;
@@ -454,21 +455,22 @@ export function SidePanel({
         >
           <div className={styles.grabber} aria-hidden="true" />
           <h2 className={styles.title}>{title}</h2>
-          <button
-            type="button"
+          <IconButton
             className={styles.closeBtn}
             onClick={startClose}
-            aria-label="Close"
+            label="Close"
             // Esc closes every panel and is in the shortcut registry, but the
             // one control for it advertised nothing.
-            title="Close (Esc)"
+            hint="Close (Esc)"
+            hintAlign="end"
+            hintSide="below"
             aria-keyshortcuts="Escape"
           >
             <UiIcon
               name="close"
               className="stims-icon-slot stims-icon-slot--sm"
             />
-          </button>
+          </IconButton>
         </div>
         <div className={styles.body} data-fill={fillBody ? 'true' : undefined}>
           {children}

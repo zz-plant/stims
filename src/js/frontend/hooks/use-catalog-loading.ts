@@ -14,13 +14,20 @@ import { mapRuntimeCatalogEntry } from '../workspace-helpers.ts';
 const loadCatalogStoreModule = () => import('../../milkdrop/catalog-store.ts');
 
 const STARTER_CATALOG_URL = '/milkdrop-presets/starter-catalog.json';
+const EMPTY_CATALOG_MESSAGE =
+  'No presets came back. Check your connection, then try again.';
 
-async function loadStarterCatalog(): Promise<PresetCatalogEntry[]> {
+async function loadStarterCatalog({
+  reuseHoisted,
+}: {
+  reuseHoisted: boolean;
+}): Promise<PresetCatalogEntry[]> {
   // Check if a catalog fetch was already initiated from app.ts; if so, use it.
   // This avoids a duplicate network request when the promise is hoisted up
-  // from the module entry point.
+  // from the module entry point. Not on a retry: that promise is the one that
+  // failed, and awaiting it again would fail again without a request.
   const globalPromise =
-    typeof globalThis !== 'undefined'
+    reuseHoisted && typeof globalThis !== 'undefined'
       ? (
           globalThis as unknown as {
             __stimsStarterCatalogPromise?: Promise<unknown>;
@@ -62,6 +69,8 @@ export function useCatalogLoading() {
   const [activityCatalog, setActivityCatalog] = useState<PresetCatalogEntry[]>(
     [],
   );
+  // Bumped by retryCatalogLoad; the load effect below re-runs on it.
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const catalogStoreRef = useRef<MilkdropCatalogStore | null>(null);
   const catalogStorePromiseRef = useRef<Promise<MilkdropCatalogStore> | null>(
     null,
@@ -125,7 +134,7 @@ export function useCatalogLoading() {
     setFallbackCatalogReady(false);
     setFullCatalogReady(false);
 
-    void loadStarterCatalog()
+    void loadStarterCatalog({ reuseHoisted: loadAttempt === 0 })
       .then((presets: PresetCatalogEntry[]) => {
         if (cancelled) return;
         setFallbackCatalog(presets);
@@ -141,7 +150,7 @@ export function useCatalogLoading() {
         setFallbackCatalogError(
           error instanceof Error
             ? error.message
-            : 'Check your connection, then reload the page.',
+            : 'Check your connection, then try again.',
         );
       });
 
@@ -149,6 +158,17 @@ export function useCatalogLoading() {
       void loadFullCatalog()
         .then((mapped) => {
           if (cancelled) return;
+          // The catalog store answers an empty list, not an error, when every
+          // source fails (it keeps no failed result, so the next read
+          // fetches again). Empty here means nothing loaded at all: not one
+          // bundled preset and none of the user's own. Left as a list, that
+          // showed "loading…" over empty cards for good, and the error with
+          // its Try again never appeared.
+          if (mapped.length === 0) {
+            setFallbackCatalogError(EMPTY_CATALOG_MESSAGE);
+            setActivityCatalog([]);
+            return;
+          }
           setFallbackCatalog(mapped);
           setFallbackCatalogError(null);
           setFallbackCatalogReady(true);
@@ -177,7 +197,7 @@ export function useCatalogLoading() {
           setFallbackCatalogError(
             error instanceof Error
               ? error.message
-              : 'Check your connection, then reload the page.',
+              : 'Check your connection, then try again.',
           );
           setActivityCatalog([]);
         });
@@ -187,7 +207,16 @@ export function useCatalogLoading() {
       cancelled = true;
       cancelBackgroundLoad();
     };
-  }, []);
+  }, [loadAttempt]);
+
+  // Runs both loads again after a failure, without reloading the page (which
+  // would drop the playing preset, the queue and the open panel). Clearing
+  // the error first puts the list back to its loading state. The catalog
+  // store already drops a failed bundled fetch, so its next read refetches.
+  const retryCatalogLoad = () => {
+    setFallbackCatalogError(null);
+    setLoadAttempt((attempt) => attempt + 1);
+  };
 
   const hydrateFullCatalogNow = useEffectEvent(async () => {
     // Idempotent once the full catalog has landed. Callers re-invoke this from
@@ -201,6 +230,11 @@ export function useCatalogLoading() {
     }
     try {
       const mapped = await loadFullCatalog();
+      if (mapped.length === 0) {
+        setFallbackCatalogError(EMPTY_CATALOG_MESSAGE);
+        setActivityCatalog([]);
+        return;
+      }
       setFallbackCatalog(mapped);
       setFallbackCatalogError(null);
       setFallbackCatalogReady(true);
@@ -211,7 +245,7 @@ export function useCatalogLoading() {
       setFallbackCatalogError(
         error instanceof Error
           ? error.message
-          : 'Check your connection, then reload the page.',
+          : 'Check your connection, then try again.',
       );
       setActivityCatalog([]);
     }
@@ -227,6 +261,7 @@ export function useCatalogLoading() {
     fullCatalogReady,
     hydrateFullCatalogNow,
     refreshCatalogActivity,
+    retryCatalogLoad,
     setActivityCatalog,
   };
 }

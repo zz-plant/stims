@@ -9,6 +9,7 @@ import {
 import { parseURLParams } from '../core/url-params.ts';
 import { useEngine, useEngineSnapshot } from './engine-context.tsx';
 import { UiIcon } from './UiIcon.tsx';
+import { IconButton } from './ui/IconButton.tsx';
 
 /**
  * On-canvas debug HUD, mounted for `?debug=hud` (and its `?stats=1` alias).
@@ -223,17 +224,18 @@ export function HudOverlay() {
     <aside className="stims-shell__debug-hud" aria-label="GPU debug HUD">
       <header className="stims-shell__debug-hud-header">
         <span className="stims-shell__debug-hud-title">Debug HUD</span>
-        <button
-          type="button"
+        <IconButton
           className="stims-shell__debug-hud-close"
           onClick={() => setDismissed(true)}
-          aria-label="Hide debug HUD"
+          label="Hide debug HUD"
+          hintAlign="end"
+          hintSide="below"
         >
           <UiIcon
             name="close"
             className="stims-icon-slot stims-icon-slot--sm"
           />
-        </button>
+        </IconButton>
       </header>
 
       <dl className="stims-shell__debug-hud-grid">

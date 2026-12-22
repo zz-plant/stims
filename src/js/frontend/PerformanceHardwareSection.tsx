@@ -27,6 +27,7 @@ import type { CommandAction } from './command-palette-registry.ts';
 import { useEngineSnapshot } from './engine-context.tsx';
 import { padActionIdOf, padActionTarget } from './midi-pad-actions.ts';
 import { describeParameterState } from './parameter-state.ts';
+import { IconButton } from './ui/IconButton.tsx';
 
 /** The slice of a palette action a pad picker shows. */
 export type PadActionChoice = Pick<CommandAction, 'id' | 'label' | 'group'>;
@@ -484,15 +485,14 @@ function MidiDeviceRow({
                   overridden by preset
                 </span>
               ) : null}
-              <button
-                type="button"
+              <IconButton
                 className="ctl-btn ctl-btn--quiet ctl-btn--icon"
                 onClick={() => onRemoveBinding(cc)}
-                aria-label={`Remove mapping for CC${cc} (${binding.target})`}
-                title="Remove mapping"
+                label={`Remove mapping for CC${cc} (${binding.target})`}
+                hintAlign="end"
               >
                 ✕
-              </button>
+              </IconButton>
             </div>
           ))
         )}
@@ -500,15 +500,14 @@ function MidiDeviceRow({
           <div className="ctl-midi-binding-row" key={`note-${note}`}>
             <span className="ctl-readout">Pad {note}</span>
             <span className="ctl-row__hint">{label}</span>
-            <button
-              type="button"
+            <IconButton
               className="ctl-btn ctl-btn--quiet ctl-btn--icon"
               onClick={() => onRemoveNoteBinding(note)}
-              aria-label={`Remove mapping for pad ${note} (${label})`}
-              title="Remove mapping"
+              label={`Remove mapping for pad ${note} (${label})`}
+              hintAlign="end"
             >
               ✕
-            </button>
+            </IconButton>
           </div>
         ))}
       </div>

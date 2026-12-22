@@ -38,6 +38,8 @@ export interface EngineContextValue extends ForwardedEngineActions {
   catalog: PresetCatalogEntry[];
   catalogError: string | null;
   catalogReady: boolean;
+  /** Loads the preset list again after `catalogError`, without a reload. */
+  retryCatalogLoad: () => void;
   collectionTags: string[];
   engineReady: boolean;
   favoritePresets: PresetCatalogEntry[];

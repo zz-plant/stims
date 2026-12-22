@@ -31,6 +31,7 @@ import {
 import { pulseHaptic } from './haptics.ts';
 import { useListKeyboardNav } from './hooks/use-list-keyboard-nav.ts';
 import { UiIcon } from './UiIcon.tsx';
+import { buttonHint, joinClassNames } from './ui/button-hint.ts';
 import {
   playbackToggleLabel,
   SOUND_KEEPS_PLAYING,
@@ -232,12 +233,21 @@ export function AudioStatusControl({
     [onActivity],
   );
 
+  const triggerHint = buttonHint(`${detail} Click for audio sources.`, {
+    align: 'start',
+  });
+
   return (
     <div className={styles.wrap}>
       <button
         ref={buttonRef}
         type="button"
-        className={styles.trigger}
+        // The shared name label (ui/button-hint.ts), shown on hover, focus
+        // and press-and-hold instead of a `title`: the visible word names a
+        // source, not what a click does, and a title never reaches a keyboard
+        // user or a phone.
+        {...triggerHint}
+        className={joinClassNames(triggerHint.className, styles.trigger)}
         data-signal={state}
         data-action="audio-status"
         aria-expanded={open}
@@ -246,10 +256,6 @@ export function AudioStatusControl({
         // whole sentence, because a screen reader user gets no help from the
         // meter animation that carries half the meaning for everyone else.
         aria-label={`Audio status. ${detail}${nextStep ? ` ${nextStep}` : ''}`}
-        // Shown on hover and focus (AudioStatusControl.module.css) instead
-        // of a `title`: the visible word names a source, not what a click
-        // does, and a title never reaches a keyboard user.
-        data-hint={`${detail} Click for audio sources.`}
         onClick={() => {
           pulseHaptic(10);
           onActivity?.();

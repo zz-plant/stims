@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import styles from '../../css/StrudelLabPanel.module.css';
 import type { useOverlayAnchor } from './hooks/use-overlay-anchor.ts';
+import { IconButton } from './ui/IconButton.tsx';
 
 type ScopeDock = ReturnType<typeof useOverlayAnchor<'top' | 'bottom'>>;
 
@@ -229,15 +230,14 @@ export function StrudelScopeStrip({
         role="img"
         aria-label="Audio signal scopes"
       />
-      <button
-        type="button"
+      <IconButton
         className={styles.scopeMoveButton}
         onClick={onToggleAnchor}
-        aria-label={`Move scopes to ${anchor === 'bottom' ? 'top' : 'bottom'} edge`}
-        title="Move to the other edge"
+        label={`Move scopes to ${anchor === 'bottom' ? 'top' : 'bottom'} edge`}
+        hintAlign="end"
       >
         ⇅
-      </button>
+      </IconButton>
     </div>
   );
 }

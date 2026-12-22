@@ -189,7 +189,8 @@ const GridTile = memo(function GridTile({
             ? `Remove ${entry.title} from saved`
             : `Save ${entry.title}`
         }
-        title={entry.isFavorite ? 'Remove from saved' : 'Save preset'}
+        hint={entry.isFavorite ? 'Remove from saved' : 'Save preset'}
+        hintAlign="start"
         tabIndex={tabbable ? 0 : -1}
         onClick={() => onToggleFavorite(entry)}
       >
@@ -204,7 +205,8 @@ const GridTile = memo(function GridTile({
             ? `Remove ${entry.title} from the queue`
             : `Queue ${entry.title}`
         }
-        title={queued ? QUEUE_REMOVE_HINT : QUEUE_ADD_HINT}
+        hint={queued ? QUEUE_REMOVE_HINT : QUEUE_ADD_HINT}
+        hintAlign="start"
         tabIndex={tabbable ? 0 : -1}
         onClick={() => onToggleQueued(entry)}
       >

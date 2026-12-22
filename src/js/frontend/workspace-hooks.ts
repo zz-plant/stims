@@ -365,6 +365,7 @@ export function useWorkspaceSessionState({
     fullCatalogReady,
     hydrateFullCatalogNow,
     refreshCatalogActivity,
+    retryCatalogLoad,
   } = useCatalogLoading();
 
   const { presetPreviews, requestPresetPreviews, refreshPresetPreviews } =
@@ -912,6 +913,7 @@ export function useWorkspaceSessionState({
     fallbackCatalogError,
     fallbackCatalogReady,
     fullCatalogReady,
+    retryCatalogLoad,
     handleYoutubeUrlKeyDown,
     activityCatalog,
     importPresetFiles: async (files: FileList | File[] | null) => {
