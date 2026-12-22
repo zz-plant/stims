@@ -22,10 +22,11 @@ updates:
     # beside @playwright/test 1.62: two playwright-core copies, a typecheck
     # failure, and e2e launching a browser build nothing had installed.
     #
-    # Every group below names its packages in full. "@playwright/*" and
-    # "@codemirror/*" lost those packages to minor-and-patch, whose pull
-    # request then failed beside a playwright one that failed without them
-    # (#1779 and #1780, #1897 and #1901).
+    # Every group below names its packages in full, and minor-and-patch
+    # excludes each of those names. A wildcard such as "@playwright/*" loses
+    # to minor-and-patch, which split the Playwright pair (#1897 and #1901).
+    # Without the excludes, refreshing the minor-and-patch pull request pulls
+    # the other groups into it and closes theirs (#1904).
     groups:
       playwright:
         patterns:
@@ -75,6 +76,27 @@ updates:
       # since 2026-11-10 (AGENTS.md).
       minor-and-patch:
         update-types: ["minor", "patch"]
+        exclude-patterns:
+          - "playwright"
+          - "playwright-core"
+          - "@playwright/test"
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+          - "@codemirror/autocomplete"
+          - "@codemirror/commands"
+          - "@codemirror/language"
+          - "@codemirror/lint"
+          - "@codemirror/search"
+          - "@codemirror/state"
+          - "@codemirror/view"
+          - "three"
+          - "@types/three"
+          - "@biomejs/biome"
+          - "dependency-cruiser"
+          - "knip"
+          - "oxc-transform-react"
 
   - package-ecosystem: "github-actions"
     directory: "/"
