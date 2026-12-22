@@ -126,7 +126,7 @@ export class TexturesPane {
         : backend === 'webgl'
           ? 'WebGL is active; volume samples slice the bundled 2D atlas.'
           : 'Resolutions are the WebGL baseline; on WebGPU, volume samples read native 3D textures instead of atlas slices.';
-    this.hint.textContent = `Each sampler resolves through the bundled texture table — the exact file the engine binds. ${backendSentence}`;
+    this.hint.textContent = `Each sampler is shown with the bundled texture file the engine loads for it. ${backendSentence}`;
   }
 
   /** One external binding: preview, name, resolved file, sample mode, custom override controls. */

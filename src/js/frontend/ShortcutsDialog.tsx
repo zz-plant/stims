@@ -227,8 +227,8 @@ export function ShortcutsDialog({
           <section key={section}>
             <h3>On the stage</h3>
             <p className="stims-shell__meta-copy">
-              Click the visuals first, then drag them around — these keys belong
-              to the stage, not the app.
+              Click the visuals first. Then you can drag them around, and these
+              keys act on them.
             </p>
             <div className="stims-shell__shortcut-grid">
               {stageKeys.map((entry) => (
@@ -246,8 +246,8 @@ export function ShortcutsDialog({
               <p className="stims-shell__meta-copy">
                 The stage also passes{' '}
                 {signalKeys.map((key) => formatStageKey(key)).join(' ')}{' '}
-                straight to the playing preset. No bundled preset reads them yet
-                — one you write or generate can.
+                straight to the playing preset. No bundled preset reads them
+                yet, but one you write or generate can.
               </p>
             ) : null}
           </section>

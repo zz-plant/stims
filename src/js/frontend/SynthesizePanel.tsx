@@ -156,7 +156,7 @@ function providerStatus(provider: ProviderKind, offline: boolean) {
   return provider === 'local'
     ? 'Local mode sends this prompt directly to Ollama on your computer.'
     : provider === 'openrouter'
-      ? 'Prompts and your key go to OpenRouter. The key stays in this browser and never touches Stims servers.'
+      ? 'Prompts and your key go to OpenRouter. The key stays in this browser and is never sent to Stims.'
       : provider === 'on-device'
         ? 'On-device mode runs Gemini Nano inside Chrome. The prompt stays on this device, and the first run downloads the model.'
         : 'Hosted mode uses the model service on the deployed Stims site.';
@@ -357,7 +357,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         const runId = visualCheckRunRef.current + 1;
         visualCheckRunRef.current = runId;
         startTransition(() => {
-          setStatus('Loaded — checking the render…');
+          setStatus('Loaded. Checking the picture…');
         });
         postLoadCheck = async () => {
           const visualVerdict = await checkStageForNearBlack(
@@ -367,7 +367,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
           startTransition(() => {
             if (visualVerdict === 'near-black') {
               setStatus(
-                'Loaded, but the picture stays near black. Low confidence — try generating again.',
+                'Loaded, but the picture stays near black, so it may not have worked. Try generating again.',
               );
               setCanRegenerate(true);
             } else {
@@ -443,7 +443,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
       const verdict = summarizePromptMatch(result);
       setStatus(
         verdict === 'match'
-          ? 'The frame appears to match your description. This is an AI judgment, not a measurement.'
+          ? 'The AI thinks this frame matches your description.'
           : verdict === 'mismatch'
             ? 'The frame appears to miss part of your description. Try a more specific prompt or generate again.'
             : 'The frame check was uncertain. Try a clearer description or check a later frame.',
@@ -504,7 +504,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
       const verdict = summarizePromptMatch(result);
       setStatus(
         verdict === 'match'
-          ? 'The motion appears to match your description. This is an AI judgment, not a measurement.'
+          ? 'The AI thinks the motion matches your description.'
           : verdict === 'mismatch'
             ? 'The motion appears to miss part of your description. Try a more specific prompt or generate again.'
             : 'The motion check was uncertain. Try a clearer description or check again later.',
@@ -641,7 +641,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
                   ? 'Prompts and your key go to OpenRouter. The key is sent straight from this browser to openrouter.ai and stored only in this browser.'
                   : provider === 'on-device'
                     ? 'Gemini Nano, built into desktop Chrome. Works offline once downloaded. Needs a GPU over 4 GB, or 16 GB of RAM.'
-                    : 'Stims’s hosted model. If this site has none set up, or it is down, nothing is generated: Stims never swaps in a template.'}
+                    : 'Stims’s hosted model. If it is down, or this site has none set up, nothing is generated.'}
             </p>
           </fieldset>
 

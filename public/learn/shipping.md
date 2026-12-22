@@ -32,21 +32,21 @@ For a fidelity claim, capture a native reference with controlled inputs, compare
 
 ## Performance and quality
 
-1. **Frame-rate correction is not optional.** Any accumulator advanced by a fixed amount per frame (`mtime`, custom clocks) needs an `fps`-relative term — `x*(75/fps)` for anything calibrated against 75fps, or derive your own factor as Track 3's RC filter does (`k/fps`). Skip it and the same preset runs at different speeds on different machines.
-2. **Neighbor sampling in a shader costs more than a single sample.** Track 6's edge-detection example reads six texture samples per pixel (four neighbors, the pixel itself, and one blurred copy); that's a real, measurable cost multiplier over a one-sample shader, paid by every pixel on screen every frame. Reach for it when the effect needs it — not by default.
-3. **Fewer `per_pixel` lines beat more.** Every line runs once per mesh point; a preset with a dozen `per_pixel` equations is doing that work at every vertex, every frame. The [coding guide's checklist](https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#professional-vs-amateur-checklist) treats "at least 3 meaningful per_pixel lines" as a floor for depth, not a target to maximize.
-4. **`warp=1` with high `decay`** is the single most common performance-adjacent mistake — not because it's slow, but because it saturates into a smear that makes every other effect illegible. [Track 2](/learn/motion/#lesson-5--warp--the-wobble) covers why.
-5. **Measure instead of guessing.** [Track 3, Lesson 5](/learn/listening/#lesson-5--measuring-it) covers `bun run lab:reactivity`, which runs from a local clone of the repository. Its sibling `bun run lab:visual` (catalog presets only, currently) adds pixel-level checks (luminance, contrast, colorfulness, and whether the render is blank or static) — the same instrument the Stims project uses on its own bundled catalog.
+1. **Correct for frame rate.** Any accumulator advanced by a fixed amount per frame (`mtime`, custom clocks) needs an `fps`-relative term: `x*(75/fps)` for anything calibrated against 75fps, or your own factor as in Track 3's RC filter (`k/fps`). Without it the same preset runs at different speeds on different machines.
+2. **Neighbor sampling in a shader costs more than a single sample.** Track 6's edge-detection example reads six texture samples per pixel (four neighbors, the pixel itself, and one blurred copy), and every pixel on screen pays for that every frame. Use it only when the effect needs it.
+3. **Fewer `per_pixel` lines beat more.** Every line runs once per mesh point; a preset with a dozen `per_pixel` equations is doing that work at every vertex, every frame. The [coding guide's checklist](https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#professional-vs-amateur-checklist) treats "at least 3 meaningful per_pixel lines" as a minimum for depth. Adding more is not a goal in itself.
+4. **Avoid `warp=1` with high `decay`.** It runs fast enough, but the picture saturates into a smear that hides every other effect. This is a very common mistake. [Track 2](/learn/motion/#lesson-5--warp--the-wobble) covers why.
+5. **Measure instead of guessing.** [Track 3, Lesson 5](/learn/listening/#lesson-5--measuring-it) covers `bun run lab:reactivity`, which runs from a local clone of the repository. Its sibling `bun run lab:visual` (catalog presets only, currently) adds pixel-level checks (luminance, contrast, colorfulness, and whether the render is blank or static). Stims uses the same tool on its own catalog.
 
 ## Publishing
 
-1. Export your preset (or use Share to create its `#code=` URL — see [Track 0](/learn/play/#6--share-it)).
+1. Export your preset (or use Share to create its `#code=` URL, as in [Track 0](/learn/play/#6--share-it)).
 2. From a local clone ([setup](https://github.com/zz-plant/stims/blob/main/CONTRIBUTING.md#set-up)), run it through `bun run lab:reactivity -- --file your.milk` and aim for a `reactive` verdict on the variables meant to respond to audio.
-3. Open a PR adding the `.milk` file to `public/milkdrop-presets/`, or share the link directly — both paths are covered in the [contributing guide](https://github.com/zz-plant/stims/blob/main/CONTRIBUTING.md#contributing-presets). A link can go in the [remix thread](https://github.com/zz-plant/stims/discussions/1341) on GitHub Discussions.
-4. If you remixed someone else's work anywhere along the way, keep the credit chain — **Remix** in the editor's **⋯** menu does this automatically, and the multi-author filename convention (`"Author A + Author B — Title"`) is how the whole community has tracked lineage for over twenty years. It's not paperwork; it's the reason this hobby has a history at all.
+3. Open a PR adding the `.milk` file to `public/milkdrop-presets/`, or share the link directly. Both are covered in the [contributing guide](https://github.com/zz-plant/stims/blob/main/CONTRIBUTING.md#contributing-presets). A link can go in the [remix thread](https://github.com/zz-plant/stims/discussions/1341) on GitHub Discussions.
+4. If you remixed someone else's work anywhere along the way, keep the credit chain. **Remix** in the editor's **⋯** menu does this automatically. The multi-author filename convention (`"Author A + Author B — Title"`) is how the community has tracked lineage for over twenty years.
 
 ## What you can now do
 
-Write a preset from the mental model up, wire it to the music, give it depth and shape, reach for a shader when equations aren't enough, know honestly where it will and won't run the same elsewhere, and ship it back into the same catalog you started by browsing in Track 0.
+You can write a preset, connect it to the music, give it depth and shapes, and use a shader when equations aren't enough. You can also check where it will look different in other players, and add it to the catalog you browsed in Track 0.
 
-If you want to go further, the essays on palette, pacing, and restraint that turn a technically correct preset into a good one are in [Track 7 — Taste](/learn/taste/).
+For more on what makes a preset good, go back to [Track 7 — Taste](/learn/taste/).

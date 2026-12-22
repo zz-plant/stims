@@ -162,13 +162,14 @@ const EDIT_SUPERSEDED =
 /** Why a requested crossfade became a cut, in the performer's terms. */
 /** Said once when a draft write fails, so the edit is not assumed safe. */
 const DRAFT_SAVE_FAILED_STATUS =
-  "Couldn't save your edit in this browser — storage is blocked or full. Export the .milk file to keep it.";
+  "Couldn't save your edit because this browser's storage is blocked or full. Export the .milk file to keep it.";
 
 const BLEND_REFUSAL_STATUS = {
-  workload: 'Too much on screen to crossfade — switched instantly.',
+  workload:
+    'Too much on screen to crossfade, so the preset switched instantly.',
   'frame-pressure':
-    'Not enough frame headroom to crossfade — switched instantly.',
-  thermal: 'Device is throttling — switched instantly instead of crossfading.',
+    'Not enough frame headroom to crossfade, so the preset switched instantly.',
+  thermal: 'This device is throttling, so the preset switched instantly.',
 } as const;
 
 export function createMilkdropExperience({

@@ -358,14 +358,14 @@ export function buildWhatsNewArtifacts(
     .join('\n');
 
   const main = `<h1>What's new in Stims</h1>
-<p class="wn-lede">Every notable change, newest first, with pictures of the ones you can see. Stims is built in the open; the changelog below is the same one the release process keeps.</p>
+<p class="wn-lede">Every notable change to Stims, newest first, with pictures of some of them.</p>
 ${renderActivity(activity)}
 ${renderHighlights(highlights)}
 <section aria-labelledby="wn-feed">
 <h2 id="wn-feed">Full history</h2>
 ${feed}
 </section>
-<p class="wn-source">The raw history lives in <a href="https://github.com/zz-plant/stims/blob/main/CHANGELOG.md">CHANGELOG.md</a>. Planned work is in the <a href="https://github.com/zz-plant/stims/blob/main/docs/ROADMAP.md">roadmap</a>.</p>`;
+<p class="wn-source">This page is built from <a href="https://github.com/zz-plant/stims/blob/main/CHANGELOG.md">CHANGELOG.md</a>. Planned work is in the <a href="https://github.com/zz-plant/stims/blob/main/docs/ROADMAP.md">roadmap</a>.</p>`;
 
   const url = `${BASE_URL}/whats-new/`;
   const jsonLd = serializeJsonLd({
@@ -377,7 +377,7 @@ ${feed}
         name: "What's new in Stims",
         headline: "What's new in Stims",
         description:
-          'Recent changes to Stims, with screenshots, plus how actively the project is being improved.',
+          'Recent changes to Stims, with screenshots and the full changelog.',
         url,
         inLanguage: 'en',
       },
@@ -454,7 +454,7 @@ function renderWhatsNewMarkdown(
   const lines: string[] = [
     '---',
     'title: "What\'s new in Stims"',
-    'description: "Recent changes to Stims, with screenshots, plus how actively the project is being improved."',
+    'description: "Recent changes to Stims, with screenshots and the full changelog."',
     `url: ${BASE_URL}/whats-new/`,
     `source: https://github.com/zz-plant/stims/blob/main/${CHANGELOG_PATH}`,
     '---',

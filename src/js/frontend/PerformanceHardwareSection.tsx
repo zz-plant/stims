@@ -215,10 +215,10 @@ export function PerformanceHardwareSection({
           shipped, but the copy named only MIDI and Claude, so the one piece
           of hardware most people already own read as unsupported. */}
       <p className="ctl-section__note">
-        A game controller counts too, with nothing to connect: plug one in and
-        it appears below as "Gamepad", sticks and triggers already mapped. Known
-        controllers (nanoKONTROL2, Launch Control XL, MiniLab 3) arrive with
-        their factory mapping instead of the generic one.
+        Game controllers work too. Plug one in and it appears below as
+        "Gamepad", with its sticks and triggers already mapped. Known
+        controllers (nanoKONTROL2, Launch Control XL, MiniLab 3) use their
+        factory mapping; anything else gets a generic one.
       </p>
 
       <div className="ctl-row ctl-row--stack">
@@ -262,9 +262,9 @@ export function PerformanceHardwareSection({
         <span className="ctl-row__text">
           <span className="ctl-row__label">Learn from a control</span>
           <span className="ctl-row__hint">
-            No typing: press the button below, touch the on-screen control you
-            want (in the editor's Tune tab or on the stage), then move a knob,
-            in either order.
+            Press the button below. Then touch the on-screen control you want
+            (in the editor's Tune tab or on the stage) and move a knob, in
+            either order.
           </span>
         </span>
         <div className="ctl-midi-learn-row">
@@ -451,7 +451,7 @@ function MidiDeviceRow({
                 ? 'Driven by an MCP session, not physical hardware.'
                 : device.state === 'connected'
                   ? 'Connected'
-                  : 'Disconnected — plug it back in to resume.'}
+                  : 'Disconnected. Plug it back in to carry on.'}
           </span>
         </span>
         <input
@@ -473,8 +473,8 @@ function MidiDeviceRow({
                   className={`ctl-midi-binding-dot ctl-midi-binding-dot--${shadowed ? 'shadowed' : 'live'}`}
                   title={
                     shadowed
-                      ? `${binding.target} is reassigned every frame by this preset's own equations — this binding has no visible effect.`
-                      : `${binding.target} isn't touched by the preset's own equations — this binding is live.`
+                      ? `This preset's equations recompute ${binding.target} every frame, so this binding has no visible effect.`
+                      : `This preset's equations don't set ${binding.target}, so this binding works.`
                   }
                 />
               )}

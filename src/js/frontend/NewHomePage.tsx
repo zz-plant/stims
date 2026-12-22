@@ -942,7 +942,7 @@ function LaunchSoundflowPreview({
               zoom = 1.0 + 0.08 * bass_att
             </code>
             <span className="stims-shell__launch-soundflow-effect">
-              Frame pulse & scale
+              Zooms the picture
             </span>
           </div>
         </div>
@@ -955,7 +955,7 @@ function LaunchSoundflowPreview({
               warp = 0.02 * mid_att
             </code>
             <span className="stims-shell__launch-soundflow-effect">
-              Fluid wave distortion
+              Bends the picture
             </span>
           </div>
         </div>
@@ -971,7 +971,7 @@ function LaunchSoundflowPreview({
               rot = 0.01 * sin(treb)
             </code>
             <span className="stims-shell__launch-soundflow-effect">
-              Rotation & particle spin
+              Turns the picture
             </span>
           </div>
         </div>
@@ -1012,7 +1012,7 @@ function ProjectMeta() {
           once, so the beacons described in docs/PRODUCT_MOMENTS.md are not a
           secret. */}
       <p className="stims-shell__launch-meta stims-shell__launch-meta-note">
-        Usage is counted as anonymous events — no account.
+        Stims counts anonymous usage events, with no account attached.
       </p>
     </footer>
   );

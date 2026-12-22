@@ -28,7 +28,7 @@ export function EditorShareOffer({
   return (
     <section className="stims-editor-intro" aria-label="Share this edit">
       <div className="stims-editor-intro__heading">
-        <strong>Your edit travels in the link</strong>
+        <strong>The link includes your edit</strong>
         <button
           type="button"
           data-action="share-after-edit"

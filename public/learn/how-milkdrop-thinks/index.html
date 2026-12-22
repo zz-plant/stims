@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>How MilkDrop Works: Feedback, Pipeline, Decay — Track 1 | Stims</title>
-<meta name="description" content="The mental model behind every MilkDrop preset: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time really do." />
+<meta name="description" content="How a MilkDrop preset runs: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time do." />
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <meta name="theme-color" content="#0b0f1a" />
 <link rel="canonical" href="https://toil.fyi/learn/how-milkdrop-thinks/" />
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Stims" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="How MilkDrop Works: Feedback, Pipeline, Decay — Track 1 | Stims" />
-<meta property="og:description" content="The mental model behind every MilkDrop preset: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time really do." />
+<meta property="og:description" content="How a MilkDrop preset runs: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time do." />
 <meta property="og:url" content="https://toil.fyi/learn/how-milkdrop-thinks/" />
 <meta property="og:image" content="https://toil.fyi/og/milkdrop.png" />
 <meta property="og:image:type" content="image/png" />
@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="How MilkDrop Works: Feedback, Pipeline, Decay — Track 1 | Stims" />
-<meta name="twitter:description" content="The mental model behind every MilkDrop preset: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time really do." />
+<meta name="twitter:description" content="How a MilkDrop preset runs: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time do." />
 <meta name="twitter:image" content="https://toil.fyi/og/milkdrop.png" />
 <script type="application/ld+json">
 {
@@ -33,7 +33,7 @@
       "@id": "https://toil.fyi/learn/how-milkdrop-thinks/#page",
       "headline": "Track 1 — How MilkDrop thinks",
       "name": "How MilkDrop Works: Feedback, Pipeline, Decay — Track 1",
-      "description": "The mental model behind every MilkDrop preset: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time really do.",
+      "description": "How a MilkDrop preset runs: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time do.",
       "url": "https://toil.fyi/learn/how-milkdrop-thinks/",
       "mainEntityOfPage": "https://toil.fyi/learn/how-milkdrop-thinks/",
       "inLanguage": "en",
@@ -116,10 +116,10 @@
 <article>
 <h1 id="track-1--how-milkdrop-thinks">Track 1 — How MilkDrop thinks</h1>
 
-<nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#lesson-1--the-screen-is-the-memory">Lesson 1 · The screen is the memory</a></li><li><a href="#lesson-2--the-pipeline">Lesson 2 · The pipeline</a></li><li><a href="#lesson-3--decay--the-fade-knob">Lesson 3 · decay — the fade knob</a></li><li><a href="#lesson-4--time-is-the-heartbeat">Lesson 4 · time is the heartbeat</a></li><li><a href="#what-you-can-now-predict">What you can now predict</a></li></ul></nav>
-<p>A MilkDrop preset is a text file of small equations. The engine runs them every frame, at the runtime&#39;s frame rate, and the numbers they produce steer the picture. Before learning any variable names, learn the one idea that makes every preset make sense.</p>
+<nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#lesson-1--the-screen-is-the-memory">Lesson 1 · The screen is the memory</a></li><li><a href="#lesson-2--the-pipeline">Lesson 2 · The pipeline</a></li><li><a href="#lesson-3--decay--the-fade-knob">Lesson 3 · decay — the fade knob</a></li><li><a href="#lesson-4--motion-that-changes-with-time">Lesson 4 · Motion that changes with time</a></li><li><a href="#summary">Summary</a></li></ul></nav>
+<p>A MilkDrop preset is a text file of small equations. The engine runs them every frame, at the runtime&#39;s frame rate, and the numbers they produce steer the picture. This track covers the feedback loop those equations run in, and the order they run.</p>
 <h2 id="lesson-1--the-screen-is-the-memory">Lesson 1 · The screen is the memory</h2>
-<p>Many MilkDrop effects — tunnels, trails, plasma, smoke — build on one feedback loop:</p>
+<p>Many MilkDrop effects, including tunnels, trails, plasma and smoke, come from one feedback loop:</p>
 <ol>
 <li>Take the image currently on screen.</li>
 <li>Redraw it, slightly transformed.</li>
@@ -128,20 +128,20 @@
 </ol>
 <p>Start at the bench: a bright waveform and nothing else. The transform is &quot;do nothing&quot; (<code>zoom=1</code>), so old frames sit exactly where they were and slowly fade.</p>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk4CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MQpzeT0xCndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MAo%3D" title="examples/10-bench.milk"><strong>▶ Open the bench</strong></a></p>
-<p>Now the entire lesson, in one changed line:</p>
+<p>Now change one line:</p>
 <pre><code class="language-text">zoom=1.01</code></pre>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk4CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEuMDEKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MQpzeT0xCndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MAo%3D" title="examples/11-feedback-outward.milk"><strong>▶ Run zoom=1.01</strong></a></p>
-<p>Each frame, the previous image is redrawn 1% larger. One percent sounds like nothing, but it compounds with the frame rate — at 60 fps, after one second the oldest paint is ~80% bigger and still growing. Every waveform the music draws becomes a trail streaming toward you.</p>
+<p>Each frame, the previous image is redrawn 1% larger. That compounds: at 60 fps, whatever was drawn a second ago is about 80% bigger and still growing. Every waveform the music draws becomes a trail streaming toward you.</p>
 <p>Reverse it:</p>
 <pre><code class="language-text">zoom=0.99</code></pre>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk4CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTAuOTkKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MQpzeT0xCndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MAo%3D" title="examples/12-feedback-inward.milk"><strong>▶ Run zoom=0.99</strong></a></p>
-<p>Now history collapses toward the center instead.</p>
+<p>Now the trails shrink toward the center.</p>
 <blockquote>
-<p><strong>If you know Shadertoy:</strong> a fragment shader there is stateless — every frame is computed from scratch out of <code>time</code> and coordinates. MilkDrop is the opposite: every frame is a function of the <em>previous frame</em>. That&#39;s why a single constant produces motion, and why intuition from stateless shaders doesn&#39;t transfer until you internalize the loop.</p>
+<p><strong>If you know Shadertoy:</strong> a fragment shader there is stateless and computes every frame from <code>time</code> and coordinates. MilkDrop computes every frame from the <em>previous frame</em>, which is why a single constant produces motion.</p>
 </blockquote>
-<p><strong>Turn one knob.</strong> In either run link, edit the <code>zoom</code> value in the editor (it applies as you type — <code>Cmd/Ctrl+Enter</code> forces it). Find the value where motion is <em>barely</em> perceptible. Most of the presets you&#39;ll love live within a few percent of <code>1</code>.</p>
+<p><strong>Turn one knob.</strong> In either run link, edit the <code>zoom</code> value in the editor (it applies as you type, or at once with <code>Cmd/Ctrl+Enter</code>). Find the value where motion is <em>barely</em> perceptible. Most presets stay within a few percent of <code>1</code>.</p>
 <h2 id="lesson-2--the-pipeline">Lesson 2 · The pipeline</h2>
-<p>The loop has stations, and each section of a preset file runs at exactly one of them:</p>
+<p>The loop runs in stages, and each section of a preset file belongs to one of them:</p>
 <details class="diagram"><summary>Diagram (text form)</summary><pre><code>flowchart LR
     A[audio in] --&gt; PF[per_frame equations&lt;br/&gt;once per frame]
     PF --&gt; PV[per_pixel equations&lt;br/&gt;once per mesh point]
@@ -190,19 +190,21 @@
 <td>Final color grade of everything (Track 6)</td>
 </tr>
 </tbody></table></div>
-<p>Everything in Tracks 1–2 happens at the first station. <code>zoom</code> in the file is the starting value of a knob; <code>per_frame</code> code can overwrite it every frame — that&#39;s Lesson 4.</p>
+<p>Tracks 1–2 work in the per-frame stage. The <code>zoom</code> line in the file is a starting value, and <code>per_frame</code> code can overwrite it every frame, as Lesson 4 shows.</p>
 <h2 id="lesson-3--decay--the-fade-knob">Lesson 3 · <code>decay</code> — the fade knob</h2>
-<p>Before the old image is redrawn, its brightness is multiplied by <code>decay</code> (set in the file as <code>fDecay</code>). It&#39;s the eraser that balances the loop&#39;s paint.</p>
+<p>Before the old image is redrawn, its brightness is multiplied by <code>decay</code> (set in the file as <code>fDecay</code>). It works like an eraser for old frames.</p>
 <pre><code class="language-text">fDecay=1        // nothing ever fades</code></pre>
-<p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0xCmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEuMDEKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MQpzeT0xCndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MAo%3D" title="examples/13-decay-forever.milk"><strong>▶ Run decay=1.0</strong></a> — with <code>zoom=1.01</code>, paint accumulates until the screen saturates. No eraser, all paint.</p>
+<p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0xCmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEuMDEKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MQpzeT0xCndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MAo%3D" title="examples/13-decay-forever.milk"><strong>▶ Run decay=1.0</strong></a></p>
+<p>With <code>zoom=1.01</code>, old frames pile up until the screen saturates.</p>
 <pre><code class="language-text">fDecay=0.9      // 10% gone every frame</code></pre>
-<p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjkKZldhdmVBbHBoYT0xLjIKZldhdmVTY2FsZT0xCm5XYXZlTW9kZT0wCmJXYXZlVGhpY2s9MQpiTWF4aW1pemVXYXZlQ29sb3I9MQpiVGV4V3JhcD0xCnpvb209MS4wMQpyb3Q9MApjeD0wLjUKY3k9MC41CmR4PTAKZHk9MApzeD0xCnN5PTEKd2FycD0wCndhdmVfcj0wLjIKd2F2ZV9nPTAuODUKd2F2ZV9iPTEKd2F2ZV94PTAuNQp3YXZlX3k9MC41Cm9iX2E9MAppYl9hPTAKbXZfYT0wCg%3D%3D" title="examples/14-decay-short.milk"><strong>▶ Run decay=0.9</strong></a> — history vanishes in a blink; the waveform wears a short comet tail.</p>
-<p>The useful range is narrow: <code>0.96–0.995</code> covers almost everything. The bench uses <code>0.98</code>. Motion (<code>zoom</code>, <code>rot</code>, …) spreads paint around; <code>decay</code> decides how long the paint survives the trip. Every trail length you&#39;ve ever seen in a visualizer is this one number negotiating with the motion knobs.</p>
-<h2 id="lesson-4--time-is-the-heartbeat">Lesson 4 · <code>time</code> is the heartbeat</h2>
-<p>So far the motion is frozen — the same transform every frame. <code>per_frame</code> equations unfreeze it. They run once per frame, before anything is drawn, and can overwrite any knob:</p>
+<p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjkKZldhdmVBbHBoYT0xLjIKZldhdmVTY2FsZT0xCm5XYXZlTW9kZT0wCmJXYXZlVGhpY2s9MQpiTWF4aW1pemVXYXZlQ29sb3I9MQpiVGV4V3JhcD0xCnpvb209MS4wMQpyb3Q9MApjeD0wLjUKY3k9MC41CmR4PTAKZHk9MApzeD0xCnN5PTEKd2FycD0wCndhdmVfcj0wLjIKd2F2ZV9nPTAuODUKd2F2ZV9iPTEKd2F2ZV94PTAuNQp3YXZlX3k9MC41Cm9iX2E9MAppYl9hPTAKbXZfYT0wCg%3D%3D" title="examples/14-decay-short.milk"><strong>▶ Run decay=0.9</strong></a></p>
+<p>Old frames vanish almost at once and leave a short tail behind the waveform.</p>
+<p>The useful range is narrow: <code>0.96–0.995</code> covers almost everything. The bench uses <code>0.98</code>. The motion knobs (<code>zoom</code>, <code>rot</code>, …) move old frames around, and <code>decay</code> sets how long they stay visible. Together they set how long the trails are.</p>
+<h2 id="lesson-4--motion-that-changes-with-time">Lesson 4 · Motion that changes with <code>time</code></h2>
+<p>So far every frame gets the same transform. <code>per_frame</code> equations can vary it. They run once per frame, before anything is drawn, and can overwrite any knob:</p>
 <pre><code class="language-text">per_frame_1=zoom = 1 + 0.02*sin(time*0.8);</code></pre>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk4CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MQpzeT0xCndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MApwZXJfZnJhbWVfMT16b29tID0gMSArIDAuMDIqc2luKHRpbWUqMC44KTsK" title="examples/15-breathing.milk"><strong>▶ Run the breathing loop</strong></a></p>
-<p><code>time</code> is seconds since the preset started. <code>sin(time*0.8)</code> swings smoothly between −1 and 1, so <code>zoom</code> breathes between <code>0.98</code> and <code>1.02</code> — the image inhales and exhales about once every eight seconds.</p>
+<p><code>time</code> is seconds since the preset started. <code>sin(time*0.8)</code> swings smoothly between −1 and 1, so <code>zoom</code> moves between <code>0.98</code> and <code>1.02</code>, and the image swells and shrinks about once every eight seconds.</p>
 <p>Three timing variables cover nearly everything:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
@@ -215,34 +217,34 @@
 <tbody><tr>
 <td><code>time</code></td>
 <td>seconds, fractional</td>
-<td>smooth motion — <code>sin(time*k)</code> is the heartbeat of the entire art form</td>
+<td>smooth motion, usually as <code>sin(time*k)</code></td>
 </tr>
 <tr>
 <td><code>frame</code></td>
 <td>frames since start, integer</td>
-<td>counting and stepping — <code>frame%40</code> fires every 40th frame</td>
+<td>counting and stepping: <code>frame%40</code> starts over every 40 frames</td>
 </tr>
 <tr>
 <td><code>fps</code></td>
 <td>current frame rate</td>
-<td>correcting speed so the preset runs identically on slow and fast machines — the classic idiom is a <code>(75/fps)</code> factor on anything accumulated per frame</td>
+<td>correcting speed so the preset runs the same on slow and fast machines, usually with a <code>(75/fps)</code> factor on anything accumulated per frame</td>
 </tr>
 </tbody></table></div>
-<p>Language notes you now need (the expression language is NS-EEL, inherited from Winamp):</p>
+<p>Some notes on the expression language, NS-EEL, which comes from Winamp:</p>
 <ul>
-<li>Every statement is an assignment ending in <code>;</code>. No declarations — assign to any name and it exists.</li>
+<li>Every statement is an assignment ending in <code>;</code>. There are no declarations: assigning to a name creates it.</li>
 <li>Everything is a number. There are no strings or booleans; comparisons like <code>equal(a,b)</code> and <code>above(a,b)</code> return 1 or 0, and anything within 0.00001 of zero counts as false.</li>
 <li>Names are case-insensitive.</li>
 </ul>
-<p><strong>Turn one knob.</strong> In the breathing loop, change <code>0.02</code> (depth of breath), then <code>0.8</code> (breathing rate). Then try <code>zoom = 1 + 0.02*sin(time*0.8) + 0.01*sin(time*1.13);</code> — two sines at unrelated frequencies never quite repeat. That trick has a name and a pedigree; you&#39;ll meet it properly in the next track.</p>
-<h2 id="what-you-can-now-predict">What you can now predict</h2>
+<p><strong>Turn one knob.</strong> In the breathing loop, change <code>0.02</code> (depth of breath), then <code>0.8</code> (breathing rate). Then try <code>zoom = 1 + 0.02*sin(time*0.8) + 0.01*sin(time*1.13);</code>. Two sines at unrelated frequencies never quite repeat, and the next track uses that for color.</p>
+<h2 id="summary">Summary</h2>
 <ul>
-<li>Why <code>zoom=1.01</code> makes trails <em>stream</em> rather than <em>jump</em>: compounding.</li>
-<li>Why a bright flash lingers: <code>decay</code> is the only eraser.</li>
-<li>Why nothing in MilkDrop needs a &quot;trail&quot; feature: trails are what a feedback loop <em>is</em>.</li>
-<li>What any <code>per_frame</code> line does: overwrite a knob before this frame&#39;s redraw.</li>
+<li><code>zoom=1.01</code> makes trails stream outward because each frame enlarges the one before it.</li>
+<li>A bright flash lingers until <code>decay</code> fades it.</li>
+<li>MilkDrop has no trail setting, because the feedback loop leaves trails by itself.</li>
+<li>A <code>per_frame</code> line overwrites a knob before the frame is redrawn.</li>
 </ul>
-<p><strong>Next:</strong> <a href="/learn/motion/">Track 2 — Motion</a>. Every remaining motion knob, one at a time, then a line-by-line read of a real Geiss preset.</p>
+<p><strong>Next:</strong> <a href="/learn/motion/">Track 2 — Motion</a> covers the other motion knobs one at a time, then reads a Geiss preset line by line.</p>
 
 <aside class="try" aria-label="Try Stims"><p><strong>Try it now.</strong> Stims plays MilkDrop presets in your browser, with nothing to install.</p><p><a class="cta" href="/">Open Stims</a></p></aside>
 </article>

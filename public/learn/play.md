@@ -1,6 +1,6 @@
 ---
 title: "Remix a MilkDrop Preset With No Code — Track 0"
-description: "Fifteen minutes, no code: find a MilkDrop preset you love, drag its live sliders, remix it with credit preserved, and share it as a link."
+description: "Fifteen minutes, no code: find a MilkDrop preset you like, move its live sliders, remix it with its credits kept, and share it as a link."
 url: https://toil.fyi/learn/play/
 source: https://github.com/zz-plant/stims/blob/main/docs/authoring/00-play.md
 license: https://github.com/zz-plant/stims/blob/main/LICENSE

@@ -84,7 +84,7 @@ export class InspectPane {
     const hint = document.createElement('p');
     hint.className = 'stims-editor__hint';
     hint.textContent =
-      'Live values of q1–q32 and every variable your equations set. Pin the ones you are tuning — pinned variables also plot on the stage HUD (command palette: “variable watch”).';
+      'Live values of q1–q32 and every variable your equations set. Pin the ones you are tuning to plot them on the stage HUD too (command palette: “variable watch”).';
 
     const bar = document.createElement('div');
     bar.className = 'stims-editor__inspect-bar';
@@ -141,7 +141,7 @@ export class InspectPane {
       this.setStageFrozen(applied);
       freezeNote.textContent =
         wanted && !applied
-          ? 'Start audio to pause the stage \u2014 before that it is a preview.'
+          ? 'Start audio to pause the stage. Until then it is a preview.'
           : '';
     });
     const step = document.createElement('button');
@@ -286,7 +286,7 @@ export class InspectPane {
     }
     if (summary.state === 'silent') {
       line.textContent =
-        'The audio is flat, so nothing can follow it yet \u2014 play some music.';
+        'The audio is flat, so nothing can follow it yet. Play some music.';
       return;
     }
     if (summary.followers.length === 0) {

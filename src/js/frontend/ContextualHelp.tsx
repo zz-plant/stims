@@ -51,7 +51,7 @@ const HINTS: HelpHintDef[] = [
     message: () =>
       isMobileDevice()
         ? canRequestFullscreen()
-          ? 'Swipe to change preset — double-tap to fill the screen.'
+          ? 'Swipe to change preset. Double-tap for full screen.'
           : 'Swipe to change preset.'
         : 'Press → for another preset, E to edit its code, or ? for every key.',
     autoHideMs: 7000,

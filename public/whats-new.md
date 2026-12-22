@@ -1,6 +1,6 @@
 ---
 title: "What's new in Stims"
-description: "Recent changes to Stims, with screenshots, plus how actively the project is being improved."
+description: "Recent changes to Stims, with screenshots and the full changelog."
 url: https://toil.fyi/whats-new/
 source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 ---
@@ -15,7 +15,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 ![A new look: the swatchbook](https://toil.fyi/screenshots/whats-new/swatchbook-landing.webp)
 
-Every preset is now printed like a strip from a lighting-gel swatchbook: its catalog number, its name and maker, and a graph of bass, mid and treble with the sounds it reacts to lit. The chrome is matte black card that keeps one amber for whatever is on or playing and leaves every other colour on screen to the preset.
+Every preset is now printed like a strip from a lighting-gel swatchbook: its catalog number, its name and maker, and a graph of bass, mid and treble with the sounds it reacts to lit. The controls are matte black. Amber marks whatever is on or playing, and every other colour on screen comes from the preset.
 
 [Try it](/)
 
@@ -23,7 +23,7 @@ Every preset is now printed like a strip from a lighting-gel swatchbook: its cat
 
 ![The aesthetic compass](https://toil.fyi/screenshots/whats-new/aesthetic-compass.webp)
 
-A draggable map of every previewed preset, projected from the same visual embeddings that power search. Drag from organic liquid to geometric wireframe, or from hypnotic and minimal to reactive and chaotic, and the nearest look plays.
+A map of every previewed preset, placed by how it looks. One direction runs from organic to geometric, the other from calm to chaotic. Drag across it and the nearest preset plays.
 
 [Try it](/?panel=browse)
 
@@ -39,7 +39,7 @@ On a touchscreen, two fingers now steer the picture: pinch to zoom and twirl to 
 
 ![Sensory mood dials](https://toil.fyi/screenshots/whats-new/sensory-dials.webp)
 
-Overall intensity, predictability, and a breathing pace. The dials lower the brightness ceiling, soften motion, smooth sudden jumps, and can breathe with you — and they can never raise the stage above the flash governor's limit.
+Dials for overall intensity, predictability and breathing pace. They can lower the brightness ceiling, soften motion, smooth out sudden jumps and add a slow pulse to breathe along with. They cannot raise the stage above the flash governor's limit.
 
 [Try it](/?preset=shifter-curlique)
 
@@ -47,7 +47,7 @@ Overall intensity, predictability, and a breathing pace. The dials lower the bri
 
 ![Hands-free voice commands](https://toil.fyi/screenshots/whats-new/voice-commands.webp)
 
-Say "next", "calm", "breathe" or "full screen". Recognition runs on your device with the browser's local speech mode, and the switch only appears where the browser can keep audio from leaving it.
+Say "next", "calm", "breathe" or "full screen". Recognition runs on your device, using the browser's local speech mode. The switch appears only in browsers that can keep the audio on the device.
 
 [Try it](/?preset=shifter-curlique)
 

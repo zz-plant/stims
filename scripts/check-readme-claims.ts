@@ -28,8 +28,9 @@
  *
  * It also rejects copy that answers an objection no visitor has raised:
  * mind-reading ("you might be wondering"), reassurance ("don't worry"),
- * motive denials ("not another …"), negation openers ("Not a toy. A …") and
- * unasked self-justification ("we don't X because …"). The scan covers what
+ * motive denials ("not another …"), negation openers ("Not a toy. A …"),
+ * unasked self-justification ("we don't X because …") and the contrast
+ * formula ("X isn't A — it's B"). The scan covers what
  * the site publishes: the README, every /learn/ source, the static pages and
  * agent files under `public/`, `index.html`, and the strings in `src/js/` and
  * `functions/` (comment lines skipped). A sentence that answers an objection a
@@ -280,6 +281,12 @@ export const PRESUPPOSING_COPY: ReadonlyArray<{
   {
     kind: 'self-justification',
     pattern: /\bwe (?:don'?t|do not|never) [^.!?\n]{1,80}\bbecause\b/iu,
+  },
+  {
+    // "X isn't A — it's B." denies a claim the reader never made.
+    kind: 'contrast formula',
+    pattern:
+      /\b(?:isn['’]?t|aren['’]?t|(?:is|are) not|not (?:just|only|merely|simply|because))\b[^.!?\n]{1,110}(?: — |; |\. )(?:(?:it|that)(?:['’]s| is)|they(?:['’]re| are)|but because)\b/iu,
   },
 ];
 

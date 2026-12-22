@@ -220,7 +220,7 @@ export function createMilkdropPresetFileActions({
       }
       if (presets.length === 0) {
         setStatus?.(
-          'Nothing of yours to export yet \u2014 remix or import a preset first.',
+          'You have no presets to export yet. Remix or import one first.',
         );
         return 0;
       }
