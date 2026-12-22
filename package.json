@@ -309,15 +309,15 @@
     "web-vitals": "6.2.3"
   },
   "overrides": {
-    "sharp": "^0.35.5",
+    "sharp": "$sharp",
     "source-map-js": "^1.2.2",
     "undici": "^7.30.1",
     "ws": "^8.23.1",
     "nanoid": "^3.3.17",
-    "@codemirror/language": "6.13.1",
-    "@codemirror/view": "6.43.15",
-    "@codemirror/state": "6.7.6",
-    "@codemirror/autocomplete": "6.20.4",
-    "zod": "4.6.7"
+    "@codemirror/language": "$@codemirror/language",
+    "@codemirror/view": "$@codemirror/view",
+    "@codemirror/state": "$@codemirror/state",
+    "@codemirror/autocomplete": "$@codemirror/autocomplete",
+    "zod": "$zod"
   }
 }
