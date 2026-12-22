@@ -31,6 +31,7 @@ Start with [the app](https://toil.fyi), the [user guide](./USER_GUIDE.md), or [c
 | Review enforced rules               | [Guardrails](./GUARDRAILS.md), generated from guard scripts                                                                                                                    |
 | Prepare a commit or release         | [Commit conventions](./COMMIT_CONVENTIONS.md), [release checklist](./DEPLOYMENT.md#release-checklist), [changelog](../CHANGELOG.md), [dated release notes](./RELEASE_NOTES.md) |
 | Deploy or preview                   | [Deployment](./DEPLOYMENT.md)                                                                                                                                                  |
+| See which pull requests merge themselves | [Pull requests that merge themselves](./AUTO_MERGE.md) |
 | Maintain documentation              | [Maintenance rules](./DOCS_MAINTENANCE.md), [public docs site map](./PUBLIC_DOCS_SITE_MAP.md), [objections visitors raised](./objections.md)                                   |
 | Work through an agent               | [Agent instructions](../AGENTS.md), [agent docs](./agents/README.md), [MCP server](./MCP_SERVER.md)                                                                            |
 | Work on extracted libraries         | [Packages](../packages/README.md), [package promotion](./PACKAGE_PROMOTION.md)                                                                                                 |

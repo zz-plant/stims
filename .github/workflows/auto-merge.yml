@@ -1,0 +1,66 @@
+name: Auto-merge
+
+# Merges small fixes and routine library updates once their checks pass, and
+# says on every other pull request why it waits. The rules, and the reasons
+# for them, are in scripts/auto-merge.ts; docs/AUTO_MERGE.md has them in
+# plain words. To turn it off, disable this workflow in the Actions tab.
+#
+# Both triggers run main's copy of this file and check out main, never the
+# pull request's code, so a pull request cannot loosen the rules it is judged
+# by. That is also why they may hold a write token. Pull requests from forks
+# do not start the job at all.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  pull_request_target:
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - edited
+      - labeled
+      - unlabeled
+      - ready_for_review
+      - converted_to_draft
+
+permissions: {}
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.head.ref || github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    # scripts/auto-merge.ts skips this check by name when it reads the others.
+    name: Merge small fixes and library updates
+    if: >-
+      (github.event_name == 'pull_request_target' &&
+       github.event.pull_request.head.repo.id == github.event.repository.id) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.head_repository.id == github.event.repository.id)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      checks: read
+      contents: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      # Bun alone: the script imports nothing, so nothing is installed.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+
+      - name: Judge the pull request and merge it if it may
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun scripts/auto-merge.ts
