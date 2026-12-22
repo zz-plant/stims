@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test';
 import { onRequest } from '../../functions/mcp.ts';
+import { mcpServerCardProblems } from '../../scripts/check-seo.ts';
 import {
   CATALOG_CACHE_MS,
   cachedCatalogFetcher,
@@ -113,6 +114,36 @@ describe('hosted MCP endpoint on the site Worker', () => {
       expect(result.content[0].text).toContain('Aurora Test');
     }
     expect(assets.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  test('introduces itself with the version its server card publishes', async () => {
+    const card = await Bun.file(
+      new URL('../../public/.well-known/mcp/server-card.json', import.meta.url),
+    ).json();
+    expect(mcpServerCardProblems(card)).toEqual([]);
+
+    // The card's own remote is the URL a client would open next.
+    const response = await onRequest({
+      request: new Request(
+        card.remotes[0].url,
+        rpc('initialize', {
+          protocolVersion: '2025-11-25',
+          capabilities: {},
+          clientInfo: { name: 'test', version: '0' },
+        }),
+      ),
+    });
+    const { result } = await readRpc(response);
+    expect(result.serverInfo.version).toBe(card.version);
+  });
+
+  test('server card check rejects the pre-SEP-2127 shape and long descriptions', () => {
+    expect(
+      mcpServerCardProblems({
+        name: 'Stims (toil.fyi)',
+        description: 'x'.repeat(101),
+      }),
+    ).toHaveLength(5);
   });
 
   test('answers a CORS preflight without touching the limiter', async () => {
