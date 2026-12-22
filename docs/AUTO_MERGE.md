@@ -42,7 +42,6 @@ These wait:
 
 - **A major update**, or one whose size Dependabot does not state.
 - **three.js**, which has a pull request of its own because it draws every preset.
-- **`@codemirror` packages**, whose check fails until `overrides` in `package.json` is matched by hand.
 - **Code checkers** (Biome, Knip, dependency-cruiser and the React Compiler check) come in a pull request of their own, because a new version often finds something new in old code. It merges if nothing turns up and waits if something does.
 - **GitHub Actions updates**, which change the workflows that hold the merge token.
 
