@@ -13,6 +13,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -57,6 +58,8 @@ type World = {
   manifest?: (live: string) => string;
   onDeploy?: 'fail' | 'site-goes-silent';
   refuseUndo?: boolean;
+  /** Where the build told Wrangler to report, as Workers Builds does. */
+  reportTo?: { variable: 'PATH' | 'DIRECTORY'; path: string };
   /** A newer release lands while this one is being checked. */
   replacedBy?: string;
 };
@@ -138,6 +141,8 @@ async function release(world: World) {
     void site.stop(true);
   });
 
+  const { WRANGLER_OUTPUT_FILE_PATH, WRANGLER_OUTPUT_FILE_DIRECTORY, ...env } =
+    process.env;
   const child = Bun.spawn(
     [
       process.execPath,
@@ -149,7 +154,11 @@ async function release(world: World) {
     {
       cwd: dir,
       env: {
-        ...process.env,
+        ...env,
+        ...(world.reportTo && {
+          [`WRANGLER_OUTPUT_FILE_${world.reportTo.variable}`]:
+            world.reportTo.path,
+        }),
         PATH: `${join(dir, 'bin')}${delimiter}${process.env.PATH}`,
         FAKE_CONTROL: `http://localhost:${cloudflare.port}`,
       },
@@ -183,6 +192,22 @@ describe('site-release', () => {
     expect(run.code).toBe(0);
     expect(run.live).toBe('v-new');
     expect(run.ran('rollback')).toEqual([]);
+  });
+
+  test('reports the version where Workers Builds looks for it', async () => {
+    const dir = tempDir();
+    const file = join(dir, 'report.json');
+    await release({ reportTo: { variable: 'PATH', path: file } });
+    expect(readFileSync(file, 'utf8')).toContain('v-new');
+
+    const reports = join(dir, 'reports');
+    mkdirSync(reports);
+    await release({ reportTo: { variable: 'DIRECTORY', path: reports } });
+    const [name] = readdirSync(reports);
+    expect(name).toStartWith('wrangler-output-');
+    expect(readFileSync(join(reports, name as string), 'utf8')).toContain(
+      'v-new',
+    );
   });
 
   test('puts the previous version back when a page breaks', async () => {
