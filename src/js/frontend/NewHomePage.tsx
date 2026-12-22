@@ -942,7 +942,7 @@ function LaunchSoundflowPreview({
               zoom = 1.0 + 0.08 * bass_att
             </code>
             <span className="stims-shell__launch-soundflow-effect">
-              Zooms with the bass
+              Zooms the picture
             </span>
           </div>
         </div>
