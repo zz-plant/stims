@@ -23,8 +23,8 @@ The numeric coverage and model-training results above are dated measurements; se
 ## Machine-readable discovery
 - **Markdown source endpoints**: each guide under /learn/ is also at its URL with a `.md` suffix (for example https://toil.fyi/learn/reference.md), and the same URL answers an `Accept: text/markdown` request with that markdown. /whats-new/ has the same pair at https://toil.fyi/whats-new.md.
 - **API catalog (RFC 9727)**: https://toil.fyi/.well-known/api-catalog — a linkset naming the machine-readable resources on this host.
-- **Agent authentication**: https://toil.fyi/auth.md — there is none; every surface is public.
-- **MCP server card**: https://toil.fyi/.well-known/mcp/server-card.json — names the hosted endpoint at https://toil.fyi/mcp and the stdio server (see MCP server above).
+- **Agent authentication**: https://toil.fyi/auth.md — there is none; the only token is the one that deletes a video link you published.
+- **MCP server card**: https://toil.fyi/.well-known/mcp/server-card.json — describes the hosted endpoint at https://toil.fyi/mcp in the SEP-2127 format.
 - **Agent Skills index**: https://toil.fyi/.well-known/agent-skills/index.json — SKILL.md instructions for embedding and driving the visualizer, with sha256 digests.
 - **OpenAPI contracts**: https://toil.fyi/openapi.json — the /api/* routes below.
 

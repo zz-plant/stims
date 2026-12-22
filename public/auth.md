@@ -1,9 +1,10 @@
 # auth.md
 
-Stims (toil.fyi) has no authentication. There are no accounts, no OAuth flows,
-no API keys, and no registration step: no page or endpoint on this host expects
-a credential, and a 401 is never the correct response to expect here. If a
-guide told you to sign in to this site, it is out of date.
+This page is for AI agents and the people who run them. Stims (toil.fyi) has no
+authentication: no accounts, no OAuth flows, no API keys, and no registration
+step. Nothing here answers 401, and there is no OAuth metadata to discover
+because there is no authorization server. If a guide told you to sign in to this
+site, it is out of date.
 
 ## What an agent can use without credentials
 
@@ -23,6 +24,15 @@ guide told you to sign in to this site, it is out of date.
   server with browser session control runs over stdio from a clone of
   https://github.com/zz-plant/stims (see
   https://github.com/zz-plant/stims/blob/main/docs/MCP_SERVER.md).
+
+## The one token
+
+Deleting a published video link is the only request that takes a credential.
+When a person publishes one from the page (**Publish a video link…**),
+the response carries a `deleteToken` for that link alone. Sending it as
+`Authorization: Bearer <deleteToken>` on `DELETE /api/flipbooks/<id>` removes
+the link; any other token gets a 403. It cannot be requested separately, it opens
+nothing else, and publishing itself only works from a toil.fyi page.
 
 ## Limits
 

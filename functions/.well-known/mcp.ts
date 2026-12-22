@@ -4,8 +4,9 @@
 // .well-known/mcp/server-card.json), because that is the path the discovery
 // checkers read directly. This endpoint mirrors it so both spellings answer,
 // from the same file — a card that said anything else would be a second,
-// drifting copy. The card names the hosted read-only endpoint (/mcp, served
-// by functions/mcp.ts) and the full stdio server from a repo clone.
+// drifting copy. The card follows SEP-2127 and names the hosted read-only
+// endpoint (/mcp, served by functions/mcp.ts); the full stdio server from a
+// repo clone is in docs/MCP_SERVER.md, because a card describes remotes only.
 
 interface EventContext {
   request: Request;

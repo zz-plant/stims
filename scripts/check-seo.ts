@@ -662,6 +662,47 @@ async function pushWhatsNewChecks(
   });
 }
 
+const MCP_SERVER_CARD_SCHEMA =
+  'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json';
+
+/**
+ * What stops a card from being a valid SEP-2127 MCP Server Card for
+ * https://toil.fyi/mcp. The limits are the extension schema's: a card that
+ * breaks one is read as "not a server card" and the endpoint goes unfound.
+ */
+export function mcpServerCardProblems(card: {
+  $schema?: unknown;
+  name?: unknown;
+  version?: unknown;
+  description?: unknown;
+  remotes?: unknown;
+}): string[] {
+  const problems: string[] = [];
+  if (card.$schema !== MCP_SERVER_CARD_SCHEMA) {
+    problems.push(`$schema must be ${MCP_SERVER_CARD_SCHEMA}`);
+  }
+  if (!/^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/u.test(String(card.name ?? ''))) {
+    problems.push('name must be reverse-DNS with one slash');
+  }
+  if (typeof card.version !== 'string' || !/^\d/u.test(card.version)) {
+    problems.push('version is missing');
+  }
+  const description =
+    typeof card.description === 'string' ? card.description : '';
+  if (description.length < 1 || description.length > 100) {
+    problems.push(`description must be 1-100 characters`);
+  }
+  const remotes = Array.isArray(card.remotes) ? card.remotes : [];
+  if (
+    remotes.length !== 1 ||
+    remotes[0]?.type !== 'streamable-http' ||
+    remotes[0]?.url !== 'https://toil.fyi/mcp'
+  ) {
+    problems.push('remotes must be the hosted endpoint, https://toil.fyi/mcp');
+  }
+  return problems;
+}
+
 async function pushAgentDiscoveryChecks(
   rootDir: string,
   results: CheckResult[],
@@ -693,41 +734,28 @@ async function pushAgentDiscoveryChecks(
     });
   }
 
-  const serverCard = await fs
-    .readFile(
-      path.join(rootDir, 'public/.well-known/mcp/server-card.json'),
-      'utf8',
-    )
-    .then(
-      (text) =>
-        JSON.parse(text) as {
-          endpoint?: unknown;
-          name?: string;
-          transports?: Array<{ type?: string; url?: string }>;
-        },
-    )
-    .catch(() => null);
+  const serverCardPath = 'public/.well-known/mcp/server-card.json';
+  const serverCardIssues = await fs
+    .readFile(path.join(rootDir, serverCardPath), 'utf8')
+    .then((text) => mcpServerCardProblems(JSON.parse(text)))
+    .catch((error) => [String(error)]);
   results.push({
-    name: 'MCP server card names the hosted endpoint',
-    passed:
-      serverCard !== null &&
-      serverCard.endpoint === 'https://toil.fyi/mcp' &&
-      serverCard.name === 'Stims (toil.fyi)' &&
-      (serverCard.transports ?? []).some(
-        (transport) =>
-          transport.type === 'streamable-http' &&
-          transport.url === serverCard.endpoint,
-      ),
+    name: 'MCP server card describes the hosted endpoint (SEP-2127)',
+    passed: serverCardIssues.length === 0,
     details:
-      'public/.well-known/mcp/server-card.json — the read-only MCP endpoint is served from this origin by functions/mcp.ts',
+      serverCardIssues.length > 0
+        ? `${serverCardPath}: ${serverCardIssues.join('; ')}`
+        : serverCardPath,
   });
 
   const authMd = await fs
     .readFile(path.join(rootDir, 'public/auth.md'), 'utf8')
     .catch(() => '');
   results.push({
-    name: 'auth.md states that no authentication is required',
-    passed: authMd.includes('has no authentication'),
+    name: 'auth.md states that there is no authentication, and the one token',
+    passed:
+      /has no\s+authentication/u.test(authMd) &&
+      authMd.includes('DELETE /api/flipbooks/<id>'),
     details: 'public/auth.md',
   });
 
