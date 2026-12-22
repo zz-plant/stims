@@ -39,13 +39,16 @@ function tempDir(): string {
 /** `bunx wrangler …`, answered by the test's server. */
 const FAKE_BUNX = `#!/usr/bin/env bun
 import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 const res = await fetch(process.env.FAKE_CONTROL + '/__wrangler', {
   method: 'POST',
   body: JSON.stringify(process.argv.slice(3)),
 });
 const { exitCode, stdout, outputFile } = await res.json();
-if (outputFile && process.env.WRANGLER_OUTPUT_FILE_PATH) {
-  writeFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, outputFile);
+const { WRANGLER_OUTPUT_FILE_PATH: path, WRANGLER_OUTPUT_FILE_DIRECTORY: dir } =
+  process.env;
+if (outputFile && (path || dir)) {
+  writeFileSync(path || join(dir, 'wrangler-output-named-by-wrangler.json'), outputFile);
 }
 console.log(stdout ?? '');
 process.exit(exitCode ?? 0);
@@ -58,8 +61,8 @@ type World = {
   manifest?: (live: string) => string;
   onDeploy?: 'fail' | 'site-goes-silent';
   refuseUndo?: boolean;
-  /** Where the build told Wrangler to report, as Workers Builds does. */
-  reportTo?: { variable: 'PATH' | 'DIRECTORY'; path: string };
+  /** The directory Wrangler is to report in, as Workers Builds sets it. */
+  reportTo?: string;
   /** A newer release lands while this one is being checked. */
   replacedBy?: string;
 };
@@ -156,8 +159,7 @@ async function release(world: World) {
       env: {
         ...env,
         ...(world.reportTo && {
-          [`WRANGLER_OUTPUT_FILE_${world.reportTo.variable}`]:
-            world.reportTo.path,
+          WRANGLER_OUTPUT_FILE_DIRECTORY: world.reportTo,
         }),
         PATH: `${join(dir, 'bin')}${delimiter}${process.env.PATH}`,
         FAKE_CONTROL: `http://localhost:${cloudflare.port}`,
@@ -194,20 +196,18 @@ describe('site-release', () => {
     expect(run.ran('rollback')).toEqual([]);
   });
 
-  test('reports the version where Workers Builds looks for it', async () => {
-    const dir = tempDir();
-    const file = join(dir, 'report.json');
-    await release({ reportTo: { variable: 'PATH', path: file } });
-    expect(readFileSync(file, 'utf8')).toContain('v-new');
+  test('lets Wrangler name its report where Workers Builds looks for it', async () => {
+    const reports = tempDir();
+    const earlier = join(reports, 'wrangler-output-from-the-builder.json');
+    writeFileSync(earlier, '{"type":"wrangler-session"}\n');
 
-    const reports = join(dir, 'reports');
-    mkdirSync(reports);
-    await release({ reportTo: { variable: 'DIRECTORY', path: reports } });
-    const [name] = readdirSync(reports);
-    expect(name).toStartWith('wrangler-output-');
-    expect(readFileSync(join(reports, name as string), 'utf8')).toContain(
-      'v-new',
-    );
+    const run = await release({ reportTo: reports });
+
+    expect(readdirSync(reports).sort()).toEqual([
+      'wrangler-output-from-the-builder.json',
+      'wrangler-output-named-by-wrangler.json',
+    ]);
+    expect(run.output).toContain('as version v-new');
   });
 
   test('puts the previous version back when a page breaks', async () => {

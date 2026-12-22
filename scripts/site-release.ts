@@ -32,7 +32,13 @@
  *   --interval-ms=<n>   pause between looks (default 10000)
  *   --looks=<n>         looks before giving up (default 15)
  */
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkProductionEdge, type EdgeResult } from './check-production-edge';
@@ -80,26 +86,31 @@ function deployedVersion(): string | null {
   }
 }
 
-/** Deploys dist/ and returns the new version's id, or null if unreported. */
+/**
+ * Deploys dist/ and returns the new version's id, or null if unreported.
+ *
+ * Wrangler reports the id in a file. Workers Builds sets the directory, and
+ * takes the id for its GitHub check only from a file Wrangler named itself,
+ * so WRANGLER_OUTPUT_FILE_PATH, which would name the file, is cleared.
+ */
 function deploy(): { ok: boolean; version: string | null } {
-  const dir = mkdtempSync(join(tmpdir(), 'stims-release-'));
-  // Workers Builds reads the version id for its GitHub check from where it
-  // told Wrangler to write, so write there when it says.
-  const outputFile =
-    process.env.WRANGLER_OUTPUT_FILE_PATH ||
-    join(
-      process.env.WRANGLER_OUTPUT_FILE_DIRECTORY || dir,
-      `wrangler-output-release-${Date.now()}.json`,
-    );
+  const own = process.env.WRANGLER_OUTPUT_FILE_DIRECTORY
+    ? null
+    : mkdtempSync(join(tmpdir(), 'stims-release-'));
+  const dir = own ?? (process.env.WRANGLER_OUTPUT_FILE_DIRECTORY as string);
+  const reports = () => (existsSync(dir) ? readdirSync(dir) : []);
   try {
+    const earlier = new Set(reports());
     const result = wrangler(['deploy'], {
-      WRANGLER_OUTPUT_FILE_PATH: outputFile,
+      WRANGLER_OUTPUT_FILE_DIRECTORY: dir,
+      WRANGLER_OUTPUT_FILE_PATH: '',
     });
     process.stdout.write(result.stdout);
     if (result.exitCode !== 0) return { ok: false, version: null };
     try {
-      const entry = readFileSync(outputFile, 'utf8')
-        .split('\n')
+      const entry = reports()
+        .filter((name) => !earlier.has(name))
+        .flatMap((name) => readFileSync(join(dir, name), 'utf8').split('\n'))
         .filter(Boolean)
         .map((line) => JSON.parse(line) as Record<string, unknown>)
         .findLast(({ type }) => type === 'deploy');
@@ -109,7 +120,7 @@ function deploy(): { ok: boolean; version: string | null } {
       return { ok: true, version: null };
     }
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    if (own) rmSync(own, { recursive: true, force: true });
   }
 }
 
