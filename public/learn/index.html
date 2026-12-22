@@ -190,7 +190,7 @@
 <h1 id="learn-to-write-milkdrop-presets">Learn to write MilkDrop presets</h1>
 <p><a class="cta" href="/">Open Stims — no install needed</a></p>
 
-<p>A curriculum for going from &quot;never seen a preset&quot; to publishing your own — using Stims itself as the lab. Every example is a complete preset behind a <strong>▶ Run</strong> link: it opens <a href="https://toil.fyi">toil.fyi</a> with the code loaded in the live editor, so the lessons need nothing installed. The exception is the measuring step in Track 3, Lesson 5, which runs from a clone of the repository.</p>
+<p>This course takes you from your first look at a preset to publishing your own, working in the Stims editor. Every example is a complete preset behind a <strong>▶ Run</strong> link: it opens <a href="https://toil.fyi">toil.fyi</a> with the code loaded in the live editor, so the lessons need nothing installed. The exception is the measuring step in Track 3, Lesson 5, which runs from a clone of the repository.</p>
 <p>If you want the reference instead of the course, see <a href="/learn/reference/">the language reference</a> and the pattern language in <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md">MILKDROP_CODING_GUIDE.md</a>.</p>
 <h2 id="the-ten-tracks">The ten tracks</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
@@ -202,7 +202,7 @@
 </thead>
 <tbody><tr>
 <td><a href="/learn/play/">0 · Play</a></td>
-<td>Remix an existing preset and share it — no code</td>
+<td>Remix an existing preset and share it, without code</td>
 </tr>
 <tr>
 <td><a href="/learn/how-milkdrop-thinks/">1 · How MilkDrop thinks</a></td>
@@ -210,7 +210,7 @@
 </tr>
 <tr>
 <td><a href="/learn/motion/">2 · Motion</a></td>
-<td><code>zoom</code>, <code>rot</code>, <code>dx/dy</code>, <code>sx/sy</code>, <code>warp</code> — and a line-by-line dissection of a Geiss classic</td>
+<td><code>zoom</code>, <code>rot</code>, <code>dx/dy</code>, <code>sx/sy</code>, <code>warp</code>, and a Geiss preset read line by line</td>
 </tr>
 <tr>
 <td><a href="/learn/listening/">3 · Listening</a></td>
@@ -230,7 +230,7 @@
 </tr>
 <tr>
 <td><a href="/learn/taste/">7 · Taste</a></td>
-<td>Five masterwork dissections: reaction-diffusion, tempo tracking, hand-rolled HSL, and more</td>
+<td>Five presets read closely: reaction-diffusion, tempo tracking, HSL color, and more</td>
 </tr>
 <tr>
 <td><a href="/learn/shipping/">8 · Shipping</a></td>
@@ -238,18 +238,18 @@
 </tr>
 <tr>
 <td><a href="/learn/technique-glossary/">9 · Technique glossary</a></td>
-<td>The named-technique vocabulary — Jelly, Relief, Painterly, Krash&#39;s beat code — counted across the shipped catalog</td>
+<td>Named techniques such as Jelly, Relief, Painterly and Krash&#39;s beat code, counted across the shipped catalog</td>
 </tr>
 </tbody></table></div>
 <p>All ten tracks are live. Follow-on work is in the roadmap&#39;s <a href="https://github.com/zz-plant/stims/blob/main/docs/ROADMAP.md#learn-by-editing">Learn by editing</a> section; the plan that scoped the tracks is <a href="https://github.com/zz-plant/stims/blob/main/docs/archive/PRESET_AUTHORING_DOCS_PLAN.md">archived</a>.</p>
 <h2 id="how-the-examples-work">How the examples work</h2>
 <p>Example sources live in <a href="https://github.com/zz-plant/stims/tree/main/docs/authoring/examples">examples/</a> as ordinary <code>.milk</code> files you can also import directly. Each <strong>▶ Run</strong> link encodes the full file into a <code>#code=</code> payload. Use Share or Copy link for your own experiments, and export a <code>.milk</code> file when source exceeds the URL size limit.</p>
-<p><code>bun run check:authoring-examples</code> compiles every example and verifies that every run link matches its source file (<code>--write</code> on the underlying script regenerates them). CI treats a broken example like a broken build.</p>
+<p><code>bun run check:authoring-examples</code> compiles every example and verifies that every run link matches its source file (<code>--write</code> on the underlying script regenerates them). A broken example fails CI.</p>
 <h2 id="conventions">Conventions</h2>
 <ul>
 <li>Lessons show the one or two lines that changed; the linked file is always the complete preset.</li>
 <li>Anything Stims-specific (rather than MilkDrop-standard) is flagged as such where it appears.</li>
-<li>Techniques are credited to the authors who invented them. MilkDrop&#39;s culture is remix culture; the docs follow it.</li>
+<li>Techniques are credited to the authors who invented them.</li>
 </ul>
 
 <aside class="try" aria-label="Try Stims"><p><strong>Try it now.</strong> Stims plays MilkDrop presets in your browser, with nothing to install.</p><p><a class="cta" href="/">Open Stims</a></p></aside>

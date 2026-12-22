@@ -783,8 +783,9 @@ is missing, because it is trusted.
 
 It also rejects copy that answers an objection no visitor has raised:
 mind-reading ("you might be wondering"), reassurance ("don't worry"),
-motive denials ("not another …"), negation openers ("Not a toy. A …") and
-unasked self-justification ("we don't X because …"). The scan covers what
+motive denials ("not another …"), negation openers ("Not a toy. A …"),
+unasked self-justification ("we don't X because …") and the contrast
+formula ("X isn't A — it's B"). The scan covers what
 the site publishes: the README, every /learn/ source, the static pages and
 agent files under `public/`, `index.html`, and the strings in `src/js/` and
 `functions/` (comment lines skipped). A sentence that answers an objection a

@@ -110,7 +110,7 @@
         {
           "@type": "DefinedTerm",
           "name": "Jelly",
-          "description": "The single largest named family in the catalog, and the only one with real version discipline — V2 through V5.5, plus a Reverse variant. A wobbling, viscous displacement of the feedback frame.",
+          "description": "The largest named family in the catalog, and the only one with consistent version numbers (V2 through V5.5, plus a Reverse variant). A wobbling, viscous displacement of the feedback frame.",
           "inDefinedTermSet": {
             "@id": "https://toil.fyi/learn/technique-glossary/#terms"
           }
@@ -253,23 +253,22 @@
 <h1 id="track-9--technique-glossary">Track 9 — Technique glossary</h1>
 
 <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#how-to-read-the-numbers">How to read the numbers</a></li><li><a href="#the-glossary">The glossary</a></li><li><a href="#compatibility-markers">Compatibility markers</a></li><li><a href="#open-questions">Open questions</a></li><li><a href="#regenerating-these-counts">Regenerating these counts</a></li></ul></nav>
-<p>By the mid-2000s MilkDrop authors had invented something nobody planned: a
-citation system inside a filename field. Techniques circulated as <strong>named
-modules</strong>, attributed in the title of every preset that used them.</p>
+<p>By the mid-2000s MilkDrop authors were citing each other in preset filenames.
+Techniques circulated as <strong>named modules</strong>, credited in the title of every preset
+that used them.</p>
 <pre><code>Aderrasi + Geiss - Airhandler (Painterly Relief Mix)
 Eo.S. - glowsticks v2 03 music shifter edit b (Jelly V2)
 Stahlregen &amp; Eo.S + Geiss + ORB + Phat - Fruitsticks (Flexi-Tex Shader)
 martin - the forge of isengard [flexi's moebius transformation vs. logarithmic spiral mix]
 martin - lightning [Goody tunnel artifact tweak]</code></pre>
-<p>That last pair is the sharpest version of it: the bracket credits a <em>named
-mathematical technique</em> attributed to another author, not a preset. Citation
-practice, invented independently, inside a text field meant for names.</p>
+<p>In the last two, the bracket credits a named technique by another author.</p>
 <p>The glossary is built from the 1,787 presets Stims ships.</p>
 <h2 id="how-to-read-the-numbers">How to read the numbers</h2>
 <p>Each entry gives the count of shipped presets whose title carries the marker,
 and the handles most often credited on those presets.</p>
-<p><strong>A byline is evidence of who applied a technique, not proof of who invented
-it.</strong> These counts tell you where a technique shows up and in whose company. To
+<p><strong>A byline shows who used a technique. It does not prove who invented it.</strong>
+These counts tell you where a technique shows up and which authors it appears
+with. To
 establish origin, you need the <em>earliest datable</em> appearance, and dating one takes
 forum timestamps and pack release dates the catalog does not carry. Entries below are
 marked accordingly:</p>
@@ -296,7 +295,7 @@ introduced it is not established here.</li>
 <td align="right">59</td>
 <td>Flexi (27), Geiss (21), Stahlregen (15)</td>
 <td>[C]</td>
-<td>The single largest named family in the catalog, and the only one with real version discipline — V2 through V5.5, plus a <code>Reverse</code> variant. A wobbling, viscous displacement of the feedback frame.</td>
+<td>The largest named family in the catalog, and the only one with consistent version numbers (V2 through V5.5, plus a <code>Reverse</code> variant). A wobbling, viscous displacement of the feedback frame.</td>
 </tr>
 <tr>
 <td><strong>Painterly</strong></td>
@@ -421,15 +420,15 @@ cite <em>code</em>, not a look. <code>parsePresetCredit</code> lifts them out of
 <td><strong>Krash&#39;s beat code</strong> (<code>(+Krash&#39;s beat code)</code>, <code>(Krash&#39;s beat detection)</code>, <code>+ krash beatdetect</code>)</td>
 <td align="right">8</td>
 <td>[A]</td>
-<td>A beat-detection routine that propagated by being copied into other authors&#39; presets and credited inline. The scene&#39;s earliest component-library convention, and the clearest evidence that remixing here was open circulation with attribution — not, as is sometimes claimed, reverse engineering.</td>
+<td>A beat-detection routine that propagated by being copied into other authors&#39; presets and credited inline. It is the scene&#39;s earliest shared-component convention, and the clearest evidence that authors passed code around openly, with credit.</td>
 </tr>
 </tbody></table></div>
 <p>Two more component credits sit in the <em>author</em> field rather than the title, so
 they are handled by the handle registry instead:
-<code>martin [shadow harlequins shape code]</code> and <code>shadow harlequin - babylon warp drive resurrection call [Flexi&#39;s insertion of Martin&#39;s ripple on water shader]</code>. Same practice, different field.</p>
+<code>martin [shadow harlequins shape code]</code> and <code>shadow harlequin - babylon warp drive resurrection call [Flexi&#39;s insertion of Martin&#39;s ripple on water shader]</code>.</p>
 <h2 id="compatibility-markers">Compatibility markers</h2>
-<p>Not techniques, but part of the same filename grammar, and part of the
-authorship record:</p>
+<p>These markers record compatibility changes. They use the same filename style and
+are part of the authorship record:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
 <tr>
@@ -441,7 +440,7 @@ authorship record:</p>
 <tbody><tr>
 <td><code>(ATI fix)</code> (6), <code>(geiss flicker fix)</code> (3), <code>[fixed]</code> (1)</td>
 <td align="right">10</td>
-<td>The preset was modified to run correctly on another vendor&#39;s hardware. Unglamorous, uncredited-elsewhere labor.</td>
+<td>The preset was modified to run correctly on another vendor&#39;s hardware. This work is credited nowhere else.</td>
 </tr>
 <tr>
 <td><code>-ps2</code> / <code>-ps3</code> / <code>(ps2.0)</code></td>
@@ -450,7 +449,7 @@ authorship record:</p>
 </tr>
 </tbody></table></div>
 <h2 id="open-questions">Open questions</h2>
-<p>The glossary is deliberately incomplete, and these are the gaps worth closing:</p>
+<p>The glossary is incomplete. These are the main gaps:</p>
 <ol>
 <li><strong>First datable appearance of each technique.</strong> This is the question that
 turns [C] and [?] into [A]. It needs forum post timestamps and pack release
@@ -459,16 +458,16 @@ dates, not filenames.</li>
 without explanation by the mid-2000s, so it was established
 somewhere — most likely the Winamp MilkDrop forum. Nobody appears to have
 written that down.</li>
-<li><strong>Are the version numbers chronological?</strong> <code>Jelly V2</code> → <code>V3</code> → <code>bccn Jelly V4</code> → <code>[jelly5.5]</code> looks like a series, and <code>V2i2</code> suggests internal
-versioning discipline nobody documented. Testable by diffing the shipped
-sources.</li>
+<li><strong>Are the version numbers chronological?</strong> <code>Jelly V2</code> → <code>V3</code> → <code>bccn Jelly V4</code> → <code>[jelly5.5]</code> looks like a series, and <code>V2i2</code> suggests
+authors kept internal versions that nobody documented. Diffing the shipped
+sources would test this.</li>
 <li><strong>What did each one actually do?</strong> Every entry above is described from its
 visual effect. The presets are on disk; a dissection of the shipped source
-for Jelly, Relief, and Painterly would replace description with mechanism —
+for Jelly, Relief, and Painterly would show how each one works,
 and would fit as a sixth entry in <a href="/learn/taste/">Track 7 · Taste</a>.</li>
 </ol>
 <h2 id="regenerating-these-counts">Regenerating these counts</h2>
-<p>The table is derived, not hand-maintained. To recount after a catalog change:</p>
+<p>The table is generated from the catalog. To recount after a catalog change:</p>
 <pre><code class="language-bash">bun run catalog:techniques</code></pre>
 
 <aside class="try" aria-label="Try Stims"><p><strong>Try it now.</strong> Stims plays MilkDrop presets in your browser, with nothing to install.</p><p><a class="cta" href="/">Open Stims</a></p></aside>

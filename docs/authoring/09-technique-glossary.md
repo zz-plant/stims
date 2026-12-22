@@ -1,8 +1,8 @@
 # Track 9 — Technique glossary
 
-By the mid-2000s MilkDrop authors had invented something nobody planned: a
-citation system inside a filename field. Techniques circulated as **named
-modules**, attributed in the title of every preset that used them.
+By the mid-2000s MilkDrop authors were citing each other in preset filenames.
+Techniques circulated as **named modules**, credited in the title of every preset
+that used them.
 
 ```
 Aderrasi + Geiss - Airhandler (Painterly Relief Mix)
@@ -12,9 +12,7 @@ martin - the forge of isengard [flexi's moebius transformation vs. logarithmic s
 martin - lightning [Goody tunnel artifact tweak]
 ```
 
-That last pair is the sharpest version of it: the bracket credits a _named
-mathematical technique_ attributed to another author, not a preset. Citation
-practice, invented independently, inside a text field meant for names.
+In the last two, the bracket credits a named technique by another author.
 
 The glossary is built from the 1,787 presets Stims ships.
 
@@ -23,8 +21,9 @@ The glossary is built from the 1,787 presets Stims ships.
 Each entry gives the count of shipped presets whose title carries the marker,
 and the handles most often credited on those presets.
 
-**A byline is evidence of who applied a technique, not proof of who invented
-it.** These counts tell you where a technique shows up and in whose company. To
+**A byline shows who used a technique. It does not prove who invented it.**
+These counts tell you where a technique shows up and which authors it appears
+with. To
 establish origin, you need the _earliest datable_ appearance, and dating one takes
 forum timestamps and pack release dates the catalog does not carry. Entries below are
 marked accordingly:
@@ -39,7 +38,7 @@ marked accordingly:
 
 | Technique                                                                                | Shipped | Most-credited                           |     | What the marker signals                                                                                                                                                                            |
 | ---------------------------------------------------------------------------------------- | ------: | --------------------------------------- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Jelly** (`Jelly`, `Jelly V2/V3/V4`, `Reverse Jelly V3`, `bccn Jelly V4`, `[jelly5.5]`) |      59 | Flexi (27), Geiss (21), Stahlregen (15) | [C] | The single largest named family in the catalog, and the only one with real version discipline — V2 through V5.5, plus a `Reverse` variant. A wobbling, viscous displacement of the feedback frame. |
+| **Jelly** (`Jelly`, `Jelly V2/V3/V4`, `Reverse Jelly V3`, `bccn Jelly V4`, `[jelly5.5]`) |      59 | Flexi (27), Geiss (21), Stahlregen (15) | [C] | The largest named family in the catalog, and the only one with consistent version numbers (V2 through V5.5, plus a `Reverse` variant). A wobbling, viscous displacement of the feedback frame. |
 | **Painterly**                                                                            |      29 | Geiss (22), Aderrasi (5)                | [C] | Softened, brush-like accumulation. Appears both alone and compounded (`Painterly Relief Mix`, `Painterly Tendrils Colorfast`).                                                                     |
 | **Kaleidoscope**                                                                         |      20 | Geiss (15), Rovastar (6)                | [?] | Angular mirroring, from the plain `Kaleidoscope Mix` through `Flexi's kaleidoscope`.                                                                                                               |
 | **Relief** (`Relief Mix`, `Bas Relief`, `Beetle Relief`)                                 |      18 | Geiss (17), Flexi (4)                   | [C] | Edge-lit embossing that reads as raised surface. Almost never appears without Geiss in the chain.                                                                                                  |
@@ -63,27 +62,27 @@ cite _code_, not a look. `parsePresetCredit` lifts them out of the title into
 
 | Component                                                                                        | Shipped |     | Notes                                                                                                                                                                                                                                                                                                |
 | ------------------------------------------------------------------------------------------------ | ------: | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Krash's beat code** (`(+Krash's beat code)`, `(Krash's beat detection)`, `+ krash beatdetect`) |       8 | [A] | A beat-detection routine that propagated by being copied into other authors' presets and credited inline. The scene's earliest component-library convention, and the clearest evidence that remixing here was open circulation with attribution — not, as is sometimes claimed, reverse engineering. |
+| **Krash's beat code** (`(+Krash's beat code)`, `(Krash's beat detection)`, `+ krash beatdetect`) |       8 | [A] | A beat-detection routine that propagated by being copied into other authors' presets and credited inline. It is the scene's earliest shared-component convention, and the clearest evidence that authors passed code around openly, with credit. |
 
 Two more component credits sit in the _author_ field rather than the title, so
 they are handled by the handle registry instead:
 `martin [shadow harlequins shape code]` and `shadow harlequin - babylon warp
 drive resurrection call [Flexi's insertion of Martin's ripple on water
-shader]`. Same practice, different field.
+shader]`.
 
 ## Compatibility markers
 
-Not techniques, but part of the same filename grammar, and part of the
-authorship record:
+These markers record compatibility changes. They use the same filename style and
+are part of the authorship record:
 
 | Marker                                                    | Shipped | Meaning                                                                                                                                                            |
 | --------------------------------------------------------- | ------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `(ATI fix)` (6), `(geiss flicker fix)` (3), `[fixed]` (1) |      10 | The preset was modified to run correctly on another vendor's hardware. Unglamorous, uncredited-elsewhere labor.                                                    |
+| `(ATI fix)` (6), `(geiss flicker fix)` (3), `[fixed]` (1) |      10 | The preset was modified to run correctly on another vendor's hardware. This work is credited nowhere else.                                                    |
 | `-ps2` / `-ps3` / `(ps2.0)`                               |       9 | Shader-model variants of the same work, from the MilkDrop 2 transition. Stims strips the suffix for family grouping, so `rogue wave -ps2` and `-ps3` sit together. |
 
 ## Open questions
 
-The glossary is deliberately incomplete, and these are the gaps worth closing:
+The glossary is incomplete. These are the main gaps:
 1. **First datable appearance of each technique.** This is the question that
    turns [C] and [?] into [A]. It needs forum post timestamps and pack release
    dates, not filenames.
@@ -92,17 +91,17 @@ The glossary is deliberately incomplete, and these are the gaps worth closing:
    somewhere — most likely the Winamp MilkDrop forum. Nobody appears to have
    written that down.
 3. **Are the version numbers chronological?** `Jelly V2` → `V3` → `bccn Jelly
-   V4` → `[jelly5.5]` looks like a series, and `V2i2` suggests internal
-   versioning discipline nobody documented. Testable by diffing the shipped
-   sources.
+   V4` → `[jelly5.5]` looks like a series, and `V2i2` suggests
+   authors kept internal versions that nobody documented. Diffing the shipped
+   sources would test this.
 4. **What did each one actually do?** Every entry above is described from its
    visual effect. The presets are on disk; a dissection of the shipped source
-   for Jelly, Relief, and Painterly would replace description with mechanism —
+   for Jelly, Relief, and Painterly would show how each one works,
    and would fit as a sixth entry in [Track 7 · Taste](07-taste.md).
 
 ## Regenerating these counts
 
-The table is derived, not hand-maintained. To recount after a catalog change:
+The table is generated from the catalog. To recount after a catalog change:
 
 ```bash
 bun run catalog:techniques

@@ -82,8 +82,8 @@ The equation language is NS-EEL, inherited from Winamp:
 
 ## Signals (read-only inputs)
 
-Fed by the runtime every frame. Audio bands are the heart of reactivity —
-see Track 3 of the curriculum for how to use them well.
+Fed by the runtime every frame. Track 3 of the curriculum covers
+how to use the audio bands.
 
 | Variable | Meaning |
 |---|---|
@@ -151,8 +151,8 @@ Stims also exposes interaction and device-motion signals (`inputX`,
 
 ## Render state (read/write knobs)
 
-Written by `per_frame`/`per_pixel` code to steer the feedback loop —
-[Track 1](01-how-milkdrop-thinks.md) and [Track 2](02-motion.md) teach these.
+Written by `per_frame`/`per_pixel` code to steer the feedback loop.
+[Track 1](01-how-milkdrop-thinks.md) and [Track 2](02-motion.md) cover these.
 
 | Variable | Meaning |
 |---|---|

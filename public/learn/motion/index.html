@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>MilkDrop Motion: zoom, rot, dx, sx, warp — Track 2 | Stims</title>
-<meta name="description" content="Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, plus a line-by-line dissection of a Geiss classic." />
+<meta name="description" content="Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, with a Geiss preset read line by line." />
 <meta name="robots" content="index,follow,max-image-preview:large" />
 <meta name="theme-color" content="#0b0f1a" />
 <link rel="canonical" href="https://toil.fyi/learn/motion/" />
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Stims" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="MilkDrop Motion: zoom, rot, dx, sx, warp — Track 2 | Stims" />
-<meta property="og:description" content="Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, plus a line-by-line dissection of a Geiss classic." />
+<meta property="og:description" content="Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, with a Geiss preset read line by line." />
 <meta property="og:url" content="https://toil.fyi/learn/motion/" />
 <meta property="og:image" content="https://toil.fyi/og/milkdrop.png" />
 <meta property="og:image:type" content="image/png" />
@@ -22,7 +22,7 @@
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="MilkDrop Motion: zoom, rot, dx, sx, warp — Track 2 | Stims" />
-<meta name="twitter:description" content="Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, plus a line-by-line dissection of a Geiss classic." />
+<meta name="twitter:description" content="Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, with a Geiss preset read line by line." />
 <meta name="twitter:image" content="https://toil.fyi/og/milkdrop.png" />
 <script type="application/ld+json">
 {
@@ -33,7 +33,7 @@
       "@id": "https://toil.fyi/learn/motion/#page",
       "headline": "Track 2 — Motion",
       "name": "MilkDrop Motion: zoom, rot, dx, sx, warp — Track 2",
-      "description": "Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, plus a line-by-line dissection of a Geiss classic.",
+      "description": "Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, with a Geiss preset read line by line.",
       "url": "https://toil.fyi/learn/motion/",
       "mainEntityOfPage": "https://toil.fyi/learn/motion/",
       "inLanguage": "en",
@@ -117,42 +117,42 @@
 <h1 id="track-2--motion">Track 2 — Motion</h1>
 
 <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#lesson-1--zoom-pushed-harder">Lesson 1 · zoom, pushed harder</a></li><li><a href="#lesson-2--rot-and-the-pivot">Lesson 2 · rot and the pivot</a></li><li><a href="#lesson-3--dx-dy--the-push">Lesson 3 · dx, dy — the push</a></li><li><a href="#lesson-4--sx-sy--the-stretch">Lesson 4 · sx, sy — the stretch</a></li><li><a href="#lesson-5--warp--the-wobble">Lesson 5 · warp — the wobble</a></li><li><a href="#lesson-6--combining-knobs">Lesson 6 · Combining knobs</a></li><li><a href="#lesson-7--progress--an-arc-over-the-slot">Lesson 7 · progress — an arc over the slot</a></li><li><a href="#lesson-8--dissection-geiss--happy-drops-ryan-geiss">Lesson 8 · Dissection: Geiss — Happy Drops (Ryan Geiss)</a></li><li><a href="#what-you-can-now-read">What you can now read</a></li></ul></nav>
-<p>Every knob in this track answers the same question: <em>where does the previous frame get redrawn?</em> You already know <code>zoom</code>. Here are the rest, one at a time on <a href="/learn/how-milkdrop-thinks/">the bench</a>, then combined, then read in the wild.</p>
+<p>The knobs in this track all control where the previous frame is redrawn. You already know <code>zoom</code>. The others come one at a time on <a href="/learn/how-milkdrop-thinks/">the bench</a>, then together, then in a published preset.</p>
 <h2 id="lesson-1--zoom-pushed-harder">Lesson 1 · <code>zoom</code>, pushed harder</h2>
 <pre><code class="language-text">zoom=1.04</code></pre>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk4CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEuMDQKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MQpzeT0xCndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MAo%3D" title="examples/20-zoom-rush.milk"><strong>▶ Run the tunnel rush</strong></a></p>
-<p>At 4% per frame the compounding stops being subtle: this is the classic flying-through-a-tunnel move. Above <code>1</code> flies outward, below <code>1</code> falls inward, and the distance from <code>1</code> is speed. Almost every preset keeps it within <code>0.9–1.1</code>; the drama comes from <em>changing</em> it (as in Lesson 4 of Track 1), not from large constants.</p>
+<p>At 4% per frame it looks like flying through a tunnel. Above <code>1</code> the picture flies outward, below <code>1</code> it falls inward, and the further from <code>1</code>, the faster it goes. Almost every preset keeps it within <code>0.9–1.1</code> and varies it over time, as in Lesson 4 of Track 1.</p>
 <h2 id="lesson-2--rot-and-the-pivot">Lesson 2 · <code>rot</code> and the pivot</h2>
 <pre><code class="language-text">zoom=1.01
 rot=0.02</code></pre>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk4CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEuMDEKcm90PTAuMDIKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MQpzeT0xCndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MAo%3D" title="examples/21-spiral.milk"><strong>▶ Run the spiral</strong></a></p>
-<p><code>rot</code> rotates the previous frame by a fixed angle (in radians) each frame. On its own it smears history into rings. Combined with outward <code>zoom</code> it makes the signature MilkDrop move: the spiral — every trail is simultaneously growing and turning.</p>
+<p><code>rot</code> rotates the previous frame by a fixed angle (in radians) each frame. On its own it smears old frames into rings. With an outward <code>zoom</code> it makes a spiral, because every trail grows and turns at once.</p>
 <p>Rotation happens around the pivot <code>cx, cy</code> (screen fractions; <code>0.5,0.5</code> is dead center):</p>
 <pre><code class="language-text">cx=0.3
 cy=0.35</code></pre>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk4CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEuMDEKcm90PTAuMDIKY3g9MC4zCmN5PTAuMzUKZHg9MApkeT0wCnN4PTEKc3k9MQp3YXJwPTAKd2F2ZV9yPTAuMgp3YXZlX2c9MC44NQp3YXZlX2I9MQp3YXZlX3g9MC41CndhdmVfeT0wLjUKb2JfYT0wCmliX2E9MAptdl9hPTAK" title="examples/22-off-center.milk"><strong>▶ Run the off-center spiral</strong></a></p>
-<p>Moving the pivot breaks the symmetry — the vortex leans, and trails on the far side travel farther per frame than trails near the pivot. Run both and watch how different the same <code>rot</code> feels.</p>
+<p>With the pivot off center the vortex leans, and trails on the far side travel farther per frame than trails near the pivot. Run both to compare the same <code>rot</code>.</p>
 <h2 id="lesson-3--dx-dy--the-push">Lesson 3 · <code>dx</code>, <code>dy</code> — the push</h2>
 <pre><code class="language-text">dx=0.003
 dy=-0.002</code></pre>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk4CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wLjAwMwpkeT0tMC4wMDIKc3g9MQpzeT0xCndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MAo%3D" title="examples/23-drift.milk"><strong>▶ Run the drift</strong></a></p>
-<p><code>dx</code>/<code>dy</code> slide the whole previous frame sideways each frame, in screen fractions. Run it and note which way the image travels versus the signs — the vertical axis in particular will surprise you once here so it never surprises you again. Constant small values give wind; audio-driven values (Track 3) give shoves on the beat.</p>
+<p><code>dx</code>/<code>dy</code> slide the whole previous frame sideways each frame, in screen fractions. Run it and compare the direction of travel with the signs, especially on the vertical axis, which may not go the way you expect. Small constant values look like wind. Audio-driven values (Track 3) push the picture on the beat.</p>
 <h2 id="lesson-4--sx-sy--the-stretch">Lesson 4 · <code>sx</code>, <code>sy</code> — the stretch</h2>
 <pre><code class="language-text">sx=1.02
 sy=0.98</code></pre>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk4CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MS4wMgpzeT0wLjk4CndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MAo%3D" title="examples/24-stretch.milk"><strong>▶ Run the stretch</strong></a></p>
-<p>Per-axis scaling: this pair widens history 2% per frame while squashing it vertically. It&#39;s <code>zoom</code> with an opinion about direction — good for flames (stretch up), water (stretch sideways), and funhouse smears.</p>
+<p>Per-axis scaling: this pair widens history 2% per frame while squashing it vertically. It works like <code>zoom</code> with a separate amount for each axis. Stretch up for flames, or sideways for water.</p>
 <h2 id="lesson-5--warp--the-wobble">Lesson 5 · <code>warp</code> — the wobble</h2>
 <pre><code class="language-text">warp=0.2
 fWarpAnimSpeed=1
 fWarpScale=1.5</code></pre>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk4CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MQpzeT0xCndhcnA9MC4yCndhdmVfcj0wLjIKd2F2ZV9nPTAuODUKd2F2ZV9iPTEKd2F2ZV94PTAuNQp3YXZlX3k9MC41Cm9iX2E9MAppYl9hPTAKbXZfYT0wCmZXYXJwQW5pbVNwZWVkPTEKZldhcnBTY2FsZT0xLjUK" title="examples/25-warp.milk"><strong>▶ Run the wobble</strong></a></p>
-<p><code>warp</code> displaces the previous frame through a built-in animated noise field — instant liquid. <code>fWarpAnimSpeed</code> sets how fast the field churns, and <code>fWarpScale</code> how large its blobs are.</p>
+<p><code>warp</code> displaces the previous frame through a built-in animated noise field, which makes it look liquid. <code>fWarpAnimSpeed</code> sets how fast the field churns, and <code>fWarpScale</code> how large its blobs are.</p>
 <blockquote>
-<p><strong>The classic beginner trap:</strong> <code>warp=1</code> plus high <code>decay</code> turns everything into brown smudge within seconds — the noise field stirs the paint and nothing erases it. Experienced authors keep <code>warp</code> low or zero and build distortion with per-pixel equations instead, where <em>they</em> control the field. The <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#anti-patterns">anti-pattern table</a> has the full list.</p>
+<p><strong>A common mistake:</strong> <code>warp=1</code> with high <code>decay</code> turns everything into a brown smudge within seconds, because the noise keeps stirring the picture and hardly any of it fades. Experienced authors keep <code>warp</code> low or zero and write the distortion as per-pixel equations, where they control the field. The <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#anti-patterns">anti-pattern table</a> has the full list.</p>
 </blockquote>
 <h2 id="lesson-6--combining-knobs">Lesson 6 · Combining knobs</h2>
-<p>One knob is a demo; a preset is a negotiation between several. This one uses everything from this track plus a <code>per_frame</code> block:</p>
+<p>This preset combines several knobs with a <code>per_frame</code> block:</p>
 <pre><code class="language-text">fDecay=0.97
 zoom=1.008
 per_frame_1=rot = 0.008 + 0.004*sin(time*0.13);
@@ -162,12 +162,12 @@ per_frame_4=wave_b = wave_b + 0.25*(0.6*sin(0.814*time) + 0.4*sin(1.011*time));<
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk3CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEuMDA4CnJvdD0wCmN4PTAuNQpjeT0wLjUKZHg9MApkeT0wCnN4PTEKc3k9MQp3YXJwPTAKd2F2ZV9yPTAuMgp3YXZlX2c9MC44NQp3YXZlX2I9MQp3YXZlX3g9MC41CndhdmVfeT0wLjUKb2JfYT0wCmliX2E9MAptdl9hPTAKcGVyX2ZyYW1lXzE9cm90ID0gMC4wMDggKyAwLjAwNCpzaW4odGltZSowLjEzKTsKcGVyX2ZyYW1lXzI9d2F2ZV9yID0gd2F2ZV9yICsgMC4yNSooMC42KnNpbigwLjk4KnRpbWUpICsgMC40KnNpbigxLjA0Nyp0aW1lKSk7CnBlcl9mcmFtZV8zPXdhdmVfZyA9IHdhdmVfZyArIDAuMjUqKDAuNipzaW4oMC44MzUqdGltZSkgKyAwLjQqc2luKDEuMDgxKnRpbWUpKTsKcGVyX2ZyYW1lXzQ9d2F2ZV9iID0gd2F2ZV9iICsgMC4yNSooMC42KnNpbigwLjgxNCp0aW1lKSArIDAuNCpzaW4oMS4wMTEqdGltZSkpOwo%3D" title="examples/26-gentle-vortex.milk"><strong>▶ Run the gentle vortex</strong></a></p>
 <p>Line by line:</p>
 <ul>
-<li><code>per_frame_1</code> — the spiral&#39;s twist is not constant: it drifts between <code>0.004</code> and <code>0.012</code> on a slow sine (<code>time*0.13</code> ≈ one swing per 48 s). The motion never settles, so the eye never files it away.</li>
-<li><code>per_frame_2–4</code> — each color channel wanders on a <em>sum of two sines at unrelated frequencies</em> (<code>0.98</code> vs <code>1.047</code>, …). Irrational-ratio frequencies never realign, so the palette never repeats. This is <strong>color cycling with irrational frequencies</strong> — <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#pattern-5-color-cycling-with-irrational-frequencies">Pattern 5 in the coding guide</a>, and a Geiss signature you&#39;ll see next.</li>
+<li><code>per_frame_1</code> — the spiral&#39;s twist drifts between <code>0.004</code> and <code>0.012</code> on a slow sine (<code>time*0.13</code> ≈ one swing per 48 s), so the motion keeps changing.</li>
+<li><code>per_frame_2–4</code> — each color channel wanders on a <em>sum of two sines at unrelated frequencies</em> (<code>0.98</code> vs <code>1.047</code>, …). Irrational-ratio frequencies never realign, so the palette never repeats. This is <strong>color cycling with irrational frequencies</strong> (<a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#pattern-5-color-cycling-with-irrational-frequencies">Pattern 5 in the coding guide</a>). The Geiss preset in Lesson 8 does it too.</li>
 </ul>
-<p><strong>Turn one knob.</strong> Make the vortex violent: shorten <code>decay</code>, raise the <code>rot</code> swing, and speed up the color sines. Then make it glacial. The same six lines cover the whole mood spectrum.</p>
+<p><strong>Turn one knob.</strong> Make the vortex violent: shorten <code>decay</code>, raise the <code>rot</code> swing, and speed up the color sines. Then slow it right down.</p>
 <h2 id="lesson-7--progress--an-arc-over-the-slot">Lesson 7 · <code>progress</code> — an arc over the slot</h2>
-<p>Everything so far loops on <code>time</code>, so minute five looks like minute one. <code>progress</code> is a clock with an end: <code>0</code> when the preset appears, <code>1</code> when the next one is due (the autoplay dwell, 30 s by default). Drive knobs from it and the preset has an arc — it opens one way and closes another.</p>
+<p>Everything so far loops on <code>time</code>, so minute five looks like minute one. <code>progress</code> runs once: <code>0</code> when the preset appears, <code>1</code> when the next one is due (the autoplay dwell, 30 s by default). Drive knobs from it and the preset can start one way and end another.</p>
 <pre><code class="language-text">per_frame_1=arc = progress*progress;
 per_frame_2=zoom = 1.002 + 0.016*arc;
 per_frame_3=rot = 0.012*arc*sin(time*0.21);
@@ -176,16 +176,16 @@ per_frame_5=wave_r = 0.2 + 0.7*arc;
 per_frame_6=wave_b = 1 - 0.5*arc;</code></pre>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQovLyBUaGUgbGVzc29uIGJlbmNoOiBhIGJyaWdodCB3YXZlZm9ybSwgbm8gbW90aW9uLCBub3RoaW5nIGhpZGRlbi4KLy8gRXZlcnkgVHJhY2sgMSBhbmQgVHJhY2sgMiBleGFtcGxlIGlzIHRoaXMgZmlsZSB3aXRoIG9uZSBvciB0d28gbGluZXMgY2hhbmdlZC4KZlJhdGluZz01CmZEZWNheT0wLjk3CmZXYXZlQWxwaGE9MS4yCmZXYXZlU2NhbGU9MQpuV2F2ZU1vZGU9MApiV2F2ZVRoaWNrPTEKYk1heGltaXplV2F2ZUNvbG9yPTEKYlRleFdyYXA9MQp6b29tPTEKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKc3g9MQpzeT0xCndhcnA9MAp3YXZlX3I9MC4yCndhdmVfZz0wLjg1CndhdmVfYj0xCndhdmVfeD0wLjUKd2F2ZV95PTAuNQpvYl9hPTAKaWJfYT0wCm12X2E9MApwZXJfZnJhbWVfMT1hcmMgPSBwcm9ncmVzcypwcm9ncmVzczsKcGVyX2ZyYW1lXzI9em9vbSA9IDEuMDAyICsgMC4wMTYqYXJjOwpwZXJfZnJhbWVfMz1yb3QgPSAwLjAxMiphcmMqc2luKHRpbWUqMC4yMSk7CnBlcl9mcmFtZV80PXdhcnAgPSAwLjE1KmFyYzsKcGVyX2ZyYW1lXzU9d2F2ZV9yID0gMC4yICsgMC43KmFyYzsKcGVyX2ZyYW1lXzY9d2F2ZV9iID0gMSAtIDAuNSphcmM7Cg%3D%3D" title="examples/27-arc.milk"><strong>▶ Run the arc</strong></a></p>
 <ul>
-<li><code>per_frame_1</code> — squaring <code>progress</code> eases in: the first half of the slot changes little, the last third changes a lot, so the build lands just before the hand-off.</li>
-<li><code>per_frame_2</code>–<code>per_frame_4</code> — the motion grows with <code>arc</code>. It opens as a near-still waveform, then the tunnel speeds up, the twist starts swinging, and a little <code>warp</code> stirs in. <code>warp</code> stops at <code>0.15</code> so the climax doesn&#39;t collapse into <a href="#lesson-5--warp--the-wobble">Lesson 5&#39;s smudge</a>.</li>
+<li><code>per_frame_1</code> — squaring <code>progress</code> eases in: the first half of the slot changes little, the last third changes a lot, so the build peaks just before the next preset.</li>
+<li><code>per_frame_2</code>–<code>per_frame_4</code> — the motion grows with <code>arc</code>. It opens as a near-still waveform, then the tunnel speeds up, the twist starts swinging, and a little <code>warp</code> stirs in. <code>warp</code> stops at <code>0.15</code> so the end doesn&#39;t turn into <a href="#lesson-5--warp--the-wobble">Lesson 5&#39;s smudge</a>.</li>
 <li><code>per_frame_5</code>/<code>per_frame_6</code> — the color travels too, from cold cyan to warm magenta.</li>
 </ul>
-<p><strong>Design for the hold.</strong> <code>progress</code> stays at <code>1</code> while a preset is held, so the last frame of the arc is also the look someone may stare at for an hour. Make the end state a destination, not a cliff: here it is a steady tunnel with a slow <code>sin(time)</code> twist, which never stops moving. To see the end state straight away while you tune it, replace <code>progress</code> with <code>1</code> in <code>per_frame_1</code>, then put it back.</p>
-<p><strong>Turn one knob.</strong> Swap <code>progress*progress</code> for <code>1 - progress</code> and the arc runs backwards: a preset that arrives loud and settles.</p>
+<p><strong>Plan for a held preset.</strong> <code>progress</code> stays at <code>1</code> while a preset is held, so someone may watch the end state for an hour. Give it some motion of its own. Here it is a steady tunnel with a slow <code>sin(time)</code> twist, which never stops moving. To see the end state straight away while you tune it, replace <code>progress</code> with <code>1</code> in <code>per_frame_1</code>, then put it back.</p>
+<p><strong>Turn one knob.</strong> Swap <code>progress*progress</code> for <code>1 - progress</code> and the arc runs backwards: the preset starts busy and settles.</p>
 <h2 id="lesson-8--dissection-geiss--happy-drops-ryan-geiss">Lesson 8 · Dissection: <em>Geiss — Happy Drops</em> (Ryan Geiss)</h2>
-<p>Time to read a real one. This ships in the Stims catalog and is old enough to drink. Its six <code>per_frame</code> lines are pure Track 2 material; its three <code>per_pixel</code> lines are a preview of Tracks 3 and 4.</p>
+<p>This preset ships in the Stims catalog. Its six <code>per_frame</code> lines use only what this track covers, and its three <code>per_pixel</code> lines are a preview of Tracks 3 and 4.</p>
 <p><a class="run-link" href="https://toil.fyi/?tool=editor#code=u1~W3ByZXNldDAwXQpmUmF0aW5nPTUuMDAwMDAwCmZHYW1tYUFkaj0xLjk5NApmRGVjYXk9MC45OApmVmlkZW9FY2hvWm9vbT0yCmZWaWRlb0VjaG9BbHBoYT0wCm5WaWRlb0VjaG9PcmllbnRhdGlvbj0wCm5XYXZlTW9kZT0yCmJBZGRpdGl2ZVdhdmVzPTEKYldhdmVEb3RzPTAKYldhdmVUaGljaz0xCmJNb2RXYXZlQWxwaGFCeVZvbHVtZT0wCmJNYXhpbWl6ZVdhdmVDb2xvcj0xCmJUZXhXcmFwPTEKYkRhcmtlbkNlbnRlcj0wCmJSZWRCbHVlU3RlcmVvPTAKYkJyaWdodGVuPTAKYkRhcmtlbj0wCmJTb2xhcml6ZT0wCmJJbnZlcnQ9MApmV2F2ZUFscGhhPTAuNDIKZldhdmVTY2FsZT0wLjY5MTM1OApmV2F2ZVNtb290aGluZz0wLjQKZldhdmVQYXJhbT0wCmZNb2RXYXZlQWxwaGFTdGFydD0wLjc1CmZNb2RXYXZlQWxwaGFFbmQ9MC45NQpmV2FycEFuaW1TcGVlZD0xCmZXYXJwU2NhbGU9MQpmWm9vbUV4cG9uZW50PTAuODg4CmZTaGFkZXI9MQp6b29tPTAuOTk5NzEKcm90PTAKY3g9MC41CmN5PTAuNQpkeD0wCmR5PTAKd2FycD0wLjI5ODgxNgpzeD0xCnN5PTEKd2F2ZV9yPTAuNjUKd2F2ZV9nPTAuNjUKd2F2ZV9iPTAuNjUKd2F2ZV94PTAuNQp3YXZlX3k9MC41Cm9iX3NpemU9MC4wMQpvYl9yPTAKb2JfZz0wCm9iX2I9MApvYl9hPTAKaWJfc2l6ZT0wLjAxCmliX3I9MC4yNQppYl9nPTAuMjUKaWJfYj0wLjI1CmliX2E9MApuTW90aW9uVmVjdG9yc1g9MTIKbk1vdGlvblZlY3RvcnNZPTkKbXZfZHg9MAptdl9keT0wCm12X2w9MC45Cm12X3I9MQptdl9nPTEKbXZfYj0xCm12X2E9MApwZXJfZnJhbWVfMT13YXZlX3IgPSB3YXZlX3IgKyAwLjM1MCooIDAuNjAqc2luKDAuNzQyKnRpbWUpICsgMC40MCpzaW4oMS4wMjEqdGltZSkgKTsKcGVyX2ZyYW1lXzI9d2F2ZV9nID0gd2F2ZV9nICsgMC4zNTAqKCAwLjYwKnNpbigwLjcwMyp0aW1lKSArIDAuNDAqc2luKDAuOTY5KnRpbWUpICk7CnBlcl9mcmFtZV8zPXdhdmVfYiA9IHdhdmVfYiArIDAuMzUwKiggMC42MCpzaW4oMS4wOTAqdGltZSkgKyAwLjQwKnNpbigwLjk2Myp0aW1lKSApOwpwZXJfZnJhbWVfND1yb3QgPSByb3QgKyAwLjA0MCooIDAuNjAqc2luKDAuMzgxKnRpbWUpICsgMC40MCpzaW4oMC4yNzkqdGltZSkgKTsKcGVyX2ZyYW1lXzU9Y3ggPSBjeCArIDAuMTEwKiggMC42MCpzaW4oMC4zNzQqdGltZSkgKyAwLjQwKnNpbigwLjI5NCp0aW1lKSApOwpwZXJfZnJhbWVfNj1jeSA9IGN5ICsgMC4xMTAqKCAwLjYwKnNpbigwLjM5Myp0aW1lKSArIDAuNDAqc2luKDAuMjIzKnRpbWUpICk7CnBlcl9waXhlbF8xPWRyID0gMC4wMSArIDAuMDMqbWluKG1heChiYXNzX2F0dC0xLDAuMCksIDAuNSkqc2luKHJhZCoxNSk7CnBlcl9waXhlbF8yPWR4ID0gZHggKyBkcipjb3MoYW5nKSowLjc1OwpwZXJfcGl4ZWxfMz1keSA9IGR5ICsgZHIqc2luKC1hbmcpOwo%3D" title="public/milkdrop-presets/libraries/projectm-cream-of-the-crop/geiss-happy-drops.milk"><strong>▶ Open Happy Drops in the editor</strong></a> · <a href="https://toil.fyi/?preset=geiss-happy-drops">Watch it in the app</a></p>
-<p>The lines that matter (the rest of the file is default housekeeping):</p>
+<p>The lines that matter (the rest of the file is defaults):</p>
 <pre><code class="language-text">fDecay=0.98
 warp=0.298816
 rot=0
@@ -207,10 +207,10 @@ per_pixel_3=dy = dy + dr*sin(-ang);</code></pre>
 <li><code>per_frame_5</code>/<code>per_frame_6</code> — the pivot from Lesson 2, set wandering. <code>cx</code> and <code>cy</code> each drift up to <code>0.11</code> from center, so the point the rotation turns around slides slowly around the middle of the screen.</li>
 <li><code>per_pixel_1</code>–<code>per_pixel_3</code> — the preview. These lines run <em>per mesh point</em>, and <code>rad</code>/<code>ang</code> are each point&#39;s distance and direction from the screen center. <code>dr</code> pushes every point about <code>0.01</code> outward along its own radial line each frame — a steady outward stream, like a gentle <code>zoom</code>. On top of that, <code>bass_att-1</code> is how far the bass sits above its average, clamped to <code>0–0.5</code>: in quiet passages it is zero, but on a bass hit <code>sin(rad*15)</code> adds alternating bands of stronger and weaker push across the radius. Those bands, smeared outward by the feedback loop, are the drops. Track 3 covers <code>bass_att</code>; making knobs vary across the screen is all of <a href="/learn/warp-fields/">Track 4</a>.</li>
 </ul>
-<p><strong>Exercise.</strong> Remix Happy Drops (<strong>Remix</strong> in the editor&#39;s <strong>⋯</strong> menu preserves the credit lineage): cool the palette by lowering the base <code>wave_r</code> to <code>0.3</code> and its swing to <code>0.15</code>, give <code>rot</code> a base of <code>0.05</code> so the twist keeps one direction, and turn the stream inward by changing <code>0.01</code> to <code>-0.01</code> in <code>per_pixel_1</code>. Export it, or copy the URL — the link is the preset.</p>
+<p><strong>Exercise.</strong> Remix Happy Drops (<strong>Remix</strong> in the editor&#39;s <strong>⋯</strong> menu preserves the credit lineage): cool the palette by lowering the base <code>wave_r</code> to <code>0.3</code> and its swing to <code>0.15</code>, give <code>rot</code> a base of <code>0.05</code> so the twist keeps one direction, and turn the stream inward by changing <code>0.01</code> to <code>-0.01</code> in <code>per_pixel_1</code>. Export it, or copy the URL, which contains the whole preset.</p>
 <h2 id="what-you-can-now-read">What you can now read</h2>
-<p>Most of the pre-2007 classics keep their motion in <code>per_frame</code>, and any preset that does is now legible to you: find the knobs, find the sines driving them, find the eraser.</p>
-<p><strong>Next: <a href="/learn/listening/">Track 3 — Listening</a></strong>, where <code>sin(time)</code> gives way to the music.</p>
+<p>Most presets from before 2007 keep their motion in <code>per_frame</code>. To read one, find the knobs, the sines that drive them, and the <code>decay</code> value.</p>
+<p><strong>Next: <a href="/learn/listening/">Track 3 — Listening</a></strong>, where the music drives the knobs.</p>
 
 <aside class="try" aria-label="Try Stims"><p><strong>Try it now.</strong> Stims plays MilkDrop presets in your browser, with nothing to install.</p><p><a class="cta" href="/">Open Stims</a></p></aside>
 </article>

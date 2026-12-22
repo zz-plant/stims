@@ -110,7 +110,7 @@
           "name": "Is Stims a Butterchurn alternative?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "For watching and editing presets in a browser, yes. If you need an embeddable renderer inside your own site, Butterchurn is the purpose-built option, and Stims does not replace it for that."
+            "text": "For watching and editing presets in a browser, yes. If you need a renderer to embed in your own site, use Butterchurn."
           }
         },
         {
@@ -148,7 +148,7 @@
 <p><a class="cta" href="/">Open Stims — no install needed</a></p>
 <nav class="toc" aria-label="On this page"><strong>On this page</strong><ul><li><a href="#side-by-side">Side by side</a></li><li><a href="#what-stims-adds">What Stims adds</a></li><li><a href="#which-should-you-use">Which should you use?</a></li><li><a href="#faq">FAQ</a></li></ul></nav>
 <p>Stims is an independent browser visualizer in the line of Ryan Geiss&#39;s MilkDrop, Butterchurn, and projectM. It is not affiliated with any of them.</p>
-<p>Butterchurn and projectM are the projects most people arrive from, and both are good at what they were built for. They occupy a different slot from Stims: they are renderers you embed or run, while Stims is the workflow around one.</p>
+<p>Butterchurn and projectM are the projects most people arrive from. Both are renderers that you embed in an app or run in a player. Stims is an app for finding, playing and editing presets, with its own renderer.</p>
 <h2 id="side-by-side">Side by side</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable table"><table>
 <thead>
@@ -195,7 +195,7 @@
 <ul>
 <li><strong>The warp runs on the GPU.</strong> On WebGPU, a preset&#39;s per-pixel equations run for every point of the warp mesh at once, in all but 8 of the 1,102 catalog presets that have them. Butterchurn and projectM work through the points one at a time on the CPU.</li>
 <li><strong>Fidelity is measured, one preset at a time.</strong> Frames are compared with native projectM, and every measured preset&#39;s result is published, failures included. Only a few presets have been measured so far.</li>
-<li><strong>The equations are read, not only run.</strong> Without playing a preset, Stims can say which parts of the music reach which parts of the picture.</li>
+<li><strong>Stims analyses the equations as well as running them.</strong> Without playing a preset, it can say which parts of the music reach which parts of the picture.</li>
 </ul>
 <h2 id="which-should-you-use">Which should you use?</h2>
 <ul>
@@ -206,7 +206,7 @@
 </ul>
 <h2 id="faq">FAQ</h2>
 <h3 id="is-stims-a-butterchurn-alternative">Is Stims a Butterchurn alternative?</h3>
-<p>For watching and editing presets in a browser, yes. If you need an embeddable renderer inside your own site, Butterchurn is the purpose-built option, and Stims does not replace it for that.</p>
+<p>For watching and editing presets in a browser, yes. If you need a renderer to embed in your own site, use Butterchurn.</p>
 <h3 id="does-stims-use-projectm">Does Stims use projectM?</h3>
 <p>Stims is its own browser implementation. It uses projectM as the reference it compares against, and labels presets by how closely they match it.</p>
 <h3 id="can-i-use-the-same-presets-in-all-three">Can I use the same presets in all three?</h3>
