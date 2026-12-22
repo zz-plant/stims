@@ -724,6 +724,12 @@ empty body, and nothing noticed until an audit curled one. /milkdrop/ used to be
 stale silently when the app routes changed; that is why this check also
 asserts on the card endpoints rather than a human-browsed page.
 
+It also requests every script and stylesheet the home page loads from
+/assets/: a page whose bundle is missing still answers 200 and is blank.
+
+scripts/site-release.ts runs the same checks before and after a production
+deploy, and undoes the deploy when one that passed before it fails after.
+
 Run it directly: `bun run check:production-edge`
 
 ## check:react-compiler
