@@ -21,12 +21,17 @@ updates:
     # they must move together. Bumped separately, #1262 merged playwright 1.63
     # beside @playwright/test 1.62: two playwright-core copies, a typecheck
     # failure, and e2e launching a browser build nothing had installed.
+    #
+    # Every group below names its packages in full. "@playwright/*" and
+    # "@codemirror/*" lost those packages to minor-and-patch, whose pull
+    # request then failed beside a playwright one that failed without them
+    # (#1779 and #1780, #1897 and #1901).
     groups:
       playwright:
         patterns:
           - "playwright"
           - "playwright-core"
-          - "@playwright/*"
+          - "@playwright/test"
       # react and react-dom must be the same version (React refuses to run
       # mismatched); #1280 bumped react alone and failed CI.
       react:
@@ -42,7 +47,13 @@ updates:
       # until the overrides are set to the same versions.
       codemirror:
         patterns:
-          - "@codemirror/*"
+          - "@codemirror/autocomplete"
+          - "@codemirror/commands"
+          - "@codemirror/language"
+          - "@codemirror/lint"
+          - "@codemirror/search"
+          - "@codemirror/state"
+          - "@codemirror/view"
       # A three.js release can change the picture on every preset, and calls
       # itself a minor version. On its own it waits to be looked at
       # (scripts/auto-merge.ts) without holding up the monthly update.

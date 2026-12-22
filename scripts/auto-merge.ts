@@ -4,7 +4,7 @@
  *
  * .github/workflows/auto-merge.yml runs this from main's copy of the file,
  * never the pull request's, when CI finishes and when a pull request is
- * opened, pushed to, retitled or relabelled. Each run posts an "Auto-merge"
+ * opened, pushed to, retitled or marked ready. Each run posts an "Auto-merge"
  * status on the pull request saying what will happen and why.
  *
  * GitHub cannot know whether the owner asked for a change, or whether it is
@@ -27,8 +27,6 @@ export const MAX_FILES = 8;
 /** The aggregate job in ci.yml, and the app id of GitHub Actions itself. */
 const CI_CHECK = 'CI Status';
 const GITHUB_ACTIONS_APP = 15368;
-/** This workflow's own job, which is still running while it looks. */
-const OWN_CHECK = 'Merge small fixes and library updates';
 
 const DEPENDABOT = 'dependabot[bot]';
 
@@ -206,20 +204,24 @@ export type CheckRun = {
   app: { id: number } | null;
 };
 
-/** Reads the newest run of each check on a commit. */
+/**
+ * Reads the newest run of each check on a commit. A run that was skipped says
+ * nothing about the commit, so it does not hide an earlier run that failed:
+ * PR automation skips its title check on events that cannot change the title.
+ */
 export function checksState(
   runs: CheckRun[],
 ): { state: 'passed' | 'running' } | { state: 'failed'; name: string } {
   const newest = new Map<string, CheckRun>();
   for (const run of runs) {
-    if (run.name === OWN_CHECK) continue;
+    if (run.conclusion === 'skipped') continue;
     const key = `${run.app?.id}/${run.name}`;
     if ((newest.get(key)?.id ?? 0) < run.id) newest.set(key, run);
   }
   for (const { name, status, conclusion } of newest.values()) {
     if (
       status === 'completed' &&
-      !['success', 'neutral', 'skipped'].includes(conclusion ?? '')
+      !['success', 'neutral'].includes(conclusion ?? '')
     ) {
       return { state: 'failed', name };
     }
@@ -331,15 +333,10 @@ async function ensureHoldLabel() {
   });
 }
 
-type Event = {
-  pull_request?: { number: number };
-  workflow_run?: { head_branch: string; head_sha: string };
-};
+type Event = { workflow_run: { head_branch: string; head_sha: string } };
 
 async function pullRequestNumber(event: Event): Promise<number | null> {
-  if (event.pull_request) return event.pull_request.number;
   const run = event.workflow_run;
-  if (!run) return null;
   const owner = repository.split('/')[0];
   const head = encodeURIComponent(`${owner}:${run.head_branch}`);
   const open = await list<PullRequest>(

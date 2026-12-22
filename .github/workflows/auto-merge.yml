@@ -5,41 +5,31 @@ name: Auto-merge
 # for them, are in scripts/auto-merge.ts; docs/AUTO_MERGE.md has them in
 # plain words. To turn it off, disable this workflow in the Actions tab.
 #
-# Both triggers run main's copy of this file and check out main, never the
-# pull request's code, so a pull request cannot loosen the rules it is judged
-# by. That is also why they may hold a write token. Pull requests from forks
-# do not start the job at all.
+# It runs after CI, and after PR automation, which starts whenever a pull
+# request is opened, pushed to, retitled or marked ready. Not on
+# pull_request_target: GitHub refuses to start that trigger here (#1890).
+#
+# workflow_run uses main's copy of this file, and the job checks out main,
+# never the pull request's code, so a pull request cannot loosen the rules it
+# is judged by. That is also why it may hold a write token. Pull requests
+# from forks do not start the job at all.
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, PR automation]
     types: [completed]
-  pull_request_target:
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - edited
-      - labeled
-      - unlabeled
-      - ready_for_review
-      - converted_to_draft
 
 permissions: {}
 
 concurrency:
-  group: auto-merge-${{ github.event.pull_request.head.ref || github.event.workflow_run.head_branch }}
+  group: auto-merge-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
   merge:
-    # scripts/auto-merge.ts skips this check by name when it reads the others.
     name: Merge small fixes and library updates
     if: >-
-      (github.event_name == 'pull_request_target' &&
-       github.event.pull_request.head.repo.id == github.event.repository.id) ||
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.event == 'pull_request' &&
-       github.event.workflow_run.head_repository.id == github.event.repository.id)
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

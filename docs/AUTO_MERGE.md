@@ -9,7 +9,7 @@ The rules are in [`scripts/auto-merge.ts`](../scripts/auto-merge.ts), run by [`.
 - Add the `hold` label, or open the pull request as a draft. Either works until the moment it merges, which is when its last check passes, about three minutes after it opens.
 - To stop them all, open **Auto-merge** in the repository's Actions tab and choose **Disable workflow**.
 
-Removing `hold`, or marking a draft ready, merges the pull request if its checks have already passed.
+Marking a draft ready merges the pull request if its checks have already passed. Removing `hold` afterwards does not start a merge, so press **Merge** yourself.
 
 ## Small fixes
 

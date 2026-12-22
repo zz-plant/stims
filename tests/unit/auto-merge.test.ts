@@ -241,6 +241,15 @@ describe('checks', () => {
       'passed',
     ],
     [
+      'a failure whose check was skipped later',
+      [
+        check('CI Status', 'success'),
+        check('Validate PR title', 'failure', 1),
+        check('Validate PR title', 'skipped', 2),
+      ],
+      'failed',
+    ],
+    [
       'a look-alike CI Status from another app',
       [check('CI Status', 'success', 1, 999)],
       'running',
@@ -384,7 +393,6 @@ describe('merging', () => {
 
   test('says what will happen before CI is done', async () => {
     const { merges, status } = await runScript({
-      event: { pull_request: { number: 7 } },
       checks: [[]],
     });
     expect(merges).toEqual([]);
