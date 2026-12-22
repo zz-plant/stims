@@ -68,7 +68,7 @@ Run it directly: `bun run check:accessibility`
 
 Fail on controls that opt out of the shared affordance rules.
 
-Three rules, each one a place where the same idea used to be spelled a
+Five rules, each one a place where the same idea used to be spelled a
 different way in every file, so the spellings drifted:
 
 1. Touch size. A size declaration of 44px (or 2.75rem) is the fingertip
@@ -86,6 +86,17 @@ different way in every file, so the spellings drifted:
    hook for "on". A hand-written `aria-pressed=` is the start of a fifth
    spelling. The editor pane builds its DOM imperatively in .ts files and
    sets aria-pressed with setAttribute; that is outside this rule.
+4. Name label. The label an icon-only button shows on hover, focus and
+   press-and-hold comes from IconButton, ToggleButton's `hint` or
+   buttonHint() (src/js/frontend/ui/), styled once in
+   ButtonHint.module.css. A hand-written `data-hint=` in a component, or
+   a `[data-hint]` rule in any other stylesheet, is how the dock ended up
+   the only place where press-and-hold worked.
+5. Edge fade. A sideways strip with the `ctl-scroller` class fades the edge
+   that has more to scroll to, and only useScrollerOverflow (or
+   watchScrollerOverflow, for DOM built in .ts) sets the attributes that
+   fade reads. A file that renders the class without calling either ships
+   a strip that clips its last item with no sign there is more.
 
 Roots default to src; a caller may pass roots as arguments, which is how
 the test suite runs this against fixtures.

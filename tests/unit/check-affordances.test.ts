@@ -5,7 +5,8 @@
  * Each case runs the real script against fixture files, so the test cannot
  * drift from the guard the gate runs. The fixtures are the spellings the
  * guard replaced: a hand-written 44px target, a disabled control dimmed to
- * its own opacity, and a component writing aria-pressed itself.
+ * its own opacity, a component writing aria-pressed itself, a name label
+ * spelled by hand, and a sideways strip with no edge fade.
  */
 import { describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -97,6 +98,47 @@ describe('check:affordances', () => {
     const { code } = runGuard({
       'ui/ToggleButton.tsx':
         'export const ToggleButton = ({ pressed }: { pressed: boolean }) => (\n  <button type="button" aria-pressed={pressed} />\n);\n',
+    });
+    expect(code).toBe(0);
+  });
+
+  test('rejects a name label spelled by hand, in a component or a stylesheet', () => {
+    const { code, output } = runGuard({
+      'Dock.tsx':
+        'export const Dock = () => (\n  <button type="button" aria-label="Share" data-hint="Share" />\n);\n',
+      'dock.css': '.btn[data-hint]::after {\n  content: attr(data-hint);\n}\n',
+    });
+    expect(code).toBe(1);
+    expect(output).toContain('Dock.tsx:2');
+    expect(output).toContain('IconButton');
+    expect(output).toContain('dock.css:1');
+  });
+
+  test('allows the name label inside the shared ui folder and its stylesheet', () => {
+    const { code } = runGuard({
+      'js/frontend/ui/IconButton.tsx':
+        'export const IconButton = ({ label }: { label: string }) => (\n  <button type="button" aria-label={label} data-hint={label} />\n);\n',
+      'css/ButtonHint.module.css':
+        '.hint[data-hint]::after {\n  content: attr(data-hint);\n}\n',
+    });
+    expect(code).toBe(0);
+  });
+
+  test('rejects a sideways strip that never sets up its edge fade', () => {
+    const { code, output } = runGuard({
+      'Rail.tsx':
+        'export const Rail = () => (\n  <div className="ctl-scroller">\n    <span className="ctl-scroller__item" />\n  </div>\n);\n',
+    });
+    expect(code).toBe(1);
+    expect(output).toContain('Rail.tsx:2');
+    expect(output).toContain('useScrollerOverflow');
+    expect(output).not.toContain('Rail.tsx:3');
+  });
+
+  test('accepts a strip whose component calls useScrollerOverflow', () => {
+    const { code } = runGuard({
+      'Rail.tsx':
+        'export const Rail = () => {\n  const ref = useScrollerOverflow();\n  return <div ref={ref} className="ctl-scroller" />;\n};\n',
     });
     expect(code).toBe(0);
   });

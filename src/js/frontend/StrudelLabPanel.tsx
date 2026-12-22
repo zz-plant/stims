@@ -7,6 +7,7 @@ import {
   peekStrudelBridge,
   type StrudelBridge,
 } from './strudel-audio-bridge.ts';
+import { IconButton } from './ui/IconButton.tsx';
 import { useWorkspace } from './workspace-context.tsx';
 
 interface StrudelExample {
@@ -182,28 +183,26 @@ export function StrudelLabPanel() {
               />
               <span>Synth only</span>
             </label>
-            <button
-              type="button"
+            <IconButton
               className={styles.moveButton}
               onClick={() =>
                 panelDock.setAnchor(
                   panelDock.anchor === 'right' ? 'left' : 'right',
                 )
               }
-              aria-label={`Move lab to ${panelDock.anchor === 'right' ? 'left' : 'right'} edge`}
-              title="Move to the other edge"
+              label={`Move lab to ${panelDock.anchor === 'right' ? 'left' : 'right'} edge`}
+              hintAlign="end"
             >
               ⇄
-            </button>
-            <button
-              type="button"
+            </IconButton>
+            <IconButton
               className={styles.closeButton}
               onClick={() => setOpen(false)}
-              aria-label="Hide the lab; the pattern keeps playing"
-              title="Hide the lab; the pattern keeps playing"
+              label="Hide the lab; the pattern keeps playing"
+              hintAlign="end"
             >
               ×
-            </button>
+            </IconButton>
           </div>
         </header>
 

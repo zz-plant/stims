@@ -45,6 +45,8 @@ import {
 } from './quick-select.ts';
 import { SkeletonPresetCard } from './SkeletonPresetCard.tsx';
 import { UiIcon } from './UiIcon.tsx';
+import { IconButton } from './ui/IconButton.tsx';
+import { LoadState } from './ui/LoadState.tsx';
 import { ToggleButton } from './ui/ToggleButton.tsx';
 import { togglePresetQueuedAction } from './workspace-actions.ts';
 import { useEngineSnapshot, useWorkspace } from './workspace-context.tsx';
@@ -830,11 +832,9 @@ export function BrowseSheetPanel({
               }}
             />
             {localSearch !== '' ? (
-              <button
-                type="button"
+              <IconButton
                 className="ctl-browse-searchclear"
-                aria-label="Clear search"
-                title="Clear search"
+                label="Clear search"
                 onClick={() => {
                   setLocalSearch('');
                   ui.setSearchQuery('');
@@ -846,25 +846,23 @@ export function BrowseSheetPanel({
                   className="stims-icon-slot stims-icon-slot--sm"
                   aria-hidden="true"
                 />
-              </button>
+              </IconButton>
             ) : null}
           </div>
           {/* Plays a random preset and closes Browse; it does not reorder
               the list (the sort menu's Random does that). */}
-          <button
-            type="button"
+          <IconButton
             className="ctl-btn ctl-btn--icon"
             onClick={playRandomPreset}
             disabled={catalog.length === 0}
-            aria-label="Play a random preset"
-            title="Play a random preset"
+            label="Play a random preset"
           >
             <UiIcon
               name="shuffle"
               className="stims-icon-slot stims-icon-slot--sm"
               aria-hidden="true"
             />
-          </button>
+          </IconButton>
           <button
             type="button"
             className="ctl-btn"
@@ -875,12 +873,11 @@ export function BrowseSheetPanel({
           </button>
         </div>
         <div className="ctl-browse-searchrow" hidden={!toolsOpen}>
-          <button
-            type="button"
+          <IconButton
             className="ctl-btn ctl-btn--icon ctl-compass-toggle"
             aria-expanded={showCompass}
-            aria-label="Map of looks"
-            title="Map of looks: pick a preset by how it looks"
+            label="Map of looks"
+            hint="Map of looks: pick a preset by how it looks"
             onClick={() => setShowCompass((open) => !open)}
           >
             <UiIcon
@@ -888,13 +885,12 @@ export function BrowseSheetPanel({
               className="stims-icon-slot stims-icon-slot--sm"
               aria-hidden="true"
             />
-          </button>
+          </IconButton>
           {/* A drop zone alone would have been mouse/touch-only — this
               button (and the native file picker behind it) is the
               keyboard/click-operable path, not an afterthought bolted onto
               a drag target. */}
-          <button
-            type="button"
+          <IconButton
             className="ctl-btn ctl-btn--icon"
             onClick={async () => {
               if (
@@ -913,32 +909,33 @@ export function BrowseSheetPanel({
                 importInputRef.current?.click();
               }
             }}
-            aria-label={IMPORT_LABEL}
-            title={`${IMPORT_LABEL}. Imported presets open in the editor.`}
+            label={IMPORT_LABEL}
+            hint={`${IMPORT_LABEL}. Imported presets open in the editor.`}
+            hintAlign="end"
           >
             <UiIcon
               name="upload"
               className="stims-icon-slot stims-icon-slot--sm"
               aria-hidden="true"
             />
-          </button>
+          </IconButton>
           {/* The presets you made or imported live only in this browser;
               this is their backup, as MilkDrop 2 files in one pack. */}
-          <button
-            type="button"
+          <IconButton
             className="ctl-btn ctl-btn--icon"
             onClick={() => {
               void engine.exportUserPresets();
             }}
-            aria-label="Download my presets as a .zip"
-            title="Download the presets you made or imported, as a .zip of MilkDrop 2 files"
+            label="Download my presets as a .zip"
+            hint="Download the presets you made or imported, as a .zip of MilkDrop 2 files"
+            hintAlign="end"
           >
             <UiIcon
               name="download"
               className="stims-icon-slot stims-icon-slot--sm"
               aria-hidden="true"
             />
-          </button>
+          </IconButton>
           <input
             ref={importInputRef}
             type="file"
@@ -967,7 +964,7 @@ export function BrowseSheetPanel({
             <ToggleButton
               className="ctl-viewtoggle__btn"
               pressed={gridView}
-              title="Grid view"
+              hint="Grid view"
               onClick={() => setView(true)}
             >
               <UiIcon
@@ -980,7 +977,7 @@ export function BrowseSheetPanel({
             <ToggleButton
               className="ctl-viewtoggle__btn"
               pressed={!gridView}
-              title="List view"
+              hint="List view"
               onClick={() => setView(false)}
             >
               <UiIcon
@@ -1097,19 +1094,17 @@ export function BrowseSheetPanel({
           </select>
 
           {sortMode === 'random' ? (
-            <button
-              type="button"
+            <IconButton
               className="ctl-btn ctl-btn--icon"
               onClick={() => setRandomSeed(Date.now())}
-              aria-label="Reshuffle random order"
-              title="Reshuffle random order"
+              label="Reshuffle random order"
             >
               <UiIcon
                 name="refresh"
                 className="stims-icon-slot stims-icon-slot--sm"
                 aria-hidden="true"
               />
-            </button>
+            </IconButton>
           ) : null}
 
           {refinementCount > 0 ? (
@@ -1137,7 +1132,7 @@ export function BrowseSheetPanel({
                   {` preset${sorted.length === 1 ? '' : 's'}`}
                 </span>
               </>
-            ) : (
+            ) : catalogError ? null : (
               'loading…'
             )}
           </p>
@@ -1301,25 +1296,25 @@ export function BrowseSheetPanel({
         ) : null}
 
         {catalogError ? (
-          <div className="ctl-empty" role="alert">
-            <span className="ctl-empty__title">
-              The preset list didn't load
-            </span>
-            <p className="ctl-empty__body">{catalogError}</p>
-          </div>
+          <LoadState
+            kind="error"
+            title="The preset list didn't load"
+            detail={catalogError}
+            onRetry={engine.retryCatalogLoad}
+          />
         ) : null}
 
         {catalogReady && sorted.length === 0 ? (
-          <div className="ctl-empty">
-            <span className="ctl-empty__title">Nothing matches that</span>
-            <p className="ctl-empty__body">
-              Widen the search, or clear the filters to see all {catalog.length}{' '}
-              presets.
-            </p>
-            <button type="button" className="ctl-btn" onClick={clearFilters}>
-              Clear filters
-            </button>
-          </div>
+          <LoadState
+            kind="empty"
+            title="Nothing matches that"
+            detail={`Widen the search, or clear the filters to see all ${catalog.length} presets.`}
+            action={
+              <button type="button" className="ctl-btn" onClick={clearFilters}>
+                Clear filters
+              </button>
+            }
+          />
         ) : null}
 
         {catalogReady && gridView ? (

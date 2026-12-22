@@ -1,0 +1,100 @@
+/* A button's name, shown above it on hover, on keyboard focus and, on a
+   touch screen, while a finger holds it down.
+
+   Shared by IconButton, ToggleButton and the audio status button
+   (src/js/frontend/ui/button-hint.ts). The dock had these rules on its own
+   buttons, so press-and-hold worked there and nowhere else: Browse's
+   toolbar, the dialogs' × and the stage toggles carried a `title`, which a
+   phone never shows and a keyboard user never sees. No motion, in the
+   menu's own panel colours. */
+
+/* Zero specificity, so a host that is already positioned (fixed, absolute)
+   keeps its own value and still contains the label. */
+:where(.hint) {
+  position: relative;
+  -webkit-touch-callout: none;
+}
+
+.hint[data-hint]::after {
+  content: attr(data-hint);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border: 1px solid var(--ctl-line, rgba(255, 255, 255, 0.09));
+  border-radius: var(--radius-sm);
+  background: var(--ctl-panel-bg, rgba(15, 15, 14, 0.97));
+  color: var(--ctl-ink, #ecece7);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 3;
+}
+
+/* While its label shows, the button sits above its neighbours. A pressed
+   .ctl-btn scales down, and a transform makes the button its own stacking
+   context, which would trap the label's z-index inside it: the chip row
+   painted straight through the label on a phone. */
+.hint[data-hint]:is(:hover, :focus-visible, :active) {
+  z-index: 3;
+}
+
+/* Hover only where a pointer can hover: on touch, :hover sticks after a tap
+   and would leave a label hanging over the stage. */
+@media (hover: hover) {
+  .hint[data-hint]:hover::after {
+    visibility: visible;
+  }
+}
+
+.hint[data-hint]:focus-visible::after {
+  visibility: visible;
+}
+
+/* Nothing hovers on a touch screen, so pressing and holding shows the name
+   while the finger is down; lifting runs the button as before. */
+@media (hover: none) {
+  .hint[data-hint]:active::after {
+    visibility: visible;
+  }
+}
+
+/* Not while the button's own menu or popover is open: that already says
+   what it is. */
+.hint[data-hint][aria-expanded="true"]:hover::after,
+.hint[data-hint][aria-expanded="true"]:focus-visible::after,
+.hint[data-hint][aria-expanded="true"]:active::after {
+  visibility: hidden;
+}
+
+/* A button at a row's end would push a centred label off the screen. */
+.hint[data-hint-align="start"]::after {
+  left: 0;
+  transform: none;
+}
+
+.hint[data-hint-align="end"]::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* Below, for a button at the top of a card that would clip a label above. */
+.hint[data-hint-side="below"]::after {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+
+/* A sentence rather than a name (the audio status). */
+.hint[data-hint-wrap="true"]::after {
+  width: max-content;
+  max-width: 260px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+}

@@ -135,8 +135,10 @@
     left: calc(var(--space-xs, 4px) + 44px);
   }
 
-  .stims-preset-grid__fav::after,
-  .stims-preset-grid__queue::after {
+  /* ::before, because ::after carries the shared name label
+     (ButtonHint.module.css). */
+  .stims-preset-grid__fav::before,
+  .stims-preset-grid__queue::before {
     content: "";
     position: absolute;
     top: 50%;

@@ -25,6 +25,7 @@ import {
   unpinTarget,
 } from './perform-pins.ts';
 import { UiIcon } from './UiIcon.tsx';
+import { IconButton } from './ui/IconButton.tsx';
 import { useEngineSnapshot, useWorkspace } from './workspace-context.tsx';
 
 /**
@@ -178,18 +179,18 @@ export function PerformSurface() {
         >
           {picking ? 'Done adding' : 'Add a slider…'}
         </button>
-        <button
-          type="button"
+        <IconButton
           className={styles.close}
           onClick={hide}
-          aria-label="Hide live sliders"
-          title="Hide live sliders. Add live sliders in the menu brings them back."
+          label="Hide live sliders"
+          hint="Hide live sliders. Add live sliders in the menu brings them back."
+          hintAlign="end"
         >
           <UiIcon
             name="close"
             className="stims-icon-slot stims-icon-slot--sm"
           />
-        </button>
+        </IconButton>
       </div>
 
       {picking ? (
@@ -240,15 +241,14 @@ export function PerformSurface() {
               >
                 {parameterStateLabel(state)}
               </span>
-              <button
-                type="button"
+              <IconButton
                 className={styles.unpin}
                 onClick={() => unpin(target)}
-                aria-label={`Remove the ${field.label} slider`}
-                title={`Remove the ${field.label} slider`}
+                label={`Remove the ${field.label} slider`}
+                hintAlign="end"
               >
                 ×
-              </button>
+              </IconButton>
             </div>
             <input
               type="range"
