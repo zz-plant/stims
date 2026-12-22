@@ -213,7 +213,7 @@
     "site:packages": "bun run scripts/build-packages-site.ts",
     "site:deploy": "bun run site:build:gated && bun run scripts/site-release.ts",
     "site:dev": "bun run site:build && bunx wrangler dev --config wrangler.site.jsonc",
-    "site:preview": "bun run site:build && bunx wrangler versions upload --config wrangler.site.jsonc",
+    "site:preview": "bun run site:build && bun run scripts/probe.ts",
     "spec:eel": "bun run scripts/eel-conformance-run.ts",
     "sweep:butterchurn": "bun run scripts/sweep-butterchurn-support.ts",
     "sweep:milkdrop-loops": "bun run scripts/run-milkdrop-loop-visual-sweep.ts",
