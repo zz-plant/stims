@@ -257,6 +257,10 @@ invariant tests worth knowing by name:
 - **PRs**: the body says what changed, each check run with its result, and the
   docs touched; `bun run pr:body` scaffolds it and the
   [steward skill](.claude/skills/steward/SKILL.md) covers CI and squash-merges.
+- **Merging**: a small `fix` pull request
+  [merges itself](docs/AUTO_MERGE.md) when its checks pass. Open it as a draft
+  if the owner asked to see it first or did not ask for it, and title a
+  redesign or new behaviour `feat`, however small.
 - **Deploys**: Cloudflare Workers Builds deploys the `stims` Worker on push
   (production from `main`, previews from other branches; config in
   `wrangler.site.jsonc`). Each trigger runs one script (`deploy` on `main`,

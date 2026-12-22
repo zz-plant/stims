@@ -9,12 +9,12 @@ updates:
       interval: "monthly"
       time: "06:00"
     # A version must be public for 7 days before Dependabot proposes it, so a
-    # compromised release has time to be found and pulled before the weekly
-    # steward merges it (AGENTS.md, hobby project). Security updates are not
-    # delayed.
+    # compromised release has time to be found and pulled before it merges
+    # itself (docs/AUTO_MERGE.md). Security updates are not delayed.
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 3
+    # One for each group below, and one spare for a major update.
+    open-pull-requests-limit: 7
     labels:
       - "github"
     # Playwright's packages share one browser build and one set of types, so
@@ -43,8 +43,25 @@ updates:
       codemirror:
         patterns:
           - "@codemirror/*"
+      # A three.js release can change the picture on every preset, and calls
+      # itself a minor version. On its own it waits to be looked at
+      # (scripts/auto-merge.ts) without holding up the monthly update.
+      three:
+        patterns:
+          - "three"
+          - "@types/three"
+      # A new version of a code checker often finds something new in code that
+      # has not changed (#1566, #1780), which fails its pull request until
+      # someone looks. Apart, it does not hold up the libraries.
+      checkers:
+        patterns:
+          - "@biomejs/biome"
+          - "dependency-cruiser"
+          - "knip"
+          - "oxc-transform-react"
       # Everything else's minor and patch updates in one pull request a
-      # month: Stims is a hobby project since 2026-11-10 (AGENTS.md).
+      # month, which merges itself if it passes: Stims is a hobby project
+      # since 2026-11-10 (AGENTS.md).
       minor-and-patch:
         update-types: ["minor", "patch"]
 
