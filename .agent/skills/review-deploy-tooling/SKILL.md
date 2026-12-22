@@ -43,7 +43,8 @@ merges. A release is therefore:
 1. `bun run check`
 2. `bun run site:check` — builds `dist/` and the Worker bundle, then dry-runs
    `wrangler deploy` against `wrangler.site.jsonc`
-3. Push and merge; Workers Builds does the rest
+3. Push and merge; Workers Builds runs the fast tests, deploys, checks the
+   live site and undoes a broken release
 
 `bun run site:deploy` is the manual fallback and needs `wrangler login` or
 `CLOUDFLARE_API_TOKEN`. `bun run preview:deploy` uploads a preview version

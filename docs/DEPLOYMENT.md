@@ -6,7 +6,7 @@ The site is one Cloudflare Worker serving the built app, including the read-only
 
 | Track                                                            | Use when                                                                                  | Primary path                                                                                                                                                                                                    |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Track A (default): Site Worker via Cloudflare Workers Builds** | Nearly every release.                                                                     | Cloudflare Workers Builds runs `bun run site:build:gated` and `wrangler deploy` on every push — production from `main`, preview URLs from other branches. GitHub Actions only gates merges; it does not deploy. |
+| **Track A (default): Site Worker via Cloudflare Workers Builds** | Nearly every release.                                                                     | Cloudflare Workers Builds runs `bun run deploy` on every push to `main` (fast tests, build, deploy, live check) and uploads a preview version for every other branch. GitHub Actions only gates merges; it does not deploy. |
 
 To deploy only the site, follow Track A and skip Track B.
 
@@ -21,7 +21,7 @@ The site deploys as the `stims` Worker with static assets, configured in [`wrang
 
 2. Push the branch and open a pull request. Workers Builds publishes a preview URL for the branch (`wrangler versions upload`); CI runs the test gates in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) but does not deploy.
 3. Check the production build locally and on that preview URL with the [release steps of the QA plan](./QA_PLAN.md#before-a-release).
-4. Merge to `main` after the preview is good. Workers Builds builds `main` and runs `wrangler deploy` to production.
+4. Merge to `main` after the preview is good. Workers Builds tests, builds, deploys and [checks the release](#what-a-release-checks-and-undoes).
 
 To validate or ship the same thing from your machine:
 
@@ -29,7 +29,8 @@ To validate or ship the same thing from your machine:
 # Build dist/ + compile functions/ into dist/_worker.js, then dry-run the deploy
 bun run site:check
 
-# Same build, deployed for real (needs wrangler login or CLOUDFLARE_API_TOKEN)
+# Fast tests, the same build, a real deploy and its live check
+# (needs wrangler login or CLOUDFLARE_API_TOKEN)
 bun run site:deploy
 
 # Upload a preview version without touching production traffic
@@ -41,19 +42,36 @@ bun run site:dev
 
 ### How the Worker build works
 
-`bun run site:build` (which `site:build:gated` runs after the fast tests) runs the Vite app build and the Pages Functions compiler concurrently because neither consumes the other's output. The Worker compiler writes to an isolated temporary directory; after both builds succeed, the script moves that bundle into `dist/_worker.js` and writes `dist/.assetsignore` so the compiled Worker and `.vite/` metadata are not uploaded as public static assets. `wrangler.site.jsonc` points `main` at that bundle, serves `dist/` as assets, and uses `assets.run_worker_first` so the OG-rewrite middleware still sees HTML navigations while pure asset paths skip the Worker.
+`bun run site:build` (`site:build:gated` is the same build after the fast tests) runs the Vite app build and the Pages Functions compiler concurrently because neither consumes the other's output. The Worker compiler writes to an isolated temporary directory; after both builds succeed, the script moves that bundle into `dist/_worker.js` and writes `dist/.assetsignore` so the compiled Worker and `.vite/` metadata are not uploaded as public static assets. `wrangler.site.jsonc` points `main` at that bundle, serves `dist/` as assets, and uses `assets.run_worker_first` so the OG-rewrite middleware still sees HTML navigations while pure asset paths skip the Worker.
 
 Last, [`scripts/write-deploy-manifest.ts`](../scripts/write-deploy-manifest.ts) writes `dist/deploy-manifest.json`, `{"commit":"<40-hex sha>"}`: the `WORKERS_CI_COMMIT_SHA` Workers Builds sets, or `git rev-parse HEAD` outside it, and a malformed commit fails the build. To see which commit a deploy serves, read `https://toil.fyi/deploy-manifest.json` (or the preview URL's). The asset layer answers it with `Cache-Control: public, max-age=0, must-revalidate` from `public/_headers`, so a cached copy is revalidated on every read.
 
 Keep the orchestration in `scripts/build-site.mjs`. Running both compilers as a shell chain makes deploy builds unnecessarily serial, while writing both into `dist/` concurrently creates a race because Vite clears that directory at startup.
 
+### What a release checks and undoes
+
+`bun run site:deploy` stops at the first step that fails:
+
+1. **Tests and build.** A failing fast test or a failed build ends the run before anything is deployed, so the site keeps the version it had.
+2. **Deploy.** [`scripts/site-release.ts`](../scripts/site-release.ts) notes the version now serving traffic, checks the site as it is, and runs `wrangler deploy`.
+3. **Live check.** It waits for `/deploy-manifest.json` to name the new commit, then runs the [`check:production-edge`](../scripts/check-production-edge.ts) checks: one page of each kind, the share card, and every script and stylesheet the home page loads. Two clean looks in a row pass the release.
+4. **Undo.** If four looks in a row get a wrong answer from something that worked before the deploy, it runs `wrangler rollback` to the version from step 2 and checks again.
+
+The run fails, and the commit's "Workers Builds: stims" check on GitHub goes red, after a stopped or undone release. The commit stays on `main`, so every later release includes it and is stopped or undone too until it is fixed or reverted.
+
+It leaves the release up, and still fails the run, when it cannot tell: no request gets an answer, or the edge keeps serving the old commit. A page that was already failing before the deploy is not held against it, and a release that a newer one has replaced is left to that one's own check.
+
+An undo restores the Worker and its static files. It does not restore data the release wrote to D1, R2 or Vectorize, and Cloudflare refuses one across a Durable Object migration. The check sees HTTP answers, not pictures: a release that draws a preset wrongly, or crashes only in a browser, passes it.
+
+A release takes about 90 seconds longer than an ungated one: the fast tests took 50 seconds in the Workers Builds container (4 CPUs, December 2026), and a clean live check about 25.
+
 ### One-time Workers Builds setup
 
 Done in the Cloudflare dashboard (Workers & Pages → the `stims` Worker → Settings → Builds, or "Import a repository" if the Worker does not exist yet):
 1. Connect the `zz-plant/stims` GitHub repository.
-2. Build command: none. Deploy command: `bun run deploy`. Non-production branch commands: `bun run deploy:dry-run` (validate) and `bun run deploy:preview` (preview). Each script runs the build itself: `deploy`, `deploy:dry-run` and `deploy:preview` call `site:deploy`, `site:check` and `site:preview`, so they build with the ungated `site:build`, as the trigger did before. `cloudflare.config.ts` pins the account for the cf CLI; Wrangler ignores it.
+2. Build command: none. Deploy command: `bun run deploy`. Non-production branch commands: `bun run deploy:dry-run` (validate) and `bun run deploy:preview` (preview). Each script runs the build itself: `deploy:dry-run` and `deploy:preview` call `site:check` and `site:preview`, which use the ungated `site:build`, and `deploy` calls `site:deploy`, which runs `test:fast` (unit + compat) first. `cloudflare.config.ts` pins the account for the cf CLI; Wrangler ignores it.
 
-   Workers Builds deploys on push and does not wait for GitHub Actions, so a commit pushed straight to `main` reaches production whether or not CI is green. That is how the failing `check` run on `ad65ee2d` still shipped. To make a failing test stop the deploy, point `site:deploy` at `site:build:gated`, which runs `test:fast` (unit + compat) before the build.
+   Workers Builds deploys on push and does not wait for GitHub Actions, so a commit pushed straight to `main` is not held back by CI. That is how the failing `check` run on `ad65ee2d` still shipped, and why the fast tests also run here.
 3. Production branch: `main`.
 4. Enable **Build cache** under Settings → Build. Workers Builds then preserves Bun's package cache between builds; see [Cloudflare's build-caching guide](https://developers.cloudflare.com/workers/ci-cd/builds/build-caching/).
 
