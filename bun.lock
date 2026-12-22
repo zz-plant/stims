@@ -46,7 +46,7 @@
         "butterchurn": "^2.6.7",
         "butterchurn-presets": "^2.4.7",
         "dependency-cruiser": "^18.9.0",
-        "dialkit": "^2.3.0",
+        "dialkit": "^3.0.1",
         "eel-conformance": "workspace:*",
         "esbuild": "^0.28.2",
         "happy-dom": "21.0.4",
@@ -753,7 +753,7 @@
 
     "devtools-protocol": ["devtools-protocol@0.0.1182435", "", {}, "sha512-EmlkWb62wSbQNE1gRZZsi4KZYRaF5Skpp183LhRU7+sadKR06O1dHCjZmFSEG6Kv7P6S/UYLxcY3NlYwqKM99w=="],
 
-    "dialkit": ["dialkit@2.3.0", "", { "peerDependencies": { "lit": ">=3.0.0", "motion": ">=11.0.0", "motion-v": ">=2.0.0", "react": ">=18.0.0", "react-dom": ">=18.0.0", "solid-js": ">=1.6.0", "svelte": ">=5.8.0", "vite": "^5.4.12 || >=6.0.9", "vue": ">=3.3.0" }, "optionalPeers": ["lit", "motion", "motion-v", "react", "react-dom", "solid-js", "svelte", "vite", "vue"], "bin": { "dialkit": "dist/writer/cli.js" } }, "sha512-Df+Lxgk/AB6whfwyaHjynBPBfYx/s+JaxDD6g0oQuwl9gPLyVjWcb/T6tMzFFEvuopOAMmnv20DtjDD491LubA=="],
+    "dialkit": ["dialkit@3.0.1", "", { "peerDependencies": { "lit": ">=3.0.0", "react": ">=18.0.0", "react-dom": ">=18.0.0", "solid-js": ">=1.6.0", "svelte": ">=5.8.0", "vite": "^5.4.12 || >=6.0.9", "vue": ">=3.3.0" }, "optionalPeers": ["lit", "react", "react-dom", "solid-js", "svelte", "vite", "vue"], "bin": { "dialkit": "dist/writer/cli.js" } }, "sha512-8SI/3C00eBHDQ6n6xLBGB56+BU45bB2Cr1qIY3tqvLpHqVt/y5Ra7AgPegJozRmunMDoRb0/6DhhKptZQZgl1A=="],
 
     "djipevents": ["djipevents@2.0.7", "", { "dependencies": { "@babel/runtime": "^7.20.6" } }, "sha512-KNFYaU85imxOCKOUsIR70Iz9E19r96/X7LSH+u0tSoZdpWcBdzoqtTsU+wuLhc6GMpSFob+KInkZAbfKi01Bjg=="],
 
