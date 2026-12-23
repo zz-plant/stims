@@ -121,7 +121,7 @@ Four parts are standalone packages under [`packages/`](./packages/README.md): [`
 
 - [User guide](./docs/USER_GUIDE.md): audio, editing and sharing
 - [Authoring curriculum](./docs/authoring/README.md): the preset equation language
-- [Embedding](./docs/EMBED.md) and [OBS setup](./docs/OBS.md)
+- [Embedding](./docs/EMBED.md), the [canvas player](./docs/CANVAS_PLAYER.md) and [OBS setup](./docs/OBS.md)
 - [Architecture](./docs/ARCHITECTURE.md) and [the docs index](./docs/README.md)
 - [Changelog](./CHANGELOG.md)
 

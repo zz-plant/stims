@@ -13,6 +13,8 @@
         "ui-harness.html",
         "src/js/app.ts",
         "src/js/frontend/ui-harness.tsx",
+        // Bundled by scripts/build-canvas-player.ts for other sites.
+        "src/js/milkdrop/canvas-player.ts",
         // Workers and the AudioWorklet processor are reached through Vite's
         // `?worker` / `?worklet` query imports, which knip cannot follow.
         "src/js/**/*-worker.ts",
