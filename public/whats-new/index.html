@@ -71,7 +71,7 @@ details ul{margin:.2em 0 .8em;padding-left:1.3em}
 <div class="wn-stats">
 <p class="wn-stat">6 releases since 2024</p>
 <p class="wn-stat">latest v1.5.0 on Oct 21, 2026</p>
-<p class="wn-stat">122 changes in progress</p>
+<p class="wn-stat">123 changes in progress</p>
 </div>
 <figure class="wn-chart">
 <figcaption>Releases per quarter</figcaption>
@@ -178,6 +178,7 @@ details ul{margin:.2em 0 .8em;padding-left:1.3em}
 <h4>Changed</h4>
 <ul><li>The cuttlefish in the controls bar is larger and its skin is easier to see move: it shows the middle of the picture, dark bands sweep from head to tail, its fin ripples more, and its eye has a ring so it shows on pale presets. The bands stay too faint to count as flashing, and still mode and reduced motion leave them and the fin ripple out (#1870).</li>
 <li>Five things close in one step. Live sliders: Escape closes the picker, and one × hides every slider at once (the pins stay, and <strong>Add live sliders</strong> brings them back). Inspect the stage: Escape or the card's × leaves the mode. The variable watch readout, the <strong>Publish a video link</strong> dialog and the shared preset set dialog each have a × in their header, and the video dialog also closes from its backdrop, except while uploading (#1868).</li>
+<li>The editor's eleven tabs are four: <strong>Tune</strong>, <strong>Understand</strong> (Outline, Links, Inspect), <strong>Write</strong> (Insert, Reference, Assist, History) and <strong>Advanced</strong> (Shader, Compat, Textures), with a second row inside the last three. A Shader or Compat count also shows on Advanced. The code shows about two more lines on a laptop, and on a phone the toolbar fits one row and the first Tune control is on screen (#1909).</li>
 <li>Stims uses less memory, most of all on weaker devices. WebGL feedback buffers no longer keep a second copy that did nothing; after a crossfade, low- and mid-tier devices free the old preset's buffers at once instead of 30 seconds later; low- and mid-tier laptops and desktops draw feedback at the screen's size instead of 1.25×, so the picture may be slightly softer there; at most 48 compiled presets are kept, about 200 KB each; and Browse previews you have moved away from release their graphics after 20 seconds (#1863, #1864, #1865, #1866, #1867).</li>
 <li>Weak graphics chips start lower and have further to fall back. Stims recognises GPUs known to struggle (Intel HD and UHD, older Mali, Adreno and PowerVR, software renderers) and starts them on TV or Battery saver quality. A new lowest step draws at 60% and, if frames still run late, caps at 30 fps; bloom, the film effect and particles turn off on the low steps. The weakest devices use 8-bit feedback buffers, which older phone GPUs can draw to, so trails may linger a little longer, as in MilkDrop's own 8-bit buffer. Feedback buffers now follow the quality setting and window resizes, and 120 Hz and 240 Hz phones run at 60 Hz unless power saving is off (#1811, #1841, #1842, #1843).</li>
 <li>The start page loads less before it paints: the stage inspector and the preset compiler it uses load when first opened, which cuts that JavaScript from 352 to 298 KB compressed (#1817).</li>
