@@ -221,6 +221,105 @@ describe('editor panel keyboard, toolbar and status', () => {
       );
     }));
 
+  const press = (target: Element, key: string) => {
+    const KeyboardEventCtor = window.KeyboardEvent ?? globalThis.KeyboardEvent;
+    const event = new KeyboardEventCtor('keydown', {
+      key,
+      bubbles: true,
+      cancelable: true,
+    });
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  // Compared here rather than in `expect`, which prints both DOM trees when
+  // they differ and takes most of a minute over it.
+  const hasFocus = (element: Element | undefined) =>
+    document.activeElement === element;
+
+  const openPresetMenu = (panel: EditorPanel) => {
+    const button = panel.element.querySelector(
+      '[aria-label="Preset actions"]',
+    ) as HTMLButtonElement;
+    const menu = panel.element.querySelector('[role="menu"]') as HTMLElement;
+    button.click();
+    const item = (label: string) =>
+      Array.from(
+        menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+      ).find((entry) => entry.textContent?.startsWith(label)) as
+        | HTMLButtonElement
+        | undefined;
+    return { button, menu, item };
+  };
+
+  // The menu hides the row that holds focus, and a browser then drops focus
+  // on the page: the next Tab started from nowhere, and a screen reader was
+  // taken out of the editor.
+  test('picking from the preset menu hands focus back to its button', () =>
+    withPanel((panel) => {
+      panel.setSessionState(state());
+      const { button, menu, item } = openPresetMenu(panel);
+      const keepA = item('Keep this as A');
+      keepA?.focus();
+      expect(hasFocus(keepA)).toBe(true);
+
+      keepA?.click();
+
+      expect(menu.hidden).toBe(true);
+      expect(hasFocus(button)).toBe(true);
+    }));
+
+  test('Tab closes the preset menu and leaves from its button', () =>
+    withPanel((panel) => {
+      panel.setSessionState(state());
+      const { button, menu } = openPresetMenu(panel);
+
+      const event = press(document.activeElement as Element, 'Tab');
+
+      expect(menu.hidden).toBe(true);
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(hasFocus(button)).toBe(true);
+      // The browser's own Tab still has to run, or focus is stuck there.
+      expect(event.defaultPrevented).toBe(false);
+    }));
+
+  test('Jump to variable names the row the arrows are on', () =>
+    withPanel((panel) => {
+      panel.setSessionState(
+        state({ source: 'zoom=1.0\nrot=0.0\nper_frame_1=zoom=1.1;\n' }),
+      );
+      openPresetMenu(panel).item('Jump to variable')?.click();
+      const input = document.activeElement as HTMLInputElement;
+      /** The row a screen reader is told is highlighted. */
+      const announced = () =>
+        document.getElementById(
+          input.getAttribute('aria-activedescendant') ?? '',
+        );
+
+      expect(input.getAttribute('role')).toBe('combobox');
+      const list = document.getElementById(
+        input.getAttribute('aria-controls') ?? '',
+      );
+      expect(list?.getAttribute('role')).toBe('listbox');
+      expect(list?.getAttribute('aria-label')).toBeTruthy();
+      expect(announced()?.textContent).toContain('zoom');
+
+      let scrolledTo = 0;
+      (list?.children[1] as HTMLElement).scrollIntoView = () => {
+        scrolledTo += 1;
+      };
+      press(input, 'ArrowDown');
+      expect(announced()?.textContent).toContain('rot');
+      expect(announced()?.getAttribute('aria-selected')).toBe('true');
+      // The list shows about eight of its ten rows, so the row has to be
+      // brought into view as well as named.
+      expect(scrolledTo).toBe(1);
+
+      input.value = 'nothing-is-called-this';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(announced()?.textContent).toBe('No assignments match');
+    }));
+
   test('all eleven panes are still there, in four groups', () =>
     withPanel((panel) => {
       const tabs = Array.from(
