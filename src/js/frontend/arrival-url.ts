@@ -61,6 +61,17 @@ export function getArrivalAudioSource(): string | null {
 }
 
 /**
+ * The arrival URL asked for a visual session without sound (`?driver=` or
+ * `?config=`, #1788). Such a link opens a stationary preview and waits for
+ * Start, so nothing may start the demo track for it.
+ */
+export function isArrivalVisualSession(): boolean {
+  return (
+    getArrivalParam('driver') !== null || getArrivalParam('config') !== null
+  );
+}
+
+/**
  * This load is Stims's own reload into WebGL (`renderer-fallback-reload.ts`),
  * not a link the visitor followed: its `?preset=` and `?audio=` are the
  * visitor's own session, not a sender's.
