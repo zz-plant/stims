@@ -59,7 +59,7 @@ _Latest release: **v1.5.0**._
 - On a wide screen the controls bar's menu no longer repeats the five buttons already on the bar (Similar, Save, Pause, Share and Full screen), and its studio group is called **Create** (#1731).
 - The Live sliders and Up next explainer cards no longer appear over the picture after you press play. Both features still open from the menu and the palette (#1730).
 - Text that repeated a panel title, a control's own label or something drawn right beside it is gone, and the **AI** badge marks only controls whose label does not already say AI (#1710, #1711).
-- Settings has a **Comfort** tab, second in the row: Reduce flashing, stage brightness, motion, freeze and the sensory mood dials, which sat near the bottom of Device. Text size, high contrast and voice commands stay under Device (#1911).
+- Settings has a **Comfort** tab, second in the row: Reduce flashing, stage brightness, motion, freeze and the sensory mood dials, which sat near the bottom of Device. Text size, high contrast and voice commands stay under Device (#1912).
 - Copy on the start page, in the editor, on Learn and What's new, and in page titles reads as plain sentences, and each page keeps its own title in the browser tab instead of switching to "Stims" (#1784, #1786, #1787).
 - The Map of looks puts its axis labels on the edges they name, shows the preset's title, takes arrow keys and Enter, and rings the preset on stage. Sensory mood has its own Settings section with plainer labels and a reset, and Shortcuts and About move to a Help section (#1708).
 - The start page no longer asks for MIDI permission on every visit. It reconnects a controller in the background only when permission was already given, and the Connect button still asks (#1862).
