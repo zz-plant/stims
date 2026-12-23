@@ -46,6 +46,7 @@ export function createMilkdropPresetNavigationController({
   rememberLastPreset,
   noteSelectionReason,
   excludeFromRandom,
+  scopeRandom,
   refuseSelection,
 }: {
   catalogStore: MilkdropCatalogStore;
@@ -92,6 +93,14 @@ export function createMilkdropPresetNavigationController({
    * setting already hid them from Browse; autoplay could still land on one.
    */
   excludeFromRandom?: (entry: MilkdropCatalogEntry) => boolean;
+  /**
+   * Where the random pick looks first, after the exclusions: a collection
+   * route, or a paced-breathing session's calm set (runtime/selection-scope.ts).
+   * Returns true for an entry in scope. When no eligible entry is in scope,
+   * the pick falls back to every eligible entry, so a scope never stops
+   * autoplay outright.
+   */
+  scopeRandom?: (entry: MilkdropCatalogEntry) => boolean;
   /**
    * Presets that may not go on stage at all, however they are asked for
    * (`?preset=`, a remembered preset, an embed or agent command): a stream
@@ -484,9 +493,11 @@ export function createMilkdropPresetNavigationController({
     const activeBackend = getActiveBackend();
     // Excluded before the backend fallback below, so that fallback can
     // never reach an excluded preset either.
-    const eligible = excludeFromRandom
+    const unscoped = excludeFromRandom
       ? catalogEntries.filter((entry) => !excludeFromRandom(entry))
       : catalogEntries;
+    const scoped = scopeRandom ? unscoped.filter(scopeRandom) : unscoped;
+    const eligible = scoped.length ? scoped : unscoped;
     const pool = eligible.filter((entry) => {
       if (entry.id === activePresetId) {
         return false;
