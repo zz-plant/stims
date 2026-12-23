@@ -26,7 +26,7 @@
  * uniform inside the feedback pass itself.
  */
 
-import { translatePredictability } from '../../core/services/sensory-translation.ts';
+import { predictabilitySmoothingAlpha } from '../../core/services/sensory-translation.ts';
 import type { MilkdropFrameState } from '../renderer-types.ts';
 
 /** Above this the dampener is a no-op and the frame passes through untouched. */
@@ -349,8 +349,9 @@ function lowPassArray(
 export function applyPredictabilitySmoothing(
   frameState: MilkdropFrameState,
   predictability: number,
+  deltaMs?: number,
 ): MilkdropFrameState {
-  const { smoothingAlpha: alpha } = translatePredictability(predictability);
+  const alpha = predictabilitySmoothingAlpha(predictability, deltaMs);
   // alpha === 1.0 means no smoothing (instant response); skip the proxy.
   if (alpha >= 0.999) {
     return frameState;

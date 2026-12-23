@@ -1,6 +1,6 @@
 import { describe, expect, spyOn, test } from 'bun:test';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
-import { translatePredictability } from '../../src/js/core/services/sensory-translation.ts';
+import { predictabilitySmoothingAlpha } from '../../src/js/core/services/sensory-translation.ts';
 import {
   applyBreathingExpansion,
   applyMotionDampening,
@@ -275,7 +275,7 @@ describe('applyPredictabilitySmoothing', () => {
 
   test('eases every motion seam toward its new value, not only q', () => {
     const predictability = 1;
-    const { smoothingAlpha: alpha } = translatePredictability(predictability);
+    const alpha = predictabilitySmoothingAlpha(predictability);
     const vm = vmVariables({ zoom: 1, rot: 0, dx: 0, warp: 0, q1: 0, cx: 0.5 });
 
     // Frame 1 sets the history: everything at rest.
@@ -420,9 +420,13 @@ describe('applyPredictabilitySmoothing', () => {
     const steady = jumpiness(1);
     expect(raw).toBeGreaterThan(0);
     expect(steady).toBeLessThan(raw * 0.25);
-    // Ordered along the dial, not just at the ends.
-    expect(jumpiness(0.5)).toBeLessThan(raw);
-    expect(jumpiness(0.5)).toBeGreaterThan(steady);
+    // Ordered along the dial, not just at the ends, and the lower half does
+    // something visible too (#1681: 0 and 0.5 used to measure the same).
+    const quarter = jumpiness(0.25);
+    const half = jumpiness(0.5);
+    expect(quarter).toBeLessThan(raw * 0.8);
+    expect(half).toBeLessThan(quarter);
+    expect(half).toBeGreaterThan(steady);
   });
 });
 

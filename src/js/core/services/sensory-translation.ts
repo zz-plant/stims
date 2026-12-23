@@ -6,10 +6,13 @@
  *     ceiling and dampens camera and field motion toward rest. It has no contrast stage: a CSS
  *     `contrast()` below 1 lifts black toward grey, brightening dark scenes behind the flash
  *     governor's back, and a highlight-only curve would need an SVG filter on the stage.
- *  2. `predictability` (0.0 to 1.0, default 0.5): scales a low-pass filter on frame-to-frame
- *     jumps, both in the preset's q-variables and in its camera and field motion (zoom,
- *     rotation, offset, warp, stretch), so changes ease in instead of stepping. It smooths
- *     whatever drives a jump, random or not; it does not rewrite the preset's own `rand()`.
+ *  2. `predictability` (0.0 to 1.0, default 0): sets how long a low-pass filter takes to follow
+ *     frame-to-frame jumps, both in the preset's q-variables and in its camera and field motion
+ *     (zoom, rotation, offset, warp, stretch), so changes ease in instead of stepping. The time
+ *     constant runs from none at 0 to `MAX_PREDICTABILITY_SECONDS` at 1, on a square curve so
+ *     each step of the slider is a similar step to the eye, and it is in seconds, so the
+ *     smoothing is the same at any frame rate. It smooths whatever drives a jump, random or not;
+ *     it does not rewrite the preset's own `rand()`.
  *  3. `breathingCadenceSeconds` (number | null, selectable 4s - 12s, default null): generates a
  *     continuous sinusoidal LFO factor (0.02 * sin(2 * PI * t / T)) to subtly pace visual expansion
  *     with an adjustable breathing cadence.
@@ -31,7 +34,7 @@ import { readStored, writeStored } from '../state/browser-storage.ts';
 export const SENSORY_MOOD_KNOBS_STORAGE_KEY = 'stims:sensory-mood-knobs';
 
 export const DEFAULT_OVERLOAD_CEILING = 1.0;
-export const DEFAULT_PREDICTABILITY = 0.5;
+export const DEFAULT_PREDICTABILITY = 0;
 export const DEFAULT_BREATHING_CADENCE_SECONDS: number | null = null;
 
 export const MIN_OVERLOAD_CEILING = 0.0;
@@ -46,8 +49,23 @@ export const MAX_BREATHING_CADENCE_SECONDS = 12.0;
 /** Default LFO amplitude for breathing expansion (2% modulation) */
 export const DEFAULT_BREATHING_LFO_AMPLITUDE = 0.02;
 
-/** Heavy filtering low-pass alpha when predictability is at maximum (1.0) */
-export const MIN_SMOOTHING_ALPHA = 0.05;
+/**
+ * The filter's time constant at predictability 1, in seconds: about how long
+ * a jump takes to come two-thirds of the way through.
+ */
+export const MAX_PREDICTABILITY_SECONDS = 1.0;
+
+/** The frame length the dial's 60 fps figures assume, in milliseconds. */
+export const REFERENCE_FRAME_MS = 1000 / 60;
+
+/**
+ * Stored dials written before #1681's fix carry no `predictabilityScale`.
+ * Their predictability was a per-frame low-pass alpha of
+ * `0.05 + 0.95 * (1 - p)`, which did nothing visible below about 0.8.
+ */
+const PREDICTABILITY_SCALE = 2;
+const LEGACY_MIN_SMOOTHING_ALPHA = 0.05;
+const LEGACY_DEFAULT_PREDICTABILITY = 0.5;
 
 /**
  * How long a one-shot change of the overload dial takes to reach the stage
@@ -69,9 +87,9 @@ export interface SensoryMoodKnobs {
   overloadCeiling: number;
 
   /**
-   * Predictability (0.0 to 1.0, default 0.5).
-   * Scales a low-pass filter on frame-to-frame jumps in the preset's
-   * q-variables and its camera and field motion.
+   * Predictability (0.0 to 1.0, default 0).
+   * Sets the time constant of a low-pass filter on frame-to-frame jumps in
+   * the preset's q-variables and its camera and field motion.
    */
   predictability: number;
 
@@ -99,8 +117,13 @@ export interface OverloadTranslation {
 
 export interface PredictabilityTranslation {
   /**
-   * Low-pass filter smoothing coefficient (0.05 to 1.0), applied once a frame
-   * to q1–q32 and to the camera and field transform. 1 passes jumps through.
+   * The filter's time constant in seconds (0 to `MAX_PREDICTABILITY_SECONDS`).
+   * 0 passes jumps straight through.
+   */
+  timeConstantSeconds: number;
+  /**
+   * The low-pass coefficient for one frame at the reference 60 fps (about
+   * 0.017 to 1). Use `predictabilitySmoothingAlpha` for a real frame length.
    */
   smoothingAlpha: number;
 }
@@ -110,7 +133,7 @@ export interface SensoryModulationFrame {
   brightnessCeiling: number;
   /** Motion scale factor (0.0 to 1.0) */
   motionDampener: number;
-  /** Filter smoothing coefficient for q-variables and motion (0.05 to 1.0) */
+  /** Filter smoothing coefficient for q-variables and motion at 60 fps (about 0.017 to 1.0) */
   smoothingAlpha: number;
   /** Continuous sinusoidal breathing expansion LFO (-0.02 to +0.02, or 0 if disabled) */
   breathingExpansionFactor: number;
@@ -171,27 +194,74 @@ export function translateOverloadCeiling(
   };
 }
 
+/**
+ * The filter's time constant for a dial position. A square curve: the dial
+ * was linear in per-frame alpha before #1681, which put every visible change
+ * in its top fifth.
+ */
+export function predictabilityTimeConstantSeconds(
+  predictabilityInput: unknown,
+): number {
+  const pred = clampPredictability(predictabilityInput);
+  return MAX_PREDICTABILITY_SECONDS * pred * pred;
+}
+
+/**
+ * The low-pass coefficient for one frame of `deltaMs`: an exponential
+ * filter with the dial's time constant, so a jump eases in over the same
+ * wall time at 30, 60 or 120 fps. 1 passes the value straight through.
+ */
+export function predictabilitySmoothingAlpha(
+  predictabilityInput: unknown,
+  deltaMs: number = REFERENCE_FRAME_MS,
+): number {
+  const tau = predictabilityTimeConstantSeconds(predictabilityInput);
+  if (tau <= 0) return 1;
+  const dt =
+    Number.isFinite(deltaMs) && deltaMs > 0
+      ? deltaMs / 1000
+      : REFERENCE_FRAME_MS / 1000;
+  return 1 - Math.exp(-dt / tau);
+}
+
 export function translatePredictability(
   predictabilityInput: unknown,
 ): PredictabilityTranslation {
-  const pred = clampPredictability(predictabilityInput);
-  // At predictability=0 (raw step jumps allowed), alpha=1.0 (instant response).
-  // At predictability=1 (maximum smoothing), alpha=MIN_SMOOTHING_ALPHA (0.05).
-  const smoothingAlpha =
-    MIN_SMOOTHING_ALPHA + (1.0 - MIN_SMOOTHING_ALPHA) * (1.0 - pred);
-
-  return { smoothingAlpha };
+  return {
+    timeConstantSeconds: predictabilityTimeConstantSeconds(predictabilityInput),
+    smoothingAlpha: predictabilitySmoothingAlpha(predictabilityInput),
+  };
 }
 
 export function applyPredictabilityFilter(
   previousValue: number,
   targetValue: number,
   predictability: unknown,
+  deltaMs: number = REFERENCE_FRAME_MS,
 ): number {
   if (!Number.isFinite(previousValue)) return targetValue;
   if (!Number.isFinite(targetValue)) return previousValue;
-  const { smoothingAlpha } = translatePredictability(predictability);
-  return previousValue + smoothingAlpha * (targetValue - previousValue);
+  const alpha = predictabilitySmoothingAlpha(predictability, deltaMs);
+  return previousValue + alpha * (targetValue - previousValue);
+}
+
+/**
+ * The dial position that gives a stored pre-#1681 predictability the same
+ * smoothing it had at 60 fps. The old default, 0.5, comes back as the new
+ * default, 0: its 22 ms time constant was below a frame and a half, and
+ * measured the same as no smoothing.
+ */
+export function migrateLegacyPredictability(legacy: unknown): number {
+  if (typeof legacy !== 'number' || !Number.isFinite(legacy)) {
+    return DEFAULT_PREDICTABILITY;
+  }
+  if (legacy === LEGACY_DEFAULT_PREDICTABILITY) return DEFAULT_PREDICTABILITY;
+  const p = Math.min(1, Math.max(0, legacy));
+  const alpha =
+    LEGACY_MIN_SMOOTHING_ALPHA + (1 - LEGACY_MIN_SMOOTHING_ALPHA) * (1 - p);
+  if (alpha >= 1) return 0;
+  const tau = -(REFERENCE_FRAME_MS / 1000) / Math.log(1 - alpha);
+  return clampPredictability(Math.sqrt(tau / MAX_PREDICTABILITY_SECONDS));
 }
 
 export function calculateBreathingLFO(
@@ -252,6 +322,14 @@ function easeInOut(t: number): number {
   return 0.5 - 0.5 * Math.cos(Math.PI * t);
 }
 
+/** Save the dials, marked with the predictability scale they are on. */
+function writeStoredKnobs(knobs: SensoryMoodKnobs): void {
+  writeStored(
+    SENSORY_MOOD_KNOBS_STORAGE_KEY,
+    JSON.stringify({ ...knobs, predictabilityScale: PREDICTABILITY_SCALE }),
+  );
+}
+
 interface OverloadRamp {
   from: number;
   startMs: number;
@@ -282,7 +360,19 @@ export class SensoryTranslationService {
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
-        return sanitizeSensoryMoodKnobs(parsed);
+        const knobs = sanitizeSensoryMoodKnobs(parsed);
+        if (
+          !parsed ||
+          typeof parsed !== 'object' ||
+          parsed.predictabilityScale !== PREDICTABILITY_SCALE
+        ) {
+          // Saved before #1681: keep the smoothing it gave, on the new scale.
+          knobs.predictability = migrateLegacyPredictability(
+            parsed?.predictability,
+          );
+          writeStoredKnobs(knobs);
+        }
+        return knobs;
       } catch {
         // Fall back to defaults on corrupt storage
       }
@@ -336,7 +426,7 @@ export class SensoryTranslationService {
     }
 
     this.knobs = next;
-    writeStored(SENSORY_MOOD_KNOBS_STORAGE_KEY, JSON.stringify(next));
+    writeStoredKnobs(next);
     this.notifySubscribers();
     return this.knobs;
   }

@@ -21,6 +21,7 @@ import {
 import { getProjectorState } from '../core/services/projector-window-service.ts';
 import { isRecordingActive } from '../core/services/recording-state.ts';
 import {
+  DEFAULT_PREDICTABILITY,
   getSensoryMoodKnobs,
   SENSORY_RAMP_MS,
   setSensoryMoodKnobs,
@@ -875,7 +876,7 @@ export function buildPaletteActions(
         setSensoryMoodKnobs(
           {
             overloadCeiling: 1.0,
-            predictability: 0.5,
+            predictability: DEFAULT_PREDICTABILITY,
             breathingCadenceSeconds: null,
           },
           { rampMs: SENSORY_RAMP_MS },
