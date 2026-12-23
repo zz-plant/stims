@@ -71,7 +71,7 @@ Remix URLs have a size limit. If the source exceeds that limit, export the `.mil
 
 ## Tune playback
 
-Use Settings to adjust quality, render scale, the renderer, motion, and flashing controls. Lower quality or render scale when frames slow down.
+Use Settings to adjust quality, render scale and the renderer. Its **Comfort** tab holds Reduce flashing, brightness, motion, freeze and the sensory mood dials. Lower quality or render scale when frames slow down.
 
 Stims renders with WebGPU in browsers where it is stable (recent Chrome, Edge, Opera and Samsung Internet, and Safari 26 or later) and with WebGL elsewhere, including Firefox. A preset that needs something WebGPU cannot run yet switches to WebGL by reloading the page, which stops your audio; a notice says so, and Resume starts the same source again (an audio file has to be picked again). Settings → Visuals and display → Graphics shows which one is running and why WebGL was chosen; its Renderer menu (Auto, WebGPU, WebGL) takes effect after a reload. Adding `?renderer=webgl` to the address forces WebGL for one visit.
 

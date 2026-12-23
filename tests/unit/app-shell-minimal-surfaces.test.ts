@@ -81,11 +81,9 @@ describe('minimal workspace surfaces', () => {
       expect(graphicsText).not.toContain('Choose a specific quality profile');
       expect(graphicsText).not.toContain('Force WebGPU enables WebGPU');
 
-      const a11yTab =
-        rendered.container.querySelector<HTMLButtonElement>(
-          '#tab-accessibility',
-        );
-      rendered.click(a11yTab);
+      const deviceTab =
+        rendered.container.querySelector<HTMLButtonElement>('#tab-device');
+      rendered.click(deviceTab);
 
       expect(rendered.text()).toContain('Steer by tilting the device');
       expect(
