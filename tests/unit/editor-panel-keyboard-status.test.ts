@@ -220,4 +220,29 @@ describe('editor panel keyboard, toolbar and status', () => {
         'Applies when you pause typing. Cmd/Ctrl+Enter applies it now.',
       );
     }));
+
+  test('all eleven panes are still there, in four groups', () =>
+    withPanel((panel) => {
+      const tabs = Array.from(
+        panel.element.querySelectorAll<HTMLElement>('[role="tab"]'),
+      );
+      expect(
+        tabs
+          .filter((tab) => tab.closest('.stims-editor__tabs'))
+          .map((tab) => tab.textContent),
+      ).toEqual(['Tune', 'Understand', 'Write', 'Advanced']);
+      expect(tabs.map((tab) => tab.dataset.pane).filter(Boolean)).toEqual([
+        'tune',
+        'outline',
+        'links',
+        'inspect',
+        'insert',
+        'reference',
+        'assist',
+        'history',
+        'shader',
+        'compat',
+        'textures',
+      ]);
+    }));
 });

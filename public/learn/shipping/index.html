@@ -160,7 +160,7 @@
 <tr>
 <td>Built-in and custom sampler names</td>
 <td>Frame buffers, blur, noise, and bundled texture resolution</td>
-<td>Unknown or legacy aliases can use approximations; the Textures pane shows resolved bindings</td>
+<td>Unknown or legacy aliases can use approximations; Textures, under Advanced, shows resolved bindings</td>
 </tr>
 <tr>
 <td>Arbitrary external texture files</td>
@@ -173,7 +173,7 @@
 <td>Different sampling paths do not establish which output matches a native reference</td>
 </tr>
 </tbody></table></div>
-<p>Use <strong>Compat</strong>, <strong>Shader</strong>, and <strong>Textures</strong> in the studio to inspect the loaded preset. The implementation owners are <code>packages/milkdrop-toolchain/src/compiler/</code>, <code>src/js/milkdrop/feedback-manager-shared.ts</code>, and the WebGPU feedback modules. The <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#engine-limitations">coding guide</a> explains sampler and dialect limits.</p>
+<p>Use <strong>Compat</strong>, <strong>Shader</strong>, and <strong>Textures</strong>, under <strong>Advanced</strong> in the studio, to inspect the loaded preset. The implementation owners are <code>packages/milkdrop-toolchain/src/compiler/</code>, <code>src/js/milkdrop/feedback-manager-shared.ts</code>, and the WebGPU feedback modules. The <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#engine-limitations">coding guide</a> explains sampler and dialect limits.</p>
 <p>MilkDrop3 extensions such as <code>.milk2</code> double presets and <code>q33</code>–<code>q64</code> are outside this course&#39;s MilkDrop2-era target. Do not infer support for them from the ability to import a <code>.milk</code> file.</p>
 <p>For a fidelity claim, capture a native reference with controlled inputs, compare rendered output, and retain provenance. Certification target membership or a green compile is not a measured pass. See the <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_PROJECTM_PARITY_PLAN.md">parity plan</a>.</p>
 <h2 id="performance-and-quality">Performance and quality</h2>

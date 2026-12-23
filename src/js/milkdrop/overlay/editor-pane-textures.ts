@@ -26,6 +26,7 @@ import {
   type MilkdropTextureBindings,
 } from '../texture-bindings.ts';
 import type { MilkdropEditorSessionState } from '../types';
+import type { DockTabBadge } from './editor-dock-tabs.ts';
 import type { EditorPaneHost } from './editor-pane-host.ts';
 
 export type TexturesPaneOptions = {
@@ -46,7 +47,7 @@ export class TexturesPane {
   private internal: HTMLDetailsElement;
   private internalLabel: HTMLElement;
   private internalList: HTMLElement;
-  private tab: HTMLButtonElement | null = null;
+  private tab: DockTabBadge | null = null;
   private lastBindings: MilkdropTextureBindings | null = null;
   private unsubscribeOverrides: (() => void) | null = null;
 
@@ -77,7 +78,7 @@ export class TexturesPane {
   }
 
   /** The dock tab, which counts the external bindings. */
-  bindTab(tab: HTMLButtonElement) {
+  bindTab(tab: DockTabBadge) {
     this.tab = tab;
   }
 
@@ -109,10 +110,7 @@ export class TexturesPane {
     this.internalList.replaceChildren(
       ...internal.map((binding) => this.buildInternalRow(binding)),
     );
-    if (this.tab) {
-      this.tab.textContent =
-        external.length > 0 ? `Textures · ${external.length}` : 'Textures';
-    }
+    this.tab?.setCount(external.length, 'muted');
   }
 
   private paintHint() {
