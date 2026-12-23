@@ -150,9 +150,21 @@ function dampenFieldTransform(
  */
 /**
  * Apply a slow breathing expansion to the frame's zoom, driven by the
- * sensory mood dial's breathing cadence LFO. The factor is small (±0.02)
- * and multiplies the existing zoom so it composes with motion dampening
- * and the preset's own zoom.
+ * sensory mood dial's breathing cadence LFO and by a guided breathing
+ * session. The factor is small (±0.02 and ±0.03) and multiplies the
+ * existing zoom so it composes with motion dampening and the preset's own
+ * zoom.
+ *
+ * It reaches the same seams the motion dampener does. A WebGL preset whose
+ * per-pixel code writes a warp variable draws the feedback through
+ * `warpField`, the CPU mesh, and reads neither `variables.zoom` nor the
+ * shader controls, so scaling those alone left the swell off 1,102 bundled
+ * presets (#1681). Zoom acts about the screen centre: the scatter's
+ * positions spread by the factor, and the gather's sample points pull in by
+ * it, as `transformMeshPoint` and `writeMilkdropGather` apply zoom.
+ *
+ * Not covered, as with the dampener: a warp shader that owns the transform,
+ * and the per-pixel offsets of a lowered WebGPU program.
  */
 export function applyBreathingExpansion(
   frameState: MilkdropFrameState,
@@ -163,7 +175,18 @@ export function applyBreathingExpansion(
   }
   const factor = 1 + expansionFactor;
 
-  const { gpuGeometry, post } = frameState;
+  const { warpField, gpuGeometry, post } = frameState;
+  if (warpField) {
+    const { positions, sampleUvs } = warpField;
+    for (let index = 0; index < positions.length; index += 1) {
+      positions[index] = (positions[index] ?? 0) * factor;
+    }
+    if (sampleUvs) {
+      for (let index = 0; index < sampleUvs.length; index += 1) {
+        sampleUvs[index] = 0.5 + ((sampleUvs[index] ?? 0.5) - 0.5) / factor;
+      }
+    }
+  }
   if (gpuGeometry.meshField) {
     gpuGeometry.meshField.zoom = (gpuGeometry.meshField.zoom ?? 1) * factor;
   }

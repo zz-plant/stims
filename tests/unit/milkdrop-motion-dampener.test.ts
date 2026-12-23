@@ -425,3 +425,49 @@ describe('applyPredictabilitySmoothing', () => {
     expect(jumpiness(0.5)).toBeGreaterThan(steady);
   });
 });
+
+describe('applyBreathingExpansion', () => {
+  function withSampleUvs() {
+    const frame = buildFrameState();
+    const field = frame.warpField;
+    if (!field) throw new Error('fixture has a warp field');
+    field.sampleUvs = new Float32Array([
+      0.25, 0.25, 0.75, 0.5, 0.5, 0.75, 1, 1,
+    ]);
+    return frame;
+  }
+
+  // The WebGL warp mesh (per-pixel presets that write a warp variable) reads
+  // neither `variables.zoom` nor the shader controls, so the swell has to
+  // reach it directly or it never shows on those presets (#1681).
+  test('swells the warp mesh about the screen centre', () => {
+    const frame = applyBreathingExpansion(withSampleUvs(), 0.02);
+    const field = frame.warpField;
+    // Scatter positions spread by the factor.
+    expect(field?.positions[0]).toBeCloseTo(-0.5 * 1.02, 6);
+    expect(field?.positions[3]).toBeCloseTo(-0.9 * 1.02, 6);
+    // Gather sample points pull in toward the centre by it.
+    expect(field?.sampleUvs?.[0]).toBeCloseTo(0.5 - 0.25 / 1.02, 6);
+    expect(field?.sampleUvs?.[6]).toBeCloseTo(0.5 + 0.5 / 1.02, 6);
+    // The lattice it samples from does not move.
+    expect([...(field?.uvs ?? [])]).toEqual([0, 0, 1, 0, 0, 1, 1, 1]);
+  });
+
+  test('an exhale draws the mesh in, and no swell leaves it alone', () => {
+    const exhale = applyBreathingExpansion(withSampleUvs(), -0.02);
+    expect(exhale.warpField?.positions[0]).toBeCloseTo(-0.5 * 0.98, 6);
+    expect(exhale.warpField?.sampleUvs?.[0]).toBeCloseTo(0.5 - 0.25 / 0.98, 6);
+
+    const still = applyBreathingExpansion(withSampleUvs(), 0);
+    expect(still.warpField?.positions[0]).toBe(-0.5);
+    expect(still.warpField?.sampleUvs?.[0]).toBe(0.25);
+  });
+
+  test('motion dampening after it still scales the swell back', () => {
+    const swollen = applyBreathingExpansion(withSampleUvs(), 0.02);
+    const rested = applyMotionDampening(swollen, 0);
+    // At motion scale 0 every vertex samples itself again, swell or not.
+    expect(rested.warpField?.positions[0]).toBeCloseTo(-1, 6);
+    expect(rested.warpField?.sampleUvs?.[0]).toBeCloseTo(0, 6);
+  });
+});
