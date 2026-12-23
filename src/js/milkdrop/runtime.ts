@@ -49,6 +49,7 @@ import {
   readRendererTextures,
   setFieldReportTexturesProbe,
 } from '../core/services/field-reports.ts';
+import { getGuidedBreathing } from '../core/services/guided-breathing.ts';
 import {
   notePresetBackend,
   noteSubstitution,
@@ -121,6 +122,10 @@ import {
 } from './runtime/preset-switch-warmup';
 import { createMilkdropRuntimePreferences } from './runtime/runtime-preferences';
 import { createMilkdropRuntimeSignalHub } from './runtime/runtime-signal-hub';
+import {
+  isInBreathingCalmSet,
+  isInSelectionScope,
+} from './runtime/selection-scope.ts';
 import { cloneBlendState, evaluateBlendGate } from './runtime/session';
 import type { MilkdropPresetSelectionReason } from './runtime/startup.ts';
 import {
@@ -268,6 +273,9 @@ export function createMilkdropExperience({
   // until startup selection resolves, and labelling it makes the "why is this
   // preset showing?" question answerable from runtime state alone.
   let presetSelectionReason: MilkdropPresetSelectionReason = 'boot-bundle';
+  // The collection a route or `?collection=` link opened, which autoplay's
+  // random pick keeps to (runtime/selection-scope.ts). Null is the catalog.
+  let activeCollectionTag: string | null = null;
   let disposeRequestedPresetListener: (() => void) | null = null;
   let adaptiveQualityController: AdaptiveQualityController | null = null;
   // Toggling the mode mid-set has to bite immediately — the performer is
@@ -945,6 +953,11 @@ export function createMilkdropExperience({
       shouldSkipPresetForDeviceTier(entry.id) ||
       // A stream overlay (`?stream=1`) shows measured-safe presets only.
       (isStreamModeRequested() && !isSafeForStream(entry.sensoryProfile)),
+    scopeRandom: (entry) =>
+      isInSelectionScope(entry, {
+        collectionTag: activeCollectionTag,
+        breathing: getGuidedBreathing() !== null,
+      }),
     refuseSelection: (entry) =>
       isStreamModeRequested() && !isSafeForStream(entry?.sensoryProfile),
   });
@@ -1059,6 +1072,15 @@ export function createMilkdropExperience({
       setOverlayStatus(
         'This preset kept failing, so Stims moved on. The error was logged to the console.',
       ),
+    // A breathing session keeps to the calm set (#1625): a preset outside
+    // it gives way once, on the session's first frame. One the visitor picks
+    // during the session stays.
+    onGuidedBreathingStart: () => {
+      if (previewMode) return;
+      const entry = catalogCoordinator.getActiveCatalogEntry(activePresetId);
+      if (entry && isInBreathingCalmSet(entry)) return;
+      void navigation.selectRandomPreset().catch(() => {});
+    },
     getRuntime: () => runtime,
     getAdapter: () => adapter,
     getActiveBackend: () => activeBackend,
@@ -1304,6 +1326,9 @@ export function createMilkdropExperience({
         : null,
     getBlendDuration: () => blendDuration,
     setBlendDuration: setBlendDurationValue,
+    setActiveCollectionTag: (collectionTag: string | null) => {
+      activeCollectionTag = collectionTag;
+    },
     attachmentController,
     frameLoop,
     lifetime,
@@ -1382,7 +1407,7 @@ function buildExperienceController(
     goBackPreset: deps.navigation.goBackPreset,
 
     setActiveCollectionTag(collectionTag: string | null) {
-      if (!collectionTag) return;
+      deps.setActiveCollectionTag(collectionTag);
       deps.emitChange();
     },
 
