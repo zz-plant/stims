@@ -127,10 +127,10 @@ async function main() {
     // Let the preset settle into a representative frame.
     await page.waitForTimeout(2500);
 
-    // Settings -> Accessibility (sensory dials + voice switch).
+    // Settings -> Comfort (sensory dials), then Device (voice switch).
     await run(page, 'open-settings');
     await page.waitForTimeout(600);
-    await page.locator('#tab-accessibility').click();
+    await page.locator('#tab-comfort').click();
     await page.waitForTimeout(600);
     const sensory = page.locator('#sensory-overload-ceiling');
     if (await sensory.count()) {
@@ -138,6 +138,8 @@ async function main() {
       await page.waitForTimeout(400);
       await shoot(page, 'sensory-dials.png');
     }
+    await page.locator('#tab-device').click();
+    await page.waitForTimeout(400);
     const voice = page.getByText('Hands-free voice commands', {
       exact: false,
     });
