@@ -813,9 +813,116 @@ describe('stage dock menu in one column', () => {
     expect(at('open-editor')).toBeLessThan(at('open-settings'));
     expect(at('toggle-reduce-flashing')).toBeLessThan(at('audio-demo'));
     expect(at('audio-demo')).toBeLessThan(at('toggle-fullscreen'));
-    expect(at('toggle-fullscreen')).toBeLessThan(at('transition-cut'));
-    expect(at('transition-cut')).toBeLessThan(at('perform-pin'));
+    expect(at('toggle-fullscreen')).toBeLessThan(at('open-tools-menu'));
     rendered.dispose();
+  });
+
+  /** One column, with every optional row on offer. */
+  function mountOneColumn() {
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes('max-width: 639px'),
+    })) as unknown as typeof window.matchMedia;
+    const rendered = renderWorkspace(
+      createElement(StageControls, {
+        isFullscreen: false,
+        onToggleFullscreen: () => {},
+        onOpenPalette: () => {},
+        onOpenShortcuts: () => {},
+        onOpenSets: () => {},
+      }),
+      {
+        snapshot: liveSnapshot(),
+        engine: { selectedPreset: makePresetEntry() },
+      },
+    );
+    rendered.click(rendered.byLabel('More actions'));
+    const actions = () =>
+      [
+        ...rendered.container.querySelectorAll<HTMLElement>(
+          '[role="menu"] [data-action]',
+        ),
+      ].map((item) => item.dataset.action ?? '');
+    const press = (action: string) =>
+      rendered.click(
+        rendered.container.querySelector(
+          `[role="menu"] [data-action="${action}"]`,
+        ),
+      );
+    return { rendered, actions, press };
+  }
+
+  test('screens, live set and tools sit on a second page that leads back', () => {
+    const { rendered, actions, press } = mountOneColumn();
+    const secondPage = [
+      'toggle-projector',
+      'external-display',
+      'toggle-camera',
+      'transition-cut',
+      'perform-pin',
+      'queue-manage-sets',
+      'toggle-canvas-inspector',
+      'open-palette',
+      'open-whats-new',
+    ];
+    const first = actions();
+    for (const action of secondPage) expect(first).not.toContain(action);
+    // Safety and help stay on the first page.
+    expect(first).toContain('toggle-reduce-flashing');
+    expect(first).toContain('open-shortcuts');
+
+    press('open-tools-menu');
+    const menu = rendered.container.querySelector('[role="menu"]');
+    expect(menu?.getAttribute('aria-label')).toBe(
+      'Screens, live set and tools',
+    );
+    const second = actions();
+    for (const action of secondPage) expect(second).toContain(action);
+    expect(document.activeElement?.closest('[role="menu"]')).toBe(menu);
+
+    const back = [
+      ...rendered.container.querySelectorAll<HTMLElement>(
+        '[role="menu"] button',
+      ),
+    ].find((button) => button.textContent === 'All actions');
+    rendered.click(back);
+    expect(actions()).toEqual(first);
+    rendered.dispose();
+  });
+
+  test('no action is lost between one column and two', () => {
+    const one = mountOneColumn();
+    const pages = new Set(one.actions());
+    one.press('open-tools-menu');
+    for (const action of one.actions()) pages.add(action);
+    one.rendered.dispose();
+
+    window.matchMedia = ((_query: string) => ({
+      matches: false,
+    })) as unknown as typeof window.matchMedia;
+    const wide = renderWorkspace(
+      createElement(StageControls, {
+        isFullscreen: false,
+        onToggleFullscreen: () => {},
+        onOpenPalette: () => {},
+        onOpenShortcuts: () => {},
+        onOpenSets: () => {},
+      }),
+      {
+        snapshot: liveSnapshot(),
+        engine: { selectedPreset: makePresetEntry() },
+      },
+    );
+    wide.click(wide.byLabel('More actions'));
+    for (const item of wide.container.querySelectorAll<HTMLElement>(
+      '[role="menu"] [data-action]',
+    )) {
+      expect([...pages]).toContain(item.dataset.action ?? '');
+    }
+    // The wide menu has no second page to open.
+    expect(
+      wide.container.querySelector('[data-action="open-tools-menu"]'),
+    ).toBeNull();
+    wide.dispose();
   });
 
   test('the two-column order is what a wider window keeps', () => {

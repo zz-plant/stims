@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 123 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 124 changes in progress.
 
 ## Highlights
 
@@ -103,6 +103,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 - The start page loads less before it paints: the stage inspector and the preset compiler it uses load when first opened, which cuts that JavaScript from 352 to 298 KB compressed (#1817).
 - Preset equations run faster. Their temporary values stay in fast local variables, repeated calls skip a cache lookup (about 6% across 40 presets), and the predictability dial no longer copies the whole engine state every frame (#1723, #1724, #1777).
 - Controls look like what they do. Focus rings are amber everywhere; Settings tabs wrap instead of hiding one off screen; editor tabs fade where more continue; on and open states (saved, full screen, Share, Browse) light amber; menus, popovers, the palette, Browse and dialogs have 44 px touch targets; starter strips show a play badge on touch screens; and Browse says in words which tile is playing (#1848).
+- On a phone the controls bar's menu is a third shorter. Projector, casting, camera, picture in picture, transitions, live sliders, preset sets, the stage inspector, the command palette and What's new move to a second page, **Screens, live set and tools**. Anything running there stays on the first page so it can be stopped in one tap (#1910).
 - Search and sharing: `www.toil.fyi` redirects to `toil.fyi`; links copied out of AI chat answers, which carry hidden citation characters on the end, open the page instead of a 404; `/presets/` starts with Hall of Fame picks and explains how to use a `.milk` file in Stims, MilkDrop 2 and projectM; and the topic pages (Ambient, Space, Fractal, Trippy, Psychedelic and others) each list their own presets instead of mostly the same ones (#1849, #1850, #1851).
 - The Hall of Fame no longer features presets measured as high flash risk, such as Cerebral Demons. They stay in the catalog and in their other collections (#1829).
 - On a wide screen the controls bar's menu no longer repeats the five buttons already on the bar (Similar, Save, Pause, Share and Full screen), and its studio group is called **Create** (#1731).
