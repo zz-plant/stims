@@ -939,9 +939,7 @@ export function createMilkdropEngineAdapter() {
     },
 
     setCollectionTag(collectionTag: string | null) {
-      if (!collectionTag) {
-        return;
-      }
+      // Null too: leaving a collection route has to clear autoplay's scope.
       experience?.setActiveCollectionTag(collectionTag);
       emit();
     },

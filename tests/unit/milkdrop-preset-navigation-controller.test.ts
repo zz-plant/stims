@@ -1107,3 +1107,87 @@ describe('preset pipeline warm-up (waitForPresetWarmup)', () => {
     expect(order).toEqual(['warmup']);
   });
 });
+
+describe('autoplay scope (scopeRandom)', () => {
+  const buildScopeHarness = (
+    inScope: Set<string>,
+    excluded: Set<string> = new Set(),
+  ) => {
+    const ids = ['active-preset', 'outside', 'inside-a', 'inside-b'];
+    const entries = ids.map((id) =>
+      createCatalogEntry(id, { webgl: 'supported', webgpu: 'supported' }),
+    );
+    const applied: string[] = [];
+    const controller = createMilkdropPresetNavigationController({
+      catalogStore: {
+        async getPresetSource(id: string) {
+          return { id, title: id, raw: `title=${id}\n`, origin: 'bundled' };
+        },
+        async getDraft() {
+          return null;
+        },
+      } as unknown as MilkdropCatalogStore,
+      catalogCoordinator: {
+        async syncCatalog() {},
+        scheduleCatalogSync: async () => undefined,
+        async rememberSelection() {},
+        async consumePreviousSelection() {
+          return null;
+        },
+        getCatalogEntries: () => entries,
+        getActiveCatalogEntry: () => null,
+        dispose() {},
+      } as unknown as MilkdropCatalogCoordinator,
+      session: createSession(
+        Object.fromEntries(ids.map((id) => [id, createCompiledPreset(id)])),
+      ),
+      getActivePresetId: () => 'active-preset',
+      getActiveBackend: () => 'webgl',
+      applyCompiledPreset: (next) => {
+        applied.push(next.source.id);
+      },
+      applyPresetPerformanceOverride: () => undefined,
+      setOverlayStatus: () => undefined,
+      shouldFallbackToWebgl: () => false,
+      triggerWebglFallback: () => false,
+      rememberLastPreset: () => undefined,
+      beginPresetTransition: () => ({
+        mode: 'blend' as const,
+        durationSeconds: 1,
+      }),
+      excludeFromRandom: (entry) => excluded.has(entry.id),
+      scopeRandom: (entry) => inScope.has(entry.id),
+    });
+    return { controller, applied };
+  };
+
+  test('autoplay keeps to the scope, such as a collection or the calm set', async () => {
+    const { controller, applied } = buildScopeHarness(
+      new Set(['inside-a', 'inside-b']),
+    );
+    for (let i = 0; i < 20; i += 1) {
+      await controller.selectRandomPreset();
+    }
+    expect(applied.length).toBe(20);
+    expect(applied).not.toContain('outside');
+  });
+
+  test('an empty scope falls back to every eligible preset', async () => {
+    const { controller, applied } = buildScopeHarness(new Set());
+    await controller.selectRandomPreset();
+    expect(applied.length).toBe(1);
+  });
+
+  test('a scope never brings back an excluded preset', async () => {
+    // Reduce flashing excludes the only in-scope preset: the scope falls
+    // back to the eligible pool, which still leaves it out.
+    const { controller, applied } = buildScopeHarness(
+      new Set(['inside-a']),
+      new Set(['inside-a']),
+    );
+    for (let i = 0; i < 10; i += 1) {
+      await controller.selectRandomPreset();
+    }
+    expect(applied).not.toContain('inside-a');
+  });
+});

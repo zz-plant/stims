@@ -25,18 +25,21 @@ export function shouldAutoAdvancePreset({
   now,
   lastPresetSwitchAt,
   blendDuration,
+  minDwellMs = 0,
 }: {
   autoplay: boolean;
   catalogSize: number;
   now: number;
   lastPresetSwitchAt: number;
   blendDuration: number;
+  /** A floor on the dwell, such as a breathing session's three minutes. */
+  minDwellMs?: number;
 }) {
-  return (
-    autoplay &&
-    catalogSize > 1 &&
-    now - lastPresetSwitchAt > autoAdvanceDwellSeconds(blendDuration) * 1000
+  const dwellMs = Math.max(
+    autoAdvanceDwellSeconds(blendDuration) * 1000,
+    minDwellMs,
   );
+  return autoplay && catalogSize > 1 && now - lastPresetSwitchAt > dwellMs;
 }
 
 /**
@@ -52,6 +55,7 @@ export function shouldPrepareNextPreset(args: {
   now: number;
   lastPresetSwitchAt: number;
   blendDuration: number;
+  minDwellMs?: number;
 }) {
   return shouldAutoAdvancePreset({
     ...args,
