@@ -27,6 +27,7 @@ import {
   getArrivalAudioSource,
   getArrivalPresetId,
   isArrivalRendererFallbackReload,
+  isArrivalVisualSession,
 } from './arrival-url.ts';
 import { CuttlefishMascot } from './CuttlefishMascot.tsx';
 import type { PresetCatalogEntry } from './contracts.ts';
@@ -77,12 +78,15 @@ type LaunchArrival = {
   presetId: string | null;
   audio: string | null;
   rendererFallbackReload: boolean;
+  /** `?driver=` or `?config=`: a session without sound (#1788). */
+  visualSession?: boolean;
 };
 
 const readLaunchArrival = (): LaunchArrival => ({
   presetId: getArrivalPresetId(),
   audio: getArrivalAudioSource(),
   rendererFallbackReload: isArrivalRendererFallbackReload(),
+  visualSession: isArrivalVisualSession(),
 });
 
 /**
@@ -232,6 +236,10 @@ export function NewHomePage({
   useEffect(() => {
     if (autoStartedRef.current) return;
     if (!deepLinkPresetId) return;
+    // A scene link with `?driver=` or `?config=` opens a silent session that
+    // waits for Start; starting the demo track here gave it sound and two
+    // audio contexts before the visitor chose either (#1788).
+    if (arrival.visualSession) return;
     if (!engine.engineReady) return;
     // A resolved entry starts the named preset. A link whose id the settled
     // catalog does NOT contain must still start — handleAudioStart heals the
@@ -252,6 +260,7 @@ export function NewHomePage({
     scheduleAfterPaint(startDeepLinkSession);
   }, [
     deepLinkPresetId,
+    arrival.visualSession,
     deepLinkEntry,
     engine.engineReady,
     engine.missingRequestedPreset,
