@@ -102,7 +102,7 @@ const PALETTE_ONLY_EXEMPT = new Set([
   // comes from the editor's Inspect pins, not from a dock control.
   'toggle-watcher-hud',
   // Sensory mood dials: palette-only quick moods; the full controls live in
-  // Settings → Accessibility → Sensory mood. Dock buttons would invite
+  // Settings → Comfort → Sensory mood. Dock buttons would invite
   // mid-show accidental changes to a self-regulation control.
   'sensory-calm',
   'sensory-stimulate',
@@ -165,6 +165,8 @@ const DOCK_ONLY_EXEMPT = new Set([
   // Switches the open menu to its Share sheet. The palette lists the sheet's
   // rows itself, so it has no equivalent of the switch.
   'open-share',
+  // Likewise the one-column menu's second page.
+  'open-tools-menu',
 ]);
 
 function extractPaletteActionIds(source: string): string[] {

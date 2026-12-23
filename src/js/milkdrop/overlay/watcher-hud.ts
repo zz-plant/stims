@@ -89,7 +89,7 @@ class WatcherHud {
     this.hint.className = 'stims-watch-hud__hint';
     this.hint.setAttribute('aria-hidden', 'true');
     this.hint.textContent =
-      'Watching nothing yet. Pin variables in the editor\u2019s Inspect tab to plot them here.';
+      'Watching nothing yet. Pin variables in the editor, under Understand, then Inspect, to plot them here.';
 
     this.element.append(close, this.rowsLayer, this.hint);
   }
