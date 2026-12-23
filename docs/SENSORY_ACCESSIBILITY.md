@@ -19,7 +19,7 @@ Three specific properties do the real work, and are the actual scope of this doc
 
 Confirmed in the current codebase, not aspirational:
 - Explicit source selection. The home page starts no sound without a user action; a `?preset=` link starts the demo track by itself, which most browsers hold until the first gesture (`src/js/frontend/NewHomePage.tsx`, `SilentAudioNotice.tsx`).
-- Comfort settings (`src/js/frontend/SettingsSheetPanel.tsx`, `src/js/core/accessibility-preferences.ts`): a stage brightness ceiling (down to 30%), a motion scale for camera movement, Freeze visuals, and Reduce flashing. Reduce flashing defaults on unless a saved preference disables it. An OS reduced-motion request starts the motion scale at 40% and keeps the home page still.
+- Comfort settings, in their own tab (`src/js/frontend/SettingsSheetPanel.tsx`, `src/js/core/accessibility-preferences.ts`): a stage brightness ceiling (down to 30%), a motion scale for camera movement, Freeze visuals, and Reduce flashing. Reduce flashing defaults on unless a saved preference disables it. An OS reduced-motion request starts the motion scale at 40% and keeps the home page still.
 - Reduce flashing: hides presets measured above the WCAG limit from Browse, shuffle, and autoplay, labels them ⚡ Flashing, and runs a live governor (`packages/flash-guard`) that dims the stage when it detects strobing. `?reduceFlashing=1` turns it on for one visit. It is a mitigation: the governor reacts after a flash, and it can only hide presets that have been measured.
 - Cut/Blend transition mode with an adjustable duration.
 - Immediate stop (`handleAudioStop`).

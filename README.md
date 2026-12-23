@@ -26,7 +26,7 @@ Stims runs the original `.milk` presets by Geiss, Rovastar, Flexi, Eo.S., Martin
 - **Share a link.** The address bar is the session: a bundled preset's code, your edits and its remix lineage all fit in the link.
 - **Perform with it.** WebMIDI learn for knobs and faders, a cue monitor that crossfades two presets, and a projector window for a second display.
 - **Embed it** with one iframe, or paste a Stims URL into Notion, Discord or Ghost ([embedding](./docs/EMBED.md)).
-- **Stay comfortable.** Nothing plays until you start audio, one action stops everything, and motion follows your reduce-motion setting. Presets measured as frequent flashers carry a warning, and Settings → Reduce flashing hides them; most presets haven't been measured yet ([sensory controls](./docs/guides/accessibility.md)).
+- **Stay comfortable.** Nothing plays until you start audio, one action stops everything, and motion follows your reduce-motion setting. Presets measured as frequent flashers carry a warning, and Settings → Comfort → Reduce flashing hides them; most presets haven't been measured yet ([sensory controls](./docs/guides/accessibility.md)).
 
 <table>
   <tr>

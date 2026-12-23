@@ -90,13 +90,18 @@ html.light .stims-shell {
      a white hover and a white active fill with `color: #fff` on top — which in
      the light theme put white label text on a near-white pill, so the Settings
      tab you were actually on was the only one you could not read. */
-  /* A grid, not a sideways scroller. The four labels run ~540px, so on a
-     390px phone the last tab sat off-screen behind a hidden scrollbar with
-     nothing saying it was there. Two columns on narrow sheets, four on wide
-     ones; a long label wraps instead of scrolling away. */
+  /* A grid, not a sideways scroller: in one strip on a 390px phone the last
+     tab sat off-screen behind a hidden scrollbar with nothing saying it was
+     there. A long label wraps instead of scrolling away. */
   .ctl-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* Five in a row, three on a phone, and fewer once enlarged text needs
+       more than its share. */
+    --ctl-tab-share: calc((100% - 25px) / 5);
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(max(4rem, var(--ctl-tab-share)), 1fr)
+      );
     gap: 6px;
     margin-bottom: 16px;
     padding: 3px;
@@ -106,13 +111,13 @@ html.light .stims-shell {
 
   @media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
     .ctl-tabs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      --ctl-tab-share: calc((100% - 13px) / 3);
     }
   }
 
   .ctl-tab {
     min-height: var(--ctl-size-sm);
-    padding: 6px 10px;
+    padding: 6px 4px;
     border: none;
     border-radius: var(--radius-sm);
     background: transparent;
