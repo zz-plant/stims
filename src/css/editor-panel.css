@@ -208,15 +208,7 @@ html.light .stims-editor {
 
 /* ── Status line ──────────────────────────────────────────────────── */
 
-.stims-editor__status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 30px;
-  padding: 0 2px 8px;
-  border-bottom: 1px solid var(--stims-line-soft);
-}
-
+/* Sits at the left end of the Problems strip, under the code. */
 .stims-editor__state {
   display: inline-flex;
   align-items: center;
@@ -266,7 +258,6 @@ html.light .stims-editor {
 .stims-editor__flags {
   display: flex;
   gap: 6px;
-  margin-left: auto;
 }
 
 .stims-editor__flag {
@@ -296,6 +287,19 @@ html.light .stims-editor {
   font-size: 0.6875rem;
   color: var(--ed-dim);
   white-space: nowrap;
+}
+
+/* An error needs the row for itself, and a touch screen has no such keys. */
+.stims-editor__state[data-state="error"]
+  + .stims-editor__flags
+  > .stims-editor__shortcut {
+  display: none;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .stims-editor__flags > .stims-editor__shortcut {
+    display: none;
+  }
 }
 
 /* ── Toolbar ──────────────────────────────────────────────────────── */
@@ -627,19 +631,21 @@ html.light .stims-editor {
 
 .stims-editor__problems-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 0 12px;
   min-height: 32px;
+  padding: 0 2px;
 }
 
 .stims-editor__problems-toggle {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 1;
-  min-width: 0;
+  flex: none;
+  margin-left: auto;
   min-height: 32px;
-  padding: 0 2px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -658,7 +664,6 @@ html.light .stims-editor {
 }
 
 .stims-editor__count {
-  margin-left: auto;
   font-family: var(--font-family-mono);
   font-size: 0.6875rem;
   font-variant-numeric: tabular-nums;
@@ -788,8 +793,10 @@ html.light .stims-editor {
   flex: none;
 }
 
+/* Four short names, spread so a thumb has room between them. */
 .stims-editor__tab {
-  padding: 8px 7px 7px;
+  min-height: 34px;
+  padding: 8px 9px 7px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: transparent;
@@ -819,6 +826,7 @@ html.light .stims-editor {
 }
 
 .stims-editor__dock-toggle {
+  min-height: 34px;
   margin-left: auto;
   padding: 0 6px;
   border: 0;
@@ -2191,8 +2199,9 @@ button.stims-editor__compat-row:focus-visible {
   color: var(--ed-dim);
 }
 
-/* Eight tabs no longer fit beside the collapse toggle in a narrow dock: let
-   the strip scroll sideways and keep the toggle in place. */
+/* The four groups fit beside the collapse toggle on a phone. Enlarged text
+   can still outgrow it: then the strip scrolls sideways and the toggle stays
+   in place. */
 .stims-editor__tabrow {
   min-width: 0;
 }
@@ -2204,14 +2213,15 @@ button.stims-editor__compat-row:focus-visible {
   scrollbar-width: none;
 }
 
-.stims-editor__tabs::-webkit-scrollbar {
+.stims-editor__tabs::-webkit-scrollbar,
+.stims-editor__subtabs::-webkit-scrollbar {
   display: none;
 }
 
 /* The scrollbar is hidden, so the edge fade is the only sign that tabs run
-   past the strip: at a phone's width six of the eleven did, with nothing to
-   say so. data-overflow comes from watchScrollerOverflow (editor-panel.ts)
-   and fades only the side that continues, as Browse's chip rows do. */
+   past the strip. data-overflow comes from watchScrollerOverflow
+   (editor-dock-tabs.ts) and fades only the side that continues, as Browse's
+   chip rows do. */
 .stims-editor__tabs[data-overflow="end"] {
   -webkit-mask-image: linear-gradient(
     90deg,
@@ -2246,6 +2256,64 @@ button.stims-editor__compat-row:focus-visible {
 .stims-editor__tab {
   flex: none;
   white-space: nowrap;
+}
+
+/* ── A group's panes ──────────────────────────────────────────────── */
+
+/* The second row. It stays put while the pane under it scrolls, so another
+   pane is always one press away. The body's own top padding is folded into
+   it, or a sliver of the pane would show above the row. */
+.stims-editor__dock-body:not([data-group="tune"]) {
+  padding-top: 0;
+  scroll-padding-top: 40px;
+}
+
+.stims-editor__subtabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  margin-bottom: 6px;
+  padding: 4px 0;
+  background: var(--ctl-panel-bg);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.stims-editor__subtab {
+  flex: none;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ed-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+  font-stretch: var(--font-stretch-compact);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stims-editor__subtab:hover {
+  color: var(--stims-ink);
+}
+
+.stims-editor__subtab:focus-visible {
+  outline: 2px solid var(--ed-focus);
+  outline-offset: -2px;
+}
+
+.stims-editor__subtab[aria-selected="true"] {
+  background: var(--stims-control-fill);
+  color: var(--stims-ink);
+}
+
+/* The second row must not come out of the pane's few lines. */
+.stims-editor__dock:has(.stims-editor__dock-body:not([data-group="tune"])) {
+  --ed-dock-floor: 9rem;
 }
 
 /* ── Named versions ───────────────────────────────────────────────── */
@@ -2444,6 +2512,31 @@ button.stims-editor__shader-diag:focus-visible {
      sheet no height, so it takes a full 44px column at the strip's end. */
   .stims-editor__dock-toggle {
     min-width: var(--touch-target-min);
+  }
+
+  .stims-editor__tab,
+  .stims-editor__subtab {
+    min-height: var(--touch-target-min);
+  }
+
+  .stims-editor__subtabs {
+    padding: 0;
+  }
+
+  .stims-editor__dock-body:not([data-group="tune"]) {
+    scroll-padding-top: 50px;
+  }
+}
+
+/* On an upright phone the actions menu wrapped onto a row of its own. Closer
+   buttons keep the toolbar to one row and give the row to the dock. */
+@media (max-width: 480px) {
+  .stims-editor__toolbar {
+    gap: 6px 4px;
+  }
+
+  .stims-editor__toolbar > .stims-editor__btn {
+    padding: 0 6px;
   }
 }
 

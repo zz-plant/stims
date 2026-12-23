@@ -115,7 +115,7 @@ export function buildCompatChecklist(
         severity: 'blocker',
         title: `\`${name}\` is not a known function or variable`,
         detail:
-          'It evaluates to 0 at runtime. Check the spelling, or see the Reference tab.',
+          'It evaluates to 0 at runtime. Check the spelling, or look it up in Reference, under Write.',
         line: findWordLine(source, name),
       },
       `missing:${name}`,

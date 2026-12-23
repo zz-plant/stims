@@ -18,7 +18,7 @@ Run it on `bun run dev` at `http://localhost:5173/?agent=true`, with demo audio 
 2. **Demo audio**: start demo audio. The visuals respond without a reload and the address stays on `/`.
 3. **Preset link**: open `/?preset=rovastar-parallel-universe&audio=demo`. That preset, not a default, is the one playing.
 4. **Old alias**: open `/milkdrop/?preset=eos-glowsticks-v2-03-music&audio=demo`. It redirects to `/` with the same preset and audio.
-5. **Play → Edit → Share**: open the editor, apply a visible change, share, and open the link in a fresh tab. The source and the visible effect both arrive. Undo the edit, then restore an earlier version from the editor's History tab.
+5. **Play → Edit → Share**: open the editor, apply a visible change, share, and open the link in a fresh tab. The source and the visible effect both arrive. Undo the edit, then restore an earlier version from the editor's History tab, under Write.
 6. **Settings**: while a preset plays, switch the quality preset to Battery saver, then to Hi-fi visuals. The picture changes and audio keeps playing without a reload. Reload and confirm the choice persisted.
 7. **Keyboard and narrow screens**: Tab through the controls, close panels with Esc, and open the shortcut list with `?`. Repeat steps 1–5 at phone width and check the stage and controls for overflow.
 8. **Renderer**: if the change touches renderer selection or fallback, repeat steps 1–3 with `?renderer=webgl` and in a browser that runs WebGPU.

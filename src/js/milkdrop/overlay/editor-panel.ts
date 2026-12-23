@@ -30,7 +30,6 @@ import { analyzePresetMath } from 'milkdrop-toolchain/src/preset-math-analyzer.t
 import { webMidiService } from '../../core/services/webmidi-controller.ts';
 import { attachTwoStepConfirm } from '../../core/two-step-confirm.ts';
 import { renderIconSvg } from '../../ui/icon-library.ts';
-import { watchScrollerOverflow } from '../../ui/scroller-overflow.ts';
 import { findControlLine } from '../control-line.ts';
 import {
   COLOR_GROUPS,
@@ -105,6 +104,7 @@ import {
   compatibilityCategoryLabel,
   getPrimaryDegradationReason,
 } from './degradation-reason.ts';
+import { createDockTabs, type DockGroup } from './editor-dock-tabs.ts';
 import { CompatPane } from './editor-pane-compat.ts';
 import { InsertPane } from './editor-pane-insert.ts';
 import { InspectPane } from './editor-pane-inspect.ts';
@@ -413,7 +413,7 @@ export class EditorPanel {
    * the first line that has some, unless the visitor got there first. */
   private revealAudioSourcesPending = false;
   private revealObserver: ResizeObserver | null = null;
-  private disposeTabOverflow: (() => void) | null = null;
+  private disposeDockTabs: (() => void) | null = null;
   /** The note's last content, so an unchanged note is not rewritten: it is
    * a live region, and a rewrite can be read out again. */
   private noteKey = '';
@@ -465,11 +465,10 @@ export class EditorPanel {
     this.element.setAttribute('aria-label', 'Preset code editor');
 
     // ── Status line ───────────────────────────────────────────────
-    // One row replaces the old marketing header plus four static badges.
     // The dot carries the buffer state; the flag only appears when the
-    // stage is showing something other than what the draft says.
-    const statusBar = document.createElement('div');
-    statusBar.className = 'stims-editor__status';
+    // stage is showing something other than what the draft says. It shares
+    // the Problems strip's row under the code: a row of its own above the
+    // toolbar took a line and a half from the code to say "Synced".
 
     this.stateEl = document.createElement('span');
     this.stateEl.className = 'stims-editor__state';
@@ -506,7 +505,6 @@ export class EditorPanel {
     scrubHint.className = 'stims-editor__shortcut';
     scrubHint.textContent = '⌥ drag number to scrub';
     flags.append(this.safetyFlag, scrubHint, shortcutHint);
-    statusBar.append(this.stateEl, flags);
 
     // ── Toolbar ───────────────────────────────────────────────────
     // One primary action, one destructive-free secondary, undo/redo as a
@@ -875,7 +873,7 @@ export class EditorPanel {
     });
     const quickFixBtn = this.renderQuickFix();
     this.quickFixBtn = quickFixBtn;
-    problemsHead.append(problemsToggle, quickFixBtn);
+    problemsHead.append(this.stateEl, flags, problemsToggle, quickFixBtn);
     this.problemsBody = document.createElement('div');
     this.problemsBody.className = 'stims-editor__problems-body';
     this.diagnosticsList = document.createElement('div');
@@ -884,17 +882,11 @@ export class EditorPanel {
     this.problems.append(problemsHead, this.problemsBody);
 
     // ── Dock ──────────────────────────────────────────────────────
-    // Four tabs replace six stacked rail sections. At this panel width
-    // stacking meant everything past the first section was unreachable;
-    // tabs make each tool one click away and give it the full width.
+    // Tabs replace stacked rail sections: at this panel width stacking
+    // meant everything past the first section was unreachable.
     const dock = document.createElement('div');
     dock.className = 'stims-editor__dock';
     dock.dataset.open = 'true';
-    const tabs = document.createElement('div');
-    tabs.className = 'stims-editor__tabs';
-    tabs.setAttribute('role', 'tablist');
-    const dockBody = document.createElement('div');
-    dockBody.className = 'stims-editor__dock-body';
 
     const host = { editor: this.editor };
     this.referencePane = new ReferencePane(host);
@@ -916,111 +908,61 @@ export class EditorPanel {
     });
     this.shaderPane = new ShaderPane(host);
 
-    const panes: Array<{ id: string; label: string; content: HTMLElement }> = [
-      { id: 'tune', label: 'Tune', content: this.renderSliders() },
-      { id: 'outline', label: 'Outline', content: this.outlinePane.element },
-      { id: 'links', label: 'Links', content: this.linksPane.element },
-      { id: 'insert', label: 'Insert', content: this.insertPane.element },
+    const pane = (id: string, label: string, content: HTMLElement) => ({
+      id,
+      label,
+      hint: TAB_HINTS[id],
+      content,
+    });
+    // Tune is the only group of one, so its controls sit straight under the
+    // strip. The rest are grouped by what someone opens them to do.
+    const groups: DockGroup[] = [
       {
-        id: 'reference',
-        label: 'Reference',
-        content: this.referencePane.element,
+        id: 'tune',
+        label: 'Tune',
+        panes: [pane('tune', 'Tune', this.renderSliders())],
       },
-      { id: 'assist', label: 'Assist', content: this.renderAssistPane() },
-      { id: 'inspect', label: 'Inspect', content: this.inspectPane.element },
-      { id: 'shader', label: 'Shader', content: this.shaderPane.element },
-      { id: 'compat', label: 'Compat', content: this.compatPane.element },
       {
-        id: 'textures',
-        label: 'Textures',
-        content: this.texturesPane.element,
+        id: 'understand',
+        label: 'Understand',
+        panes: [
+          pane('outline', 'Outline', this.outlinePane.element),
+          pane('links', 'Links', this.linksPane.element),
+          pane('inspect', 'Inspect', this.inspectPane.element),
+        ],
       },
-      { id: 'history', label: 'History', content: this.renderHistoryPane() },
+      {
+        id: 'write',
+        label: 'Write',
+        panes: [
+          pane('insert', 'Insert', this.insertPane.element),
+          pane('reference', 'Reference', this.referencePane.element),
+          pane('assist', 'Assist', this.renderAssistPane()),
+          pane('history', 'History', this.renderHistoryPane()),
+        ],
+      },
+      {
+        id: 'advanced',
+        label: 'Advanced',
+        panes: [
+          pane('shader', 'Shader', this.shaderPane.element),
+          pane('compat', 'Compat', this.compatPane.element),
+          pane('textures', 'Textures', this.texturesPane.element),
+        ],
+      },
     ];
-    const tabButtons: HTMLButtonElement[] = [];
-    // Selection and roving tabindex move together: the selected tab is the
-    // tablist's single Tab stop, arrows move both focus and selection.
-    const selectTab = (tab: HTMLButtonElement) => {
+    const dockTabs = createDockTabs(groups, (paneId) => {
       // Selecting a tab in a collapsed dock should show it, not silently
       // change a hidden selection.
       dock.dataset.open = 'true';
       paintDockToggle(true);
-      tabButtons.forEach((other, otherIndex) => {
-        const selected = other === tab;
-        other.setAttribute('aria-selected', String(selected));
-        other.tabIndex = selected ? 0 : -1;
-        panes[otherIndex].content.hidden = !selected;
-        if (panes[otherIndex].id === 'inspect') {
-          this.inspectPane.setInspectActive(selected);
-        }
-        if (panes[otherIndex].id === 'tune') {
-          this.setTuneVisible(selected);
-        }
-      });
-    };
-    panes.forEach((pane, index) => {
-      const tab = document.createElement('button');
-      tab.type = 'button';
-      tab.className = 'stims-editor__tab';
-      tab.textContent = pane.label;
-      // The short names are kept (the docs teach them); the tooltip says
-      // what each holds, for the ones a newcomer cannot guess.
-      const tabHint = TAB_HINTS[pane.id];
-      if (tabHint) tab.title = tabHint;
-      tab.id = `stims-editor-tab-${pane.id}`;
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', String(index === 0));
-      tab.setAttribute('aria-controls', `stims-editor-pane-${pane.id}`);
-      tab.tabIndex = index === 0 ? 0 : -1;
-      tab.dataset.pane = pane.id;
-      if (pane.id === 'compat') this.compatPane.bindTab(tab);
-      if (pane.id === 'shader') this.shaderPane.bindTab(tab);
-      if (pane.id === 'textures') this.texturesPane.bindTab(tab);
-      pane.content.classList.add('stims-editor__pane');
-      pane.content.id = `stims-editor-pane-${pane.id}`;
-      pane.content.setAttribute('role', 'tabpanel');
-      pane.content.setAttribute(
-        'aria-labelledby',
-        `stims-editor-tab-${pane.id}`,
-      );
-      pane.content.hidden = index !== 0;
-      tab.addEventListener('click', () => selectTab(tab));
-      tabButtons.push(tab);
-      tabs.appendChild(tab);
-      dockBody.appendChild(pane.content);
+      this.inspectPane.setInspectActive(paneId === 'inspect');
+      this.setTuneVisible(paneId === 'tune');
     });
-    this.selectPane = (id) => {
-      const tab = tabButtons[panes.findIndex((pane) => pane.id === id)];
-      if (tab) selectTab(tab);
-    };
-    tabs.addEventListener('keydown', (event) => {
-      const current = tabButtons.indexOf(event.target as HTMLButtonElement);
-      // The dock toggle shares the strip but is not a tab; leave its keys
-      // (and any unhandled key) alone.
-      if (current === -1) return;
-      let next: number;
-      switch (event.key) {
-        case 'ArrowRight':
-          next = (current + 1) % tabButtons.length;
-          break;
-        case 'ArrowLeft':
-          next = (current - 1 + tabButtons.length) % tabButtons.length;
-          break;
-        case 'Home':
-          next = 0;
-          break;
-        case 'End':
-          next = tabButtons.length - 1;
-          break;
-        default:
-          return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-      const tab = tabButtons[next];
-      selectTab(tab);
-      tab.focus();
-    });
+    this.compatPane.bindTab(dockTabs.badge('compat'));
+    this.shaderPane.bindTab(dockTabs.badge('shader'));
+    this.texturesPane.bindTab(dockTabs.badge('textures'));
+    this.selectPane = dockTabs.select;
 
     const dockToggle = document.createElement('button');
     dockToggle.type = 'button';
@@ -1041,10 +983,7 @@ export class EditorPanel {
       const open = dock.dataset.open !== 'true';
       dock.dataset.open = String(open);
       paintDockToggle(open);
-      const tuneTab = tabButtons[panes.findIndex((pane) => pane.id === 'tune')];
-      this.setTuneVisible(
-        open && tuneTab?.getAttribute('aria-selected') === 'true',
-      );
+      this.setTuneVisible(open && dockTabs.selected() === 'tune');
     });
     // Sibling of the tablist, not a child of it. A `role="tablist"` may only
     // contain tabs, so putting the collapse button inside made every child
@@ -1053,15 +992,11 @@ export class EditorPanel {
     // visual arrangement.
     const tabRow = document.createElement('div');
     tabRow.className = 'stims-editor__tabrow';
-    tabRow.append(tabs, dockToggle);
-    dock.append(tabRow, dockBody);
-    // Eleven tabs scroll sideways under a hidden scrollbar; at a phone's
-    // width only the first five show, and nothing said six more existed.
-    // The overflow attribute drives an edge fade on the side that continues.
-    this.disposeTabOverflow = watchScrollerOverflow(tabs);
+    tabRow.append(dockTabs.strip, dockToggle);
+    dock.append(tabRow, dockTabs.body);
+    this.disposeDockTabs = dockTabs.dispose;
 
     this.element.append(
-      statusBar,
       toolbar,
       this.actionNotice,
       this.stage,
@@ -2344,8 +2279,8 @@ export class EditorPanel {
     this.disposeMenuDismiss = null;
     this.revealObserver?.disconnect();
     this.revealObserver = null;
-    this.disposeTabOverflow?.();
-    this.disposeTabOverflow = null;
+    this.disposeDockTabs?.();
+    this.disposeDockTabs = null;
     window.clearTimeout(this.abNoticeTimer);
     window.clearTimeout(this.actionNoticeTimer);
     // Solo and Mute hide parts of the live picture; closing the editor

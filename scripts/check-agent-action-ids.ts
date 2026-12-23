@@ -165,6 +165,8 @@ const DOCK_ONLY_EXEMPT = new Set([
   // Switches the open menu to its Share sheet. The palette lists the sheet's
   // rows itself, so it has no equivalent of the switch.
   'open-share',
+  // Likewise the one-column menu's second page.
+  'open-tools-menu',
 ]);
 
 function extractPaletteActionIds(source: string): string[] {

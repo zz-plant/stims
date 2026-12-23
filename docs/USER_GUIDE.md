@@ -28,17 +28,21 @@ A moving stage does not prove that external audio reached it. Check the audio st
 
 1. Choose **Edit this preset** to open the studio.
 2. On a first edit, use **Add a slow spin**, or change the source directly. The button adds one rotation line: to the per-pixel equations when they set `rot`, and to the per-frame equations otherwise. A preset whose warp shader ignores the warp cannot show a spin, so it does not offer one. The code opens at the first line whose field follows the audio, and each such line ends with the sounds that drive it (`zoom=… ← bass, mid, treb`). Press Esc to leave the code; Tab inside it indents.
-3. Use the tabs under the code:
+3. Use the tabs under the code. **Understand**, **Write** and **Advanced** each open a second row:
    - **Tune**: sliders, switches and colours for each field. A field the equations recompute names the audio that reaches it.
-   - **Outline**: the preset's parts with their line ranges, and solo or mute for each wave, shape and layer.
-   - **Insert**: technique recipes, each added to the block it belongs in.
-   - **Reference**: every built-in function and variable, searchable, inserted at the cursor.
-   - **Assist**: AI refinement, when a provider is configured (see below).
-   - **Inspect**: live values of the preset's variables, with Pause stage and Step for the stage.
-   - **Shader**: the warp and composite shaders, their compile errors, and the GLSL the GPU runs.
-   - **Compat**: what will not run as written here, and what will not carry over to MilkDrop 2.
-   - **Textures**: the image files the preset samples.
-   - **History**: named versions you save and automatic checkpoints, to compare or restore.
+   - **Understand**
+     - **Outline**: the preset's parts with their line ranges, and solo or mute for each wave, shape and layer.
+     - **Links**: which sounds move which controls, with a switch to hold one at rest.
+     - **Inspect**: live values of the preset's variables, with Pause stage and Step for the stage.
+   - **Write**
+     - **Insert**: technique recipes, each added to the block it belongs in.
+     - **Reference**: every built-in function and variable, searchable, inserted at the cursor.
+     - **Assist**: AI refinement, when a provider is configured (see below).
+     - **History**: named versions you save and automatic checkpoints, to compare or restore.
+   - **Advanced**: a number on this tab counts what needs a look in Shader and Compat.
+     - **Shader**: the warp and composite shaders, their compile errors, and the GLSL the GPU runs.
+     - **Compat**: what will not run as written here, and what will not carry over to MilkDrop 2.
+     - **Textures**: the image files the preset samples.
 4. Watch the running stage as you apply a change. A compile error is a diagnostic, not a saved working visual; correct it or restore a previous version.
 
 Compare with the original (Cmd/Ctrl+Shift+B) shows your edit against the preset you started from. For a guided course with runnable examples, start at [Play](./authoring/00-play.md). For `.milk` syntax and signals, use the [generated reference](./authoring/reference.md).
@@ -78,6 +82,8 @@ To leave Stims running on a screen nobody operates, such as a sensory room, a wa
 ## Keyboard shortcuts
 
 Press `?`, or choose **More actions → Shortcuts and gestures** on a touch screen, for the full list of keys and stage gestures; most keys can also be rebound there. Cmd+K (Ctrl+K on Windows and Linux) opens the command palette, which reaches every action, including those without a key.
+
+On a phone, **More actions** ends with **Screens, live set and tools…**, a second page with projector, casting, camera, transitions, live sliders, preset sets, the stage inspector and the command palette. Whatever is running there, such as a cast, also shows on the first page so you can stop it.
 
 | Key                        | Action                                                                                                                                                                                 |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
