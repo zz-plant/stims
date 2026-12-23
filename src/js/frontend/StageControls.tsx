@@ -129,7 +129,7 @@ type MenuItem = {
 };
 
 /** Which rows the open menu is showing. */
-type MenuView = 'all' | 'share';
+type MenuView = 'all' | 'share' | 'tools';
 
 /**
  * The compact bar, and with it the one-column menu; matches
@@ -151,6 +151,9 @@ const ACTIONS_ON_THE_WIDE_BAR: readonly string[] = [
   'open-share',
   'toggle-fullscreen',
 ];
+
+/** Names the one-column menu's second page, on its row and as its title. */
+const TOOLS_MENU_LABEL = 'Screens, live set and tools';
 
 const VideoShareDialog = lazy(() =>
   import('./VideoShareDialog.tsx').then((module) => ({
@@ -723,6 +726,19 @@ export function StageControls({
     setShowMenu(true);
   };
 
+  // The setlist the Presets section is named for. Saving and loading sets was
+  // a palette-only command, so nothing on screen said they existed.
+  const presetSetsItems: MenuItem[] = onOpenSets
+    ? [
+        {
+          icon: 'music' as const,
+          label: 'Preset sets…',
+          actionId: 'queue-manage-sets',
+          action: onOpenSets,
+        },
+      ]
+    : [];
+
   const presetItems: MenuItem[] = [
     {
       icon: 'grid' as const,
@@ -757,18 +773,7 @@ export function StageControls({
       actionId: 'queue-add',
       action: () => queueCurrentPreset(),
     },
-    // The setlist this section is named for. Saving and loading sets was a
-    // palette-only command, so nothing on screen said they existed.
-    ...(onOpenSets
-      ? [
-          {
-            icon: 'music' as const,
-            label: 'Preset sets…',
-            actionId: 'queue-manage-sets',
-            action: onOpenSets,
-          } satisfies MenuItem,
-        ]
-      : []),
+    ...(singleColumnMenu ? [] : presetSetsItems),
     // Listed in the one-column menu: on phones the bar drops the star to
     // give the title room to be read, and press-and-hold on the stage is a
     // gesture nobody can see.
@@ -859,13 +864,15 @@ export function StageControls({
       : []),
   ];
 
-  const displayItems: MenuItem[] = [
-    {
-      icon: 'expand' as const,
-      label: isFullscreen ? 'Exit full screen' : 'Full screen',
-      actionId: 'toggle-fullscreen',
-      action: () => onToggleFullscreen(),
-    },
+  const fullscreenItem: MenuItem = {
+    icon: 'expand' as const,
+    label: isFullscreen ? 'Exit full screen' : 'Full screen',
+    actionId: 'toggle-fullscreen',
+    action: () => onToggleFullscreen(),
+  };
+
+  /** Other places the picture can go, and the camera that can feed it. */
+  const screenItems: MenuItem[] = [
     ...(pip.supported
       ? [
           {
@@ -906,27 +913,7 @@ export function StageControls({
     },
   ];
 
-  // Settings leads this group as the route to everything the menu does not
-  // list; as one of the last items it sat below the fold of a menu that
-  // scrolled at every common height.
-  const workspaceItems: MenuItem[] = [
-    {
-      icon: 'sliders' as const,
-      label: panelToggleLabel('settings', panel === 'settings'),
-      actionId: 'open-settings',
-      action: () => togglePanel(menuSurface, 'settings'),
-      active: panel === 'settings',
-    },
-    // A safety setting, so a tap from the stage rather than the last switch
-    // on the fourth Settings tab, and near the top of the phone's scroll
-    // rather than the bottom.
-    {
-      icon: 'sun' as const,
-      label: 'Reduce flashing',
-      actionId: 'toggle-reduce-flashing',
-      action: () => toggleReduceFlashingAction(ui.setStatusMessage),
-      active: reduceFlashing,
-    },
+  const toolItems: MenuItem[] = [
     {
       icon: 'eye' as const,
       label: isCanvasInspectorActive()
@@ -970,9 +957,6 @@ export function StageControls({
           } satisfies MenuItem,
         ]
       : []),
-    // The swipe-up, hold-to-save and Shift+scroll gestures are listed only
-    // in this dialog. On a phone, with no ? key, it sat three levels down
-    // (Settings, its fourth tab, a button).
     {
       // Not sparkles: in this menu that icon marks Generate with AI.
       icon: 'megaphone' as const,
@@ -982,6 +966,33 @@ export function StageControls({
         window.open('/whats-new/', '_blank', 'noopener,noreferrer');
       },
     },
+  ];
+
+  // Settings leads this group as the route to everything the menu does not
+  // list; as one of the last items it sat below the fold of a menu that
+  // scrolled at every common height.
+  const workspaceItems: MenuItem[] = [
+    {
+      icon: 'sliders' as const,
+      label: panelToggleLabel('settings', panel === 'settings'),
+      actionId: 'open-settings',
+      action: () => togglePanel(menuSurface, 'settings'),
+      active: panel === 'settings',
+    },
+    // A safety setting, so a tap from the stage rather than the last switch
+    // on the fourth Settings tab, and near the top of the phone's scroll
+    // rather than the bottom.
+    {
+      icon: 'sun' as const,
+      label: 'Reduce flashing',
+      actionId: 'toggle-reduce-flashing',
+      action: () => toggleReduceFlashingAction(ui.setStatusMessage),
+      active: reduceFlashing,
+    },
+    ...(singleColumnMenu ? [] : toolItems),
+    // The swipe-up, hold-to-save and Shift+scroll gestures are listed only
+    // in this dialog. On a phone, with no ? key, it sat three levels down
+    // (Settings, its fourth tab, a button), so it stays on the first page.
     ...(onOpenShortcuts
       ? [
           {
@@ -993,6 +1004,14 @@ export function StageControls({
         ]
       : []),
   ];
+
+  const toolsMenuItem: MenuItem = {
+    icon: 'arrow-right' as const,
+    label: `${TOOLS_MENU_LABEL}…`,
+    actionId: 'open-tools-menu',
+    action: () => setMenuView('tools'),
+    keepsMenuOpen: true,
+  };
 
   /** A group's rows for the open layout, headed by its section label. */
   const menuSection = (label: string, items: MenuItem[]): MenuItem[] =>
@@ -1183,6 +1202,28 @@ export function StageControls({
           ))}
         </div>
       </div>
+    </>
+  );
+
+  const backToAllActions = () => (
+    <>
+      <div className={styles.menuSep} />
+      <button
+        type="button"
+        role="menuitem"
+        className={styles.menuItem}
+        data-active="false"
+        onClick={() => {
+          openedFromShareRef.current = false;
+          setMenuView('all');
+        }}
+      >
+        <UiIcon
+          name="arrow-left"
+          className="stims-icon-slot stims-icon-slot--sm"
+        />
+        <span>All actions</span>
+      </button>
     </>
   );
 
@@ -1523,7 +1564,7 @@ export function StageControls({
           <IconButton
             ref={menuBtnRef}
             className={styles.menuBtn}
-            aria-expanded={showMenu && menuView === 'all'}
+            aria-expanded={showMenu && menuView !== 'share'}
             aria-haspopup="menu"
             label="More actions"
             hintAlign="end"
@@ -1550,38 +1591,41 @@ export function StageControls({
           role="menu"
           data-telemetry-surface="menu"
           data-view={menuView}
-          aria-label={menuView === 'share' ? 'Share' : 'More actions'}
+          aria-label={
+            menuView === 'share'
+              ? 'Share'
+              : menuView === 'tools'
+                ? TOOLS_MENU_LABEL
+                : 'More actions'
+          }
         >
           {menuView === 'share' ? (
             <div className={styles.menuColumn}>
               {shareItems.map(renderMenuItem)}
+              {backToAllActions()}
+            </div>
+          ) : menuView === 'tools' ? (
+            <div className={styles.menuColumn}>
+              {menuSection('Screens', screenItems).map(renderMenuItem)}
               <div className={styles.menuSep} />
-              <button
-                type="button"
-                role="menuitem"
-                className={styles.menuItem}
-                data-active="false"
-                onClick={() => {
-                  openedFromShareRef.current = false;
-                  setMenuView('all');
-                }}
-              >
-                <UiIcon
-                  name="arrow-left"
-                  className="stims-icon-slot stims-icon-slot--sm"
-                />
-                <span>All actions</span>
-              </button>
+              <div className={styles.menuLabel} aria-hidden="true">
+                Live set
+              </div>
+              {transitionGroup()}
+              {renderMenuItem(liveSliderItem)}
+              {presetSetsItems.map(renderMenuItem)}
+              <div className={styles.menuSep} />
+              {menuSection('Tools', toolItems).map(renderMenuItem)}
+              {backToAllActions()}
             </div>
           ) : singleColumnMenu ? (
-            // The columns below, stacked, put two screens of live-performance
-            // controls ahead of Create, Settings and Share. One column gets
-            // its own order rather than a CSS reorder, so Tab and the arrow
-            // keys still walk the rows in the order they are drawn.
+            // The columns below, stacked, were three screens of rows on a
+            // phone. One column keeps the everyday rows and sends the rest
+            // to a second page, as Share does. It gets its own order rather
+            // than a CSS reorder, so Tab and the arrow keys still walk the
+            // rows in the order they are drawn.
             <div className={styles.menuColumn}>
-              {menuSection('Presets and setlist', presetItems).map(
-                renderMenuItem,
-              )}
+              {menuSection('Presets', presetItems).map(renderMenuItem)}
               <div className={styles.menuSep} />
               {menuSection('Create and share', studioItems).map(renderMenuItem)}
               <div className={styles.menuSep} />
@@ -1590,20 +1634,17 @@ export function StageControls({
               )}
               <div className={styles.menuSep} />
               <div className={styles.menuLabel} aria-hidden="true">
-                Audio
+                Playback
               </div>
               {audioSourceGroup()}
               {playbackItems.map(renderMenuItem)}
+              {renderMenuItem(fullscreenItem)}
               <div className={styles.menuSep} />
-              {menuSection('Display and streaming', displayItems).map(
-                renderMenuItem,
-              )}
-              <div className={styles.menuSep} />
-              <div className={styles.menuLabel} aria-hidden="true">
-                Live VJ
-              </div>
-              {transitionGroup()}
-              {renderMenuItem(liveSliderItem)}
+              {/* Whatever is running stays one tap from ≡ to stop. */}
+              {[...screenItems, ...toolItems]
+                .filter((item) => item.active)
+                .map(renderMenuItem)}
+              {renderMenuItem(toolsMenuItem)}
             </div>
           ) : (
             <>
@@ -1631,9 +1672,10 @@ export function StageControls({
                   renderMenuItem,
                 )}
                 <div className={styles.menuSep} />
-                {menuSection('Display and streaming', displayItems).map(
-                  renderMenuItem,
-                )}
+                {menuSection('Display and streaming', [
+                  fullscreenItem,
+                  ...screenItems,
+                ]).map(renderMenuItem)}
               </div>
             </>
           )}

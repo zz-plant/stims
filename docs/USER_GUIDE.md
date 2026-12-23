@@ -79,6 +79,8 @@ To leave Stims running on a screen nobody operates, such as a sensory room, a wa
 
 Press `?`, or choose **More actions → Shortcuts and gestures** on a touch screen, for the full list of keys and stage gestures; most keys can also be rebound there. Cmd+K (Ctrl+K on Windows and Linux) opens the command palette, which reaches every action, including those without a key.
 
+On a phone, **More actions** ends with **Screens, live set and tools…**, a second page with projector, casting, camera, transitions, live sliders, preset sets, the stage inspector and the command palette. Whatever is running there, such as a cast, also shows on the first page so you can stop it.
+
 | Key                        | Action                                                                                                                                                                                 |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Space                      | Pause or resume the picture; the preset and audio stay                                                                                                                                 |
