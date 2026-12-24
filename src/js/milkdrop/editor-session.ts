@@ -28,6 +28,7 @@ import {
 } from 'milkdrop-toolchain/src/formatter.ts';
 import { createLogger } from '../core/logger';
 import { isAgentMode } from '../core/url-params';
+import { samePresetSource } from './overlay/source-diff.ts';
 import type {
   MilkdropCompiledPreset,
   MilkdropEditorCommitOutcome,
@@ -120,6 +121,14 @@ export function createMilkdropEditorSession({
    * Field edits build on this so two nudges inside one compile window stack
    * instead of the second silently discarding the first. */
   let pendingSource = initialPreset.raw;
+  /** The active preset's text before any edit; the buffer is dirty while it
+   * differs. Comparing an edit with its own formatted form is not enough: a
+   * changed number or an added line usually already is formatted, and read as
+   * "no edit", so the shared link left it out. Null after a load of saved
+   * edits, until `setOriginalSource` supplies it. */
+  let originalSource: string | null = initialPreset.raw;
+  const isDirty = (source: string) =>
+    originalSource === null || !samePresetSource(source, originalSource);
   let renderable =
     initialCompiled ??
     compileMilkdropPresetSource(initialPreset.raw, initialPreset);
@@ -310,6 +319,7 @@ export function createMilkdropEditorSession({
     source: string,
     options: {
       markClean?: boolean;
+      savedEdits?: boolean;
       useWorker?: boolean;
       cacheCompile?: boolean;
     } = {},
@@ -365,14 +375,15 @@ export function createMilkdropEditorSession({
       options.markClean && !failed ? compiled.formattedSource : source;
 
     pendingSource = nextSource;
+    if (options.markClean) {
+      originalSource = options.savedEdits ? null : nextSource;
+    }
     state = {
       source: nextSource,
       latestCompiled: compiled,
       activeCompiled,
       diagnostics: compiled.diagnostics,
-      dirty: options.markClean
-        ? false
-        : nextSource.trim() !== activeCompiled.formattedSource.trim(),
+      dirty: isDirty(nextSource),
     };
     notify();
     return { state, applied: true };
@@ -383,7 +394,7 @@ export function createMilkdropEditorSession({
       return state;
     },
 
-    async loadPreset(source) {
+    async loadPreset(source, { savedEdits = false } = {}) {
       sourceMeta = source;
       // Compile in the worker: preset loads happen mid-playback, and a heavy
       // preset compiled on the main thread stalls the running visual for
@@ -395,8 +406,18 @@ export function createMilkdropEditorSession({
           markClean: true,
           useWorker: true,
           cacheCompile: true,
+          savedEdits,
         })
       ).state;
+    },
+
+    setOriginalSource(id, source) {
+      if (state.activeCompiled?.source.id !== id) return;
+      originalSource = source;
+      const dirty = isDirty(state.source);
+      if (dirty === state.dirty) return;
+      state = { ...state, dirty };
+      notify();
     },
 
     async applySource(source) {
