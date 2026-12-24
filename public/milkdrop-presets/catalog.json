@@ -54,7 +54,7 @@
           "preview": 0.311
         }
       },
-      "curatedRank": 14,
+      "curatedRank": 15,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -113,7 +113,7 @@
           "preview": 0.56
         }
       },
-      "curatedRank": 1718,
+      "curatedRank": 1717,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 4,
@@ -286,7 +286,7 @@
           "preview": 0.611
         }
       },
-      "curatedRank": 1729,
+      "curatedRank": 1728,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 8,
@@ -341,7 +341,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1692,
+      "curatedRank": 1691,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 5,
@@ -397,7 +397,7 @@
           "preview": 0.45
         }
       },
-      "curatedRank": 15
+      "curatedRank": 16
     },
     {
       "id": "shifter-swarm",
@@ -446,13 +446,13 @@
           "preview": 1
         }
       },
-      "curatedRank": 7,
+      "curatedRank": 8,
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 2,
         "meanLuminance": 0.7246409628000827,
         "maxLuminanceDelta": 0.12724609374999998,
-        "measuredAt": "2026-12-24T17:48:08.750Z"
+        "measuredAt": "2026-12-24T20:43:21.480Z"
       }
     },
     {
@@ -511,9 +511,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.00688528796161228,
+        "meanLuminance": 0.10869741620648951,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:48:08.212Z"
+        "measuredAt": "2026-12-24T20:43:21.604Z"
       }
     },
     {
@@ -563,7 +563,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1698,
+      "curatedRank": 1697,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 18,
@@ -620,7 +620,7 @@
           "preview": 0.021
         }
       },
-      "curatedRank": 31
+      "curatedRank": 32
     },
     {
       "id": "orb-radiation",
@@ -668,7 +668,7 @@
           "preview": 0.393
         }
       },
-      "curatedRank": 20,
+      "curatedRank": 21,
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 3,
@@ -723,7 +723,7 @@
           "preview": 0.299
         }
       },
-      "curatedRank": 23,
+      "curatedRank": 24,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -776,7 +776,7 @@
           "preview": 0.017
         }
       },
-      "curatedRank": 37
+      "curatedRank": 38
     },
     {
       "id": "dbleja-hovering-over-pluto",
@@ -822,7 +822,7 @@
           "preview": 0.018
         }
       },
-      "curatedRank": 36
+      "curatedRank": 37
     },
     {
       "id": "dbleja-inside-the-tree-blue-mix",
@@ -868,7 +868,7 @@
           "preview": 0.091
         }
       },
-      "curatedRank": 35
+      "curatedRank": 36
     },
     {
       "id": "eos-dark-side-of-the-moon-clean-mix",
@@ -915,16 +915,16 @@
           "preview": 1
         }
       },
-      "curatedRank": 1690,
+      "curatedRank": 1689,
       "searchTerms": [
         "geometric"
       ],
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 8,
-        "meanLuminance": 0.058807133663402095,
+        "meanLuminance": 0.05735911899440259,
         "maxLuminanceDelta": 0.20261230468750002,
-        "measuredAt": "2026-12-24T17:48:08.586Z"
+        "measuredAt": "2026-12-24T20:43:21.455Z"
       }
     },
     {
@@ -973,7 +973,7 @@
           "preview": 0.126
         }
       },
-      "curatedRank": 32,
+      "curatedRank": 33,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -1027,7 +1027,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 12,
+      "curatedRank": 13,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -1082,7 +1082,7 @@
           "preview": 0.342
         }
       },
-      "curatedRank": 21,
+      "curatedRank": 22,
       "searchTerms": [
         "grid"
       ]
@@ -1139,9 +1139,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 8,
-        "meanLuminance": 0.3469633926379341,
+        "meanLuminance": 0.33931072309554977,
         "maxLuminanceDelta": 0.718310546875,
-        "measuredAt": "2026-12-24T17:48:08.773Z"
+        "measuredAt": "2026-12-24T20:43:21.600Z"
       }
     },
     {
@@ -1189,7 +1189,7 @@
           "preview": 0.445
         }
       },
-      "curatedRank": 22,
+      "curatedRank": 23,
       "searchTerms": [
         "red"
       ],
@@ -1300,7 +1300,7 @@
           "preview": 0.532
         }
       },
-      "curatedRank": 19,
+      "curatedRank": 20,
       "searchTerms": [
         "tunnel"
       ],
@@ -1357,7 +1357,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 8,
+      "curatedRank": 9,
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 2,
@@ -1411,7 +1411,7 @@
           "preview": 0.621
         }
       },
-      "curatedRank": 16
+      "curatedRank": 17
     },
     {
       "id": "eos-starburst-05-phasing",
@@ -1461,7 +1461,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 13,
+      "curatedRank": 14,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -1514,7 +1514,7 @@
           "preview": 0.424
         }
       },
-      "curatedRank": 29
+      "curatedRank": 30
     },
     {
       "id": "evet-responsive-acid-iris",
@@ -1561,16 +1561,16 @@
           "preview": 0.556
         }
       },
-      "curatedRank": 1723,
+      "curatedRank": 1722,
       "searchTerms": [
         "tunnel"
       ],
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 5,
-        "meanLuminance": 0.16996798286593506,
-        "maxLuminanceDelta": 0.39707031249999997,
-        "measuredAt": "2026-12-24T17:04:29.645Z"
+        "meanLuminance": 0.15530498008418298,
+        "maxLuminanceDelta": 0.34345703125000004,
+        "measuredAt": "2026-12-24T20:43:21.480Z"
       }
     },
     {
@@ -1617,7 +1617,7 @@
           "preview": 0.579
         }
       },
-      "curatedRank": 25,
+      "curatedRank": 26,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -1659,25 +1659,25 @@
       },
       "visualEvidenceTier": "runtime",
       "quality": {
-        "score": 0.0565,
+        "score": 0.5565,
         "components": {
           "fidelity": 0.2,
           "evidence": 0.5,
           "staticAudio": 1,
           "measuredReactivity": 0.9550589803807403,
           "motion": null,
-          "flashPenalty": 0.5,
+          "flashPenalty": 0,
           "duplicatePenalty": 0,
           "preview": 1
         }
       },
-      "curatedRank": 1686,
+      "curatedRank": 6,
       "sensoryProfile": {
-        "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 8,
-        "meanLuminance": 0.244998295690131,
-        "maxLuminanceDelta": 0.20590820312500002,
-        "measuredAt": "2026-12-24T17:04:29.619Z"
+        "flashRiskLevel": "none",
+        "maxTransitionsPerSecondEstimate": 0,
+        "meanLuminance": 0.07133418958479787,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T20:43:21.604Z"
       }
     },
     {
@@ -1781,7 +1781,7 @@
           "preview": 0.907
         }
       },
-      "curatedRank": 6,
+      "curatedRank": 7,
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 2,
@@ -1835,13 +1835,13 @@
           "preview": 0.628
         }
       },
-      "curatedRank": 1701,
+      "curatedRank": 1700,
       "sensoryProfile": {
         "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 5,
-        "meanLuminance": 0.6203826064206271,
-        "maxLuminanceDelta": 0.34697265625000007,
-        "measuredAt": "2026-12-24T17:04:29.602Z"
+        "maxTransitionsPerSecondEstimate": 6,
+        "meanLuminance": 0.6307773819375704,
+        "maxLuminanceDelta": 0.34895019531250004,
+        "measuredAt": "2026-12-24T20:43:21.455Z"
       }
     },
     {
@@ -1889,7 +1889,7 @@
           "preview": 0.169
         }
       },
-      "curatedRank": 26
+      "curatedRank": 27
     },
     {
       "id": "rovastar-and-idiot24-7-abstract-psychaos",
@@ -1937,7 +1937,7 @@
           "preview": 0.113
         }
       },
-      "curatedRank": 24,
+      "curatedRank": 25,
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 2,
@@ -2050,7 +2050,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 9,
+      "curatedRank": 10,
       "searchTerms": [
         "symmetric"
       ],
@@ -2108,7 +2108,7 @@
           "preview": 0.173
         }
       },
-      "curatedRank": 27,
+      "curatedRank": 28,
       "searchTerms": [
         "red"
       ],
@@ -2165,7 +2165,7 @@
           "preview": 0.377
         }
       },
-      "curatedRank": 18,
+      "curatedRank": 19,
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 2,
@@ -2219,7 +2219,7 @@
           "preview": 0.19
         }
       },
-      "curatedRank": 30,
+      "curatedRank": 31,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -2281,9 +2281,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "low",
         "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.07652309462629472,
+        "meanLuminance": 0.0764883589160533,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:48:08.750Z"
+        "measuredAt": "2026-12-24T20:43:21.600Z"
       }
     },
     {
@@ -2337,9 +2337,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.049752239458573905,
+        "meanLuminance": 0.049706550008184094,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:48:08.212Z"
+        "measuredAt": "2026-12-24T20:43:21.480Z"
       }
     },
     {
@@ -2387,7 +2387,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 41,
+      "curatedRank": 42,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -2441,7 +2441,7 @@
           "preview": 0.863
         }
       },
-      "curatedRank": 599,
+      "curatedRank": 600,
       "searchTerms": [
         "kaleidoscope"
       ]
@@ -2491,7 +2491,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1744,
+      "curatedRank": 1743,
       "searchTerms": [
         "rainbow"
       ],
@@ -2642,7 +2642,7 @@
           "preview": 0.878
         }
       },
-      "curatedRank": 589
+      "curatedRank": 590
     },
     {
       "id": "royal-mashup-222",
@@ -2783,7 +2783,7 @@
           "preview": 0.679
         }
       },
-      "curatedRank": 745
+      "curatedRank": 746
     },
     {
       "id": "royal-mashup-307",
@@ -2830,13 +2830,13 @@
           "preview": 1
         }
       },
-      "curatedRank": 42,
+      "curatedRank": 43,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.050329331236606656,
+        "meanLuminance": 0.04516240907608084,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:48:08.586Z"
+        "measuredAt": "2026-12-24T20:43:21.604Z"
       }
     },
     {
@@ -2884,7 +2884,7 @@
           "preview": 0.937
         }
       },
-      "curatedRank": 542
+      "curatedRank": 543
     },
     {
       "id": "royal-mashup-337",
@@ -2931,7 +2931,7 @@
           "preview": 0.939
         }
       },
-      "curatedRank": 541,
+      "curatedRank": 542,
       "searchTerms": [
         "butterfly",
         "flower"
@@ -3123,7 +3123,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1745,
+      "curatedRank": 1744,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 10,
@@ -3278,7 +3278,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 43
+      "curatedRank": 44
     },
     {
       "id": "27-super-goats-have-you-ever-been-knocked-out-before-sunshine",
@@ -3325,7 +3325,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1746,
+      "curatedRank": 1745,
       "searchTerms": [
         "sun"
       ],
@@ -3382,7 +3382,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 44,
+      "curatedRank": 45,
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 2,
@@ -3483,7 +3483,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 45,
+      "curatedRank": 46,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -3584,7 +3584,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1747,
+      "curatedRank": 1746,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 10,
@@ -3687,7 +3687,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 46,
+      "curatedRank": 47,
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 3,
@@ -3741,7 +3741,7 @@
           "preview": 0.817
         }
       },
-      "curatedRank": 639
+      "curatedRank": 640
     },
     {
       "id": "86",
@@ -3788,7 +3788,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1719,
+      "curatedRank": 1718,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 4,
@@ -3889,7 +3889,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1748,
+      "curatedRank": 1747,
       "searchTerms": [
         "oil"
       ],
@@ -3991,7 +3991,7 @@
           "preview": 0.73
         }
       },
-      "curatedRank": 694
+      "curatedRank": 695
     },
     {
       "id": "a-twistin-infusion-martin-shiny-tunnel-rewiredfx-ft-adamfx-infusionfx-electricpoolfx",
@@ -4178,7 +4178,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 47
+      "curatedRank": 48
     },
     {
       "id": "adam-fx-2-zylot-age-of-science-fierceness-16-mash0000-gerber-full-heaving-baby",
@@ -4225,7 +4225,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 48
+      "curatedRank": 49
     },
     {
       "id": "adam-fx-2-zylot-age-of-science-fierceness-beast2-mash0000-ethics-is-for-weiner-dogs-geiss-composite-mix",
@@ -4275,7 +4275,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 49
+      "curatedRank": 50
     },
     {
       "id": "adam-fx-2-zylot-age-of-science-fierceness-beast2-mash0000-ethics-is-for-weiner-dogs",
@@ -4327,7 +4327,7 @@
           "preview": 0.037
         }
       },
-      "curatedRank": 1727
+      "curatedRank": 1726
     },
     {
       "id": "adam-fx-2-zylot-age-of-science-fierceness-starburst-5-mash0000",
@@ -4374,7 +4374,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 50
+      "curatedRank": 51
     },
     {
       "id": "adamfx-2-geiss-mash-up-angelic-staine-glass-chapters-6",
@@ -4424,7 +4424,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 51
+      "curatedRank": 52
     },
     {
       "id": "adamfx-2-geiss-mash-up-angelic-staine-glass-chapters-6-1",
@@ -4572,7 +4572,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 52,
+      "curatedRank": 53,
       "searchTerms": [
         "planet"
       ]
@@ -4777,7 +4777,7 @@
           "preview": 0.652
         }
       },
-      "curatedRank": 766
+      "curatedRank": 767
     },
     {
       "id": "adamfx-2-geiss-mash-up-sphere-xibit-graffiti-warp-me-tydye7",
@@ -4870,7 +4870,7 @@
           "preview": 0.803
         }
       },
-      "curatedRank": 652,
+      "curatedRank": 653,
       "searchTerms": [
         "neon",
         "oscilloscope"
@@ -4921,7 +4921,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 53
+      "curatedRank": 54
     },
     {
       "id": "adamfx-2-geiss-somewhat-distort-me-3-1",
@@ -5341,7 +5341,7 @@
           "preview": 0.635
         }
       },
-      "curatedRank": 783
+      "curatedRank": 784
     },
     {
       "id": "aderrasi-agitator",
@@ -5388,7 +5388,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 54
+      "curatedRank": 55
     },
     {
       "id": "aderrasi-airhandler-kali-mix-painterly-geiss-composite-mix",
@@ -5622,7 +5622,7 @@
           "preview": 0.661
         }
       },
-      "curatedRank": 757,
+      "curatedRank": 758,
       "searchTerms": [
         "red"
       ]
@@ -5764,7 +5764,7 @@
           "preview": 0.633
         }
       },
-      "curatedRank": 786
+      "curatedRank": 787
     },
     {
       "id": "aderrasi-bow-to-gravity",
@@ -5811,7 +5811,7 @@
           "preview": 0.968
         }
       },
-      "curatedRank": 521
+      "curatedRank": 522
     },
     {
       "id": "aderrasi-brakefreak-bitcore-tweak",
@@ -5858,7 +5858,7 @@
           "preview": 0.73
         }
       },
-      "curatedRank": 695,
+      "curatedRank": 696,
       "searchTerms": [
         "galaxy"
       ]
@@ -5908,7 +5908,7 @@
           "preview": 0.851
         }
       },
-      "curatedRank": 608,
+      "curatedRank": 609,
       "searchTerms": [
         "geometric"
       ]
@@ -5958,7 +5958,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 55,
+      "curatedRank": 56,
       "searchTerms": [
         "checkerboard",
         "pastel",
@@ -6010,7 +6010,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 56,
+      "curatedRank": 57,
       "searchTerms": [
         "galaxy"
       ]
@@ -6060,7 +6060,7 @@
           "preview": 0.712
         }
       },
-      "curatedRank": 715
+      "curatedRank": 716
     },
     {
       "id": "aderrasi-contortion-escher-s-tunnel-mix",
@@ -6107,7 +6107,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1749,
+      "curatedRank": 1748,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 13,
@@ -6210,7 +6210,7 @@
           "preview": 0.662
         }
       },
-      "curatedRank": 756
+      "curatedRank": 757
     },
     {
       "id": "aderrasi-ert-wary-mix",
@@ -6257,7 +6257,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 57
+      "curatedRank": 58
     },
     {
       "id": "aderrasi-ghast-full-circle-mix",
@@ -6304,7 +6304,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 58
+      "curatedRank": 59
     },
     {
       "id": "aderrasi-ghast-quarter-past-ghast-mix",
@@ -6351,7 +6351,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 59
+      "curatedRank": 60
     },
     {
       "id": "aderrasi-ghast-entity",
@@ -6398,7 +6398,7 @@
           "preview": 0.969
         }
       },
-      "curatedRank": 519
+      "curatedRank": 520
     },
     {
       "id": "aderrasi-hackproof-mash0000-stare-at-tv-static-remote-viewing-technique",
@@ -6445,7 +6445,7 @@
           "preview": 0.846
         }
       },
-      "curatedRank": 615,
+      "curatedRank": 616,
       "searchTerms": [
         "orange"
       ]
@@ -6542,7 +6542,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 60,
+      "curatedRank": 61,
       "searchTerms": [
         "galaxy"
       ]
@@ -6592,7 +6592,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 61
+      "curatedRank": 62
     },
     {
       "id": "aderrasi-kevlar-abyss",
@@ -6639,7 +6639,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 62,
+      "curatedRank": 63,
       "searchTerms": [
         "galaxy"
       ]
@@ -6689,7 +6689,7 @@
           "preview": 0.863
         }
       },
-      "curatedRank": 600,
+      "curatedRank": 601,
       "searchTerms": [
         "galaxy"
       ]
@@ -6739,7 +6739,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 63
+      "curatedRank": 64
     },
     {
       "id": "aderrasi-madness-teaches-us-to-fly",
@@ -6786,7 +6786,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 64
+      "curatedRank": 65
     },
     {
       "id": "aderrasi-mother-of-pearl-mash0000-how-to-piss-off-your-eyes",
@@ -6833,7 +6833,7 @@
           "preview": 0.856
         }
       },
-      "curatedRank": 606,
+      "curatedRank": 607,
       "searchTerms": [
         "cells"
       ]
@@ -6883,7 +6883,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 65
+      "curatedRank": 66
     },
     {
       "id": "aderrasi-roaming-star-himalaya-brach-office-mash0000-creaming-the-summit",
@@ -6930,7 +6930,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 66,
+      "curatedRank": 67,
       "searchTerms": [
         "cube"
       ]
@@ -6980,7 +6980,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 67
+      "curatedRank": 68
     },
     {
       "id": "aderrasi-songflower-hybrid-plant-neohm-s-internet-ghosts-remix",
@@ -7074,7 +7074,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 68
+      "curatedRank": 69
     },
     {
       "id": "aderrasi-storm-of-the-eye-thunder-mash0000-quasi-pseudo-meta-concentrics",
@@ -7172,7 +7172,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 69
+      "curatedRank": 70
     },
     {
       "id": "aderrasi-tool-of-construction-mash0000-use-the-toilet-to-construct-parliment",
@@ -7219,7 +7219,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 70
+      "curatedRank": 71
     },
     {
       "id": "aderrasi-variants-of-eternity",
@@ -7266,7 +7266,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 609
+      "curatedRank": 610
     },
     {
       "id": "aderrasi-veil-of-steel-steel-storm-mash0000-bob-ross-finally-loses-it",
@@ -7363,7 +7363,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 71,
+      "curatedRank": 72,
       "searchTerms": [
         "gold",
         "butterfly"
@@ -7414,7 +7414,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 72
+      "curatedRank": 73
     },
     {
       "id": "an-adamfx-n-martin-infusion-2-flexi-why-the-sky-looks-diffrent-today-adamfx-n-martin-infusion-tack-tile-disfunction-b",
@@ -7461,7 +7461,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 73
+      "curatedRank": 74
     },
     {
       "id": "anandamide-i-don-t-want-to-go-back-to-earth",
@@ -7649,7 +7649,7 @@
           "preview": 0.831
         }
       },
-      "curatedRank": 631
+      "curatedRank": 632
     },
     {
       "id": "bdrv-et-al-shifter-tumbling-cubic-juno-vibe2",
@@ -7743,7 +7743,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 74
+      "curatedRank": 75
     },
     {
       "id": "bdrv-eo-s-redi-jedi-frequency-analysis-glowsticks-glow-o-scope-male-left-handed-complements-milkdrop-beta-ver2-bdrv-et-al-rmx2",
@@ -7790,7 +7790,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 75
+      "curatedRank": 76
     },
     {
       "id": "bdrv-eo-s-pulsecube-bdrv-et-al-rmxmixx",
@@ -7978,7 +7978,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 76,
+      "curatedRank": 77,
       "searchTerms": [
         "bright",
         "dark"
@@ -8029,7 +8029,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 77,
+      "curatedRank": 78,
       "searchTerms": [
         "sparkles"
       ]
@@ -8079,7 +8079,7 @@
           "preview": 0.783
         }
       },
-      "curatedRank": 661
+      "curatedRank": 662
     },
     {
       "id": "bmelgren-rovastar-schisathing-2-mash0000-schrodinger-s-dog-massage",
@@ -8176,7 +8176,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 78,
+      "curatedRank": 79,
       "searchTerms": [
         "glitch"
       ]
@@ -8320,7 +8320,7 @@
           "preview": 0.929
         }
       },
-      "curatedRank": 549
+      "curatedRank": 550
     },
     {
       "id": "bmelgren-pentultimate-nerual-slipstream-tweak-2",
@@ -8367,7 +8367,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 79,
+      "curatedRank": 80,
       "searchTerms": [
         "starburst"
       ]
@@ -8464,7 +8464,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 80
+      "curatedRank": 81
     },
     {
       "id": "brainstain-blackwidow",
@@ -8511,7 +8511,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 81,
+      "curatedRank": 82,
       "searchTerms": [
         "aurora"
       ]
@@ -8611,7 +8611,7 @@
           "preview": 0.783
         }
       },
-      "curatedRank": 662
+      "curatedRank": 663
     },
     {
       "id": "by-adam-fx-2-shifter-geiss-neon-pulse-glow-mix-rovastar-orb-mstress-mash0000-prismatic-spectral-haze-filter",
@@ -8658,7 +8658,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 82
+      "curatedRank": 83
     },
     {
       "id": "by-adam-fx-2-shifter-geiss-neon-pulse-glow-mix-rovastar",
@@ -8752,7 +8752,7 @@
           "preview": 0.946
         }
       },
-      "curatedRank": 538
+      "curatedRank": 539
     },
     {
       "id": "che-terracarbon-stream",
@@ -8799,7 +8799,7 @@
           "preview": 0.983
         }
       },
-      "curatedRank": 505
+      "curatedRank": 506
     },
     {
       "id": "cope-cartune-extrusion-machine-fixed",
@@ -8846,7 +8846,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 83
+      "curatedRank": 84
     },
     {
       "id": "cope-keanu-reeves-is-a-bad-actor",
@@ -8987,7 +8987,7 @@
           "preview": 0.879
         }
       },
-      "curatedRank": 699
+      "curatedRank": 700
     },
     {
       "id": "cope-the-neverending-explosion-of-red-liquid-fire",
@@ -9174,7 +9174,7 @@
           "preview": 0.975
         }
       },
-      "curatedRank": 515
+      "curatedRank": 516
     },
     {
       "id": "empr-random-changing-polyevolution",
@@ -9221,7 +9221,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 84
+      "curatedRank": 85
     },
     {
       "id": "evet-flexi-rainbox-splash-poolz",
@@ -9557,7 +9557,7 @@
           "preview": 0.708
         }
       },
-      "curatedRank": 721,
+      "curatedRank": 722,
       "searchTerms": [
         "fire",
         "orange"
@@ -9701,7 +9701,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 85
+      "curatedRank": 86
     },
     {
       "id": "eo-s-phat-chasers-11-sentinel-c-jelly-v2",
@@ -9849,7 +9849,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 86,
+      "curatedRank": 87,
       "searchTerms": [
         "fire"
       ]
@@ -9955,7 +9955,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 87
+      "curatedRank": 88
     },
     {
       "id": "eo-s-phat-chasers-14-sentinel-616",
@@ -10059,7 +10059,7 @@
           "preview": 0.305
         }
       },
-      "curatedRank": 1712
+      "curatedRank": 1711
     },
     {
       "id": "eo-s-phat-chasers-18-hallway",
@@ -10106,7 +10106,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 88
+      "curatedRank": 89
     },
     {
       "id": "eo-s-phat-chasers-19-portal-geiss-flicker-fix",
@@ -10156,7 +10156,7 @@
           "preview": 0.959
         }
       },
-      "curatedRank": 529
+      "curatedRank": 530
     },
     {
       "id": "eo-s-phat-chasers-19-portal",
@@ -10208,7 +10208,7 @@
           "preview": 0
         }
       },
-      "curatedRank": 1731
+      "curatedRank": 1730
     },
     {
       "id": "eo-s-phat-cubetrace-v2",
@@ -10255,7 +10255,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 89
+      "curatedRank": 90
     },
     {
       "id": "eo-s-phat-last-of-it-s-kind-sinking",
@@ -10302,7 +10302,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 90,
+      "curatedRank": 91,
       "searchTerms": [
         "sun",
         "planet"
@@ -10353,7 +10353,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 91
+      "curatedRank": 92
     },
     {
       "id": "eo-s-phat-the-lights-at-night-spikes",
@@ -10400,7 +10400,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 92
+      "curatedRank": 93
     },
     {
       "id": "eo-s-phat-vacuum-deity-watching-you",
@@ -10447,7 +10447,7 @@
           "preview": 0.708
         }
       },
-      "curatedRank": 722
+      "curatedRank": 723
     },
     {
       "id": "eo-s-phat-zen-prophetmind-wtf-is-it-v2-bitcore-tweak",
@@ -10494,7 +10494,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 93
+      "curatedRank": 94
     },
     {
       "id": "eo-s-phat-cubetrace-cybercity-madness-remix-mash0000-evaporating-crystal-pharma",
@@ -10588,7 +10588,7 @@
           "preview": 0.786
         }
       },
-      "curatedRank": 659
+      "curatedRank": 660
     },
     {
       "id": "eo-s-flexi-glowsticks-v2-05-and-proton-lights-krash-s-beat-code-phat-remix02b-illumination-stahl-s-mix",
@@ -10735,7 +10735,7 @@
           "preview": 0.637
         }
       },
-      "curatedRank": 782
+      "curatedRank": 783
     },
     {
       "id": "eo-s-angels-of-decay",
@@ -10782,7 +10782,7 @@
           "preview": 0.679
         }
       },
-      "curatedRank": 746
+      "curatedRank": 747
     },
     {
       "id": "eo-s-dark-side-of-the-moon-plus-a-few-more-hits-and-a-pill",
@@ -10829,7 +10829,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 94,
+      "curatedRank": 95,
       "searchTerms": [
         "geometric"
       ]
@@ -10925,7 +10925,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 95
+      "curatedRank": 96
     },
     {
       "id": "eo-s-glowsticks-v2-03-music-shifter-edit-b-stahl-s-reactive-rmx-v2i2-feat-flexi-phat",
@@ -10972,7 +10972,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 96
+      "curatedRank": 97
     },
     {
       "id": "eo-s-glowsticks-v2-03-music-shifter-edit-b",
@@ -11019,7 +11019,7 @@
           "preview": 0.884
         }
       },
-      "curatedRank": 579
+      "curatedRank": 580
     },
     {
       "id": "eo-s-glowsticks-v2-03-music",
@@ -11113,7 +11113,7 @@
           "preview": 0.597
         }
       },
-      "curatedRank": 821
+      "curatedRank": 822
     },
     {
       "id": "eo-s-glowsticks-v2-05-and-proton-lights-krash-s-beat-code-phat-remix02b",
@@ -11160,7 +11160,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 97
+      "curatedRank": 98
     },
     {
       "id": "eo-s-glowsticks-v2-05-and-proton-lights-krash-s-beat-code-phat-remix03-madhatter-v2",
@@ -11356,7 +11356,7 @@
           "preview": 0.717
         }
       },
-      "curatedRank": 709,
+      "curatedRank": 710,
       "searchTerms": [
         "stripes"
       ]
@@ -11453,7 +11453,7 @@
           "preview": 0.611
         }
       },
-      "curatedRank": 805
+      "curatedRank": 806
     },
     {
       "id": "eo-s-multisphere-01-b-phat-ra-mix",
@@ -11741,7 +11741,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 98
+      "curatedRank": 99
     },
     {
       "id": "eo-s-repeater-08-rave-on-a-lot-of-acid-and-some-k",
@@ -12043,7 +12043,7 @@
           "preview": 0.798
         }
       },
-      "curatedRank": 653
+      "curatedRank": 654
     },
     {
       "id": "eo-s-spark-c-phat-jester-mix-v2",
@@ -12330,7 +12330,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 99
+      "curatedRank": 100
     },
     {
       "id": "eo-s-phat-detached-centerpoint",
@@ -12377,7 +12377,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 100
+      "curatedRank": 101
     },
     {
       "id": "eo-s-phat-spectrum-bubble-new-colors-wf2-chaos-theory",
@@ -12572,7 +12572,7 @@
           "preview": 0.89
         }
       },
-      "curatedRank": 574
+      "curatedRank": 575
     },
     {
       "id": "eo-s-phat-cool-bug-v2-krash-s-beat-detection",
@@ -12619,7 +12619,7 @@
           "preview": 0.89
         }
       },
-      "curatedRank": 575
+      "curatedRank": 576
     },
     {
       "id": "eo-s-phat-cool-bug",
@@ -12713,7 +12713,7 @@
           "preview": 0.741
         }
       },
-      "curatedRank": 685
+      "curatedRank": 686
     },
     {
       "id": "eo-s-phat-fractical-dancer-v2d",
@@ -12760,7 +12760,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 101,
+      "curatedRank": 102,
       "searchTerms": [
         "rings"
       ]
@@ -12810,7 +12810,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 102
+      "curatedRank": 103
     },
     {
       "id": "eo-s-phat-trail-of-darkness",
@@ -12857,7 +12857,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 103
+      "curatedRank": 104
     },
     {
       "id": "eo-s-phat-technicolor-f-breather-e-god-cock-gaia-pussy",
@@ -12904,7 +12904,7 @@
           "preview": 0.739
         }
       },
-      "curatedRank": 689
+      "curatedRank": 690
     },
     {
       "id": "eo-s-and-pieturp-alienspaceshipinvasion-2",
@@ -12951,7 +12951,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 104
+      "curatedRank": 105
     },
     {
       "id": "eosphat-shipwreakedv5b",
@@ -13045,7 +13045,7 @@
           "preview": 0.653
         }
       },
-      "curatedRank": 762,
+      "curatedRank": 763,
       "searchTerms": [
         "geometric"
       ]
@@ -13189,7 +13189,7 @@
           "preview": 0.634
         }
       },
-      "curatedRank": 784
+      "curatedRank": 785
     },
     {
       "id": "flexi-geiss-demon-lord-unholy-tokamak-clot-plot",
@@ -13285,7 +13285,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1750,
+      "curatedRank": 1749,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 5,
@@ -13488,7 +13488,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 105
+      "curatedRank": 106
     },
     {
       "id": "flexi-geiss-pogo-cubes-on-tokamak-matter",
@@ -13535,7 +13535,7 @@
           "preview": 0.992
         }
       },
-      "curatedRank": 498
+      "curatedRank": 499
     },
     {
       "id": "flexi-geiss-relief-2-anim-remix",
@@ -13582,7 +13582,7 @@
           "preview": 0.774
         }
       },
-      "curatedRank": 669
+      "curatedRank": 670
     },
     {
       "id": "flexi-martin-astral-projection",
@@ -13629,7 +13629,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 106
+      "curatedRank": 107
     },
     {
       "id": "flexi-martin-cascading-decay-swing",
@@ -13676,7 +13676,7 @@
           "preview": 0.884
         }
       },
-      "curatedRank": 580,
+      "curatedRank": 581,
       "searchTerms": [
         "stripes"
       ]
@@ -13726,7 +13726,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 107
+      "curatedRank": 108
     },
     {
       "id": "flexi-martin-tunnel-of-supraschismatika",
@@ -13773,7 +13773,7 @@
           "preview": 0.716
         }
       },
-      "curatedRank": 710
+      "curatedRank": 711
     },
     {
       "id": "flexi-phat-fractal-star-child-restless",
@@ -13867,7 +13867,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 108,
+      "curatedRank": 109,
       "searchTerms": [
         "red"
       ]
@@ -13964,7 +13964,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 109
+      "curatedRank": 110
     },
     {
       "id": "flexi-shifter-sublimal-spaceship",
@@ -14011,7 +14011,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 110,
+      "curatedRank": 111,
       "searchTerms": [
         "clouds"
       ]
@@ -14061,7 +14061,7 @@
           "preview": 0.896
         }
       },
-      "curatedRank": 566,
+      "curatedRank": 567,
       "searchTerms": [
         "rings"
       ]
@@ -14207,7 +14207,7 @@
           "preview": 0.66
         }
       },
-      "curatedRank": 758
+      "curatedRank": 759
     },
     {
       "id": "flexi-fishbrain-operation-fatcap-techstyle-random-mashup",
@@ -14254,7 +14254,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 111
+      "curatedRank": 112
     },
     {
       "id": "flexi-fishbrain-operation-fatcap-techstyle",
@@ -14301,7 +14301,7 @@
           "preview": 0.606
         }
       },
-      "curatedRank": 816
+      "curatedRank": 817
     },
     {
       "id": "flexi-geiss-the-deep-diver-s-manifesto-metaphorfree",
@@ -14348,7 +14348,7 @@
           "preview": 0.7
         }
       },
-      "curatedRank": 728
+      "curatedRank": 729
     },
     {
       "id": "flexi-stahlregen-jelly-showoff-parade",
@@ -14395,7 +14395,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 112
+      "curatedRank": 113
     },
     {
       "id": "flexi-stahlregen-jelly-space",
@@ -14543,7 +14543,7 @@
           "preview": 0.235
         }
       },
-      "curatedRank": 1716,
+      "curatedRank": 1715,
       "searchTerms": [
         "water"
       ]
@@ -14692,7 +14692,7 @@
         "maxTransitionsPerSecondEstimate": 0,
         "meanLuminance": 0.0973079400157173,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:48:08.773Z"
+        "measuredAt": "2026-12-24T20:43:21.455Z"
       }
     },
     {
@@ -14740,7 +14740,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 113
+      "curatedRank": 114
     },
     {
       "id": "flexi-milkcore",
@@ -14787,7 +14787,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 114
+      "curatedRank": 115
     },
     {
       "id": "flexi-age-of-shading-chaos",
@@ -14881,7 +14881,7 @@
           "preview": 0.616
         }
       },
-      "curatedRank": 798,
+      "curatedRank": 799,
       "searchTerms": [
         "flower"
       ]
@@ -14931,7 +14931,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 115
+      "curatedRank": 116
     },
     {
       "id": "flexi-alien-web-bouncer-26",
@@ -14978,7 +14978,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 116
+      "curatedRank": 117
     },
     {
       "id": "flexi-alien-web-bouncer",
@@ -15025,7 +15025,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 117
+      "curatedRank": 118
     },
     {
       "id": "flexi-area-51-reaction-diffusion-on-lotka-volterra-vertex-warp-alien-edge-glow-kaleidoscope-version",
@@ -15169,7 +15169,7 @@
           "preview": 0.675
         }
       },
-      "curatedRank": 748,
+      "curatedRank": 749,
       "searchTerms": [
         "cyan"
       ]
@@ -15219,7 +15219,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 118
+      "curatedRank": 119
     },
     {
       "id": "flexi-cell-tissue",
@@ -15266,7 +15266,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 119
+      "curatedRank": 120
     },
     {
       "id": "flexi-crush-ice-72",
@@ -15313,7 +15313,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 120
+      "curatedRank": 121
     },
     {
       "id": "flexi-dawn-has-broken",
@@ -15363,9 +15363,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 11,
-        "meanLuminance": 0.05660638070772377,
+        "meanLuminance": 0.056354587322279055,
         "maxLuminanceDelta": 0.176025390625,
-        "measuredAt": "2026-12-24T17:04:29.645Z"
+        "measuredAt": "2026-12-24T19:53:46.388Z"
       }
     },
     {
@@ -15464,7 +15464,7 @@
           "preview": 0.969
         }
       },
-      "curatedRank": 520
+      "curatedRank": 521
     },
     {
       "id": "flexi-evolution-3-mash0000-orbiting-satellite-coral-reef-time-lapse",
@@ -15511,7 +15511,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 121,
+      "curatedRank": 122,
       "searchTerms": [
         "fire",
         "ocean"
@@ -15561,7 +15561,7 @@
           "preview": 0.869
         }
       },
-      "curatedRank": 595
+      "curatedRank": 596
     },
     {
       "id": "flexi-gold-plated-maelstrom-of-chaos-mirrorized",
@@ -15596,25 +15596,25 @@
         ]
       },
       "quality": {
-        "score": 0.3497,
+        "score": -0.1503,
         "components": {
           "fidelity": 0.2,
           "evidence": 0.5,
           "staticAudio": 1,
           "measuredReactivity": null,
           "motion": null,
-          "flashPenalty": 0,
+          "flashPenalty": 0.5,
           "duplicatePenalty": 0,
           "preview": 0.597
         }
       },
-      "curatedRank": 822,
+      "curatedRank": 1769,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.17954115437427645,
-        "maxLuminanceDelta": 0.12636718749999998,
-        "measuredAt": "2026-12-24T17:48:08.750Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 8,
+        "meanLuminance": 0.24018613803747632,
+        "maxLuminanceDelta": 0.1380126953125,
+        "measuredAt": "2026-12-24T19:53:46.567Z"
       }
     },
     {
@@ -15708,7 +15708,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 122
+      "curatedRank": 123
     },
     {
       "id": "flexi-impulse-drive",
@@ -15801,7 +15801,7 @@
           "preview": 0.832
         }
       },
-      "curatedRank": 628
+      "curatedRank": 629
     },
     {
       "id": "flexi-intensive-shader-fractal-suksma-comp-shader-mix",
@@ -16088,7 +16088,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 123
+      "curatedRank": 124
     },
     {
       "id": "flexi-kaleidoscope-template-commented-composite-shader",
@@ -16332,7 +16332,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 124
+      "curatedRank": 125
     },
     {
       "id": "flexi-mindblob-2-0",
@@ -16379,7 +16379,7 @@
           "preview": 0.607
         }
       },
-      "curatedRank": 814,
+      "curatedRank": 815,
       "searchTerms": [
         "cells"
       ]
@@ -16523,7 +16523,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 125
+      "curatedRank": 126
     },
     {
       "id": "flexi-molten-neon-fire-spirit",
@@ -16570,7 +16570,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 126
+      "curatedRank": 127
     },
     {
       "id": "flexi-motion-blurred-moebius-fractal-early-alpha-version",
@@ -16758,7 +16758,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 127
+      "curatedRank": 128
     },
     {
       "id": "flexi-oldschool-tree",
@@ -16852,7 +16852,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 128
+      "curatedRank": 129
     },
     {
       "id": "flexi-predator-prey-spirals-geiss-laplacian-finish",
@@ -17050,7 +17050,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 129
+      "curatedRank": 130
     },
     {
       "id": "flexi-psycho-wondermilk-s0s",
@@ -17193,7 +17193,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 130
+      "curatedRank": 131
     },
     {
       "id": "flexi-self-similarity-7",
@@ -17334,7 +17334,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 131
+      "curatedRank": 132
     },
     {
       "id": "flexi-smashing-fractals-geiss-bas-relief-finish",
@@ -17475,7 +17475,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 132,
+      "curatedRank": 133,
       "searchTerms": [
         "laser"
       ]
@@ -17525,7 +17525,7 @@
           "preview": 0.992
         }
       },
-      "curatedRank": 499
+      "curatedRank": 500
     },
     {
       "id": "flexi-swimmer-fractal-template-the-freedom-of-torusland",
@@ -17669,7 +17669,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 133,
+      "curatedRank": 134,
       "searchTerms": [
         "fire"
       ]
@@ -17719,7 +17719,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 134
+      "curatedRank": 135
     },
     {
       "id": "flexi-the-bouncer-and-the-crasher-random-mashup",
@@ -17766,7 +17766,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 135
+      "curatedRank": 136
     },
     {
       "id": "flexi-the-bouncer-and-the-crasher",
@@ -17818,7 +17818,7 @@
           "preview": 0.036
         }
       },
-      "curatedRank": 1728
+      "curatedRank": 1727
     },
     {
       "id": "flexi-the-distant-point-between-derivative",
@@ -17865,7 +17865,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 136,
+      "curatedRank": 137,
       "searchTerms": [
         "stripes"
       ]
@@ -18060,7 +18060,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 137
+      "curatedRank": 138
     },
     {
       "id": "flexi-working-with-infinity",
@@ -18249,7 +18249,7 @@
           "preview": 0.936
         }
       },
-      "curatedRank": 543
+      "curatedRank": 544
     },
     {
       "id": "flexi-phat-zylot-eo-s-work-with-lines-of-code",
@@ -18296,7 +18296,7 @@
           "preview": 0.964
         }
       },
-      "curatedRank": 523
+      "curatedRank": 524
     },
     {
       "id": "flexi-rovastar-geiss-fractopia-vs-bas-relief",
@@ -18390,7 +18390,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 138
+      "curatedRank": 139
     },
     {
       "id": "flexi-fishbrain-martin-witchery",
@@ -18484,7 +18484,7 @@
           "preview": 0.649
         }
       },
-      "curatedRank": 768
+      "curatedRank": 769
     },
     {
       "id": "flexi-martin-geiss-dedicated-to-the-sherwin-maxawow",
@@ -18672,7 +18672,7 @@
           "preview": 0.907
         }
       },
-      "curatedRank": 558
+      "curatedRank": 559
     },
     {
       "id": "future-ligh-show-adamfx-2-martin-flexi-lodus-geiss-ludicrous-speed-baked-hexocollie-eos-suksma-adamfx-ft-che-fishbrain-bmelgren-4",
@@ -18719,7 +18719,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 139,
+      "curatedRank": 140,
       "searchTerms": [
         "planet"
       ]
@@ -18909,7 +18909,7 @@
           "preview": 0.953
         }
       },
-      "curatedRank": 532
+      "curatedRank": 533
     },
     {
       "id": "fvese-zoom-effects-remix-3",
@@ -18956,7 +18956,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 140
+      "curatedRank": 141
     },
     {
       "id": "fvese-butterfly",
@@ -19007,9 +19007,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.08698430036081997,
+        "meanLuminance": 0.08371513174069554,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:48:08.212Z"
+        "measuredAt": "2026-12-24T20:14:44.417Z"
       }
     },
     {
@@ -19204,7 +19204,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 141,
+      "curatedRank": 142,
       "searchTerms": [
         "geometric"
       ]
@@ -19300,7 +19300,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 142
+      "curatedRank": 143
     },
     {
       "id": "geiss-3-layers-planar-mix",
@@ -19347,7 +19347,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 561
+      "curatedRank": 562
     },
     {
       "id": "geiss-3-layers-rayleigh-scattering-mix",
@@ -19394,7 +19394,7 @@
           "preview": 0.829
         }
       },
-      "curatedRank": 632
+      "curatedRank": 633
     },
     {
       "id": "geiss-3-layers-tunnel-mix",
@@ -19441,7 +19441,7 @@
           "preview": 0.841
         }
       },
-      "curatedRank": 617
+      "curatedRank": 618
     },
     {
       "id": "geiss-3-layers-e",
@@ -19488,7 +19488,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 143,
+      "curatedRank": 144,
       "searchTerms": [
         "starburst"
       ]
@@ -19538,7 +19538,7 @@
           "preview": 0.978
         }
       },
-      "curatedRank": 511,
+      "curatedRank": 512,
       "searchTerms": [
         "starburst",
         "sun"
@@ -19589,7 +19589,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 144
+      "curatedRank": 145
     },
     {
       "id": "geiss-all-spark-mash0000-high-on-voltage",
@@ -20215,7 +20215,7 @@
           "preview": 0.295
         }
       },
-      "curatedRank": 1739
+      "curatedRank": 1738
     },
     {
       "id": "geiss-bas-relief-mash0000-restructure-society-one-sheep-at-a-time",
@@ -20408,7 +20408,7 @@
           "preview": 0.917
         }
       },
-      "curatedRank": 554,
+      "curatedRank": 555,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -20462,7 +20462,7 @@
           "preview": 0.702
         }
       },
-      "curatedRank": 727
+      "curatedRank": 728
     },
     {
       "id": "geiss-bipolar-2-enhanced",
@@ -20702,7 +20702,7 @@
           "preview": 0.077
         }
       },
-      "curatedRank": 1725
+      "curatedRank": 1724
     },
     {
       "id": "geiss-brain-zoom-4",
@@ -20796,7 +20796,7 @@
           "preview": 0.619
         }
       },
-      "curatedRank": 795,
+      "curatedRank": 796,
       "searchTerms": [
         "static"
       ]
@@ -20936,7 +20936,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 601
+      "curatedRank": 602
     },
     {
       "id": "geiss-cauldron-painterly-saturation-remix",
@@ -21121,7 +21121,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 145,
+      "curatedRank": 146,
       "searchTerms": [
         "clouds"
       ]
@@ -21171,7 +21171,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 146
+      "curatedRank": 147
     },
     {
       "id": "geiss-cauldron-painterly-4-saturation-remix",
@@ -21265,7 +21265,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 147,
+      "curatedRank": 148,
       "searchTerms": [
         "feathers"
       ]
@@ -21362,7 +21362,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 148
+      "curatedRank": 149
     },
     {
       "id": "geiss-cauldron-painterly",
@@ -21455,7 +21455,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 149
+      "curatedRank": 150
     },
     {
       "id": "geiss-chromatexture-paint-in-2",
@@ -21552,7 +21552,7 @@
           "preview": 0.715
         }
       },
-      "curatedRank": 712
+      "curatedRank": 713
     },
     {
       "id": "geiss-color-pox-acid-impression-mix-color-saturation-remix",
@@ -21835,7 +21835,7 @@
           "preview": 0.736
         }
       },
-      "curatedRank": 691,
+      "curatedRank": 692,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -21889,7 +21889,7 @@
           "preview": 0.754
         }
       },
-      "curatedRank": 680
+      "curatedRank": 681
     },
     {
       "id": "geiss-confetti-color-saturation-boosted",
@@ -22125,7 +22125,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 150
+      "curatedRank": 151
     },
     {
       "id": "geiss-cosmic-dust-2-reverse-jelly-v3",
@@ -22177,7 +22177,7 @@
           "preview": 0.476
         }
       },
-      "curatedRank": 1697
+      "curatedRank": 1696
     },
     {
       "id": "geiss-cosmic-dust-2-game-of-life-mix",
@@ -22224,7 +22224,7 @@
           "preview": 0.782
         }
       },
-      "curatedRank": 664
+      "curatedRank": 665
     },
     {
       "id": "geiss-cosmic-dust-2-laplacian-mix",
@@ -22318,7 +22318,7 @@
           "preview": 0.954
         }
       },
-      "curatedRank": 530
+      "curatedRank": 531
     },
     {
       "id": "geiss-cosmic-dust-2-trails-5b",
@@ -22365,7 +22365,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 151
+      "curatedRank": 152
     },
     {
       "id": "geiss-cosmic-dust-2-trails-7",
@@ -22412,7 +22412,7 @@
           "preview": 0.789
         }
       },
-      "curatedRank": 658
+      "curatedRank": 659
     },
     {
       "id": "geiss-cosmic-dust-2-cloud-journey",
@@ -22464,7 +22464,7 @@
           "preview": 0.593
         }
       },
-      "curatedRank": 1695
+      "curatedRank": 1694
     },
     {
       "id": "geiss-cosmic-dust-2-quasistatic-noise-grow-mix",
@@ -22511,7 +22511,7 @@
           "preview": 0.817
         }
       },
-      "curatedRank": 640
+      "curatedRank": 641
     },
     {
       "id": "geiss-cosmic-dust-2-quasistatic-noise-desat-trails-2",
@@ -22557,7 +22557,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 152
+      "curatedRank": 153
     },
     {
       "id": "geiss-cosmic-dust-2-quasistatic-noise-desat-trails",
@@ -22604,7 +22604,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 153
+      "curatedRank": 154
     },
     {
       "id": "geiss-cosmic-dust-2-quasistatic-noise-dual-pane-window",
@@ -22651,7 +22651,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 154
+      "curatedRank": 155
     },
     {
       "id": "geiss-cosmic-dust-2-static-noise",
@@ -22698,7 +22698,7 @@
           "preview": 0.603
         }
       },
-      "curatedRank": 818
+      "curatedRank": 819
     },
     {
       "id": "geiss-cosmic-dust-2",
@@ -22745,13 +22745,13 @@
           "preview": 1
         }
       },
-      "curatedRank": 1706,
+      "curatedRank": 1705,
       "sensoryProfile": {
         "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 10,
-        "meanLuminance": 0.32552355937873806,
-        "maxLuminanceDelta": 0.16855468750000002,
-        "measuredAt": "2026-12-24T17:04:29.574Z"
+        "maxTransitionsPerSecondEstimate": 13,
+        "meanLuminance": 0.20700607403813853,
+        "maxLuminanceDelta": 0.143505859375,
+        "measuredAt": "2026-12-24T20:14:44.727Z"
       }
     },
     {
@@ -23036,7 +23036,7 @@
           "preview": 0.907
         }
       },
-      "curatedRank": 1711,
+      "curatedRank": 1710,
       "searchTerms": [
         "feathers"
       ]
@@ -23086,7 +23086,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 155
+      "curatedRank": 156
     },
     {
       "id": "geiss-desert-rose-grow-mix",
@@ -23133,7 +23133,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 156
+      "curatedRank": 157
     },
     {
       "id": "geiss-desert-rose-2",
@@ -23180,7 +23180,7 @@
           "preview": 0.692
         }
       },
-      "curatedRank": 736
+      "curatedRank": 737
     },
     {
       "id": "geiss-desert-rose-4",
@@ -23790,7 +23790,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 157
+      "curatedRank": 158
     },
     {
       "id": "geiss-electric-storm-half-digital-2",
@@ -23887,7 +23887,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 158,
+      "curatedRank": 159,
       "searchTerms": [
         "painterly",
         "cyan"
@@ -24043,7 +24043,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 159,
+      "curatedRank": 160,
       "searchTerms": [
         "pastel",
         "painterly"
@@ -24192,7 +24192,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1702
+      "curatedRank": 1701
     },
     {
       "id": "geiss-flower-blossom",
@@ -24377,7 +24377,7 @@
           "preview": 0.88
         }
       },
-      "curatedRank": 586
+      "curatedRank": 587
     },
     {
       "id": "geiss-four-kinds-of-amphetamines-color-sat-boosted",
@@ -24516,7 +24516,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 160
+      "curatedRank": 161
     },
     {
       "id": "geiss-game-of-life-3",
@@ -24563,7 +24563,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 161
+      "curatedRank": 162
     },
     {
       "id": "geiss-game-of-life",
@@ -25275,7 +25275,7 @@
           "preview": 0.022
         }
       },
-      "curatedRank": 1743
+      "curatedRank": 1742
     },
     {
       "id": "geiss-luz",
@@ -25800,7 +25800,7 @@
           "preview": 0.688
         }
       },
-      "curatedRank": 1722
+      "curatedRank": 1721
     },
     {
       "id": "geiss-mosaic-octopus-7",
@@ -25939,7 +25939,7 @@
           "preview": 0.883
         }
       },
-      "curatedRank": 582
+      "curatedRank": 583
     },
     {
       "id": "geiss-motion-blur-2-jelly-v3",
@@ -26129,7 +26129,7 @@
         "maxTransitionsPerSecondEstimate": 4,
         "meanLuminance": 0.01750875047824889,
         "maxLuminanceDelta": 0.18151855468750003,
-        "measuredAt": "2026-12-24T17:48:08.586Z"
+        "measuredAt": "2026-12-24T20:14:44.520Z"
       }
     },
     {
@@ -26322,7 +26322,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1703
+      "curatedRank": 1702
     },
     {
       "id": "geiss-myriad-mosaics",
@@ -26369,7 +26369,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 162
+      "curatedRank": 163
     },
     {
       "id": "geiss-myriad-spirals-relief-mix",
@@ -26416,7 +26416,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 163,
+      "curatedRank": 164,
       "searchTerms": [
         "marble"
       ]
@@ -26701,7 +26701,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 164,
+      "curatedRank": 165,
       "searchTerms": [
         "scanlines"
       ]
@@ -26889,7 +26889,7 @@
           "preview": 0.805
         }
       },
-      "curatedRank": 649
+      "curatedRank": 650
     },
     {
       "id": "geiss-reaction-diffusion-relief-mix",
@@ -26939,7 +26939,7 @@
           "preview": 0.645
         }
       },
-      "curatedRank": 774
+      "curatedRank": 775
     },
     {
       "id": "geiss-reaction-diffusion-royal-crown-mix",
@@ -27080,7 +27080,7 @@
           "preview": 0.714
         }
       },
-      "curatedRank": 713
+      "curatedRank": 714
     },
     {
       "id": "geiss-reaction-diffusion-simple-squamous-mix",
@@ -27127,7 +27127,7 @@
           "preview": 0.861
         }
       },
-      "curatedRank": 604
+      "curatedRank": 605
     },
     {
       "id": "geiss-reaction-diffusion-2",
@@ -28038,7 +28038,7 @@
           "preview": 0.213
         }
       },
-      "curatedRank": 1740
+      "curatedRank": 1739
     },
     {
       "id": "geiss-skin-dots-10c",
@@ -28514,7 +28514,7 @@
           "preview": 0.614
         }
       },
-      "curatedRank": 800,
+      "curatedRank": 801,
       "searchTerms": [
         "static"
       ]
@@ -28656,7 +28656,7 @@
           "preview": 0.838
         }
       },
-      "curatedRank": 624
+      "curatedRank": 625
     },
     {
       "id": "geiss-sound-and-the-fury-jelly-v3",
@@ -28750,7 +28750,7 @@
           "preview": 0.705
         }
       },
-      "curatedRank": 724,
+      "curatedRank": 725,
       "searchTerms": [
         "tunnel"
       ]
@@ -28803,7 +28803,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 165
+      "curatedRank": 166
     },
     {
       "id": "geiss-spiral-artifact",
@@ -28850,7 +28850,7 @@
           "preview": 0.788
         }
       },
-      "curatedRank": 1766,
+      "curatedRank": 1765,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 12,
@@ -29585,7 +29585,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1707,
+      "curatedRank": 1706,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 10,
@@ -29639,7 +29639,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 166
+      "curatedRank": 167
     },
     {
       "id": "geiss-vortex-1-color-sat-boosted",
@@ -30010,7 +30010,7 @@
           "preview": 0.694
         }
       },
-      "curatedRank": 734
+      "curatedRank": 735
     },
     {
       "id": "goody-flexi-irdu-lili",
@@ -30057,7 +30057,7 @@
           "preview": 0.73
         }
       },
-      "curatedRank": 696
+      "curatedRank": 697
     },
     {
       "id": "goody-martin-crystal-palace-aqua-lumens",
@@ -30104,7 +30104,7 @@
           "preview": 0.735
         }
       },
-      "curatedRank": 692
+      "curatedRank": 693
     },
     {
       "id": "goody-martin-crystal-palace-ocular-anima",
@@ -30392,10 +30392,10 @@
       "curatedRank": 1775,
       "sensoryProfile": {
         "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 10,
-        "meanLuminance": 0.7943443220346333,
+        "maxTransitionsPerSecondEstimate": 8,
+        "meanLuminance": 0.7757349398032092,
         "maxLuminanceDelta": 1,
-        "measuredAt": "2026-12-24T17:48:08.212Z"
+        "measuredAt": "2026-12-24T20:14:44.417Z"
       }
     },
     {
@@ -30490,7 +30490,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 167
+      "curatedRank": 168
     },
     {
       "id": "goody-ego-decontructor",
@@ -30725,7 +30725,7 @@
           "preview": 0.781
         }
       },
-      "curatedRank": 667
+      "curatedRank": 668
     },
     {
       "id": "goody-need-transcendance-remix",
@@ -30819,7 +30819,7 @@
           "preview": 0.614
         }
       },
-      "curatedRank": 801
+      "curatedRank": 802
     },
     {
       "id": "goody-sonic-infection",
@@ -30913,7 +30913,7 @@
           "preview": 0.772
         }
       },
-      "curatedRank": 670
+      "curatedRank": 671
     },
     {
       "id": "goody-the-wild-vort",
@@ -30960,7 +30960,7 @@
           "preview": 0.978
         }
       },
-      "curatedRank": 512
+      "curatedRank": 513
     },
     {
       "id": "goody-unstable-sonic-reactor-final",
@@ -31007,7 +31007,7 @@
           "preview": 0.63
         }
       },
-      "curatedRank": 787
+      "curatedRank": 788
     },
     {
       "id": "goody-vertigo-revisited",
@@ -31054,7 +31054,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 168
+      "curatedRank": 169
     },
     {
       "id": "goody-vertigo",
@@ -31101,7 +31101,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 169
+      "curatedRank": 170
     },
     {
       "id": "greatwho-lasershow",
@@ -31148,7 +31148,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 170,
+      "curatedRank": 171,
       "searchTerms": [
         "grid"
       ]
@@ -31342,7 +31342,7 @@
           "preview": 0.616
         }
       },
-      "curatedRank": 799,
+      "curatedRank": 800,
       "searchTerms": [
         "sun"
       ]
@@ -31392,7 +31392,7 @@
           "preview": 0.759
         }
       },
-      "curatedRank": 678,
+      "curatedRank": 679,
       "searchTerms": [
         "galaxy"
       ]
@@ -31442,7 +31442,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1751,
+      "curatedRank": 1750,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 14,
@@ -31496,7 +31496,7 @@
           "preview": 0.982
         }
       },
-      "curatedRank": 506
+      "curatedRank": 507
     },
     {
       "id": "hexcollie-personal-mashup3-flexis-portal-mix",
@@ -31833,7 +31833,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1752,
+      "curatedRank": 1751,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 13,
@@ -31890,7 +31890,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 171
+      "curatedRank": 172
     },
     {
       "id": "hexcollie-geiss-flexi-yin-n-phat-pinwheel",
@@ -31937,7 +31937,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 172
+      "curatedRank": 173
     },
     {
       "id": "idiot-9-7-02-remix-2",
@@ -32128,7 +32128,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 173
+      "curatedRank": 174
     },
     {
       "id": "idiot-subnormal-trance-remix",
@@ -32175,7 +32175,7 @@
           "preview": 0.72
         }
       },
-      "curatedRank": 706
+      "curatedRank": 707
     },
     {
       "id": "idiot-tentacle-dreams",
@@ -32506,7 +32506,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 174
+      "curatedRank": 175
     },
     {
       "id": "illusion-rovastar-dotty-mad-space-jelly",
@@ -32600,7 +32600,7 @@
           "preview": 0.948
         }
       },
-      "curatedRank": 536,
+      "curatedRank": 537,
       "searchTerms": [
         "sun"
       ]
@@ -32844,7 +32844,7 @@
           "preview": 0.619
         }
       },
-      "curatedRank": 1769,
+      "curatedRank": 1768,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 12,
@@ -32898,7 +32898,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 175
+      "curatedRank": 176
     },
     {
       "id": "jc-circular-logic-3",
@@ -32945,7 +32945,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 176
+      "curatedRank": 177
     },
     {
       "id": "jc-neon-star-formation",
@@ -32992,7 +32992,7 @@
           "preview": 0.936
         }
       },
-      "curatedRank": 544
+      "curatedRank": 545
     },
     {
       "id": "jim-geiss-bass-zoom-symmetry-mash0000-the-god-damn-pen-is-rrrroyal-blue",
@@ -33090,7 +33090,7 @@
           "preview": 0.891
         }
       },
-      "curatedRank": 573
+      "curatedRank": 574
     },
     {
       "id": "krash-rovastar-cerebral-demons-phat-eo-s-killer-death-bunny-remix",
@@ -33137,7 +33137,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 177
+      "curatedRank": 178
     },
     {
       "id": "krash-rovastar-cerebral-demons-phat-eo-s-moire-remix",
@@ -33184,7 +33184,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 178
+      "curatedRank": 179
     },
     {
       "id": "krash-rovastar-cerebral-demons-phat-eo-s-stars-remix",
@@ -33231,7 +33231,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 179
+      "curatedRank": 180
     },
     {
       "id": "krash-rovastar-the-devil-is-in-the-details",
@@ -33278,7 +33278,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 180,
+      "curatedRank": 181,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -33386,7 +33386,7 @@
           "preview": 0.852
         }
       },
-      "curatedRank": 607
+      "curatedRank": 608
     },
     {
       "id": "krash-illusion-geiss-spiral-movement-reaction-diffusion-mix",
@@ -33527,7 +33527,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 181
+      "curatedRank": 182
     },
     {
       "id": "krash-rovastar-rainbow-orb",
@@ -33621,7 +33621,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 182
+      "curatedRank": 183
     },
     {
       "id": "krash-aenema-tweak-4",
@@ -33668,7 +33668,7 @@
           "preview": 0.677
         }
       },
-      "curatedRank": 747
+      "curatedRank": 748
     },
     {
       "id": "krash-digital-flame",
@@ -33715,7 +33715,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 183
+      "curatedRank": 184
     },
     {
       "id": "krash-snowflake-halo",
@@ -33762,7 +33762,7 @@
           "preview": 0.649
         }
       },
-      "curatedRank": 769,
+      "curatedRank": 770,
       "searchTerms": [
         "rings",
         "vortex"
@@ -33859,7 +33859,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 184,
+      "curatedRank": 185,
       "searchTerms": [
         "flower"
       ]
@@ -33909,7 +33909,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 185
+      "curatedRank": 186
     },
     {
       "id": "krash-interwoven-nightmare-weft-phats-i-wana-fuck-some-candy-kids-mash0000-elevator-to-the-drugged-up-runaway-penthouse",
@@ -34003,7 +34003,7 @@
           "preview": 0.96
         }
       },
-      "curatedRank": 526
+      "curatedRank": 527
     },
     {
       "id": "lux-life-s-game-1",
@@ -34050,7 +34050,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 186
+      "curatedRank": 187
     },
     {
       "id": "luxxx-ain-t-life-a-motherfucker-iv",
@@ -34097,7 +34097,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 187
+      "curatedRank": 188
     },
     {
       "id": "luxxx-chillflower-blurface-ib",
@@ -34194,7 +34194,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 188,
+      "curatedRank": 189,
       "searchTerms": [
         "flower"
       ]
@@ -34296,7 +34296,7 @@
           "preview": 0.892
         }
       },
-      "curatedRank": 572
+      "curatedRank": 573
     },
     {
       "id": "luxxx-fractal-overlord-overclock-ii",
@@ -34390,7 +34390,7 @@
           "preview": 0.991
         }
       },
-      "curatedRank": 501
+      "curatedRank": 502
     },
     {
       "id": "luxxx-god-is-in-the-radio-v-6",
@@ -34437,7 +34437,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 189
+      "curatedRank": 190
     },
     {
       "id": "luxxx-grindface-225-mg-dose",
@@ -34535,9 +34535,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 6,
-        "meanLuminance": 0.005783990661825308,
+        "meanLuminance": 0.006093350112235998,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:04:29.574Z"
+        "measuredAt": "2026-12-24T19:53:46.599Z"
       }
     },
     {
@@ -34585,7 +34585,7 @@
           "preview": 0.714
         }
       },
-      "curatedRank": 714
+      "curatedRank": 715
     },
     {
       "id": "luxxx-growing-alien-organs-iii-pizen",
@@ -34632,7 +34632,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 190
+      "curatedRank": 191
     },
     {
       "id": "luxxx-hurty-soul-i",
@@ -34679,13 +34679,13 @@
           "preview": 0.793
         }
       },
-      "curatedRank": 1764,
+      "curatedRank": 1763,
       "sensoryProfile": {
         "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 7,
-        "meanLuminance": 0.12250969748991639,
-        "maxLuminanceDelta": 0.47770996093750007,
-        "measuredAt": "2026-12-24T17:04:29.619Z"
+        "maxTransitionsPerSecondEstimate": 8,
+        "meanLuminance": 0.11489905533730631,
+        "maxLuminanceDelta": 0.32587890625000004,
+        "measuredAt": "2026-12-24T19:53:46.388Z"
       }
     },
     {
@@ -34733,7 +34733,7 @@
           "preview": 0.86
         }
       },
-      "curatedRank": 1736,
+      "curatedRank": 1735,
       "searchTerms": [
         "smoke"
       ],
@@ -34793,7 +34793,7 @@
           "preview": 0.971
         }
       },
-      "curatedRank": 517,
+      "curatedRank": 518,
       "searchTerms": [
         "painterly"
       ]
@@ -34848,7 +34848,7 @@
           "preview": 0.341
         }
       },
-      "curatedRank": 1709
+      "curatedRank": 1708
     },
     {
       "id": "luxxx-melt-ur-maker-i",
@@ -34895,7 +34895,7 @@
           "preview": 0.805
         }
       },
-      "curatedRank": 650
+      "curatedRank": 651
     },
     {
       "id": "luxxx-rapeplay-v3-the-war-within-all-of-us",
@@ -34989,7 +34989,7 @@
           "preview": 0.834
         }
       },
-      "curatedRank": 627
+      "curatedRank": 628
     },
     {
       "id": "luxxx-stickflower-ii",
@@ -35036,7 +35036,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 191
+      "curatedRank": 192
     },
     {
       "id": "luxxx-subtle-hiphopflake",
@@ -35130,7 +35130,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 192
+      "curatedRank": 193
     },
     {
       "id": "luxxx-iwhat-happened-right-after-i-ate-that-toxic-waste-beta-ii",
@@ -35177,7 +35177,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 193
+      "curatedRank": 194
     },
     {
       "id": "luxxx-liquid-amma-amma-bee",
@@ -35224,7 +35224,7 @@
           "preview": 0.73
         }
       },
-      "curatedRank": 697
+      "curatedRank": 698
     },
     {
       "id": "martin-diabolo",
@@ -35318,7 +35318,7 @@
           "preview": 0.783
         }
       },
-      "curatedRank": 663,
+      "curatedRank": 664,
       "searchTerms": [
         "ocean",
         "water"
@@ -35369,7 +35369,7 @@
           "preview": 0.653
         }
       },
-      "curatedRank": 763,
+      "curatedRank": 764,
       "searchTerms": [
         "ocean",
         "water"
@@ -35514,7 +35514,7 @@
           "preview": 0.993
         }
       },
-      "curatedRank": 497
+      "curatedRank": 498
     },
     {
       "id": "martin-charisma",
@@ -35611,7 +35611,7 @@
           "preview": 0.841
         }
       },
-      "curatedRank": 618,
+      "curatedRank": 619,
       "searchTerms": [
         "bubbles",
         "water"
@@ -35756,7 +35756,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 194
+      "curatedRank": 195
     },
     {
       "id": "martin-liquid-arrows",
@@ -35994,7 +35994,7 @@
           "preview": 0.98
         }
       },
-      "curatedRank": 510
+      "curatedRank": 511
     },
     {
       "id": "martin-anandamide-mandelbox-explorer-quantum-timepiece-remix",
@@ -36042,7 +36042,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 195
+      "curatedRank": 196
     },
     {
       "id": "martin-fishbrain-flexi-lasercutting-binary-trees-random-mashup-2",
@@ -36092,7 +36092,7 @@
           "preview": 0.964
         }
       },
-      "curatedRank": 524
+      "curatedRank": 525
     },
     {
       "id": "martin-fishbrain-flexi-lasercutting-binary-trees-random-mashup-3",
@@ -36203,7 +36203,7 @@
           "preview": 0
         }
       },
-      "curatedRank": 1732
+      "curatedRank": 1731
     },
     {
       "id": "martin-fishbrain-flexi-lasercutting-binary-trees",
@@ -36390,7 +36390,7 @@
           "preview": 0.681
         }
       },
-      "curatedRank": 742
+      "curatedRank": 743
     },
     {
       "id": "mstress-acoustic-nerve-impulses-primary-colors-of-sound-mix",
@@ -36437,7 +36437,7 @@
           "preview": 0.751
         }
       },
-      "curatedRank": 683
+      "curatedRank": 684
     },
     {
       "id": "mstress-acoustic-nerve-impulses",
@@ -36484,7 +36484,7 @@
           "preview": 0.753
         }
       },
-      "curatedRank": 39,
+      "curatedRank": 40,
       "searchTerms": [
         "feathers"
       ],
@@ -36541,7 +36541,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 196,
+      "curatedRank": 197,
       "searchTerms": [
         "sun"
       ]
@@ -36637,7 +36637,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 197
+      "curatedRank": 198
     },
     {
       "id": "new-milktrend-trend-setters-amandio-c-flexi-ft-adamfx-n-stahlregen-martin-ufoz-identified",
@@ -36683,7 +36683,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 198
+      "curatedRank": 199
     },
     {
       "id": "nighthawk-eye-of-gawd-phat-spiral-edit-v2",
@@ -36871,7 +36871,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 199
+      "curatedRank": 200
     },
     {
       "id": "orb-acid-lamp",
@@ -37016,7 +37016,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 200,
+      "curatedRank": 201,
       "searchTerms": [
         "geometric"
       ]
@@ -37167,7 +37167,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 201,
+      "curatedRank": 202,
       "searchTerms": [
         "sun"
       ]
@@ -37217,7 +37217,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 202
+      "curatedRank": 203
     },
     {
       "id": "orb-fireworks-sparkle",
@@ -37311,7 +37311,7 @@
           "preview": 0.687
         }
       },
-      "curatedRank": 1767,
+      "curatedRank": 1766,
       "searchTerms": [
         "painterly"
       ],
@@ -37368,7 +37368,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 203
+      "curatedRank": 204
     },
     {
       "id": "orb-lava-lamp",
@@ -37462,7 +37462,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 204
+      "curatedRank": 205
     },
     {
       "id": "orb-magma-pool",
@@ -37563,7 +37563,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 205
+      "curatedRank": 206
     },
     {
       "id": "orb-nova-sunrise",
@@ -37610,7 +37610,7 @@
           "preview": 0.792
         }
       },
-      "curatedRank": 1765,
+      "curatedRank": 1764,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 15,
@@ -37909,7 +37909,7 @@
           "preview": 0.79
         }
       },
-      "curatedRank": 656
+      "curatedRank": 657
     },
     {
       "id": "orb-slippery-snakes",
@@ -37956,7 +37956,7 @@
           "preview": 0.949
         }
       },
-      "curatedRank": 535
+      "curatedRank": 536
     },
     {
       "id": "orb-solar-radiation",
@@ -38050,7 +38050,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 206
+      "curatedRank": 207
     },
     {
       "id": "orb-starfish",
@@ -38144,7 +38144,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 207,
+      "curatedRank": 208,
       "searchTerms": [
         "bright",
         "dark",
@@ -38196,7 +38196,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 208
+      "curatedRank": 209
     },
     {
       "id": "phat-eo-s-data-swimmer",
@@ -38243,13 +38243,13 @@
           "preview": 0.131
         }
       },
-      "curatedRank": 1742,
+      "curatedRank": 1741,
       "sensoryProfile": {
         "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 8,
-        "meanLuminance": 0.5487534485682523,
-        "maxLuminanceDelta": 0.369384765625,
-        "measuredAt": "2026-12-24T17:04:29.645Z"
+        "maxTransitionsPerSecondEstimate": 7,
+        "meanLuminance": 0.5552878723623184,
+        "maxLuminanceDelta": 0.36872558593750004,
+        "measuredAt": "2026-12-24T19:53:46.598Z"
       }
     },
     {
@@ -38297,7 +38297,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 209,
+      "curatedRank": 210,
       "searchTerms": [
         "painterly"
       ]
@@ -38350,7 +38350,7 @@
           "preview": 0.849
         }
       },
-      "curatedRank": 613
+      "curatedRank": 614
     },
     {
       "id": "phat-zylot-eo-s-rainbow-bubble-mid3-f-me-dood-flash",
@@ -38400,7 +38400,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 210
+      "curatedRank": 211
     },
     {
       "id": "phat-zylot-eo-s-work-with-lines",
@@ -38450,7 +38450,7 @@
           "preview": 0.988
         }
       },
-      "curatedRank": 503,
+      "curatedRank": 504,
       "searchTerms": [
         "laser"
       ]
@@ -38641,7 +38641,7 @@
           "preview": 0.97
         }
       },
-      "curatedRank": 518
+      "curatedRank": 519
     },
     {
       "id": "phat-eo-s-our-own-personal-demon",
@@ -38688,7 +38688,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 211
+      "curatedRank": 212
     },
     {
       "id": "phat-eo-s-eyes-spiral-mix",
@@ -38735,7 +38735,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 212
+      "curatedRank": 213
     },
     {
       "id": "phat-eo-s-rainbow-bubble-mid3-f-me-dood-alt",
@@ -38933,7 +38933,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 213,
+      "curatedRank": 214,
       "searchTerms": [
         "galaxy"
       ]
@@ -39030,7 +39030,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 214
+      "curatedRank": 215
     },
     {
       "id": "phat-zylot-eo-s-trippy-rotation-weird-boxs-mix",
@@ -39083,7 +39083,7 @@
         "maxTransitionsPerSecondEstimate": 0,
         "meanLuminance": 0.08149859518297922,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:48:08.750Z"
+        "measuredAt": "2026-12-24T20:14:44.212Z"
       }
     },
     {
@@ -39183,7 +39183,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 215
+      "curatedRank": 216
     },
     {
       "id": "phat-zylot-eo-s-spiral-movements-beatle",
@@ -39481,7 +39481,7 @@
           "preview": 0
         }
       },
-      "curatedRank": 1733
+      "curatedRank": 1732
     },
     {
       "id": "phat-zylot-eo-s-krash-i-hope-someone-will-see-this-triping-v2b",
@@ -39528,7 +39528,7 @@
           "preview": 0.841
         }
       },
-      "curatedRank": 619,
+      "curatedRank": 620,
       "searchTerms": [
         "rainbow"
       ]
@@ -39625,7 +39625,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 216
+      "curatedRank": 217
     },
     {
       "id": "pieturp-triptrap-getting-concrete-visions-through-a-diafragma-version",
@@ -39719,7 +39719,7 @@
           "preview": 0.947
         }
       },
-      "curatedRank": 537
+      "curatedRank": 538
     },
     {
       "id": "redi-jedi-studio-music-shimmering-love",
@@ -39813,7 +39813,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 217
+      "curatedRank": 218
     },
     {
       "id": "redi-jedi-acid-on-a-window-pane",
@@ -39860,7 +39860,7 @@
           "preview": 0.882
         }
       },
-      "curatedRank": 584
+      "curatedRank": 585
     },
     {
       "id": "redi-jedi-i-dont-think-those-were-portabello-mushrooms",
@@ -39907,7 +39907,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 218
+      "curatedRank": 219
     },
     {
       "id": "redi-jedi-off-the-fadar-no-sweeps-or-bleeps-but-alotta-creeps",
@@ -39954,7 +39954,7 @@
           "preview": 0.352
         }
       },
-      "curatedRank": 690
+      "curatedRank": 691
     },
     {
       "id": "redi-jedi-off-the-fadar",
@@ -40148,7 +40148,7 @@
           "preview": 0.726
         }
       },
-      "curatedRank": 702
+      "curatedRank": 703
     },
     {
       "id": "reenen-geiss-soft-triple-feedback",
@@ -40195,7 +40195,7 @@
           "preview": 0.599
         }
       },
-      "curatedRank": 819,
+      "curatedRank": 820,
       "searchTerms": [
         "cube"
       ]
@@ -40292,7 +40292,7 @@
           "preview": 0.925
         }
       },
-      "curatedRank": 551
+      "curatedRank": 552
     },
     {
       "id": "rocke-cold-love-tei-zwaa",
@@ -40339,7 +40339,7 @@
           "preview": 0.61
         }
       },
-      "curatedRank": 807
+      "curatedRank": 808
     },
     {
       "id": "rocke-loz-tribute",
@@ -40481,7 +40481,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 219
+      "curatedRank": 220
     },
     {
       "id": "rovastar-che-definitly-not-for-the-epileptic-inner-perspective-of-life-mix",
@@ -40528,7 +40528,7 @@
           "preview": 0.88
         }
       },
-      "curatedRank": 587
+      "curatedRank": 588
     },
     {
       "id": "rovastar-idiot24-7-balk-acid",
@@ -40575,7 +40575,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 220
+      "curatedRank": 221
     },
     {
       "id": "rovastar-idiot24-7-marphet-s-shrine",
@@ -40669,7 +40669,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 221
+      "curatedRank": 222
     },
     {
       "id": "rovastar-loadus-zylot-fractaldrop-spark-machine-v2-0",
@@ -40716,13 +40716,13 @@
           "preview": 1
         }
       },
-      "curatedRank": 1753,
+      "curatedRank": 1752,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 4,
-        "meanLuminance": 0.041258416948253426,
-        "maxLuminanceDelta": 0.47331542968749996,
-        "measuredAt": "2026-12-24T17:04:29.619Z"
+        "meanLuminance": 0.04145650385837133,
+        "maxLuminanceDelta": 0.474853515625,
+        "measuredAt": "2026-12-24T19:53:46.388Z"
       }
     },
     {
@@ -40817,7 +40817,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 222
+      "curatedRank": 223
     },
     {
       "id": "rovastar-unchained-demonology-vampire-soul-mix",
@@ -40864,7 +40864,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 223
+      "curatedRank": 224
     },
     {
       "id": "rovastar-unchained-unified-drag-2-ghostly-vision-mix",
@@ -41008,7 +41008,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 224
+      "curatedRank": 225
     },
     {
       "id": "rovastar-flexi-loadus-geiss-tone-mapped-fractaldrop-4-moebius-edit",
@@ -41055,7 +41055,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 225
+      "curatedRank": 226
     },
     {
       "id": "rovastar-flexi-hurricane-nightmare-moebius-mix",
@@ -41102,7 +41102,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 226
+      "curatedRank": 227
     },
     {
       "id": "rovastar-fvese-mosaic-waves",
@@ -41149,7 +41149,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 227
+      "curatedRank": 228
     },
     {
       "id": "rovastar-fvese-paranormal-static",
@@ -41243,7 +41243,7 @@
           "preview": 0.73
         }
       },
-      "curatedRank": 698
+      "curatedRank": 699
     },
     {
       "id": "rovastar-geiss-bipolar-2-vectrip-mix",
@@ -41387,7 +41387,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 228
+      "curatedRank": 229
     },
     {
       "id": "rovastar-geiss-hurricane-nightmare-gold-chrome-mix",
@@ -41434,7 +41434,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 229
+      "curatedRank": 230
     },
     {
       "id": "rovastar-geiss-hurricane-nightmare-relief-mix",
@@ -41528,7 +41528,7 @@
           "preview": 0.804
         }
       },
-      "curatedRank": 651
+      "curatedRank": 652
     },
     {
       "id": "rovastar-geiss-hyperkaleidoscope-glow-2-motion-blur-jelly",
@@ -41575,7 +41575,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 230
+      "curatedRank": 231
     },
     {
       "id": "rovastar-geiss-hyperkaleidoscope-glow-2-motion-blur",
@@ -41622,7 +41622,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 231
+      "curatedRank": 232
     },
     {
       "id": "rovastar-geiss-hyperspace-kaleidoscope",
@@ -41669,7 +41669,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 10,
+      "curatedRank": 11,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -41770,7 +41770,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 232
+      "curatedRank": 233
     },
     {
       "id": "rovastar-geiss-tripmaker-tiles",
@@ -41820,7 +41820,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 233
+      "curatedRank": 234
     },
     {
       "id": "rovastar-loadus-geiss-fractaldrop-atmospheric-mix",
@@ -41867,7 +41867,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 234
+      "curatedRank": 235
     },
     {
       "id": "rovastar-loadus-geiss-fractaldrop-cauliflower-mix",
@@ -41914,7 +41914,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 235
+      "curatedRank": 236
     },
     {
       "id": "rovastar-loadus-geiss-fractaldrop-insanity-mix",
@@ -41961,7 +41961,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 236
+      "curatedRank": 237
     },
     {
       "id": "rovastar-loadus-geiss-fractaldrop-relief-mix",
@@ -42058,7 +42058,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1754,
+      "curatedRank": 1753,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 5,
@@ -42162,7 +42162,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 237
+      "curatedRank": 238
     },
     {
       "id": "rovastar-loadus-geiss-tone-mapped-fractaldrop-4",
@@ -42457,16 +42457,16 @@
           "preview": 1
         }
       },
-      "curatedRank": 1755,
+      "curatedRank": 1754,
       "searchTerms": [
         "bright"
       ],
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 4,
-        "meanLuminance": 0.028813335760861297,
-        "maxLuminanceDelta": 0.331591796875,
-        "measuredAt": "2026-12-24T17:04:29.645Z"
+        "meanLuminance": 0.02929612125544863,
+        "maxLuminanceDelta": 0.3388427734375,
+        "measuredAt": "2026-12-24T19:53:46.567Z"
       }
     },
     {
@@ -42514,7 +42514,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 238
+      "curatedRank": 239
     },
     {
       "id": "rovastar-rocke-sugar-spun-sister",
@@ -42561,7 +42561,7 @@
           "preview": 0.924
         }
       },
-      "curatedRank": 552
+      "curatedRank": 553
     },
     {
       "id": "rovastar-telek-altars-of-madness-rolling-oceans-mix",
@@ -42608,7 +42608,7 @@
           "preview": 0.865
         }
       },
-      "curatedRank": 597
+      "curatedRank": 598
     },
     {
       "id": "rovastar-unchained-life-after-pie-remix",
@@ -42702,7 +42702,7 @@
           "preview": 0.649
         }
       },
-      "curatedRank": 770,
+      "curatedRank": 771,
       "searchTerms": [
         "grid"
       ]
@@ -42752,7 +42752,7 @@
           "preview": 0.815
         }
       },
-      "curatedRank": 641
+      "curatedRank": 642
     },
     {
       "id": "rovastar-unchained-xen-traffic",
@@ -42799,7 +42799,7 @@
           "preview": 0.734
         }
       },
-      "curatedRank": 693
+      "curatedRank": 694
     },
     {
       "id": "rovastar-zylot-narell-s-fever",
@@ -42939,7 +42939,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 239
+      "curatedRank": 240
     },
     {
       "id": "rovastar-altars-of-harlequin-s-madness-dark-disorder-mix",
@@ -42986,7 +42986,7 @@
           "preview": 0.618
         }
       },
-      "curatedRank": 797
+      "curatedRank": 798
     },
     {
       "id": "rovastar-altars-of-harlequin-s-madness",
@@ -43033,7 +43033,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 240
+      "curatedRank": 241
     },
     {
       "id": "rovastar-altars-of-madness-4-spirit-of-twisted-madness-mix",
@@ -43080,7 +43080,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 241
+      "curatedRank": 242
     },
     {
       "id": "rovastar-braindance-1",
@@ -43173,7 +43173,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 242,
+      "curatedRank": 243,
       "searchTerms": [
         "planet"
       ]
@@ -43223,7 +43223,7 @@
           "preview": 0.809
         }
       },
-      "curatedRank": 646
+      "curatedRank": 647
     },
     {
       "id": "rovastar-dark-ritual-star-of-destiny-mix",
@@ -43270,7 +43270,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 243
+      "curatedRank": 244
     },
     {
       "id": "rovastar-demon-sunflower-double-resistance-mix",
@@ -43317,7 +43317,7 @@
           "preview": 0.878
         }
       },
-      "curatedRank": 590
+      "curatedRank": 591
     },
     {
       "id": "rovastar-destiny-star-starbrust-mix",
@@ -43364,7 +43364,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 17,
+      "curatedRank": 18,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -43418,7 +43418,7 @@
           "preview": 0.657
         }
       },
-      "curatedRank": 761
+      "curatedRank": 762
     },
     {
       "id": "rovastar-eye-on-reality-mega-3-mix",
@@ -43465,7 +43465,7 @@
           "preview": 0.887
         }
       },
-      "curatedRank": 576
+      "curatedRank": 577
     },
     {
       "id": "rovastar-fractopia-fantic-dancing-lights-mix",
@@ -43559,7 +43559,7 @@
           "preview": 0.863
         }
       },
-      "curatedRank": 602
+      "curatedRank": 603
     },
     {
       "id": "rovastar-fractopia-upspoken-mix",
@@ -43606,7 +43606,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 244
+      "curatedRank": 245
     },
     {
       "id": "rovastar-fractopia-upspoken-mix-phat-speak-when-spoken-2",
@@ -43891,7 +43891,7 @@
           "preview": 0.935
         }
       },
-      "curatedRank": 545
+      "curatedRank": 546
     },
     {
       "id": "rovastar-harlequin-s-fractal-encounter",
@@ -43988,7 +43988,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 245
+      "curatedRank": 246
     },
     {
       "id": "rovastar-hyperspace-hyper-speed-mix",
@@ -44137,7 +44137,7 @@
           "preview": 0.908
         }
       },
-      "curatedRank": 557,
+      "curatedRank": 558,
       "searchTerms": [
         "grid"
       ]
@@ -44187,7 +44187,7 @@
           "preview": 0.716
         }
       },
-      "curatedRank": 711,
+      "curatedRank": 712,
       "searchTerms": [
         "grid"
       ]
@@ -44284,7 +44284,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 246
+      "curatedRank": 247
     },
     {
       "id": "rovastar-jester-s-surreal-tornado",
@@ -44331,7 +44331,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 247
+      "curatedRank": 248
     },
     {
       "id": "rovastar-labfunk",
@@ -44378,7 +44378,7 @@
           "preview": 0.777
         }
       },
-      "curatedRank": 668
+      "curatedRank": 669
     },
     {
       "id": "rovastar-ritual-halostar",
@@ -44425,7 +44425,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 248
+      "curatedRank": 249
     },
     {
       "id": "rovastar-snapshot-of-space",
@@ -44472,7 +44472,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 249
+      "curatedRank": 250
     },
     {
       "id": "rovastar-solarized-space",
@@ -44616,7 +44616,7 @@
           "preview": 0.772
         }
       },
-      "curatedRank": 671
+      "curatedRank": 672
     },
     {
       "id": "rovastar-sunflower-passion-simple-mix",
@@ -44666,7 +44666,7 @@
           "preview": 0.988
         }
       },
-      "curatedRank": 504,
+      "curatedRank": 505,
       "searchTerms": [
         "flower"
       ]
@@ -44716,7 +44716,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 250
+      "curatedRank": 251
     },
     {
       "id": "rovastar-sunflower-passion",
@@ -44815,7 +44815,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 251,
+      "curatedRank": 252,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -44869,7 +44869,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 252
+      "curatedRank": 253
     },
     {
       "id": "rovastar-tripmaker",
@@ -44921,7 +44921,7 @@
           "preview": 0.045
         }
       },
-      "curatedRank": 1726,
+      "curatedRank": 1725,
       "searchTerms": [
         "planet"
       ]
@@ -45063,7 +45063,7 @@
           "preview": 0.823
         }
       },
-      "curatedRank": 635
+      "curatedRank": 636
     },
     {
       "id": "rovastar-voov-s-movement-after-dark-mix-painterly",
@@ -45113,7 +45113,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 11,
+      "curatedRank": 12,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -45219,7 +45219,7 @@
           "preview": 0.653
         }
       },
-      "curatedRank": 1768,
+      "curatedRank": 1767,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 4,
@@ -45273,7 +45273,7 @@
           "preview": 0.659
         }
       },
-      "curatedRank": 759
+      "curatedRank": 760
     },
     {
       "id": "rovastar-xtal",
@@ -45320,7 +45320,7 @@
           "preview": 0.711
         }
       },
-      "curatedRank": 718
+      "curatedRank": 719
     },
     {
       "id": "rovastar-studiomusic-morecherish",
@@ -45417,7 +45417,7 @@
           "preview": 0.902
         }
       },
-      "curatedRank": 563
+      "curatedRank": 564
     },
     {
       "id": "rozzor-aderrasi-canon",
@@ -45464,7 +45464,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 253
+      "curatedRank": 254
     },
     {
       "id": "rozzor-che-inside-the-house-of-nil",
@@ -45511,7 +45511,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 254
+      "curatedRank": 255
     },
     {
       "id": "rozzor-esotic-ppl-nwi-mandala-chill-color-reactive-texture-tweaked",
@@ -45652,7 +45652,7 @@
           "preview": 0.646
         }
       },
-      "curatedRank": 773,
+      "curatedRank": 774,
       "searchTerms": [
         "cube"
       ]
@@ -45702,7 +45702,7 @@
           "preview": 0.709
         }
       },
-      "curatedRank": 720
+      "curatedRank": 721
     },
     {
       "id": "rozzor-shreyas-deeper-aesthetics",
@@ -45749,7 +45749,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 255
+      "curatedRank": 256
     },
     {
       "id": "rozzor-studiomusic-vertigyny-geiss-shape-mod",
@@ -45843,7 +45843,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 256
+      "curatedRank": 257
     },
     {
       "id": "rozzor-unchained-painful-plasma-multi-wave-mirrored-rage-triangle-tweak",
@@ -45893,7 +45893,7 @@
           "preview": 0.864
         }
       },
-      "curatedRank": 598
+      "curatedRank": 599
     },
     {
       "id": "rozzor-unchained-scientifically-shapely",
@@ -45940,7 +45940,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 257
+      "curatedRank": 258
     },
     {
       "id": "rozzor-idiot-any-other-deep-rising",
@@ -46081,7 +46081,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 258
+      "curatedRank": 259
     },
     {
       "id": "shadowharlequin-tunneling-glitch-mix-geiss-3-layers",
@@ -46175,7 +46175,7 @@
           "preview": 0.727
         }
       },
-      "curatedRank": 701
+      "curatedRank": 702
     },
     {
       "id": "shifter-eo-s-phat-fractical-dancer-inside-the-neural-net",
@@ -46222,7 +46222,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 259
+      "curatedRank": 260
     },
     {
       "id": "shifter-eo-s-phat-fractical-dancer-shattered-mind",
@@ -46269,7 +46269,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 260,
+      "curatedRank": 261,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -46472,7 +46472,7 @@
           "preview": 0.196
         }
       },
-      "curatedRank": 1717
+      "curatedRank": 1716
     },
     {
       "id": "stahlregen-aderrasi-eo-s-geiss-fishbrain-prickly-abyss",
@@ -46519,7 +46519,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 261
+      "curatedRank": 262
     },
     {
       "id": "stahlregen-aderrasi-flexi-rovastar-telek-fractal-twist-a-feat-hexcollie",
@@ -46569,7 +46569,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 262
+      "curatedRank": 263
     },
     {
       "id": "stahlregen-aderrasi-flexi-rovastar-fractal-twist-a-feat-hexcollie",
@@ -46715,7 +46715,7 @@
           "preview": 0.998
         }
       },
-      "curatedRank": 492
+      "curatedRank": 493
     },
     {
       "id": "stahlregen-benski-fvese-geiss-rovastar-voyager-spark-call-jester-s-smashing-atoms-rmx-1",
@@ -46855,7 +46855,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 33,
+      "curatedRank": 34,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -46955,7 +46955,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 263
+      "curatedRank": 264
     },
     {
       "id": "stahlregen-eo-s-flexi-phat-rovastar-zylot-screenspace-fractopia-rmx",
@@ -47049,7 +47049,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 264
+      "curatedRank": 265
     },
     {
       "id": "stahlregen-esotic-idiot24-7-rozzer-zylot-digital-heartbeat-reverse-jelly-v3",
@@ -47096,7 +47096,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 265
+      "curatedRank": 266
     },
     {
       "id": "stahlregen-flexi-geiss-rovastar-unchained-blurred-echoes-reflecto-fucukp",
@@ -47286,7 +47286,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 266
+      "curatedRank": 267
     },
     {
       "id": "stahlregen-geiss-phat-studiomusic-rovastar-cataracts-jelly-v2",
@@ -47480,7 +47480,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 267
+      "curatedRank": 268
     },
     {
       "id": "stahlregen-geiss-tobiaswolfboi-space-gelatin-color-xplosion",
@@ -47527,7 +47527,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 268
+      "curatedRank": 269
     },
     {
       "id": "stahlregen-geiss-zylot-wall-of-glass-death-by-color-pox-filaments-rmx",
@@ -47623,7 +47623,7 @@
           "preview": 0.641
         }
       },
-      "curatedRank": 779
+      "curatedRank": 780
     },
     {
       "id": "stahlregen-geiss-tiger-no-5-seizure-inducing-confetti-kaleidoscope-rmx-2",
@@ -47679,9 +47679,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.0029220485783088748,
+        "meanLuminance": 0.0014006963069913658,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:48:08.586Z"
+        "measuredAt": "2026-12-24T20:14:44.417Z"
       }
     },
     {
@@ -47973,7 +47973,7 @@
           "preview": 0.992
         }
       },
-      "curatedRank": 500
+      "curatedRank": 501
     },
     {
       "id": "stahlregen-fishbrain-flexi-geiss-the-machine-that-conquered-the-aether",
@@ -48020,7 +48020,7 @@
           "preview": 0.837
         }
       },
-      "curatedRank": 625,
+      "curatedRank": 626,
       "searchTerms": [
         "sphere"
       ]
@@ -48117,7 +48117,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 269
+      "curatedRank": 270
     },
     {
       "id": "stahlregen-flexi-geiss-rovastar-shifter-even-more-fractals-for-hexcollie-reflecto-fcukup",
@@ -48164,7 +48164,7 @@
           "preview": 0.703
         }
       },
-      "curatedRank": 726
+      "curatedRank": 727
     },
     {
       "id": "stahlregen-flexi-geiss-rovastar-shifter-fractal-feedback-for-hexcollie",
@@ -48211,7 +48211,7 @@
           "preview": 0.963
         }
       },
-      "curatedRank": 525
+      "curatedRank": 526
     },
     {
       "id": "stahlregen-flexi-geiss-martin-rovastar-tides-martin-s-metallics",
@@ -48355,7 +48355,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 270
+      "curatedRank": 271
     },
     {
       "id": "stahlregen-flexi-psychotic-flower-gelatine-burst",
@@ -48402,7 +48402,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 271
+      "curatedRank": 272
     },
     {
       "id": "stahlregen-geiss-martin-ouboros-metal-finish-2",
@@ -48449,7 +48449,7 @@
           "preview": 0.887
         }
       },
-      "curatedRank": 577
+      "curatedRank": 578
     },
     {
       "id": "stahlregen-geiss-old-school-baby-flower-v2-1-lack-of-torture-torture-mess",
@@ -48496,7 +48496,7 @@
           "preview": 0.877
         }
       },
-      "curatedRank": 591
+      "curatedRank": 592
     },
     {
       "id": "stahlregen-geiss-old-school-baby-flower-v2-1",
@@ -48543,7 +48543,7 @@
           "preview": 0.889
         }
       },
-      "curatedRank": 1715,
+      "curatedRank": 1714,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 12,
@@ -48597,7 +48597,7 @@
           "preview": 0.608
         }
       },
-      "curatedRank": 812
+      "curatedRank": 813
     },
     {
       "id": "stahlregen-martin-others-psychedelic-metal-flower",
@@ -48691,7 +48691,7 @@
           "preview": 0.883
         }
       },
-      "curatedRank": 583
+      "curatedRank": 584
     },
     {
       "id": "stahlregen-dots-pixels-blocky-reverse-jelly-v3",
@@ -48840,7 +48840,7 @@
           "preview": 0.111
         }
       },
-      "curatedRank": 1721,
+      "curatedRank": 1720,
       "searchTerms": [
         "ocean"
       ]
@@ -48984,7 +48984,7 @@
           "preview": 0.752
         }
       },
-      "curatedRank": 682
+      "curatedRank": 683
     },
     {
       "id": "studio-music-and-unchained-rapid-alteration",
@@ -49031,7 +49031,7 @@
           "preview": 0.63
         }
       },
-      "curatedRank": 788
+      "curatedRank": 789
     },
     {
       "id": "stuttler-lsd-bloom",
@@ -49329,7 +49329,7 @@
           "preview": 0.7
         }
       },
-      "curatedRank": 729
+      "curatedRank": 730
     },
     {
       "id": "tobiaswolfboi-the-pit",
@@ -49422,7 +49422,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 272
+      "curatedRank": 273
     },
     {
       "id": "tonymilkdrop-leonardo-da-vinci-s-balloon-flexi-merry-go-round-techstyle",
@@ -49519,7 +49519,7 @@
           "preview": 0.999
         }
       },
-      "curatedRank": 491
+      "curatedRank": 492
     },
     {
       "id": "tonymilkdrop-magellan-s-nebula-flexi-grind-this-shall-not-retain",
@@ -49613,7 +49613,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 273
+      "curatedRank": 274
     },
     {
       "id": "tripgnosis-antimatter-streams",
@@ -49706,7 +49706,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 274
+      "curatedRank": 275
     },
     {
       "id": "tripgnosis-spunn",
@@ -49848,7 +49848,7 @@
           "preview": 0.689
         }
       },
-      "curatedRank": 737
+      "curatedRank": 738
     },
     {
       "id": "unchained-rovastar-rainbow-obscura",
@@ -49895,7 +49895,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 275
+      "curatedRank": 276
     },
     {
       "id": "unchained-rovastar-waves-of-waves",
@@ -49942,7 +49942,7 @@
           "preview": 0.599
         }
       },
-      "curatedRank": 820
+      "curatedRank": 821
     },
     {
       "id": "unchained-rovastar-wormhole-pillars-hall-of-shadows-mix",
@@ -49989,7 +49989,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 276
+      "curatedRank": 277
     },
     {
       "id": "unchained-rovastar-xen-traffic",
@@ -50036,7 +50036,7 @@
           "preview": 0.994
         }
       },
-      "curatedRank": 494
+      "curatedRank": 495
     },
     {
       "id": "unchained-geiss-furious-spirals-blur-and-glow-remix",
@@ -50083,7 +50083,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 277,
+      "curatedRank": 278,
       "searchTerms": [
         "feathers"
       ]
@@ -50133,7 +50133,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 278
+      "curatedRank": 279
     },
     {
       "id": "unchained-all-you-can-eat",
@@ -50180,7 +50180,7 @@
           "preview": 0.604
         }
       },
-      "curatedRank": 817
+      "curatedRank": 818
     },
     {
       "id": "unchained-beat-demo-demonology-mix",
@@ -50227,7 +50227,7 @@
           "preview": 0.404
         }
       },
-      "curatedRank": 40,
+      "curatedRank": 41,
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 2,
@@ -50281,7 +50281,7 @@
           "preview": 0.931
         }
       },
-      "curatedRank": 547
+      "curatedRank": 548
     },
     {
       "id": "unchained-beat-demo-2-1",
@@ -50567,7 +50567,7 @@
           "preview": 0.812
         }
       },
-      "curatedRank": 1762,
+      "curatedRank": 1761,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 5,
@@ -50625,7 +50625,7 @@
           "preview": 0.681
         }
       },
-      "curatedRank": 743
+      "curatedRank": 744
     },
     {
       "id": "unchained-demonology",
@@ -50672,7 +50672,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 279
+      "curatedRank": 280
     },
     {
       "id": "unchained-free-to-feel-valium-remix",
@@ -50719,7 +50719,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 280
+      "curatedRank": 281
     },
     {
       "id": "unchained-furious-spirals-remix-radial-blur",
@@ -50766,7 +50766,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 281
+      "curatedRank": 282
     },
     {
       "id": "unchained-furious-spirals-remix-steady",
@@ -50813,7 +50813,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 282
+      "curatedRank": 283
     },
     {
       "id": "unchained-fuzzy-sciences",
@@ -50860,7 +50860,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 283
+      "curatedRank": 284
     },
     {
       "id": "unchained-ghostlight-whisper",
@@ -50907,7 +50907,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 284
+      "curatedRank": 285
     },
     {
       "id": "unchained-goofy-beat-detection",
@@ -50954,7 +50954,7 @@
           "preview": 0.981
         }
       },
-      "curatedRank": 508
+      "curatedRank": 509
     },
     {
       "id": "unchained-hard-science",
@@ -51001,7 +51001,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 285
+      "curatedRank": 286
     },
     {
       "id": "unchained-housed-in-a-childish-mind",
@@ -51192,7 +51192,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 286
+      "curatedRank": 287
     },
     {
       "id": "unchained-making-a-science-of-it-3",
@@ -51239,7 +51239,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 287
+      "curatedRank": 288
     },
     {
       "id": "unchained-making-a-science-of-it-4",
@@ -51286,7 +51286,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 288
+      "curatedRank": 289
     },
     {
       "id": "unchained-making-a-science-of-it-7",
@@ -51333,7 +51333,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 289
+      "curatedRank": 290
     },
     {
       "id": "unchained-making-a-science-of-it",
@@ -51380,7 +51380,7 @@
           "preview": 0.84
         }
       },
-      "curatedRank": 620
+      "curatedRank": 621
     },
     {
       "id": "unchained-morat-s-final-voyage",
@@ -51477,7 +51477,7 @@
           "preview": 0.926
         }
       },
-      "curatedRank": 550
+      "curatedRank": 551
     },
     {
       "id": "unchained-painful-plasma-multi-wave-mirrored-rage-rozzor-triangle-tweak",
@@ -51576,7 +51576,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 290
+      "curatedRank": 291
     },
     {
       "id": "unchained-picture-of-exile",
@@ -51670,7 +51670,7 @@
           "preview": 0.609
         }
       },
-      "curatedRank": 809
+      "curatedRank": 810
     },
     {
       "id": "unchained-quine",
@@ -51717,7 +51717,7 @@
           "preview": 0.96
         }
       },
-      "curatedRank": 527
+      "curatedRank": 528
     },
     {
       "id": "unchained-reawoke",
@@ -51816,7 +51816,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 291
+      "curatedRank": 292
     },
     {
       "id": "unchained-ribald-ballad",
@@ -51863,7 +51863,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 292
+      "curatedRank": 293
     },
     {
       "id": "unchained-scientific-dance",
@@ -51956,7 +51956,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1708,
+      "curatedRank": 1707,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 13,
@@ -52064,7 +52064,7 @@
           "preview": 0.724
         }
       },
-      "curatedRank": 703,
+      "curatedRank": 704,
       "searchTerms": [
         "cyan"
       ]
@@ -52164,7 +52164,7 @@
           "preview": 0.977
         }
       },
-      "curatedRank": 513
+      "curatedRank": 514
     },
     {
       "id": "unchained-unclaimed-wreckage-2-sub-spinal-daemon",
@@ -52263,7 +52263,7 @@
           "preview": 0.994
         }
       },
-      "curatedRank": 495
+      "curatedRank": 496
     },
     {
       "id": "unchained-unified-drag",
@@ -52310,7 +52310,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 293
+      "curatedRank": 294
     },
     {
       "id": "unchained-vs-rovastar-tripmaker-floral-overload-2",
@@ -52357,7 +52357,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 294,
+      "curatedRank": 295,
       "searchTerms": [
         "planet"
       ]
@@ -52410,7 +52410,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 295,
+      "curatedRank": 296,
       "searchTerms": [
         "planet"
       ]
@@ -52561,7 +52561,7 @@
           "preview": 0.93
         }
       },
-      "curatedRank": 548,
+      "curatedRank": 549,
       "searchTerms": [
         "dark"
       ]
@@ -52661,13 +52661,13 @@
           "preview": 1
         }
       },
-      "curatedRank": 1756,
+      "curatedRank": 1755,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 11,
-        "meanLuminance": 0.22059957135740493,
-        "maxLuminanceDelta": 0.27424316406250004,
-        "measuredAt": "2026-12-24T17:04:29.619Z"
+        "meanLuminance": 0.1805105666452077,
+        "maxLuminanceDelta": 0.26105957031250004,
+        "measuredAt": "2026-12-24T19:53:46.388Z"
       }
     },
     {
@@ -52715,7 +52715,7 @@
           "preview": 0.643
         }
       },
-      "curatedRank": 776
+      "curatedRank": 777
     },
     {
       "id": "zylot-idiot-face-bdrv-et-al-rmx-ketama-mix",
@@ -52762,7 +52762,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 296
+      "curatedRank": 297
     },
     {
       "id": "zylot-idiot24-7-unknown-power-source",
@@ -52809,7 +52809,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 297,
+      "curatedRank": 298,
       "searchTerms": [
         "starfield",
         "dark"
@@ -52860,7 +52860,7 @@
           "preview": 0.638
         }
       },
-      "curatedRank": 781
+      "curatedRank": 782
     },
     {
       "id": "zylot-rovastar-a-million-miles-from-earth-fog-of-time-mix-vessel-remix",
@@ -52907,7 +52907,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 298
+      "curatedRank": 299
     },
     {
       "id": "zylot-rovastar-sully-s-trip-the-worstest-mix",
@@ -53001,7 +53001,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 299
+      "curatedRank": 300
     },
     {
       "id": "zylot-age-of-science-seeking-truth-mix",
@@ -53190,7 +53190,7 @@
           "preview": 0.036
         }
       },
-      "curatedRank": 34,
+      "curatedRank": 35,
       "searchTerms": [
         "grid"
       ],
@@ -53294,7 +53294,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 300
+      "curatedRank": 301
     },
     {
       "id": "zylot-digiscape-advanced-processor",
@@ -53434,7 +53434,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 301,
+      "curatedRank": 302,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -53582,7 +53582,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 302
+      "curatedRank": 303
     },
     {
       "id": "zylot-in-death-there-is-life-geiss-layered-mix",
@@ -53629,7 +53629,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 303
+      "curatedRank": 304
     },
     {
       "id": "zylot-in-death-there-is-life-surface-reflection-mix",
@@ -53722,7 +53722,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 750
+      "curatedRank": 751
     },
     {
       "id": "zylot-paint-spill-music-reactive-paint-mix",
@@ -53769,7 +53769,7 @@
           "preview": 0.825
         }
       },
-      "curatedRank": 633
+      "curatedRank": 634
     },
     {
       "id": "zylot-rush",
@@ -54150,7 +54150,7 @@
           "preview": 0.62
         }
       },
-      "curatedRank": 794,
+      "curatedRank": 795,
       "searchTerms": [
         "static"
       ]
@@ -54205,7 +54205,7 @@
           "preview": 0.648
         }
       },
-      "curatedRank": 1687
+      "curatedRank": 1686
     },
     {
       "id": "che-geiss-escape-psychedelic-mix",
@@ -54299,7 +54299,7 @@
           "preview": 0.622
         }
       },
-      "curatedRank": 793
+      "curatedRank": 794
     },
     {
       "id": "eo-s-phat-spectrum-bubble-field-geiss-softened",
@@ -54346,7 +54346,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 304
+      "curatedRank": 305
     },
     {
       "id": "eo-s-zylot-skylight-stained-glass-majesty-mix-alt",
@@ -54393,7 +54393,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 305
+      "curatedRank": 306
     },
     {
       "id": "eo-s-glowsticks-v2-02-geiss-hpf",
@@ -54489,7 +54489,7 @@
           "preview": 0.953
         }
       },
-      "curatedRank": 533,
+      "curatedRank": 534,
       "searchTerms": [
         "rings"
       ]
@@ -54597,7 +54597,7 @@
           "preview": 0.67
         }
       },
-      "curatedRank": 751,
+      "curatedRank": 752,
       "searchTerms": [
         "oscilloscope"
       ]
@@ -54704,7 +54704,7 @@
           "preview": 0.311
         }
       },
-      "curatedRank": 1710
+      "curatedRank": 1709
     },
     {
       "id": "flexi-martin-geiss-painterly-rogue-wave-strike-color-emboss-mix",
@@ -54751,7 +54751,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 306
+      "curatedRank": 307
     },
     {
       "id": "geiss-artifact-01",
@@ -55320,7 +55320,7 @@
           "preview": 0.68
         }
       },
-      "curatedRank": 1724
+      "curatedRank": 1723
     },
     {
       "id": "geiss-artifact-13-big-waves",
@@ -55461,13 +55461,13 @@
           "preview": 0.763
         }
       },
-      "curatedRank": 38,
+      "curatedRank": 39,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.16269394791782676,
+        "meanLuminance": 0.16193563684641182,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:04:29.602Z"
+        "measuredAt": "2026-12-24T20:14:44.727Z"
       }
     },
     {
@@ -55562,7 +55562,7 @@
           "preview": 0.695
         }
       },
-      "curatedRank": 732
+      "curatedRank": 733
     },
     {
       "id": "geiss-confetti-kaleidoscope-mix-2",
@@ -55612,7 +55612,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 307
+      "curatedRank": 308
     },
     {
       "id": "geiss-confetti-kaleidoscope-mix-alt",
@@ -55711,7 +55711,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 308
+      "curatedRank": 309
     },
     {
       "id": "geiss-desert-rose-2-alt",
@@ -55758,7 +55758,7 @@
           "preview": 0.255
         }
       },
-      "curatedRank": 1735,
+      "curatedRank": 1734,
       "searchTerms": [
         "static",
         "scanlines"
@@ -56145,7 +56145,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 309,
+      "curatedRank": 310,
       "searchTerms": [
         "bright",
         "sun"
@@ -56201,7 +56201,7 @@
           "preview": 0.648
         }
       },
-      "curatedRank": 1688,
+      "curatedRank": 1687,
       "searchTerms": [
         "scanlines"
       ]
@@ -56298,7 +56298,7 @@
           "preview": 0.944
         }
       },
-      "curatedRank": 539,
+      "curatedRank": 540,
       "searchTerms": [
         "rings"
       ]
@@ -56395,7 +56395,7 @@
           "preview": 0.764
         }
       },
-      "curatedRank": 675,
+      "curatedRank": 676,
       "searchTerms": [
         "painterly"
       ]
@@ -56445,7 +56445,7 @@
           "preview": 0.619
         }
       },
-      "curatedRank": 796,
+      "curatedRank": 797,
       "searchTerms": [
         "static"
       ]
@@ -56544,7 +56544,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 310
+      "curatedRank": 311
     },
     {
       "id": "geiss-spiral-artifact-filament-mix-rad8-mix",
@@ -56835,7 +56835,7 @@
           "preview": 0.755
         }
       },
-      "curatedRank": 679
+      "curatedRank": 680
     },
     {
       "id": "mig-004-version2",
@@ -57021,7 +57021,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 311
+      "curatedRank": 312
     },
     {
       "id": "mig-014-version2",
@@ -57068,7 +57068,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 312
+      "curatedRank": 313
     },
     {
       "id": "mig-017",
@@ -57354,7 +57354,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 313
+      "curatedRank": 314
     },
     {
       "id": "mig-031",
@@ -57401,7 +57401,7 @@
           "preview": 0.681
         }
       },
-      "curatedRank": 744
+      "curatedRank": 745
     },
     {
       "id": "mig-032-version3",
@@ -57648,7 +57648,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 314
+      "curatedRank": 315
     },
     {
       "id": "mig-049",
@@ -57695,7 +57695,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 315,
+      "curatedRank": 316,
       "searchTerms": [
         "glitch"
       ]
@@ -57745,7 +57745,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 316
+      "curatedRank": 317
     },
     {
       "id": "mig-056",
@@ -57930,7 +57930,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 317
+      "curatedRank": 318
     },
     {
       "id": "mig-068",
@@ -57982,7 +57982,7 @@
           "preview": 0.629
         }
       },
-      "curatedRank": 1691
+      "curatedRank": 1690
     },
     {
       "id": "mig-079",
@@ -58122,7 +58122,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 318
+      "curatedRank": 319
     },
     {
       "id": "mig-091",
@@ -58172,7 +58172,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 319
+      "curatedRank": 320
     },
     {
       "id": "mig-091b",
@@ -58271,7 +58271,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 320
+      "curatedRank": 321
     },
     {
       "id": "mig-101",
@@ -58318,13 +58318,13 @@
           "preview": 1
         }
       },
-      "curatedRank": 1757,
+      "curatedRank": 1756,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 5,
-        "meanLuminance": 0.04283678165387454,
-        "maxLuminanceDelta": 0.9132080078124999,
-        "measuredAt": "2026-12-24T17:04:29.574Z"
+        "meanLuminance": 0.043837669370822535,
+        "maxLuminanceDelta": 0.9165039062499999,
+        "measuredAt": "2026-12-24T19:53:46.599Z"
       }
     },
     {
@@ -58372,7 +58372,7 @@
           "preview": 0.684
         }
       },
-      "curatedRank": 740
+      "curatedRank": 741
     },
     {
       "id": "mig-145",
@@ -58419,7 +58419,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 321,
+      "curatedRank": 322,
       "searchTerms": [
         "kaleidoscope"
       ]
@@ -58469,7 +58469,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 322
+      "curatedRank": 323
     },
     {
       "id": "mig-171-version2",
@@ -58516,13 +58516,13 @@
           "preview": 0.808
         }
       },
-      "curatedRank": 1763,
+      "curatedRank": 1762,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 5,
-        "meanLuminance": 0.030659054281020146,
-        "maxLuminanceDelta": 0.9079345703124999,
-        "measuredAt": "2026-12-24T17:04:29.619Z"
+        "meanLuminance": 0.0325970741164658,
+        "maxLuminanceDelta": 0.9101318359374998,
+        "measuredAt": "2026-12-24T19:53:46.388Z"
       }
     },
     {
@@ -58570,7 +58570,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 323
+      "curatedRank": 324
     },
     {
       "id": "mig-197",
@@ -58620,7 +58620,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 324
+      "curatedRank": 325
     },
     {
       "id": "mig-197b",
@@ -58719,7 +58719,7 @@
           "preview": 0.782
         }
       },
-      "curatedRank": 665,
+      "curatedRank": 666,
       "searchTerms": [
         "scanlines"
       ]
@@ -58769,7 +58769,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 325
+      "curatedRank": 326
     },
     {
       "id": "mig-211",
@@ -58816,7 +58816,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 326
+      "curatedRank": 327
     },
     {
       "id": "mig-304-geiss-remix-2",
@@ -58863,7 +58863,7 @@
           "preview": 0.822
         }
       },
-      "curatedRank": 638
+      "curatedRank": 639
     },
     {
       "id": "mig-304-geiss-remix-3",
@@ -58913,7 +58913,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 610
+      "curatedRank": 611
     },
     {
       "id": "mig-304-geiss-remix-3b",
@@ -59012,7 +59012,7 @@
           "preview": 0.721
         }
       },
-      "curatedRank": 705
+      "curatedRank": 706
     },
     {
       "id": "mig-304",
@@ -59059,7 +59059,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 327
+      "curatedRank": 328
     },
     {
       "id": "mig-colorful1",
@@ -59106,7 +59106,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 328
+      "curatedRank": 329
     },
     {
       "id": "mig-colorful9",
@@ -59153,7 +59153,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 329
+      "curatedRank": 330
     },
     {
       "id": "mig-oscilloscope002",
@@ -59200,7 +59200,7 @@
           "preview": 0.712
         }
       },
-      "curatedRank": 716
+      "curatedRank": 717
     },
     {
       "id": "mig-oscilloscope003-v2",
@@ -59247,13 +59247,13 @@
           "preview": 1
         }
       },
-      "curatedRank": 330,
+      "curatedRank": 331,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.10979125986109181,
+        "meanLuminance": 0.10166938601279658,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:04:29.602Z"
+        "measuredAt": "2026-12-24T20:14:44.520Z"
       }
     },
     {
@@ -59301,7 +59301,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 331
+      "curatedRank": 332
     },
     {
       "id": "mig-oscilloscope008",
@@ -59394,7 +59394,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 332
+      "curatedRank": 333
     },
     {
       "id": "mig-oscilloscope022-b",
@@ -59444,7 +59444,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 333
+      "curatedRank": 334
     },
     {
       "id": "mig-oscilloscope022",
@@ -59589,7 +59589,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 334,
+      "curatedRank": 335,
       "searchTerms": [
         "galaxy"
       ]
@@ -59639,7 +59639,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 335
+      "curatedRank": 336
     },
     {
       "id": "rovastar-loadus-geiss-fractaldrop-psychedelic-mix",
@@ -59742,9 +59742,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 11,
-        "meanLuminance": 0.21329396065946532,
-        "maxLuminanceDelta": 0.274462890625,
-        "measuredAt": "2026-12-24T17:04:29.645Z"
+        "meanLuminance": 0.19909209604123043,
+        "maxLuminanceDelta": 0.26984863281250004,
+        "measuredAt": "2026-12-24T19:53:46.598Z"
       }
     },
     {
@@ -59910,13 +59910,13 @@
           "preview": 1
         }
       },
-      "curatedRank": 1758,
+      "curatedRank": 1757,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 12,
-        "meanLuminance": 0.11287934261001889,
+        "meanLuminance": 0.11611601245054332,
         "maxLuminanceDelta": 0.160205078125,
-        "measuredAt": "2026-12-24T17:04:29.574Z"
+        "measuredAt": "2026-12-24T19:53:46.599Z"
       }
     },
     {
@@ -60061,7 +60061,7 @@
           "preview": 0.903
         }
       },
-      "curatedRank": 562
+      "curatedRank": 563
     },
     {
       "id": "geiss-fractal-relief",
@@ -60155,7 +60155,7 @@
           "preview": 0.607
         }
       },
-      "curatedRank": 815
+      "curatedRank": 816
     },
     {
       "id": "geiss-experimental-lsb-bass-cubes",
@@ -60202,7 +60202,7 @@
           "preview": 0.935
         }
       },
-      "curatedRank": 546
+      "curatedRank": 547
     },
     {
       "id": "geiss-experimental-spiral-artifact-filament-mix-scallop-mix",
@@ -60249,7 +60249,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 336,
+      "curatedRank": 337,
       "searchTerms": [
         "crystal",
         "cube"
@@ -60300,7 +60300,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 337,
+      "curatedRank": 338,
       "searchTerms": [
         "cube"
       ]
@@ -60396,7 +60396,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 338,
+      "curatedRank": 339,
       "searchTerms": [
         "glitch"
       ]
@@ -60493,7 +60493,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 339
+      "curatedRank": 340
     },
     {
       "id": "amandio-c-feeling-well-3",
@@ -60737,7 +60737,7 @@
           "preview": 0.741
         }
       },
-      "curatedRank": 686
+      "curatedRank": 687
     },
     {
       "id": "amandio-c-odd-star",
@@ -60924,7 +60924,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 340
+      "curatedRank": 341
     },
     {
       "id": "amandio-c-salty-beats-spiral",
@@ -61018,7 +61018,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 341
+      "curatedRank": 342
     },
     {
       "id": "baked-river-of-illusion-infected-acid-mix",
@@ -61212,7 +61212,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 342,
+      "curatedRank": 343,
       "searchTerms": [
         "purple",
         "pink"
@@ -61460,7 +61460,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 343
+      "curatedRank": 344
     },
     {
       "id": "bdrv-al-phat-and-eo-s-shapes-are-cool-slow-colour-melting-edit-bdrv-et-al-rmxmix32",
@@ -61554,7 +61554,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 344,
+      "curatedRank": 345,
       "searchTerms": [
         "butterfly",
         "pastel"
@@ -61605,7 +61605,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 345
+      "curatedRank": 346
     },
     {
       "id": "bdrv-ultramix2-43",
@@ -61652,7 +61652,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 346
+      "curatedRank": 347
     },
     {
       "id": "bdrv-al-telek-spirality",
@@ -61797,7 +61797,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 347
+      "curatedRank": 348
     },
     {
       "id": "bdrv-flexi-martin-ultramix-380-shiny-tunnel-derivative-mix",
@@ -61891,7 +61891,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 348,
+      "curatedRank": 349,
       "searchTerms": [
         "sun",
         "bright"
@@ -61947,7 +61947,7 @@
           "preview": 0.642
         }
       },
-      "curatedRank": 1689
+      "curatedRank": 1688
     },
     {
       "id": "beta106-s-phat-sentinel-linearity-b-nz-mbinistre-ov-mbajiq",
@@ -62041,7 +62041,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 349
+      "curatedRank": 350
     },
     {
       "id": "beta106at-shape-mash0000-hulk-spirit-cum",
@@ -62138,13 +62138,13 @@
           "preview": 1
         }
       },
-      "curatedRank": 1759,
+      "curatedRank": 1758,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 4,
         "meanLuminance": 0.007002535145571674,
         "maxLuminanceDelta": 0.17075195312500002,
-        "measuredAt": "2026-12-24T17:04:29.619Z"
+        "measuredAt": "2026-12-24T19:53:46.388Z"
       }
     },
     {
@@ -62192,7 +62192,7 @@
           "preview": 0.685
         }
       },
-      "curatedRank": 739
+      "curatedRank": 740
     },
     {
       "id": "beta106i-airhandler-radial-dreamers-mash0000-unload-stones-into-black-market-torture-houses",
@@ -62332,7 +62332,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 350
+      "curatedRank": 351
     },
     {
       "id": "beta106i-have-at-you-spin-strike-mash0000-more-the-game-of-death-jesus-conway",
@@ -62426,13 +62426,13 @@
           "preview": 0.668
         }
       },
-      "curatedRank": 1730,
+      "curatedRank": 1729,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 6,
-        "meanLuminance": 0.12827903005473518,
+        "meanLuminance": 0.1282366381486869,
         "maxLuminanceDelta": 0.3120361328125,
-        "measuredAt": "2026-12-24T17:48:08.212Z"
+        "measuredAt": "2026-12-24T20:14:44.417Z"
       }
     },
     {
@@ -62480,7 +62480,7 @@
           "preview": 0.753
         }
       },
-      "curatedRank": 681
+      "curatedRank": 682
     },
     {
       "id": "beta106i-oversizer-modernist-lane-mash0000-noone-ever-helps-you-unless-you-have-something-for-them",
@@ -62527,7 +62527,7 @@
           "preview": 0.653
         }
       },
-      "curatedRank": 764,
+      "curatedRank": 765,
       "searchTerms": [
         "static",
         "scanlines"
@@ -62625,7 +62625,7 @@
           "preview": 0.67
         }
       },
-      "curatedRank": 752,
+      "curatedRank": 753,
       "searchTerms": [
         "dark"
       ]
@@ -62722,7 +62722,7 @@
           "preview": 0.653
         }
       },
-      "curatedRank": 765
+      "curatedRank": 766
     },
     {
       "id": "beta106i-transfrontation-crocodile-star",
@@ -62818,7 +62818,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 351,
+      "curatedRank": 352,
       "searchTerms": [
         "painterly"
       ]
@@ -62915,7 +62915,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 352,
+      "curatedRank": 353,
       "searchTerms": [
         "bright"
       ]
@@ -62965,7 +62965,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 353,
+      "curatedRank": 354,
       "searchTerms": [
         "bright"
       ]
@@ -63015,7 +63015,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 354
+      "curatedRank": 355
     },
     {
       "id": "cope-flexi-colorful-marble-ghost-mix-rand-wave-4-nz",
@@ -63062,7 +63062,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 355,
+      "curatedRank": 356,
       "searchTerms": [
         "sun"
       ]
@@ -63112,7 +63112,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 356
+      "curatedRank": 357
     },
     {
       "id": "cope-flexi-mother-of-whirl-composition-from-fractopia",
@@ -63159,7 +63159,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 357
+      "curatedRank": 358
     },
     {
       "id": "cope-flexi-mother-of-whirl-no-fnords-were-hurt",
@@ -63206,7 +63206,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 358,
+      "curatedRank": 359,
       "searchTerms": [
         "fire"
       ]
@@ -63256,7 +63256,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 359
+      "curatedRank": 360
     },
     {
       "id": "cope-martin-flexi-cartune",
@@ -63397,7 +63397,7 @@
           "preview": 0.704
         }
       },
-      "curatedRank": 725
+      "curatedRank": 726
     },
     {
       "id": "cope-digital-sea",
@@ -63444,7 +63444,7 @@
           "preview": 0.644
         }
       },
-      "curatedRank": 775
+      "curatedRank": 776
     },
     {
       "id": "cope-ferrofluid-flexis-minor-remix",
@@ -63773,7 +63773,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 360,
+      "curatedRank": 361,
       "searchTerms": [
         "aurora",
         "ribbons"
@@ -63824,7 +63824,7 @@
           "preview": 0.624
         }
       },
-      "curatedRank": 791,
+      "curatedRank": 792,
       "searchTerms": [
         "kaleidoscope"
       ]
@@ -63874,7 +63874,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 361
+      "curatedRank": 362
     },
     {
       "id": "custom1",
@@ -63921,7 +63921,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 362
+      "curatedRank": 363
     },
     {
       "id": "drasla-simplespectrogram-3",
@@ -63968,7 +63968,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 363
+      "curatedRank": 364
     },
     {
       "id": "drugsincombat-reactive-molecule-v-05a",
@@ -64015,7 +64015,7 @@
           "preview": 0.643
         }
       },
-      "curatedRank": 777
+      "curatedRank": 778
     },
     {
       "id": "ech0-liquid-firesticks-i",
@@ -64112,7 +64112,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 364
+      "curatedRank": 365
     },
     {
       "id": "eo-s-phat-chasers-11-sentinel-c-jelly-v4-x",
@@ -64205,7 +64205,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 365
+      "curatedRank": 366
     },
     {
       "id": "fed-slowfast-1-1",
@@ -64299,7 +64299,7 @@
           "preview": 0.627
         }
       },
-      "curatedRank": 789
+      "curatedRank": 790
     },
     {
       "id": "fishbrain-eo-s-phat-starburst-totem-pole",
@@ -64346,7 +64346,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 366
+      "curatedRank": 367
     },
     {
       "id": "fishbrain-flexi-witchcraft-2-0",
@@ -64393,7 +64393,7 @@
           "preview": 0.674
         }
       },
-      "curatedRank": 749
+      "curatedRank": 750
     },
     {
       "id": "fishbrain-flexi-witchcraft-unleashed-00-the-template",
@@ -64487,7 +64487,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 367
+      "curatedRank": 368
     },
     {
       "id": "fishbrain-geiss-the-adventures-of-prismo-jenkins-tile-mix",
@@ -64581,7 +64581,7 @@
           "preview": 0.612
         }
       },
-      "curatedRank": 804,
+      "curatedRank": 805,
       "searchTerms": [
         "water"
       ]
@@ -64631,7 +64631,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 368
+      "curatedRank": 369
     },
     {
       "id": "fishbrain-geiss-witchcraft-glow-mix",
@@ -64725,7 +64725,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 369
+      "curatedRank": 370
     },
     {
       "id": "fishbrain-geiss-witchcraft-grow-mix-3",
@@ -64772,7 +64772,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 370
+      "curatedRank": 371
     },
     {
       "id": "fishbrain-geiss-witchcraft-grow-mix-3c-finally-mirrored-mash0000-rituals-on-water-skin",
@@ -64866,7 +64866,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 371
+      "curatedRank": 372
     },
     {
       "id": "fishbrain-geiss-witchcraft-stahl-s-mirror-crossfire-mix",
@@ -64960,7 +64960,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 372,
+      "curatedRank": 373,
       "searchTerms": [
         "tunnel"
       ]
@@ -65010,13 +65010,13 @@
           "preview": 0.982
         }
       },
-      "curatedRank": 507,
+      "curatedRank": 508,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.6335486040354842,
+        "meanLuminance": 0.6250570951337544,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T17:48:08.586Z"
+        "measuredAt": "2026-12-24T20:14:44.727Z"
       }
     },
     {
@@ -65064,7 +65064,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 373
+      "curatedRank": 374
     },
     {
       "id": "fishbrain-gandalf-does-it-best-bccn-jelly-v4",
@@ -65111,7 +65111,7 @@
           "preview": 0.996
         }
       },
-      "curatedRank": 493
+      "curatedRank": 494
     },
     {
       "id": "fishbrain-jade-nicotine",
@@ -65205,7 +65205,7 @@
           "preview": 0.88
         }
       },
-      "curatedRank": 588
+      "curatedRank": 589
     },
     {
       "id": "fishbrain-one-step-beyond-jelly-remix",
@@ -65252,7 +65252,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 374
+      "curatedRank": 375
     },
     {
       "id": "fishbrain-psychotic-meltdown",
@@ -65299,7 +65299,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 375
+      "curatedRank": 376
     },
     {
       "id": "fishbrain-soft-porn",
@@ -65346,7 +65346,7 @@
           "preview": 0.769
         }
       },
-      "curatedRank": 673
+      "curatedRank": 674
     },
     {
       "id": "fishbrain-the-adventures-of-prismo-jenkins",
@@ -65393,7 +65393,7 @@
           "preview": 0.609
         }
       },
-      "curatedRank": 810
+      "curatedRank": 811
     },
     {
       "id": "fishbrain-the-dark-side-of-the-moon",
@@ -65440,7 +65440,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 376
+      "curatedRank": 377
     },
     {
       "id": "fishbrain-the-machine-that-conquered-the-world-domination-remix",
@@ -65487,7 +65487,7 @@
           "preview": 0.814
         }
       },
-      "curatedRank": 642
+      "curatedRank": 643
     },
     {
       "id": "fishbrain-toffee-cream-and-icing-sugar",
@@ -65534,7 +65534,7 @@
           "preview": 0.823
         }
       },
-      "curatedRank": 636
+      "curatedRank": 637
     },
     {
       "id": "fishbrain-when-robots-take-over-the-world",
@@ -65631,7 +65631,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 377
+      "curatedRank": 378
     },
     {
       "id": "fishbrain-witchcraft-necromancer-remix-phat-edit-v3",
@@ -65725,7 +65725,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 378
+      "curatedRank": 379
     },
     {
       "id": "fishbrain-geiss-flexi-witchcraft-grow-mix-moebius-remix",
@@ -65772,7 +65772,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 379
+      "curatedRank": 380
     },
     {
       "id": "fishbrain-geiss-stahlregen-orb-witchcraft-yabm-tiled",
@@ -65866,7 +65866,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 611,
+      "curatedRank": 612,
       "searchTerms": [
         "symmetric"
       ]
@@ -66064,7 +66064,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 380
+      "curatedRank": 381
     },
     {
       "id": "flexi-amandio-c-organic12-3d-2-alt",
@@ -66114,7 +66114,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 381
+      "curatedRank": 382
     },
     {
       "id": "flexi-amandio-c-organic12-3d3",
@@ -66455,7 +66455,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 382
+      "curatedRank": 383
     },
     {
       "id": "flexi-fishbrain-geiss-unchained-others-plaidcraft",
@@ -66502,7 +66502,7 @@
           "preview": 0.884
         }
       },
-      "curatedRank": 581,
+      "curatedRank": 582,
       "searchTerms": [
         "butterfly"
       ]
@@ -66552,7 +66552,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 383
+      "curatedRank": 384
     },
     {
       "id": "flexi-fishbrain-warpcraft-random-mashup-2",
@@ -66646,7 +66646,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 384
+      "curatedRank": 385
     },
     {
       "id": "flexi-fishbrain-warpcraft-random-mashup-4",
@@ -66696,7 +66696,7 @@
           "preview": 0.74
         }
       },
-      "curatedRank": 688
+      "curatedRank": 689
     },
     {
       "id": "flexi-fishbrain-warpcraft-random-mashup-5",
@@ -66743,7 +66743,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 385,
+      "curatedRank": 386,
       "searchTerms": [
         "red"
       ]
@@ -66793,7 +66793,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 386,
+      "curatedRank": 387,
       "searchTerms": [
         "kaleidoscope",
         "symmetric"
@@ -66849,7 +66849,7 @@
           "preview": 0.361
         }
       },
-      "curatedRank": 1705,
+      "curatedRank": 1704,
       "searchTerms": [
         "orange"
       ]
@@ -66946,7 +66946,7 @@
           "preview": 0.782
         }
       },
-      "curatedRank": 666,
+      "curatedRank": 667,
       "searchTerms": [
         "neon"
       ]
@@ -67146,7 +67146,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 387
+      "curatedRank": 388
     },
     {
       "id": "flexi-geiss-pogo-cubes-on-tokamak-matter-bccn-jelly-v4",
@@ -67193,7 +67193,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 388
+      "curatedRank": 389
     },
     {
       "id": "flexi-geiss-pogo-cubes-on-tokamak-matter-mind-over-matter-remix-2",
@@ -67477,7 +67477,7 @@
           "preview": 0.611
         }
       },
-      "curatedRank": 806
+      "curatedRank": 807
     },
     {
       "id": "flexi-stahlregen-a-car-crash-you-can-t-defocus-2",
@@ -67524,7 +67524,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 389
+      "curatedRank": 390
     },
     {
       "id": "flexi-stahlregen-gimme-color-spinner-mix-v2",
@@ -67571,7 +67571,7 @@
           "preview": 0.994
         }
       },
-      "curatedRank": 616
+      "curatedRank": 617
     },
     {
       "id": "flexi-stahlregen-gimme-color-spinner-mix",
@@ -67618,7 +67618,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 390
+      "curatedRank": 391
     },
     {
       "id": "flexi-stahlregen-jelly-spin-off",
@@ -67711,7 +67711,7 @@
           "preview": 0.625
         }
       },
-      "curatedRank": 790,
+      "curatedRank": 791,
       "searchTerms": [
         "bubbles"
       ]
@@ -67761,7 +67761,7 @@
           "preview": 0.61
         }
       },
-      "curatedRank": 808
+      "curatedRank": 809
     },
     {
       "id": "flexi-stahlregen-julian-tiles-3-mirror-mode-eo-s-spiral-chaos",
@@ -67808,7 +67808,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 391,
+      "curatedRank": 392,
       "searchTerms": [
         "kaleidoscope"
       ]
@@ -67858,7 +67858,7 @@
           "preview": 0.915
         }
       },
-      "curatedRank": 555
+      "curatedRank": 556
     },
     {
       "id": "flexi-stahlregen-organic-canvas",
@@ -67954,7 +67954,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 392
+      "curatedRank": 393
     },
     {
       "id": "flexi-mindblob",
@@ -68001,7 +68001,7 @@
           "preview": 0.848
         }
       },
-      "curatedRank": 614
+      "curatedRank": 615
     },
     {
       "id": "flexi-alien-canvas-learning",
@@ -68048,7 +68048,7 @@
           "preview": 0.613
         }
       },
-      "curatedRank": 803
+      "curatedRank": 804
     },
     {
       "id": "flexi-alien-canvas-random-mashup",
@@ -68095,7 +68095,7 @@
           "preview": 0.863
         }
       },
-      "curatedRank": 603
+      "curatedRank": 604
     },
     {
       "id": "flexi-alien-canvas",
@@ -68145,7 +68145,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 393,
+      "curatedRank": 394,
       "searchTerms": [
         "ocean"
       ]
@@ -68247,7 +68247,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 394
+      "curatedRank": 395
     },
     {
       "id": "flexi-alien-web-bouncer-edit-for-hexcollie",
@@ -68341,7 +68341,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 395
+      "curatedRank": 396
     },
     {
       "id": "flexi-blame-moebius",
@@ -68434,7 +68434,7 @@
           "preview": 0.79
         }
       },
-      "curatedRank": 657
+      "curatedRank": 658
     },
     {
       "id": "flexi-bouncing-balls-double-mindblob-gastrointestinal-mix",
@@ -68481,7 +68481,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 396
+      "curatedRank": 397
     },
     {
       "id": "flexi-bouncing-balls-double-mindblob-neon-mix",
@@ -68528,7 +68528,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 397
+      "curatedRank": 398
     },
     {
       "id": "flexi-bouncing-balls-grafitti-mix",
@@ -68575,7 +68575,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 398
+      "curatedRank": 399
     },
     {
       "id": "flexi-bouncing-balls-illumination-mix",
@@ -68622,7 +68622,7 @@
           "preview": 0.832
         }
       },
-      "curatedRank": 629,
+      "curatedRank": 630,
       "searchTerms": [
         "rainbow"
       ]
@@ -68672,7 +68672,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 399
+      "curatedRank": 400
     },
     {
       "id": "flexi-can-t-think-of-mosaic-cages",
@@ -68719,7 +68719,7 @@
           "preview": 0.954
         }
       },
-      "curatedRank": 531,
+      "curatedRank": 532,
       "searchTerms": [
         "fire"
       ]
@@ -68819,7 +68819,7 @@
           "preview": 0.974
         }
       },
-      "curatedRank": 516
+      "curatedRank": 517
     },
     {
       "id": "flexi-flow",
@@ -68959,7 +68959,7 @@
           "preview": 0.906
         }
       },
-      "curatedRank": 559
+      "curatedRank": 560
     },
     {
       "id": "flexi-gimme-color-bc-cn-jelly-4",
@@ -69006,7 +69006,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 400
+      "curatedRank": 401
     },
     {
       "id": "flexi-gimme-color",
@@ -69052,7 +69052,7 @@
           "preview": 0.839
         }
       },
-      "curatedRank": 622
+      "curatedRank": 623
     },
     {
       "id": "flexi-gravitational-chaos",
@@ -69149,7 +69149,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1737
+      "curatedRank": 1736
     },
     {
       "id": "flexi-hyperspaceflight-bn-cn-jelly-4",
@@ -69430,7 +69430,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 401,
+      "curatedRank": 402,
       "searchTerms": [
         "orange"
       ]
@@ -69869,7 +69869,7 @@
           "preview": 0.3
         }
       },
-      "curatedRank": 1713
+      "curatedRank": 1712
     },
     {
       "id": "flexi-lollipop-overkill-bccn-jelly-v4",
@@ -69916,7 +69916,7 @@
           "preview": 0.896
         }
       },
-      "curatedRank": 567
+      "curatedRank": 568
     },
     {
       "id": "flexi-lorenz-attractor",
@@ -70057,7 +70057,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 402
+      "curatedRank": 403
     },
     {
       "id": "flexi-lorenz-chaser-accidental-shader-lock-mashup-ripples",
@@ -70104,7 +70104,7 @@
           "preview": 0.869
         }
       },
-      "curatedRank": 596
+      "curatedRank": 597
     },
     {
       "id": "flexi-lorenz-chaser-accidental-shader-lock-mashup-ripples-2-nz-discombobule-lose",
@@ -70151,7 +70151,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 403
+      "curatedRank": 404
     },
     {
       "id": "flexi-meta4free",
@@ -70245,7 +70245,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 404
+      "curatedRank": 405
     },
     {
       "id": "flexi-moebius-transformation-random-texture-mix",
@@ -70341,7 +70341,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 405
+      "curatedRank": 406
     },
     {
       "id": "flexi-patternton-district-of-media-capitol-of-the-united-abstractions-of-fractopia",
@@ -70530,7 +70530,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 406,
+      "curatedRank": 407,
       "searchTerms": [
         "kaleidoscope"
       ]
@@ -70580,7 +70580,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 407,
+      "curatedRank": 408,
       "searchTerms": [
         "bubbles",
         "blue"
@@ -70631,7 +70631,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 408
+      "curatedRank": 409
     },
     {
       "id": "flexi-swing-out-on-the-spiral",
@@ -70865,7 +70865,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 409
+      "curatedRank": 410
     },
     {
       "id": "flexi-undercurrents-2-bccn-jelly-v4",
@@ -71005,7 +71005,7 @@
           "preview": 0.891
         }
       },
-      "curatedRank": 687,
+      "curatedRank": 688,
       "searchTerms": [
         "red"
       ]
@@ -71194,7 +71194,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 410
+      "curatedRank": 411
     },
     {
       "id": "flexi-adamfx-hexcollie-moebius-morbid-vision-crack",
@@ -71241,7 +71241,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 411
+      "curatedRank": 412
     },
     {
       "id": "flexi-fishbrain-stahlregen-witchcraft-jelly5-5",
@@ -71288,7 +71288,7 @@
           "preview": 0.84
         }
       },
-      "curatedRank": 621,
+      "curatedRank": 622,
       "searchTerms": [
         "planet"
       ]
@@ -71430,7 +71430,7 @@
           "preview": 0.695
         }
       },
-      "curatedRank": 733
+      "curatedRank": 734
     },
     {
       "id": "flexi-stahlregen-geiss-tobias-wolfboi-space-gelatine-burst-mash0000-chromatidal-pool-mirror-blasphemy",
@@ -71477,7 +71477,7 @@
           "preview": 0.614
         }
       },
-      "curatedRank": 802
+      "curatedRank": 803
     },
     {
       "id": "geiss-martin-mandelbox-explorer-high-speed-demo-version-fire-mix",
@@ -71725,7 +71725,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1704
+      "curatedRank": 1703
     },
     {
       "id": "goody-martin-crystal-palace-schizotoxin-the-wild-iris-bloom-16-iterations",
@@ -71777,7 +71777,7 @@
           "preview": 0
         }
       },
-      "curatedRank": 1734
+      "curatedRank": 1733
     },
     {
       "id": "goody-shadowharlequin-red-blue-chase-megatrip-geiss-aurora-2-v22-2222-v2-shader-fixed",
@@ -71824,7 +71824,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 412
+      "curatedRank": 413
     },
     {
       "id": "goody-shadowharlequin-red-blue-chase-megatrip-geiss-aurora-2-v22-2222-v2-shader",
@@ -71917,7 +71917,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 413
+      "curatedRank": 414
     },
     {
       "id": "hexcollie-alex2",
@@ -71964,7 +71964,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 414
+      "curatedRank": 415
     },
     {
       "id": "hexcollie-1-goody-3-stahlregen-3-fed-1-2nd-collaboration-ps2-0-8",
@@ -72060,7 +72060,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 415
+      "curatedRank": 416
     },
     {
       "id": "imus-and-rovastar-the-shroomery-psilobellum",
@@ -72154,7 +72154,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 416
+      "curatedRank": 417
     },
     {
       "id": "lit-claw-explorers-grid-i-don-t-have-either-a-belfry-or-bats-bitch",
@@ -72201,7 +72201,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 417,
+      "curatedRank": 418,
       "searchTerms": [
         "green"
       ]
@@ -72255,7 +72255,7 @@
           "preview": 0.064
         }
       },
-      "curatedRank": 1761,
+      "curatedRank": 1760,
       "searchTerms": [
         "feathers",
         "ink"
@@ -72494,7 +72494,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 418
+      "curatedRank": 419
     },
     {
       "id": "martin-stahlregen-martin-in-da-mash-10-infinity-mix",
@@ -72541,7 +72541,7 @@
           "preview": 0.86
         }
       },
-      "curatedRank": 605
+      "curatedRank": 606
     },
     {
       "id": "martin-stahlregen-martin-in-da-mash-11",
@@ -72588,7 +72588,7 @@
           "preview": 0.669
         }
       },
-      "curatedRank": 753,
+      "curatedRank": 754,
       "searchTerms": [
         "water",
         "ocean",
@@ -72640,7 +72640,7 @@
           "preview": 0.643
         }
       },
-      "curatedRank": 778,
+      "curatedRank": 779,
       "searchTerms": [
         "lines"
       ]
@@ -72737,7 +72737,7 @@
           "preview": 0.967
         }
       },
-      "curatedRank": 522
+      "curatedRank": 523
     },
     {
       "id": "martin-stahlregen-martin-in-da-mash-16",
@@ -72784,7 +72784,7 @@
           "preview": 0.647
         }
       },
-      "curatedRank": 771
+      "curatedRank": 772
     },
     {
       "id": "martin-stahlregen-martin-in-da-mash-18",
@@ -72831,7 +72831,7 @@
           "preview": 0.693
         }
       },
-      "curatedRank": 735
+      "curatedRank": 736
     },
     {
       "id": "martin-stahlregen-martin-in-da-mash-3",
@@ -72878,7 +72878,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 419
+      "curatedRank": 420
     },
     {
       "id": "martin-stahlregen-martin-in-da-mash-7",
@@ -72972,7 +72972,7 @@
           "preview": 0.893
         }
       },
-      "curatedRank": 569,
+      "curatedRank": 570,
       "searchTerms": [
         "flower"
       ]
@@ -73022,7 +73022,7 @@
           "preview": 0.877
         }
       },
-      "curatedRank": 592,
+      "curatedRank": 593,
       "searchTerms": [
         "water"
       ]
@@ -73119,7 +73119,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 420,
+      "curatedRank": 421,
       "searchTerms": [
         "orange",
         "gold"
@@ -73311,7 +73311,7 @@
           "preview": 0.762
         }
       },
-      "curatedRank": 676
+      "curatedRank": 677
     },
     {
       "id": "martin-amandio-c-a-different-view-of-the-green-machine",
@@ -73358,7 +73358,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 421
+      "curatedRank": 422
     },
     {
       "id": "martin-angel-flight",
@@ -73405,7 +73405,7 @@
           "preview": 0.706
         }
       },
-      "curatedRank": 723
+      "curatedRank": 724
     },
     {
       "id": "martin-another-kind-of-groove-ati-fix",
@@ -73452,7 +73452,7 @@
           "preview": 0.981
         }
       },
-      "curatedRank": 509
+      "curatedRank": 510
     },
     {
       "id": "martin-another-kind-of-groove",
@@ -73734,7 +73734,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 422,
+      "curatedRank": 423,
       "searchTerms": [
         "smoke"
       ]
@@ -73787,7 +73787,7 @@
           "preview": 0.711
         }
       },
-      "curatedRank": 719
+      "curatedRank": 720
     },
     {
       "id": "martin-bombyx-mori",
@@ -73886,7 +73886,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 423
+      "curatedRank": 424
     },
     {
       "id": "martin-butterflies",
@@ -73933,7 +73933,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 424
+      "curatedRank": 425
     },
     {
       "id": "martin-carpet-weaver",
@@ -74078,7 +74078,7 @@
           "preview": 0.811
         }
       },
-      "curatedRank": 643
+      "curatedRank": 644
     },
     {
       "id": "martin-chain-breaker",
@@ -74125,7 +74125,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 425
+      "curatedRank": 426
     },
     {
       "id": "martin-cherry-brain-2",
@@ -74270,7 +74270,7 @@
           "preview": 0.807
         }
       },
-      "curatedRank": 647,
+      "curatedRank": 648,
       "searchTerms": [
         "ocean"
       ]
@@ -74320,7 +74320,7 @@
           "preview": 0.825
         }
       },
-      "curatedRank": 634
+      "curatedRank": 635
     },
     {
       "id": "martin-cope-laser-dome",
@@ -74655,7 +74655,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 426
+      "curatedRank": 427
     },
     {
       "id": "martin-disco-mix-1",
@@ -74946,7 +74946,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 427
+      "curatedRank": 428
     },
     {
       "id": "martin-dune-racer",
@@ -74993,7 +74993,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 428,
+      "curatedRank": 429,
       "searchTerms": [
         "blue"
       ]
@@ -75090,7 +75090,7 @@
           "preview": 0.794
         }
       },
-      "curatedRank": 655
+      "curatedRank": 656
     },
     {
       "id": "martin-elusive-impressions-mix2-flacc-mess-proph-nz-2",
@@ -75138,7 +75138,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 429
+      "curatedRank": 430
     },
     {
       "id": "martin-elusive-impressions-mix2",
@@ -75185,7 +75185,7 @@
           "preview": 0.712
         }
       },
-      "curatedRank": 717
+      "curatedRank": 718
     },
     {
       "id": "martin-extreme-heat",
@@ -75420,7 +75420,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 430
+      "curatedRank": 431
     },
     {
       "id": "martin-fruit-machine",
@@ -75608,7 +75608,7 @@
           "preview": 0.832
         }
       },
-      "curatedRank": 630,
+      "curatedRank": 631,
       "searchTerms": [
         "clouds"
       ]
@@ -75658,7 +75658,7 @@
           "preview": 0.835
         }
       },
-      "curatedRank": 626,
+      "curatedRank": 627,
       "searchTerms": [
         "purple"
       ]
@@ -75755,7 +75755,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 431
+      "curatedRank": 432
     },
     {
       "id": "martin-golden-mirror",
@@ -75802,7 +75802,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 432
+      "curatedRank": 433
     },
     {
       "id": "martin-hardcore-mix-1",
@@ -75896,7 +75896,7 @@
           "preview": 0.901
         }
       },
-      "curatedRank": 564,
+      "curatedRank": 565,
       "searchTerms": [
         "sphere",
         "laser"
@@ -76047,7 +76047,7 @@
           "preview": 0.823
         }
       },
-      "curatedRank": 637
+      "curatedRank": 638
     },
     {
       "id": "martin-infinity",
@@ -76149,7 +76149,7 @@
           "preview": 0.773
         }
       },
-      "curatedRank": 792
+      "curatedRank": 793
     },
     {
       "id": "martin-invasion",
@@ -76386,7 +76386,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 433
+      "curatedRank": 434
     },
     {
       "id": "martin-ludicrous-speed",
@@ -76433,7 +76433,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 434
+      "curatedRank": 435
     },
     {
       "id": "martin-mandelbox-explorer-high-speed-demo-version-flexi-s-diffuse-wave-random-mashup",
@@ -76533,7 +76533,7 @@
           "preview": 0.138
         }
       },
-      "curatedRank": 1741,
+      "curatedRank": 1740,
       "searchTerms": [
         "oscilloscope"
       ]
@@ -76587,7 +76587,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1738,
+      "curatedRank": 1737,
       "searchTerms": [
         "cyan"
       ]
@@ -76731,7 +76731,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 435
+      "curatedRank": 436
     },
     {
       "id": "martin-move-this-body",
@@ -76875,7 +76875,7 @@
           "preview": 0.718
         }
       },
-      "curatedRank": 708
+      "curatedRank": 709
     },
     {
       "id": "martin-neon-space-ps2-ati-fix",
@@ -77020,7 +77020,7 @@
           "preview": 0.274
         }
       },
-      "curatedRank": 28,
+      "curatedRank": 29,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -77074,7 +77074,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 436
+      "curatedRank": 437
     },
     {
       "id": "martin-night-in-the-forest",
@@ -77121,7 +77121,7 @@
           "preview": 0.761
         }
       },
-      "curatedRank": 677,
+      "curatedRank": 678,
       "searchTerms": [
         "aurora"
       ]
@@ -77171,7 +77171,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 437,
+      "curatedRank": 438,
       "searchTerms": [
         "aurora"
       ]
@@ -77408,7 +77408,7 @@
           "preview": 0.951
         }
       },
-      "curatedRank": 534
+      "curatedRank": 535
     },
     {
       "id": "martin-resonant-twister-steel-spring",
@@ -77552,7 +77552,7 @@
           "preview": 0.885
         }
       },
-      "curatedRank": 578,
+      "curatedRank": 579,
       "searchTerms": [
         "water"
       ]
@@ -77602,7 +77602,7 @@
           "preview": 0.91
         }
       },
-      "curatedRank": 556,
+      "curatedRank": 557,
       "searchTerms": [
         "ocean",
         "ink",
@@ -77654,7 +77654,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 438
+      "curatedRank": 439
     },
     {
       "id": "martin-satellite-view",
@@ -77748,7 +77748,7 @@
           "preview": 0.881
         }
       },
-      "curatedRank": 585
+      "curatedRank": 586
     },
     {
       "id": "martin-silversmith",
@@ -77795,7 +77795,7 @@
           "preview": 0.723
         }
       },
-      "curatedRank": 704
+      "curatedRank": 705
     },
     {
       "id": "martin-skywards",
@@ -77892,7 +77892,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 439
+      "curatedRank": 440
     },
     {
       "id": "martin-soma-in-pink",
@@ -77944,7 +77944,7 @@
           "preview": 0.146
         }
       },
-      "curatedRank": 1720
+      "curatedRank": 1719
     },
     {
       "id": "martin-sparky-caleidoscope",
@@ -78046,7 +78046,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 440
+      "curatedRank": 441
     },
     {
       "id": "martin-sphery-tales",
@@ -78098,7 +78098,7 @@
           "preview": 0.608
         }
       },
-      "curatedRank": 1694
+      "curatedRank": 1693
     },
     {
       "id": "martin-starfield-sectors-ati-fix",
@@ -78347,7 +78347,7 @@
           "preview": 0.435
         }
       },
-      "curatedRank": 1699,
+      "curatedRank": 1698,
       "searchTerms": [
         "ocean"
       ]
@@ -78397,7 +78397,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 441,
+      "curatedRank": 442,
       "searchTerms": [
         "ink",
         "ocean"
@@ -78588,7 +78588,7 @@
           "preview": 0.608
         }
       },
-      "curatedRank": 813
+      "curatedRank": 814
     },
     {
       "id": "martin-the-forge-of-isengard",
@@ -78635,7 +78635,7 @@
           "preview": 0.719
         }
       },
-      "curatedRank": 707,
+      "curatedRank": 708,
       "searchTerms": [
         "water"
       ]
@@ -78778,7 +78778,7 @@
           "preview": 0.668
         }
       },
-      "curatedRank": 754
+      "curatedRank": 755
     },
     {
       "id": "martin-time-machine",
@@ -78872,7 +78872,7 @@
           "preview": 0.797
         }
       },
-      "curatedRank": 654
+      "curatedRank": 655
     },
     {
       "id": "martin-tunnel-race",
@@ -78920,7 +78920,7 @@
           "preview": 0.7
         }
       },
-      "curatedRank": 730,
+      "curatedRank": 731,
       "searchTerms": [
         "aurora",
         "laser"
@@ -79026,7 +79026,7 @@
           "preview": 0.431
         }
       },
-      "curatedRank": 1700
+      "curatedRank": 1699
     },
     {
       "id": "martin-violet-flash",
@@ -79167,7 +79167,7 @@
           "preview": 0.977
         }
       },
-      "curatedRank": 514
+      "curatedRank": 515
     },
     {
       "id": "martin-shadow-harlequins-shape-code-fata-morgana",
@@ -79214,7 +79214,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 442,
+      "curatedRank": 443,
       "searchTerms": [
         "ocean",
         "water",
@@ -79647,7 +79647,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 443
+      "curatedRank": 444
     },
     {
       "id": "mstress-scattered-gravity-smoked-mix",
@@ -79741,7 +79741,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 444
+      "curatedRank": 445
     },
     {
       "id": "nil-did-you-speak-with-the-orb",
@@ -79788,7 +79788,7 @@
           "preview": 0.9
         }
       },
-      "curatedRank": 565
+      "curatedRank": 566
     },
     {
       "id": "nil-vortex-of-vortices",
@@ -79882,7 +79882,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 445,
+      "curatedRank": 446,
       "searchTerms": [
         "butterfly",
         "symmetric"
@@ -79933,7 +79933,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 446
+      "curatedRank": 447
     },
     {
       "id": "orb-toxic-goo",
@@ -80179,7 +80179,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 447,
+      "curatedRank": 448,
       "searchTerms": [
         "red"
       ]
@@ -80229,7 +80229,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 448,
+      "curatedRank": 449,
       "searchTerms": [
         "red"
       ]
@@ -80279,7 +80279,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 449,
+      "curatedRank": 450,
       "searchTerms": [
         "cube"
       ]
@@ -80376,7 +80376,7 @@
           "preview": 0.665
         }
       },
-      "curatedRank": 755
+      "curatedRank": 756
     },
     {
       "id": "phat-eo-s-single-cel-angel-birth",
@@ -80478,7 +80478,7 @@
           "preview": 0.483
         }
       },
-      "curatedRank": 1696
+      "curatedRank": 1695
     },
     {
       "id": "phat-2c-b6",
@@ -80525,7 +80525,7 @@
           "preview": 0.746
         }
       },
-      "curatedRank": 684
+      "curatedRank": 685
     },
     {
       "id": "phat-closeincounetersv5-plus-some-fucking-shaders-somebody-worked-hard-on-within-reach-of-absolute-hate",
@@ -80766,7 +80766,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 450
+      "curatedRank": 451
     },
     {
       "id": "pork-blouse-lafertion",
@@ -80813,7 +80813,7 @@
           "preview": 0.699
         }
       },
-      "curatedRank": 731,
+      "curatedRank": 732,
       "searchTerms": [
         "branches"
       ]
@@ -80863,7 +80863,7 @@
           "preview": 0.922
         }
       },
-      "curatedRank": 553
+      "curatedRank": 554
     },
     {
       "id": "raron-flexi-milkdrop-fibers-on-fire",
@@ -80956,7 +80956,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 451
+      "curatedRank": 452
     },
     {
       "id": "raron-fourth-state-of-milkdrop-2",
@@ -81003,7 +81003,7 @@
           "preview": 0.893
         }
       },
-      "curatedRank": 570
+      "curatedRank": 571
     },
     {
       "id": "rce-ordinary-flexi-far-away-distance-custom-beat-detection-bipolar-colour-ghost-mix",
@@ -81050,7 +81050,7 @@
           "preview": 0.872
         }
       },
-      "curatedRank": 594
+      "curatedRank": 595
     },
     {
       "id": "rediculator-qrem-glob",
@@ -81194,7 +81194,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 452,
+      "curatedRank": 453,
       "searchTerms": [
         "fire",
         "psychedelic"
@@ -81245,7 +81245,7 @@
           "preview": 0.651
         }
       },
-      "curatedRank": 767
+      "curatedRank": 768
     },
     {
       "id": "sexually-repressed-americans-mess-roam",
@@ -81291,7 +81291,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 453
+      "curatedRank": 454
     },
     {
       "id": "shadow-harlequin-babylon-warp-drive-resurrection-call-flexi-s-insertion-of-martin-s-ripple-on-water-shader",
@@ -81337,7 +81337,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 612
+      "curatedRank": 613
     },
     {
       "id": "shadowharlequin-cope-alternative-energy-antimatter-mod-1-rave-dreams",
@@ -81384,7 +81384,7 @@
           "preview": 0.772
         }
       },
-      "curatedRank": 672,
+      "curatedRank": 673,
       "searchTerms": [
         "bright"
       ]
@@ -81434,7 +81434,7 @@
           "preview": 0.994
         }
       },
-      "curatedRank": 496
+      "curatedRank": 497
     },
     {
       "id": "shifter-aderrasi-airhandler-sadako",
@@ -81527,7 +81527,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 454,
+      "curatedRank": 455,
       "searchTerms": [
         "sphere"
       ]
@@ -81577,7 +81577,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 455
+      "curatedRank": 456
     },
     {
       "id": "shifter-geiss-molten-glass-wrap",
@@ -81624,7 +81624,7 @@
           "preview": 0.906
         }
       },
-      "curatedRank": 560
+      "curatedRank": 561
     },
     {
       "id": "shifter-geiss-neon-pulse-glow-mix",
@@ -81721,7 +81721,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 456
+      "curatedRank": 457
     },
     {
       "id": "shifter-brain-coral-left-brained",
@@ -81818,7 +81818,7 @@
           "preview": 0.686
         }
       },
-      "curatedRank": 738
+      "curatedRank": 739
     },
     {
       "id": "shifter-brain-coral",
@@ -81870,7 +81870,7 @@
           "preview": 0.609
         }
       },
-      "curatedRank": 1693
+      "curatedRank": 1692
     },
     {
       "id": "shifter-cellular-phat-yak-infusion-v2",
@@ -81917,7 +81917,7 @@
           "preview": 0.784
         }
       },
-      "curatedRank": 660
+      "curatedRank": 661
     },
     {
       "id": "shifter-dark-tides-eo-s-phat-whisps-of-doom-mix",
@@ -82014,7 +82014,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 457
+      "curatedRank": 458
     },
     {
       "id": "shifter-dark-tides-bdrv-mix-2c",
@@ -82061,7 +82061,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 458,
+      "curatedRank": 459,
       "searchTerms": [
         "psychedelic"
       ]
@@ -82111,7 +82111,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 459
+      "curatedRank": 460
     },
     {
       "id": "shifter-digi",
@@ -82205,7 +82205,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 460,
+      "curatedRank": 461,
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
@@ -82454,7 +82454,7 @@
           "preview": 0.634
         }
       },
-      "curatedRank": 785
+      "curatedRank": 786
     },
     {
       "id": "shifter-lattice",
@@ -82501,7 +82501,7 @@
           "preview": 0.609
         }
       },
-      "curatedRank": 811,
+      "curatedRank": 812,
       "searchTerms": [
         "threads"
       ]
@@ -82602,7 +82602,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 461
+      "curatedRank": 462
     },
     {
       "id": "shifter-mandala",
@@ -82746,7 +82746,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 462
+      "curatedRank": 463
     },
     {
       "id": "shifter-neon-pulse-reactive",
@@ -82892,7 +82892,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 463
+      "curatedRank": 464
     },
     {
       "id": "shifter-spincycle-c",
@@ -82939,7 +82939,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 464,
+      "curatedRank": 465,
       "searchTerms": [
         "butterfly"
       ]
@@ -83133,7 +83133,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 465,
+      "curatedRank": 466,
       "searchTerms": [
         "cube"
       ]
@@ -83183,7 +83183,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 466,
+      "curatedRank": 467,
       "searchTerms": [
         "pastel",
         "blur"
@@ -83430,7 +83430,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 467,
+      "curatedRank": 468,
       "searchTerms": [
         "bright"
       ]
@@ -83480,7 +83480,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 468
+      "curatedRank": 469
     },
     {
       "id": "stahlregen-flexi-geiss-tiger-no-5-mashup-16-random-texture-flow-inf-fin-bnd",
@@ -83577,7 +83577,7 @@
           "preview": 0.96
         }
       },
-      "curatedRank": 528
+      "curatedRank": 529
     },
     {
       "id": "stahlregen-geiss-shifter-babylon",
@@ -83624,7 +83624,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 469
+      "curatedRank": 470
     },
     {
       "id": "stahlregen-old-school-baby-spiral-ornament",
@@ -83782,7 +83782,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 470
+      "curatedRank": 471
     },
     {
       "id": "suksma-flexi-full-tilt-fsaa-demo-dither-color-tweak",
@@ -83876,7 +83876,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 471
+      "curatedRank": 472
     },
     {
       "id": "suksma-aderassi-orb-hexcollie-status-quo-burial-at-sea",
@@ -83970,7 +83970,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 472
+      "curatedRank": 473
     },
     {
       "id": "suksma-raron-satanizer-kissing-chickens-multi-beak-mash0002",
@@ -84064,7 +84064,7 @@
           "preview": 0.647
         }
       },
-      "curatedRank": 772
+      "curatedRank": 773
     },
     {
       "id": "suksma-rovaster-eos-phat-gastly-geiss-stahlgren-copper-mine-shaft-fall",
@@ -84111,7 +84111,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 473
+      "curatedRank": 474
     },
     {
       "id": "suksma-rovastar-sunflower-passion-enlightment-mix-phat-edit-flexi-und-martin-shaders-circumflex-in-character-classes-in-regular-expression",
@@ -84158,7 +84158,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 474
+      "curatedRank": 475
     },
     {
       "id": "suksma-blatantic-emissarial-crotch",
@@ -84205,7 +84205,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 475
+      "curatedRank": 476
     },
     {
       "id": "suksma-bubble-gum-pop-gore",
@@ -84252,7 +84252,7 @@
           "preview": 0.641
         }
       },
-      "curatedRank": 780
+      "curatedRank": 781
     },
     {
       "id": "suksma-creepy-children-steal-your-identity",
@@ -84299,7 +84299,7 @@
           "preview": 0.81
         }
       },
-      "curatedRank": 644
+      "curatedRank": 645
     },
     {
       "id": "suksma-ctp-log-smell",
@@ -84440,7 +84440,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 476
+      "curatedRank": 477
     },
     {
       "id": "suksma-eternal-pain-and-misery-is-a-small-price-to-pay-for-being-able-to-say-i-destroyed-you-masticate-my-bowels-like-you-re-bored",
@@ -84487,7 +84487,7 @@
           "preview": 0.81
         }
       },
-      "curatedRank": 645
+      "curatedRank": 646
     },
     {
       "id": "suksma-feign-shoulder-concern-when-i-should-be-executed-everything-is-eternally-shrinking",
@@ -84581,7 +84581,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 477
+      "curatedRank": 478
     },
     {
       "id": "suksma-flexi-lorenz-chaser-heretical-tribal-necklace",
@@ -84628,7 +84628,7 @@
           "preview": 0.991
         }
       },
-      "curatedRank": 502
+      "curatedRank": 503
     },
     {
       "id": "suksma-gaeomaentaec-log-smell-2-steaming-wienies2",
@@ -84675,7 +84675,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 478
+      "curatedRank": 479
     },
     {
       "id": "suksma-greaezequescent-red-eyed-black-goatz",
@@ -84722,7 +84722,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 479
+      "curatedRank": 480
     },
     {
       "id": "suksma-heretical-crosscut-playpen",
@@ -84769,7 +84769,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 480,
+      "curatedRank": 481,
       "searchTerms": [
         "checkerboard"
       ]
@@ -84866,7 +84866,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 481
+      "curatedRank": 482
     },
     {
       "id": "suksma-nip-tuck",
@@ -84913,7 +84913,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 482
+      "curatedRank": 483
     },
     {
       "id": "suksma-penattrition",
@@ -84960,7 +84960,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 483
+      "curatedRank": 484
     },
     {
       "id": "suksma-question-authority-take-what-you-want-be-a-nihilist",
@@ -85057,7 +85057,7 @@
           "preview": 0.894
         }
       },
-      "curatedRank": 568
+      "curatedRank": 569
     },
     {
       "id": "suksma-squasm-minor-plot-frugal-koonut-kalifee",
@@ -85104,7 +85104,7 @@
           "preview": 0.839
         }
       },
-      "curatedRank": 623
+      "curatedRank": 624
     },
     {
       "id": "suksma-sun-pod-gambit-couch-nz-2-satangastriq",
@@ -85198,7 +85198,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 484,
+      "curatedRank": 485,
       "searchTerms": [
         "fire"
       ]
@@ -85248,7 +85248,7 @@
           "preview": 0.943
         }
       },
-      "curatedRank": 540
+      "curatedRank": 541
     },
     {
       "id": "suksma-uninitialized-variabowl-hydroponic-chronic",
@@ -85295,7 +85295,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 485
+      "curatedRank": 486
     },
     {
       "id": "suksma-vector-exp-1-couldn-t-not",
@@ -85342,7 +85342,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 1760,
+      "curatedRank": 1759,
       "sensoryProfile": {
         "flashRiskLevel": "high",
         "maxTransitionsPerSecondEstimate": 5,
@@ -85443,7 +85443,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 486
+      "curatedRank": 487
     },
     {
       "id": "undulate-harque-calm-ling",
@@ -85490,7 +85490,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 487
+      "curatedRank": 488
     },
     {
       "id": "various-artists-1200774354134-mash0000-what-the-writer-s-guild-is-doing-with-the-extra-money",
@@ -85631,7 +85631,7 @@
           "preview": 0.873
         }
       },
-      "curatedRank": 593
+      "curatedRank": 594
     },
     {
       "id": "yin-051-van-gogh-s-nightmare-in-depth-bitcore-tweak",
@@ -85678,7 +85678,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 488
+      "curatedRank": 489
     },
     {
       "id": "yin-100-through-the-ether-bitcore-tweak",
@@ -85822,7 +85822,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 489
+      "curatedRank": 490
     },
     {
       "id": "yin-160-controversial",
@@ -85916,7 +85916,7 @@
           "preview": 0.893
         }
       },
-      "curatedRank": 571
+      "curatedRank": 572
     },
     {
       "id": "yin-191-temporal-singularities",
@@ -85963,7 +85963,7 @@
           "preview": 0.806
         }
       },
-      "curatedRank": 648
+      "curatedRank": 649
     },
     {
       "id": "yin-250-artificial-poles-of-the-continuum",
@@ -86056,7 +86056,7 @@
           "preview": 0.682
         }
       },
-      "curatedRank": 741
+      "curatedRank": 742
     },
     {
       "id": "yin-253-artificial-poles-of-the-continuum-remix-3",
@@ -86149,7 +86149,7 @@
           "preview": 0.728
         }
       },
-      "curatedRank": 700
+      "curatedRank": 701
     },
     {
       "id": "yin-290-sonic-brainstorm",
@@ -86196,7 +86196,7 @@
           "preview": 0.659
         }
       },
-      "curatedRank": 760
+      "curatedRank": 761
     },
     {
       "id": "yin-293-sonic-brainstorm-inner-state-group-experience-mix",
@@ -86293,7 +86293,7 @@
           "preview": 0.767
         }
       },
-      "curatedRank": 674
+      "curatedRank": 675
     },
     {
       "id": "yin-302-daydreamer-remix-2",
@@ -86345,7 +86345,7 @@
           "preview": 0.3
         }
       },
-      "curatedRank": 1714
+      "curatedRank": 1713
     },
     {
       "id": "yin-311-ocean-of-light-bouncing-off-mix",
@@ -86438,7 +86438,7 @@
           "preview": 1
         }
       },
-      "curatedRank": 490
+      "curatedRank": 491
     },
     {
       "id": "yin-385-magic-ride-distance-based-hue",
