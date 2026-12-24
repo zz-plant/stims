@@ -32,23 +32,24 @@
         ]
       },
       "quality": {
-        "score": 0.0077,
+        "score": 0.5077,
         "components": {
           "fidelity": 0.2,
           "evidence": 0.5,
           "staticAudio": 1,
           "measuredReactivity": 0.9999999999999974,
           "motion": null,
-          "flashPenalty": 0.5,
+          "flashPenalty": 0,
           "duplicatePenalty": 0,
           "preview": 0.377
         }
       },
       "sensoryProfile": {
-        "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 10,
-        "meanLuminance": 0.5558856756027887,
-        "measuredAt": "2026-10-14T03:22:49.716Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.3421200983083215,
+        "maxLuminanceDelta": 0.2549072265625001,
+        "measuredAt": "2026-12-24T05:42:29.097Z"
       }
     },
     {
@@ -74,21 +75,23 @@
         "webgl": true,
         "webgpu": true
       },
-      "expectedFidelityClass": "near-exact",
+      "expectedFidelityClass": "partial",
       "visualCertification": {
-        "status": "certified",
+        "status": "uncertified",
         "measured": true,
         "source": "reference-suite",
-        "fidelityClass": "near-exact",
+        "fidelityClass": "fallback",
         "visualEvidenceTier": "visual",
         "requiredBackend": "webgpu",
         "actualBackend": "webgpu",
-        "reasons": []
+        "reasons": [
+          "Measured visual parity did not pass the WebGPU certification gate."
+        ]
       },
       "quality": {
-        "score": 0.8357,
+        "score": 0.5157,
         "components": {
-          "fidelity": 1,
+          "fidelity": 0.2,
           "evidence": 1,
           "staticAudio": 1,
           "measuredReactivity": 0.820097789061796,
@@ -101,8 +104,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.004008969047218921,
-        "measuredAt": "2026-10-14T02:35:36.478Z"
+        "meanLuminance": 0.004471194649055657,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T05:40:03.371Z"
       }
     },
     {
@@ -158,8 +162,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.1951461291187061,
-        "measuredAt": "2026-10-14T02:35:36.478Z"
+        "meanLuminance": 0.15479464608720003,
+        "maxLuminanceDelta": 0.109228515625,
+        "measuredAt": "2026-12-24T04:22:47.067Z"
       }
     },
     {
@@ -215,8 +220,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.11991689696139254,
-        "measuredAt": "2026-10-14T02:35:36.478Z"
+        "meanLuminance": 0.02919762359585955,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T04:20:11.362Z"
       }
     },
     {
@@ -270,10 +276,10 @@
       },
       "sensoryProfile": {
         "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 6,
-        "meanLuminance": 0.2161081136314744,
-        "maxLuminanceDelta": 0.46979980468749993,
-        "measuredAt": "2026-10-27T20:02:17.619Z"
+        "maxTransitionsPerSecondEstimate": 58,
+        "meanLuminance": 0.22215054049722688,
+        "maxLuminanceDelta": 0.3067626953125,
+        "measuredAt": "2026-12-24T04:20:11.362Z"
       }
     },
     {
@@ -283,7 +289,6 @@
       "author": "Aderrasi",
       "file": "/milkdrop-presets/libraries/projectm-cream-of-the-crop/aderrasi-potion-of-spirits.milk",
       "tags": [
-        "collection:hall-of-fame",
         "collection:classic-milkdrop",
         "collection:cream-of-the-crop",
         "preset",
@@ -310,17 +315,24 @@
         ]
       },
       "quality": {
-        "score": 0.4931,
+        "score": -0.0069,
         "components": {
           "fidelity": 0.2,
           "evidence": 0.5,
           "staticAudio": 1,
           "measuredReactivity": 0.8733758265416562,
           "motion": null,
-          "flashPenalty": null,
+          "flashPenalty": 0.5,
           "duplicatePenalty": 0,
           "preview": 0.611
         }
+      },
+      "sensoryProfile": {
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 8,
+        "meanLuminance": 0.2273946748858071,
+        "maxLuminanceDelta": 0.32258300781250004,
+        "measuredAt": "2026-12-24T05:30:28.693Z"
       }
     },
     {
@@ -372,8 +384,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.1031968843235235,
-        "measuredAt": "2026-10-14T01:19:00.682Z"
+        "meanLuminance": 0.060660664116312865,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T04:20:11.362Z"
       }
     },
     {
@@ -471,9 +484,10 @@
       },
       "sensoryProfile": {
         "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 3,
-        "meanLuminance": 0.708655156391078,
-        "measuredAt": "2026-10-14T02:35:36.478Z"
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.7246409628000827,
+        "maxLuminanceDelta": 0.12724609374999998,
+        "measuredAt": "2026-12-24T04:20:11.362Z"
       }
     },
     {
@@ -526,8 +540,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.10650361362600655,
-        "measuredAt": "2026-10-14T02:35:36.478Z"
+        "meanLuminance": 0.18838241655855714,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T04:20:11.362Z"
       }
     },
     {
@@ -578,10 +593,10 @@
       },
       "sensoryProfile": {
         "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 4,
-        "meanLuminance": 0.1391393532918929,
-        "maxLuminanceDelta": 0.44189453125,
-        "measuredAt": "2026-10-27T20:02:17.619Z"
+        "maxTransitionsPerSecondEstimate": 18,
+        "meanLuminance": 0.1352686916900362,
+        "maxLuminanceDelta": 0.39091796874999996,
+        "measuredAt": "2026-12-24T04:26:36.984Z"
       }
     },
     {
@@ -665,24 +680,24 @@
         ]
       },
       "quality": {
-        "score": 0.0049,
+        "score": 0.5049,
         "components": {
           "fidelity": 0.2,
           "evidence": 0.5,
           "staticAudio": 1,
           "measuredReactivity": 0.9851799184295131,
           "motion": null,
-          "flashPenalty": 0.5,
+          "flashPenalty": 0,
           "duplicatePenalty": 0,
           "preview": 0.393
         }
       },
       "sensoryProfile": {
-        "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 8,
-        "meanLuminance": 0.08976273184123265,
-        "maxLuminanceDelta": 0.2746826171875,
-        "measuredAt": "2026-10-27T20:02:17.619Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 3,
+        "meanLuminance": 0.5850605853634938,
+        "maxLuminanceDelta": 0.6994140625,
+        "measuredAt": "2026-12-24T05:30:28.693Z"
       }
     },
     {
@@ -733,8 +748,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.03943474746770234,
-        "measuredAt": "2026-10-14T03:22:49.716Z"
+        "meanLuminance": 0.03556777373275967,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T04:26:36.984Z"
       }
     },
     {
@@ -916,8 +932,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.05222838431687885,
-        "measuredAt": "2026-10-14T03:22:49.716Z"
+        "meanLuminance": 0.054751744933333485,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T04:26:36.984Z"
       }
     },
     {
@@ -968,8 +985,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.0025275705626703975,
-        "measuredAt": "2026-10-14T06:37:19.441Z"
+        "meanLuminance": 0.037601371445752804,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T04:26:36.984Z"
       }
     },
     {
@@ -1019,8 +1037,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.035455940431594335,
-        "measuredAt": "2026-10-14T03:22:49.716Z"
+        "meanLuminance": 0.021758985555304325,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T04:30:55.580Z"
       }
     },
     {
@@ -1115,10 +1134,10 @@
       },
       "sensoryProfile": {
         "flashRiskLevel": "high",
-        "maxTransitionsPerSecondEstimate": 11,
-        "meanLuminance": 0.45439832742157965,
-        "maxLuminanceDelta": 0.39926757812499997,
-        "measuredAt": "2026-10-27T20:02:17.619Z"
+        "maxTransitionsPerSecondEstimate": 6,
+        "meanLuminance": 0.11624439081420515,
+        "maxLuminanceDelta": 0.465185546875,
+        "measuredAt": "2026-12-24T04:30:55.580Z"
       }
     },
     {
@@ -1168,8 +1187,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.015521644314687753,
-        "measuredAt": "2026-10-14T03:22:49.716Z"
+        "meanLuminance": 0.017174211056445503,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T04:30:55.580Z"
       }
     },
     {
@@ -1219,8 +1239,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.10842440861150651,
-        "measuredAt": "2026-10-14T03:22:49.716Z"
+        "meanLuminance": 0.02289911695519845,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T04:23:27.389Z"
       }
     },
     {
@@ -1270,8 +1291,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.03847972115739466,
-        "measuredAt": "2026-10-14T03:22:49.716Z"
+        "meanLuminance": 0.033119333071519444,
+        "maxLuminanceDelta": 0,
+        "measuredAt": "2026-12-24T04:30:55.580Z"
       }
     }
   ]

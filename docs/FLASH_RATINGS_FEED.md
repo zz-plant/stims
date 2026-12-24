@@ -32,7 +32,7 @@ Read these limits before relying on the feed:
 
 - **Absent means unknown.** Only measured presets are listed. A preset that
   is not in the feed has not been checked, and a player must not treat it as
-  calm. Today 102 of the 1,790 presets in Stims' catalog are rated
+  calm. Today 100 of the 1,790 presets in Stims' catalog are rated
   (`coverage` in the file has the current counts).
 - **No rating means safe.** A rating flags content for review. It is not a
   medical determination, and `none` does not promise that a preset is safe
@@ -43,8 +43,10 @@ Read these limits before relying on the feed:
 - **Synthetic audio, not music.** Every rating used the engine's synthetic
   signal on a fixed clock. Music with sharper transients can make a preset
   flash more than its rating says.
-- **Older ratings are weaker.** Ratings dated 2026-08-20 predate clean-state
-  captures. The stored measurements do not record which GPU rendered them.
+- **A rating dates.** It describes how Stims drew the preset on its
+  `measuredAt` date. All current ones are from 2026-12-24, drawn by a software
+  renderer. Copies of the feed from before then are wrong for some presets:
+  the audit was reading a blur buffer and rated several that flash as `none`.
 
 ## Format
 
@@ -225,6 +227,8 @@ bun run lab:flash-audit -- --ids=a,b,c --out=audit-60.json
 bun run lab:flash-audit -- --ids=a,b,c --fps=30 --out=audit-30.json
 bun run catalog:merge-flash -- --in=audit-60.json --in=audit-30.json
 bun run generate:flash-ratings
+bun run catalog:score
+bun run generate:starter-catalog
 ```
 
 `tests/unit/flash-ratings-feed.test.ts` fails if the committed feed falls

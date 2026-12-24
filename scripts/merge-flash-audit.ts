@@ -19,11 +19,17 @@
  * one of the reports covers is merged from that one, and the summary names
  * how many were.
  *
+ * A preset the audit ran on without getting a picture it can judge keeps its
+ * old profile too, unless `--drop-unusable` is passed. Pass it after a fix to
+ * the audit itself: the old profile then came from the broken reading, and
+ * no rating is better than a wrong one.
+ *
  * Usage:
  *   bun run scripts/merge-flash-audit.ts --in=flash-audit.json
  *   bun run scripts/merge-flash-audit.ts --in=audit-60.json --in=audit-30.json
  *   bun run scripts/merge-flash-audit.ts --in=report.json --check
  *   bun run scripts/merge-flash-audit.ts --in=report.json --dry-run
+ *   bun run scripts/merge-flash-audit.ts --in=report.json --drop-unusable
  *
  * After a merge, `bun run generate:flash-ratings` republishes the public
  * flash-ratings feed (docs/FLASH_RATINGS_FEED.md) from the updated catalog.
@@ -87,6 +93,7 @@ function parseArgs(argv: string[]) {
     in: inputs.length > 0 ? inputs : ['flash-audit.json'],
     check: argv.includes('--check'),
     dryRun: argv.includes('--dry-run'),
+    dropUnusable: argv.includes('--drop-unusable'),
     // The audit records when it ran; allow overriding for reproducible tests.
     measuredAt: get('measured-at'),
   };
@@ -147,6 +154,20 @@ export function toMeasurement(report: FlashReport): FlashMeasurement | null {
 }
 
 /**
+ * Presets the audit ran on and could judge in none of the reports. An error
+ * row is left out: a crash or a timeout says nothing about the old rating.
+ */
+export function unusablePresets(reports: readonly FlashReport[]): Set<string> {
+  const ids = (rows: readonly FlashReport[]) =>
+    rows.flatMap((row) => row.presetId ?? row.id ?? []);
+  const judged = new Set(ids(reports.filter((row) => toMeasurement(row))));
+  const failed = new Set(ids(reports.filter((row) => row.error)));
+  return new Set(
+    ids(reports).filter((id) => !judged.has(id) && !failed.has(id)),
+  );
+}
+
+/**
  * One preset's measurements at several display rates, as the worse of them.
  *
  * Each flash channel takes its own maximum, so red flashes at one rate and
@@ -189,6 +210,7 @@ function main() {
   >();
   const rates = new Set<number>();
   let skipped = 0;
+  const allReports: FlashReport[] = [];
   for (const file of args.in) {
     const raw = JSON.parse(readFileSync(file, 'utf8')) as AuditFile;
     const reports = raw.reports ?? [];
@@ -196,6 +218,7 @@ function main() {
       console.error(`No reports found in ${file}.`);
       process.exit(1);
     }
+    allReports.push(...reports);
     const fps = raw.fps ?? 60;
     rates.add(fps);
     const at = args.measuredAt ?? raw.generatedAt ?? new Date().toISOString();
@@ -236,8 +259,17 @@ function main() {
   let unchanged = 0;
   let unmatched = 0;
   const matchedIds = new Set<string>();
+  const drop = args.dropUnusable
+    ? unusablePresets(allReports)
+    : new Set<string>();
+  let dropped = 0;
 
   for (const entry of catalog.presets) {
+    if (drop.has(entry.id) && entry.sensoryProfile) {
+      delete entry.sensoryProfile;
+      dropped += 1;
+      continue;
+    }
     const profile = profiles.get(entry.id);
     if (!profile) continue;
     matchedIds.add(entry.id);
@@ -261,12 +293,13 @@ function main() {
     `${profiles.size} measured (${skipped} unusable), ` +
     rateNote +
     `${changed} updated, ${unchanged} already current, ` +
+    (args.dropUnusable ? `${dropped} dropped, ` : '') +
     `${unmatched} not in catalog. ` +
     `Coverage now ${withProfile}/${catalog.presets.length} ` +
     `(${Math.round((100 * withProfile) / catalog.presets.length)}%).`;
 
   if (args.check) {
-    if (changed > 0) {
+    if (changed + dropped > 0) {
       console.error(`Catalog sensory profiles are stale. ${summary}`);
       console.error('Run: bun run catalog:merge-flash -- --in=<report.json>');
       process.exit(1);
