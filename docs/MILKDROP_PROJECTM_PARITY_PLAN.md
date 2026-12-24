@@ -66,12 +66,12 @@ Measured 2026-12-21 at `9397a4cd` on an M1 Max: headless Chromium, WebGPU confir
 
 Four presets got worse and none of the moves is traced to a commit. 250-wavecode draws a solid cyan slab where projectM draws a white ring; 300-beatdetect draws its red, green and blue bar groups all in cyan, and brighter; parallel-universe and cubetrace are brighter than their references. cubetrace's band is 40.82 points wide, so the size of its move is uncertain.
 
-`measured-results.json` (last written 2026-07-29) still marks 250-wavecode, 300-beatdetect and glowsticks as passing, and the catalog fidelity check trusts it.
+`measured-results.json` was updated from this suite on 2026-12-24: 250-wavecode, 300-beatdetect and glowsticks, its three entries, no longer count as passing, and the catalog lists glowsticks as uncertified.
 
 ## Open work
 
 In order. Each item is judged on WebGPU against projectM unless it says otherwise.
-1. **Demote, then trace the regressions.** The 2026-12-21 suite contradicts all three promoted results; demote them. Then bisect 250-wavecode and 300-beatdetect, whose custom-wave colours changed, before parallel-universe and cubetrace.
+1. **Trace the regressions.** Bisect 250-wavecode and 300-beatdetect, whose custom-wave colours changed, before parallel-universe and cubetrace.
 2. **Retire the no-signal references.** Remove krash and glowsticks from the certified set and judge krash against butterchurn. Its remaining defect there is the textured-shape multiply (`texture(prev, uv) * vertexColor`), with a secondary resolution-dependent feedback attractor.
 3. **Seed the capture.** mosaics swung 66.3–99.7% and cubetrace 29.3–38.3% across repeats after the harness fix. The prime suspect is the per-preset `Math.random` constants drawn at load: `play-toy` has a `randomSeed` option that `lab:backend-diff` passes and the parity capture does not.
 4. **Feedback accumulation on `fDecay=1.0` presets.** On 2026-08-27 the four worst presets rendered 3.2–3.6× brighter than projectM (magnetosphere 24.7 → 76.9 mean luminance, dark-heart 22.1 → 74.5 with red 62 → 196, mosaics 38.2 → 137.3), and mosaics grew with frame count (77.3 / 121.9 / 142.0 at 150 / 300 / 900 frames). Three of the four have `fDecay=1.000000` and none has a warp shader. The leading hypothesis was additive geometry leaving `current.a` near zero, so the blend degenerates to `previous + current`. #1223 has since clamped the internal frame to [0,1] on both backends, as MilkDrop's 8-bit buffer does; whether that moved these presets is unmeasured. To test what remains, sample the scene target's alpha on one of them.

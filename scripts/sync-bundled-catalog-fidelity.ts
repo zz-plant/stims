@@ -82,7 +82,12 @@ export function syncBundledCatalogPresetFidelity(
 
   return {
     ...preset,
-    expectedFidelityClass: measuredResult.fidelityClass,
+    // A failed measurement is no better a promise than none. `fallback` here
+    // would tell visitors they get a simplified render, which nobody measured.
+    expectedFidelityClass:
+      measuredResult.fidelityClass === 'fallback'
+        ? inferredCatalogFidelityWithoutMeasuredResult()
+        : measuredResult.fidelityClass,
     visualEvidenceTier: measuredResult.visualEvidenceTier,
     visualCertification: {
       status: measuredResult.certificationStatus,

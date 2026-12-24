@@ -42,6 +42,45 @@ test('unmeasured bundled presets degrade to non-visual published fidelity', () =
   });
 });
 
+test('a failed measurement stays uncertified and never reads as simplified', () => {
+  const failed: Parameters<typeof syncBundledCatalogPresetFidelity>[1] = {
+    id: 'eos-glowsticks-v2-03-music',
+    title: 'Glowsticks',
+    fidelityClass: 'fallback',
+    visualEvidenceTier: 'visual',
+    suiteStatus: 'fail',
+    certificationStatus: 'uncertified',
+    certificationReason: 'Measured visual parity did not pass.',
+    requiredBackend: 'webgpu',
+    actualBackend: 'webgpu',
+    sourceFamily: 'bundled',
+    strata: [],
+    toleranceProfile: 'loose',
+    mismatchRatio: 0.2,
+    threshold: 32,
+    failThreshold: 0.05,
+    updatedAt: '2026-12-22T00:00:00.000Z',
+    sourceReport: null,
+  };
+  const synced = syncBundledCatalogPresetFidelity(
+    {
+      id: failed.id,
+      title: failed.title,
+      file: '/milkdrop-presets/eos-glowsticks-v2-03-music.milk',
+      expectedFidelityClass: 'near-exact',
+      visualEvidenceTier: 'visual',
+    },
+    failed,
+  );
+  // `fallback` is the catalog's word for a simplified render.
+  expect(synced.expectedFidelityClass).toBe('partial');
+  expect(synced.visualCertification).toMatchObject({
+    status: 'uncertified',
+    measured: true,
+    reasons: ['Measured visual parity did not pass.'],
+  });
+});
+
 test('measured bundled presets keep certified visual fidelity in the published catalog', () => {
   const repoRoot = fs.mkdtempSync(
     path.join(os.tmpdir(), 'stims-catalog-sync-'),
