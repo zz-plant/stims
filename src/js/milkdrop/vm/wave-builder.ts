@@ -81,6 +81,26 @@ export function buildMainWave({
   };
 }
 
+const RESET_FOR_EACH_POINT =
+  /^(?:[qtv]\d+|reg\d+|sample|value[12]?|x|y|r|g|b|a|rad|ang|enabled|samples|sep|spectrum|usedots|additive|thick|scaling|smoothing|mystery)$/u;
+
+const pointVariablesByWave = new WeakMap<
+  MilkdropWaveDefinition,
+  readonly string[]
+>();
+
+/** The variables a wave's per-point code makes up for itself and writes. */
+function pointVariables(wave: MilkdropWaveDefinition) {
+  let names = pointVariablesByWave.get(wave);
+  if (!names) {
+    names = [
+      ...new Set(wave.programs.perPoint.statements.map(({ target }) => target)),
+    ].filter((name) => !RESET_FOR_EACH_POINT.test(name));
+    pointVariablesByWave.set(wave, names);
+  }
+  return names;
+}
+
 /** Copies only the frame-constant registers the lowered per-point program
  * reads (`registerInputs`), into a pooled object so a steady preset does not
  * allocate one map per wave per frame. */
@@ -464,6 +484,16 @@ export function buildCustomWaves({
           pointG !== waveColor.g ||
           pointB !== waveColor.b;
         hasPerPointAlpha ||= pointA !== waveAlpha;
+      }
+    }
+
+    // MilkDrop keeps a wave's per-point variables from one frame to the next,
+    // which is how a preset flies its fireworks. What every frame or point
+    // sets again (fields, q and t registers, the point itself) starts over.
+    if (pointEnv) {
+      for (const name of pointVariables(wave)) {
+        const value = pointLocals[name];
+        if (value !== undefined) frameLocals[name] = value;
       }
     }
 
