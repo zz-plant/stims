@@ -1,13 +1,13 @@
 # Every preset, tested
 
-On 2026-12-23 all 1,790 catalog presets were rendered with music and again in silence, to answer two questions about each one: does it draw a picture, and does the music change that picture?
+On 2026-12-23 and 24 all 1,790 catalog presets were rendered with music and again in silence, to answer two questions about each one: does it draw a picture, and does the music change that picture?
 
 | Result on WebGL | Presets |
 | --- | --- |
-| Draws, and the music clearly changes the picture (10% of it or more) | 1,427 |
+| Draws, and the music clearly changes the picture (10% of it or more) | 1,425 |
 | Draws, and the music changes it a little (2% to 10%) | 124 |
-| Draws, and looks the same with or without music | 108 |
-| Blank: black, one flat color, or too dim to see | 131 |
+| Draws, and looks the same with or without music | 109 |
+| Blank: black, one flat color, or too dim to see | 132 |
 
 Every preset got a result, so none is listed as unmeasured. The result for each preset is in [preset-test-2026-12-23.csv](./evidence/preset-test-2026-12-23.csv).
 
@@ -17,16 +17,16 @@ Every preset got a result, so none is listed as unmeasured. The result for each 
 
 | In Stims | Butterchurn draws it and it follows the music | Butterchurn draws it, no reaction | Blank there too | Not a Butterchurn preset |
 | --- | --- | --- | --- | --- |
-| Blank (131) | 101 | 10 | 14 | 6 |
-| No reaction (108) | 34 | 53 | 14 | 7 |
+| Blank (132) | 101 | 10 | 15 | 6 |
+| No reaction (109) | 34 | 54 | 14 | 7 |
 
 111 blank presets and 34 that ignore the music play properly in Butterchurn, so Stims is what goes wrong there. The causes have not been traced. Many of the blank ones come in families, which suggests a few shared causes: `orb-*`, `rovastar-loadus-*fractaldrop*`, `vovan-geiss-bass-with-flover-feedback-mix*`, `flexi-fishbrain-warpcraft*`, `flexi-lorenz-chaser*`, `flexi-infused-with-the-spiral*`, `eo-s-phat-spectrum-bubble*` and `suksma-*`. `orb-lava-lamp` starts well and goes black for good when the sound dips.
 
-The 53 that react in neither player are probably meant to be that way: they move on their own clock.
+The 54 that react in neither player are probably meant to be that way: they move on their own clock.
 
 ## On WebGPU
 
-The test itself runs on WebGL. The 131 blank presets were also opened on toil.fyi with WebGPU, on an Apple M1 Max, with a synthetic beat: 93 had no picture for at least half of the sampled frames there too, and 38 drew. The other 1,659 were not opened on WebGPU, so a preset that fails only there is not in this list. The [daily check](./DAILY_CHECK.md) looks for those.
+The test itself runs on WebGL. The 132 blank presets were also opened with WebGPU, and 94 had no picture for at least half of the sampled frames there too, while 38 drew. All but one ran on toil.fyi on an Apple M1 Max with a synthetic beat; `shifter-dark-tides-bdrv-mix-2` ran in software. The other 1,658 were not opened on WebGPU, so a preset that fails only there is not in this list. The [daily check](./DAILY_CHECK.md) looks for those.
 
 ## Proposal
 
@@ -34,7 +34,7 @@ Nothing is hidden, removed or re-ranked by this test.
 
 1. Fix the 111 blank presets that draw in Butterchurn, one family at a time. Start with the 82 that are blank on WebGPU too, which the player uses wherever the browser has it.
 2. Then the 34 that react there and not here.
-3. Decide on the 5 that are blank everywhere: in Butterchurn, and in Stims on WebGL and WebGPU. They are the only ones with a case for hiding: `brainstain-re-entry`, `orb-acid-lamp`, `redi-jedi-studio-music-shimmering-love`, `rovastar-zylot-crystal-ball-many-visions-mix`, `shifter-robotopia`. The other 9 that are blank in Butterchurn draw on WebGPU.
+3. Decide on the 6 that are blank everywhere: in Butterchurn, and in Stims on WebGL and WebGPU. They are the only ones with a case for hiding: `brainstain-re-entry`, `orb-acid-lamp`, `redi-jedi-studio-music-shimmering-love`, `rovastar-zylot-crystal-ball-many-visions-mix`, `shifter-dark-tides-bdrv-mix-2`, `shifter-robotopia`. The other 9 that are blank in Butterchurn draw on WebGPU. One of the first group, `shifter-dark-tides-bdrv-mix-2`, did draw when the picture of the preset before it was left on screen, as it is in normal play, so it may only need something to start from.
 
 <details>
 <summary>Blank in Stims, draws in Butterchurn (111)</summary>
@@ -44,9 +44,9 @@ Nothing is hidden, removed or re-ranked by this test.
 </details>
 
 <details>
-<summary>Blank in both (14)</summary>
+<summary>Blank in both (15)</summary>
 
-`benjam-zylot-dust-on-the-lens-light-of-the-ancient-ones-mix`, `brainstain-re-entry`, `flexi-alien-fader`, `flexi-geiss-tokamak-fallout-repellor`, `flexi-mom-why-the-sky-looks-different-today`, `flexi-working-with-infinity`, `geiss-flexi-martin-disconnected`, `martin-adrift-on-a-dead-planet-lard-mix`, `orb-acid-lamp`, `redi-jedi-studio-music-shimmering-love`, `rovastar-starquake-sunquake-md2-mix`, `rovastar-zylot-crystal-ball-many-visions-mix`, `shifter-robotopia`, `stahlregen-flexi-dots-layered`
+`benjam-zylot-dust-on-the-lens-light-of-the-ancient-ones-mix`, `brainstain-re-entry`, `flexi-alien-fader`, `flexi-geiss-tokamak-fallout-repellor`, `flexi-mom-why-the-sky-looks-different-today`, `flexi-working-with-infinity`, `geiss-flexi-martin-disconnected`, `martin-adrift-on-a-dead-planet-lard-mix`, `orb-acid-lamp`, `redi-jedi-studio-music-shimmering-love`, `rovastar-starquake-sunquake-md2-mix`, `rovastar-zylot-crystal-ball-many-visions-mix`, `shifter-dark-tides-bdrv-mix-2`, `shifter-robotopia`, `stahlregen-flexi-dots-layered`
 
 </details>
 
@@ -79,9 +79,9 @@ Nothing is hidden, removed or re-ranked by this test.
 </details>
 
 <details>
-<summary>No reaction in either (53)</summary>
+<summary>No reaction in either (54)</summary>
 
-`414-bowel-rebranding-pr-whore-skinned-to-the-teeth-shader-serial-killer-common-glut`, `aderrasi-potion-of-spirits`, `amandio-c-pole-shf-fab-candiria-pull-ap5-made-to-believe-i-don-t-matter`, `cope-ferrofluid`, `cope-strange-attractor-flexis-let-it-grow-mix-jelly-5-56-volume-noise-zoom-in`, `cope-strange-attractor-flexis-let-it-grow-mix-stahlregens-jelly-after-burner`, `cope-wip-strange-attractor-2`, `eo-s-geiss-glowsticks-v2-02-relief-mix`, `eo-s-glowsticks-v2-02`, `eo-s-glowsticks-v2-02-geiss-hpf`, `eo-s-nematodes-e-daemon`, `eo-s-phat-chasers-11-sentinel-c`, `eo-s-phat-chasers-11-sentinel-c-jelly-v2`, `eo-s-phat-chasers-11-sentinel-c-jelly-v4-x`, `eo-s-phat-emergent-factors`, `eo-s-pointfield-01-complex`, `eo-s-starburst-01`, `flexi-amandio-c-organic4-columns`, `flexi-bdrv-acid-etching-jelly-v5-5`, `flexi-bdrv-va-ultramix-148-fucking-infinity-mix`, `flexi-blame-moebius`, `flexi-flow`, `flexi-geiss-stahlregen-tokamak-jelly-infusion`, `flexi-gimme-color`, `flexi-gravitational-chaos`, `flexi-julia-set-illuminating-example`, `flexi-julia-set-illuminating-example-parameter-play`, `flexi-julia-set-shader-example`, `flexi-julia-set-shader-example-2`, `flexi-julia-set-shader-example-2-geiss-sharpen-mix`, `flexi-learning-curve`, `flexi-motion-blurred-moebius-fractal-early-alpha-version`, `flexi-stahlregen-jelly-space`, `flexi-stahlregen-organic-canvas`, `flexi-undercurrents-2-bccn-jelly-v4`, `geiss-explosion-mod-2b`, `geiss-rovastar-tokamak-naked-intrusion-mix`, `goody-eo-s-martin-nematodes-jelly-v3`, `goody-eo-s-martin-nematodes-reverse-jelly-v3`, `hexcollie-wings`, `martin-butterflies`, `martin-crystal-alley`, `martin-invasion`, `martin-mandelbox-explorer-high-speed-demo-version`, `martin-on-silent-paths`, `martin-orbit-trap-playground`, `martin-stahlregen-martin-in-da-mash-12`, `martin-sunset-over-the-river`, `martin-the-forge-of-isengard-flexi-s-moebius-transformation-vs-logarithmic-spiral-mix`, `phat-ripplenebula99h-eo-s-mod-mod6`, `yin-311-ocean-of-light-bouncing-off-mix`, `yin-385-magic-ride-distance-based-hue`, `zylot-spiral-hypnotic-phat-double-spiral-mix`
+`414-bowel-rebranding-pr-whore-skinned-to-the-teeth-shader-serial-killer-common-glut`, `aderrasi-potion-of-spirits`, `amandio-c-pole-shf-fab-candiria-pull-ap5-made-to-believe-i-don-t-matter`, `cope-ferrofluid`, `cope-strange-attractor-flexis-let-it-grow-mix-jelly-5-56-volume-noise-zoom-in`, `cope-strange-attractor-flexis-let-it-grow-mix-stahlregens-jelly-after-burner`, `cope-wip-strange-attractor-2`, `eo-s-geiss-glowsticks-v2-02-relief-mix`, `eo-s-glowsticks-v2-02`, `eo-s-glowsticks-v2-02-geiss-hpf`, `eo-s-nematodes-e-daemon`, `eo-s-phat-chasers-11-sentinel-c`, `eo-s-phat-chasers-11-sentinel-c-jelly-v2`, `eo-s-phat-chasers-11-sentinel-c-jelly-v4-x`, `eo-s-phat-emergent-factors`, `eo-s-pointfield-01-complex`, `eo-s-starburst-01`, `flexi-amandio-c-organic4-columns`, `flexi-bdrv-acid-etching-jelly-v5-5`, `flexi-bdrv-va-ultramix-148-fucking-infinity-mix`, `flexi-blame-moebius`, `flexi-flow`, `flexi-geiss-stahlregen-tokamak-jelly-infusion`, `flexi-gimme-color`, `flexi-gravitational-chaos`, `flexi-julia-set-illuminating-example`, `flexi-julia-set-illuminating-example-parameter-play`, `flexi-julia-set-shader-example`, `flexi-julia-set-shader-example-2`, `flexi-julia-set-shader-example-2-geiss-sharpen-mix`, `flexi-learning-curve`, `flexi-motion-blurred-moebius-fractal-early-alpha-version`, `flexi-stahlregen-jelly-space`, `flexi-stahlregen-organic-canvas`, `flexi-undercurrents-2-bccn-jelly-v4`, `geiss-explosion-mod-2b`, `geiss-rovastar-tokamak-naked-intrusion-mix`, `goody-eo-s-martin-nematodes-jelly-v3`, `goody-eo-s-martin-nematodes-reverse-jelly-v3`, `hexcollie-wings`, `martin-butterflies`, `martin-crystal-alley`, `martin-invasion`, `martin-mandelbox-explorer-high-speed-demo-version`, `martin-on-silent-paths`, `martin-orbit-trap-playground`, `martin-stahlregen-martin-in-da-mash-12`, `martin-sunset-over-the-river`, `martin-the-forge-of-isengard-flexi-s-moebius-transformation-vs-logarithmic-spiral-mix`, `phat-ripplenebula99h-eo-s-mod-mod6`, `shifter-dark-tides-bdrv-mix-2c`, `yin-311-ocean-of-light-bouncing-off-mix`, `yin-385-magic-ride-distance-based-hue`, `zylot-spiral-hypnotic-phat-double-spiral-mix`
 
 </details>
 
@@ -95,7 +95,7 @@ Nothing is hidden, removed or re-ranked by this test.
 
 Pictures from the failures, and from about 40 that passed, were checked by eye next to Butterchurn's.
 
-An early version of the test let the last preset's picture leak into the next one. It was fixed, and 969 presets were tested again: every one that had failed or barely passed, and a sample of the others. In a random 304, two changed grade, so the first result stands for the 821 that were not repeated.
+An early version of the test let the last preset's picture leak into the next one. That was fixed, and every result here comes from the fixed version.
 
 ## What it can't tell
 
@@ -106,17 +106,4 @@ An early version of the test let the last preset's picture leak into the next on
 
 ## A fault this turned up in the flash ratings
 
-`lab:flash-audit` reads the screen with `gl.readPixels` after the player has drawn. Since August, a preset that uses blur leaves a blur buffer bound, so the audit reads that buffer and not the screen. 847 presets are affected, among them 30 of the 105 with a flash rating.
-
-The 23 of those 30 that were not already rated `high` were measured again on the screen itself, at 60 fps. Six that the catalog rates `none` are over the limit of three flashes a second:
-
-| Preset | Flashes a second | Red flashes a second |
-| --- | --- | --- |
-| `goody-acid-angel-revisitation` | 20 | 0 |
-| `flexi-kaleidoscope-template-commented-composite-shader` | 15 | 0 |
-| `hexcollie-flexi-orb-eo-s-n-danone-pineal-massage-5-minute-composite-quickshot` | 13 | 0 |
-| `luxxx-hurty-soul-i` | 10 | 27 |
-| `27-super-goats-have-you-ever-been-knocked-out-before-sunshine` | 4 | 0 |
-| `geiss-hyperion-lsb-mix` | 0 | 6 |
-
-Those ratings are not corrected yet, and the public feed (`/milkdrop-presets/flash-ratings.json`) carries them. Until they are, stream mode, which shows only presets rated `none` or `low`, can play these six, and Reduce flashing does not hide them.
+The flash audit was reading a blur buffer and not the screen on presets that use blur, 847 of them, among them 30 of the 105 that had a flash rating. That is fixed, and every rated preset was measured again on 2026-12-24 (#1935). [Sensory accessibility](./SENSORY_ACCESSIBILITY.md#layer-0--safety-first-sample-run-complete) has the details. The test on this page always read the screen itself, so its results are not affected.

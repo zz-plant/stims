@@ -154,9 +154,10 @@ async function renderPass(
             : { audioData: song[f] }),
         });
         if (f < warmup || (f - warmup) % readEvery !== 0) continue;
-        // Some presets leave a feedback buffer bound after the frame, and
-        // readPixels reads whatever is bound. Read the screen, then put the
-        // binding back, which the renderer still counts on.
+        // readPixels reads whatever buffer is bound. Frames end on the screen
+        // since #1935, but a feedback buffer left bound would read as a blank
+        // or wrong picture here, so ask for the screen, then put the binding
+        // back, which the renderer still counts on.
         const bound = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
         if (bound) offscreen += 1;
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
