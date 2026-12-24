@@ -14,9 +14,9 @@ import {
 import type { MilkdropWaveVisual } from '../../src/js/milkdrop/types';
 
 // Matches THICK_WAVE_BASE_OFFSET = 1/512 in wave-renderer.ts with formula:
-// spread = THICK_WAVE_BASE_OFFSET * Math.max(1, thickness * 1.5)
+// spread = THICK_WAVE_BASE_OFFSET * Math.max(1, thickness - 1)
 function passOffset(thickness: number) {
-  return (1 / 512) * Math.max(1, thickness * 1.5);
+  return (1 / 512) * Math.max(1, thickness - 1);
 }
 
 function makeWave(

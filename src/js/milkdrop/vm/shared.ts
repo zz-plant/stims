@@ -247,6 +247,15 @@ export function sampleCustomWaveChannels(
 }
 
 /**
+ * How many pixels wide a wave line is. `bDrawThick` and `bWaveThick` are
+ * switches: MilkDrop draws the line twice as wide when they are 1. Values
+ * above 2 are Stims' own and keep their meaning.
+ */
+export function thickLinePixels(thick: number | undefined, max: number) {
+  return (thick ?? 0) >= 0.5 ? clamp(thick as number, 2, max) : 1;
+}
+
+/**
  * Half-extents of the scene camera, which is in square units
  * (core/camera-setup.ts): the visible scene spans +/-x by +/-y.
  */

@@ -27,7 +27,6 @@ export function getMilkdropThickWaveSpread(
 ) {
   const scaleAdjust = Math.max(0.25, Math.min(2.0, renderScale));
   return (
-    (MILKDROP_THICK_WAVE_BASE_OFFSET / scaleAdjust) *
-    Math.max(1, thickness * 1.5)
+    (MILKDROP_THICK_WAVE_BASE_OFFSET / scaleAdjust) * Math.max(1, thickness - 1)
   );
 }

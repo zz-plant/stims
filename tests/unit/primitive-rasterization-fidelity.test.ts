@@ -38,7 +38,7 @@ describe('milkdrop primitive rasterization fidelity fixtures', () => {
 
     expect(countLitPixels(thin)).toBe(27);
     expect(countLitPixels(thick)).toBe(135);
-    expect(getMilkdropThickWaveSpread(5)).toBeCloseTo((1 / 512) * 7.5, 8);
+    expect(getMilkdropThickWaveSpread(5)).toBeCloseTo((1 / 512) * 4, 8);
   });
 
   test('a line is never thinner than one pixel of its target', () => {

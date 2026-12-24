@@ -91,8 +91,8 @@ function getWaveLayerOffsets(layerCount: number, thickness: number) {
   if (layerCount < 4) {
     return STATIC_SINGLE_WAVE_OFFSET;
   }
-  // Use thickness to determine offset: thicker = wider multi-pass spread.
-  // At thickness=2, offset ~2px at 1080p. At thickness=5, offset ~6px.
+  // The passes are a pixel apart in MilkDrop, which doubles a thick line.
+  // At 1080p the spread is 1px for a thickness of 2 and 4px for 5.
   const spread = getMilkdropThickWaveSpread(thickness);
   REUSABLE_THICK_WAVE_OFFSETS[0].x = 0;
   REUSABLE_THICK_WAVE_OFFSETS[0].y = 0;
