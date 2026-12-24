@@ -163,6 +163,7 @@
     "lab:memory-probe": "bun run scripts/preset-lab-memory-probe.ts",
     "lab:nan-sweep": "bun run scripts/preset-lab-nan-sweep.ts",
     "lab:preset-map": "bun run scripts/preset-lab-map.ts",
+    "lab:preset-test": "bun run scripts/test-every-preset.ts",
     "lab:profile": "bun run scripts/preset-lab-profile.ts",
     "lab:reactivity": "bun run scripts/preset-lab-reactivity.ts",
     "lab:search-landing": "bun run scripts/preset-lab-search-landing.ts",

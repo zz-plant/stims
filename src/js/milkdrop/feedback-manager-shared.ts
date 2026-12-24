@@ -1744,6 +1744,9 @@ class SharedMilkdropFeedbackManager
       this.targets[1],
       this.warpTarget,
       this.sceneTarget,
+      this.displayTarget,
+      ...this.blurHTargets,
+      ...this.blurTargets,
     ]) {
       if (!target) continue;
       renderer.setRenderTarget(target);

@@ -104,6 +104,44 @@ describe('toy runtime preview loop', () => {
     expect(update.mock.calls[0]?.[0]).toMatchObject({ analyser: fakeAnalyser });
   });
 
+  test('renderFrames plays the exact analyser bytes it is given', async () => {
+    const { createToyRuntime } = await freshImport();
+    const heard: Array<{ frequency: number[]; waveform: number[] }> = [];
+    const runtime = createToyRuntime({
+      container: document.createElement('div'),
+      performance: { applyRendererSettings: false },
+      preview: { fftBins: 4 },
+      plugins: [
+        {
+          update: (frame: {
+            frequencyData: Uint8Array;
+            waveformData: Uint8Array;
+          }) => {
+            heard.push({
+              frequency: [...frame.frequencyData],
+              waveform: [...frame.waveformData],
+            });
+          },
+        },
+      ],
+    });
+
+    runtime.renderFrames({
+      frames: 1,
+      audioData: {
+        frequencyData: new Uint8Array([9, 8, 7]),
+        waveformData: new Uint8Array([200, 60, 1, 2, 3, 4]),
+      },
+    });
+    expect(heard).toEqual([
+      { frequency: [9, 8, 7, 0], waveform: [200, 60, 1, 2] },
+    ]);
+
+    // The bytes last one call; the next goes back to the synthetic signal.
+    runtime.renderFrames({ frames: 1 });
+    expect(heard[1]?.frequency).not.toEqual(heard[0]?.frequency);
+  });
+
   test('resumePreview restarts the idle loop once audio has stopped', async () => {
     const { createToyRuntime } = await freshImport();
     const update = mock((_frame: { analyser: unknown }) => {});
