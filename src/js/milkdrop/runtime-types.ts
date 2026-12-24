@@ -50,6 +50,7 @@ export type MilkdropEditorSessionState = {
   latestCompiled: MilkdropCompiledPreset | null;
   activeCompiled: MilkdropCompiledPreset | null;
   diagnostics: MilkdropDiagnostic[];
+  /** The buffer holds edits to the preset, made now or saved earlier. */
   dirty: boolean;
 };
 
@@ -63,7 +64,14 @@ export type MilkdropEditorCommitOutcome = {
 
 export interface MilkdropEditorSession {
   getState(): MilkdropEditorSessionState;
-  loadPreset(source: MilkdropPresetSource): Promise<MilkdropEditorSessionState>;
+  /** `savedEdits` says `source.raw` is the visitor's saved draft, not the
+   * preset's own text, so the buffer starts dirty. */
+  loadPreset(
+    source: MilkdropPresetSource,
+    options?: { savedEdits?: boolean },
+  ): Promise<MilkdropEditorSessionState>;
+  /** Supplies the text a preset had before its saved edits, once known. */
+  setOriginalSource(id: string, source: string): void;
   applySource(source: string): Promise<MilkdropEditorSessionState>;
   updateField(
     key: string,

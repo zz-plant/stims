@@ -384,6 +384,72 @@ describe('milkdrop editor session', () => {
     session.dispose();
   });
 
+  test('counts an edit that is already formatted, and its undo as no edit', async () => {
+    const session = createMilkdropEditorSession({
+      initialPreset: {
+        id: 'editor-formatted-edit',
+        title: 'Editor Formatted Edit',
+        raw: 'title=Editor Formatted Edit\nwave_r=0.4\n',
+        origin: 'user',
+      },
+    });
+    const loaded = await session.loadPreset({
+      id: 'editor-formatted-edit-2',
+      title: 'Editor Formatted Edit 2',
+      raw: 'title=Editor Formatted Edit 2\nzoom=1.01\nper_frame_1=rot=0.1;\n',
+      origin: 'bundled',
+    });
+
+    // Both ways of writing text the formatter would leave alone.
+    const typed = await session.applySource(
+      loaded.source.replace('rot=0.1', 'rot=0.2'),
+    );
+    expect(typed.source).not.toBe(loaded.source);
+    expect(typed.source.trim()).toBe(
+      typed.activeCompiled?.formattedSource.trim() ?? '',
+    );
+    expect(typed.dirty).toBe(true);
+
+    const undone = await session.applySource(loaded.source);
+    expect(undone.dirty).toBe(false);
+
+    const tuned = await session.updateField('zoom', 1.05);
+    expect(tuned.dirty).toBe(true);
+
+    session.dispose();
+  });
+
+  test('counts saved edits as edits until the original says otherwise', async () => {
+    const session = createMilkdropEditorSession({
+      initialPreset: {
+        id: 'editor-saved-edits',
+        title: 'Editor Saved Edits',
+        raw: 'title=Editor Saved Edits\nzoom=1.01\n',
+        origin: 'user',
+      },
+    });
+    const draft = {
+      id: 'editor-saved-edits-2',
+      title: 'Editor Saved Edits 2',
+      raw: 'title=Editor Saved Edits 2\nzoom=1.2\n',
+      origin: 'bundled' as const,
+    };
+    const original = draft.raw.replace('1.2', '1.01');
+
+    const loaded = await session.loadPreset(draft, { savedEdits: true });
+    expect(loaded.dirty).toBe(true);
+
+    // Another preset's original must not decide this one.
+    session.setOriginalSource('some-other-preset', loaded.source);
+    expect(session.getState().dirty).toBe(true);
+
+    session.setOriginalSource(draft.id, original);
+    expect(session.getState().dirty).toBe(true);
+    expect((await session.applySource(original)).dirty).toBe(false);
+
+    session.dispose();
+  });
+
   test('ignores stale worker commits after a newer preset load', async () => {
     const postedMessages: Array<unknown> = [];
     let messageListeners: Array<(event: MessageEvent<unknown>) => void> = [];

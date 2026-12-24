@@ -1206,9 +1206,18 @@ export function createMilkdropExperience({
                   catalogStore,
                   resolveOriginalSource,
                   loadedId,
-                ).catch((error: unknown) =>
-                  log.info('Draft check skipped', error),
-                ),
+                )
+                  .then(async () => {
+                    // Saved edits load dirty; only the original says whether
+                    // they still differ, and when an undo has removed them.
+                    if (!session.getState().dirty) return;
+                    const original = await resolveOriginalSource(loadedId);
+                    if (original === null || !lifetime.isActive()) return;
+                    session.setOriginalSource(loadedId, original);
+                  })
+                  .catch((error: unknown) =>
+                    log.info('Draft check skipped', error),
+                  ),
               { idleTimeout: 4000 },
             );
           }
