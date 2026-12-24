@@ -402,6 +402,34 @@ modwavealphaend=0.6
     expect(frameState.mainWave.alpha).toBeGreaterThan(0.6);
   });
 
+  test('keeps custom waves that walk from point to point off the GPU', () => {
+    const drawnOnGpu = (...perPoint: string[]) => {
+      const preset = compileMilkdropPresetSource(
+        [
+          'title=Walking Custom Wave',
+          'wavecode_0_enabled=1',
+          ...perPoint.map((line, i) => `wave_0_per_point${i + 1}=${line}`),
+        ].join('\n'),
+        { id: 'walking-custom-wave' },
+      );
+      return preset.ir.compatibility.gpuDescriptorPlans.webgpu.proceduralWaves.some(
+        (wave) => wave.target === 'custom-wave',
+      );
+    };
+
+    // Each point starts from where the last one stopped.
+    expect(drawnOnGpu('mx = mx + 0.01;', 'x = mx;')).toBe(false);
+    expect(drawnOnGpu('t3 = t3 + 1;', 'y = t3 / 512;')).toBe(false);
+    // The last point's value, one step removed, or only in the colour.
+    expect(drawnOnGpu('k = old * 2;', 'old = sample;', 'x = k;')).toBe(false);
+    expect(drawnOnGpu('n = 1 - n;', 'a = n;')).toBe(false);
+    // Carried, but nothing drawn reads it.
+    expect(drawnOnGpu('monitor = monitor + 1;', 'x = sample;')).toBe(true);
+    // Set before it is read, or the same at every point.
+    expect(drawnOnGpu('k = sample * 2;', 'x = k;')).toBe(true);
+    expect(drawnOnGpu('x = x + t3 * 0.1;')).toBe(true);
+  });
+
   test('emits procedural custom-wave descriptors on webgpu-safe custom waves', () => {
     const preset = compileMilkdropPresetSource(
       `

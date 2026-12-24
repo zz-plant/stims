@@ -102,9 +102,6 @@ const GPU_FIELD_SIGNAL_ALIAS_MAP = new Map<string, string>([
 // declarative table: exactly the entries with a `wgslField` renderer.
 const GPU_FIELD_FUNCTIONS = GPU_FIELD_FUNCTION_NAMES;
 
-/** MilkDrop's per-wave persistent register bank, `t1` through `t8`. */
-const CARRIED_REGISTER_PATTERN = /^t\d+$/;
-
 type LowerGpuFieldProgramOptions = {
   /**
    * Names the emitted function declares as writable state before the program
@@ -124,29 +121,24 @@ type LowerGpuFieldProgramOptions = {
    */
   registerInputs?: Iterable<string>;
   /**
-   * Reject a program that carries a `t` register from one invocation to the
-   * next.
+   * The names whose final values are drawn. A program is rejected when one of
+   * them depends on a value carried from one invocation to the next.
    *
    * MilkDrop runs a custom wave's per-point block as a sequential loop over
-   * the wave's samples, and `t1`..`t8` are the wave's own persistent bank, so
-   * a block reading one before assigning it is reading the PREVIOUS point's
-   * value. Presets unroll real loops that way — eos-matrix-cube-c steps
-   * `t3 = t3 + 1` to draw one cube edge per sample. A vertex shader computes
-   * every point in parallel with no such carry, so lowering one of these
-   * yields plausible-looking but wrong geometry rather than an error: that
-   * preset rendered pure black on native WebGPU while WebGL drew the cube.
+   * the wave's samples and keeps the block's variables between points, so a
+   * block reading a variable before assigning it reads the PREVIOUS point's
+   * value. Presets unroll real loops that way: eos-matrix-cube-c steps
+   * `t3 = t3 + 1` to draw one cube edge per sample, and
+   * flexi-fishbrain-martin-witchery walks its line across the screen with
+   * `mx = mx + 0.0002 * cos(ma)`. A vertex shader computes every point in
+   * parallel with no such carry, so lowering one of these draws the wave in
+   * the wrong place, or on a single spot, rather than failing.
    *
-   * Deliberately scoped to the `t` bank. The same read-before-write test over
-   * every local rejects 1443 of the corpus's 2485 lowerable custom waves (540
-   * presets, including the healthy first-run default) where the carried value
-   * is incidental — measured 2026-09-01. The `t` bank is the documented
-   * per-wave state and the idiom presets actually loop with: 169 waves across
-   * 89 presets.
-   *
-   * Only names the program itself assigns count: a register that is never
-   * assigned is 0 at every point on both paths.
+   * A carried value that reaches none of these names (a leftover `monitor`)
+   * changes nothing that is drawn, so such a program still lowers. So does one
+   * that reads a register it never assigns: that is the same at every point.
    */
-  rejectCarriedRegisters?: boolean;
+  drawnIdentifiers?: Iterable<string>;
 };
 
 /** Capacity of the packed per-frame register uniform bank (8 vec4s). */
@@ -328,6 +320,33 @@ function lowerGpuFieldExpression(
   }
 }
 
+/** Whether any of `drawn` ends up depending on a local that the program reads
+ * before it assigns it: see `drawnIdentifiers`. */
+function drawsCarriedValue(
+  program: MilkdropProgramBlock,
+  statementReads: readonly ReadonlySet<string>[],
+  locals: ReadonlySet<string>,
+  drawn: readonly string[],
+) {
+  if (drawn.length === 0) return false;
+  const targets = program.statements.map((statement) =>
+    lowerGpuFieldIdentifier(statement.target),
+  );
+  const assigned = new Set(targets);
+  // Whether each name, as it stands after the statements so far, holds
+  // something a previous point left behind.
+  const carried = new Map<string, boolean>();
+  targets.forEach((target, index) => {
+    let fromPreviousPoint = false;
+    for (const read of statementReads[index] ?? []) {
+      fromPreviousPoint ||=
+        carried.get(read) ?? (locals.has(read) && assigned.has(read));
+    }
+    carried.set(target, fromPreviousPoint);
+  });
+  return drawn.some((name) => carried.get(name) === true);
+}
+
 export function lowerGpuFieldProgram(
   program: MilkdropProgramBlock,
   {
@@ -335,7 +354,7 @@ export function lowerGpuFieldProgram(
     additionalStateIdentifiers = [],
     additionalAllowedIdentifiers = [],
     registerInputs = [],
-    rejectCarriedRegisters = false,
+    drawnIdentifiers = [],
   }: LowerGpuFieldProgramOptions = {},
 ): MilkdropGpuFieldProgramDescriptor | null {
   if (program.statements.length === 0) {
@@ -439,28 +458,15 @@ export function lowerGpuFieldProgram(
       }
     }
   }
-  if (rejectCarriedRegisters) {
-    const assignedSomewhere = new Set(
-      program.statements.map((statement) =>
-        lowerGpuFieldIdentifier(statement.target),
-      ),
-    );
-    const assignedSoFar = new Set<string>();
-    for (let i = 0; i < program.statements.length; i += 1) {
-      const statement = program.statements[i]!;
-      const reads = statementReads[i] ?? new Set<string>();
-      for (const read of reads) {
-        if (
-          temporaries.has(read) &&
-          assignedSomewhere.has(read) &&
-          !assignedSoFar.has(read) &&
-          CARRIED_REGISTER_PATTERN.test(read)
-        ) {
-          return null;
-        }
-      }
-      assignedSoFar.add(lowerGpuFieldIdentifier(statement.target));
-    }
+  if (
+    drawsCarriedValue(
+      program,
+      statementReads,
+      temporaries,
+      Array.from(drawnIdentifiers, lowerGpuFieldIdentifier),
+    )
+  ) {
+    return null;
   }
 
   // The uniform bank holds MAX_FIELD_REGISTER_INPUTS packed scalars; a

@@ -858,7 +858,6 @@ wavecode_0_r=0.8
 wavecode_0_g=0.4
 wavecode_0_b=1
 wavecode_0_a=0.35
-wavecode_0_thick=5
 wave_0_per_point1=x = x + value1 * 0.1;
 wave_0_per_point2=y = y + sin(sample * pi) * 0.05;
       `.trim(),
@@ -892,8 +891,35 @@ wave_0_per_point2=y = y + sin(sample * pi) * 0.05;
 
     expect(frameState.gpuGeometry.customWaves).toHaveLength(1);
     expect(renderedWaveChildren.length).toBeGreaterThan(0);
-    expect(frameState.gpuGeometry.customWaves[0]?.thickness).toBe(5);
+    expect(frameState.gpuGeometry.customWaves[0]?.thickness).toBe(1);
     expect(frameState.gpuGeometry.customWaves[0]?.fieldProgram).not.toBeNull();
+  });
+
+  test('builds thick custom waves with per-point code on the CPU', () => {
+    // The field program's line is one pixel wide, so a thick wave drew at a
+    // quarter of its brightness.
+    const compile = (thick: number) =>
+      compileMilkdropPresetSource(
+        [
+          'title=Thick Custom Wave',
+          'wavecode_0_enabled=1',
+          'wavecode_0_samples=40',
+          `wavecode_0_thick=${thick}`,
+          'wave_0_per_point1=x = x + value1 * 0.1;',
+        ].join('\n'),
+        { id: `thick-custom-wave-${thick}` },
+      );
+    const [thin, thick] = [0, 1].map((value) => {
+      const vm = createMilkdropVM(compile(value));
+      vm.setRenderBackend('webgpu');
+      return vm.step(makeSignals());
+    });
+
+    expect(thin?.gpuGeometry.customWaves).toHaveLength(1);
+    expect(thick?.gpuGeometry.customWaves).toHaveLength(0);
+    expect(thick?.customWaves[0]?.proceduralBacked).toBe(false);
+    expect(thick?.customWaves[0]?.thickness).toBe(2);
+    expect(thick?.customWaves[0]?.positions.length).toBe(40 * 3);
   });
 
   test('falls back from the WebGPU custom-wave batcher when a field program is present', () => {
