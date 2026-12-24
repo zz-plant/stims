@@ -46,6 +46,11 @@ function syncWaveVertexColors(
   // carries four components.
   ensureDynamicFloatAttribute(geometry, 'color', colors, 4);
   material.vertexColors = true;
+  // three.js multiplies the vertex colour by the material's. The points
+  // already carry their full colour, so the material has to be white: left at
+  // the wave's own colour, a wave stored as black and coloured point by point
+  // drew nothing.
+  material.color.setRGB(1, 1, 1);
 }
 
 /**
@@ -325,6 +330,13 @@ export function updateWaveObject(
       object.remove(existing);
       helpers.disposeObject(existing);
       object.add(synced);
+      // `add` puts it last; the loop finds the layers by index, so it has to
+      // take the place of the one it replaces.
+      object.children.splice(
+        index,
+        0,
+        object.children.pop() as WaveLayerObject,
+      );
     }
   }
   for (
