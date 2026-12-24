@@ -1,5 +1,4 @@
 import { isMilkdropShaderProgramBackendExecutable } from 'milkdrop-toolchain/src/compiler/shader-execution-classification.ts';
-import { getFeedbackBackendProfile } from '../backend-behavior';
 import type {
   MilkdropFeedbackCompositeState,
   MilkdropFeedbackShaderPlan,
@@ -10,7 +9,7 @@ import { milkdropTranslationToSampleOffset } from '../warp-sample-transform.ts';
 
 // Mirrors the WebGL manager's blurEnabled gate: the warp/comp feedback loop
 // only reads blur1Tex/blur2Tex/blur3Tex when a preset's shader bodies sample
-// them, so everything else can skip the softness taps and blur passes.
+// them, so everything else can skip the blur passes.
 const BLUR_TEXTURE_SAMPLE_PATTERN = /texture2D\s*\(\s*blur[123]Tex\b/i;
 
 /**
@@ -177,12 +176,10 @@ export function buildFeedbackCompositeState({
       }
     : frameState.post;
 
-  const feedbackSoftness = presetReferencesBlurTextures(
+  const samplesBlur = presetReferencesBlurTextures(
     frameState.post.shaderPrograms,
     perPixelStatements ? { statements: perPixelStatements } : null,
-  )
-    ? getFeedbackBackendProfile(backend).feedbackSoftness
-    : 0;
+  );
 
   return {
     shaderExecution: shaderPlan.shaderExecution,
@@ -296,7 +293,7 @@ export function buildFeedbackCompositeState({
     signalFps: frameState.signals.fps,
     aspect: frameState.signals.aspect ?? 1,
     decay: frameState.post.decay,
-    feedbackSoftness,
+    samplesBlur,
   };
 }
 

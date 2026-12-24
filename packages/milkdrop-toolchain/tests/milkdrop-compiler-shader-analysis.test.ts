@@ -359,11 +359,11 @@ warp_texture_scale = bass_att * 0.5
     expect(body?.split('{').length).toBe(body?.split('}').length);
   });
 
-  test('rewrites texture3D volume-noise samples to the atlas-slice helper', () => {
+  test('rewrites texture3D volume-noise samples to the volume helpers', () => {
     const normalized = normalizeHlslToGlsl(
       'ret = texture3D(sampler_fw_noisevol_lq, vec3(uv, 0.5)).rgb;',
     );
-    expect(normalized).toContain('sampleNoiseVolume( vec3(uv, 0.5)).rgb;');
+    expect(normalized).toContain('sampleNoiseVolumeLq( vec3(uv, 0.5)).rgb;');
     expect(normalized).not.toContain('texture3D');
     expect(normalized).not.toContain('simplexTex');
   });

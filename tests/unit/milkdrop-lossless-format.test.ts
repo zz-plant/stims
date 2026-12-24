@@ -104,7 +104,7 @@ describe('Format keeps what the author wrote', () => {
     const formatted = format(
       [
         '[preset00]',
-        'b1ed=0.25',
+        'nWrapMode_y=1',
         'MyCustomKey=42',
         'nWrapMode_x=1',
         'MyCustomKey=43',
@@ -114,8 +114,8 @@ describe('Format keeps what the author wrote', () => {
     );
     const kept = formatted
       .split('\n')
-      .filter((line) => /^(b1ed|MyCustomKey|nWrapMode_x)=/u.test(line));
-    expect(kept).toEqual(['b1ed=0.25', 'MyCustomKey=43', 'nWrapMode_x=1']);
+      .filter((line) => /^(nWrapMode_y|MyCustomKey|nWrapMode_x)=/u.test(line));
+    expect(kept).toEqual(['nWrapMode_y=1', 'MyCustomKey=43', 'nWrapMode_x=1']);
     expect(format(formatted)).toBe(formatted);
   });
 

@@ -11,7 +11,6 @@ import {
   Texture,
   WebGLRenderer,
 } from 'three';
-import { getFeedbackBackendProfile } from '../../src/js/milkdrop/backend-behavior';
 import { createMilkdropRendererAdapterCore } from '../../src/js/milkdrop/renderer-adapter.ts';
 import { createMilkdropRendererAdapter } from '../../src/js/milkdrop/renderer-adapter-factory.ts';
 import { buildFeedbackCompositeState } from '../../src/js/milkdrop/renderer-helpers/feedback-composite.ts';
@@ -699,7 +698,6 @@ ob_border=1
             };
             compositeMaterial: {
               uniforms: {
-                feedbackSoftness: { value: number };
                 currentFrameBoost: { value: number };
               };
             };
@@ -766,7 +764,6 @@ ob_border=1
             };
             compositeMaterial: {
               uniforms: {
-                feedbackSoftness: { value: number };
                 currentFrameBoost: { value: number };
               };
             };
@@ -1088,7 +1085,7 @@ warp_shader=dx=0.05; dy=-0.02; rot=0.18; zoom=1.12
     expect(state.signalBassAtt).toBeCloseTo(0.6, 6);
   });
 
-  test('gates feedback softness on preset blur-texture usage', () => {
+  test('runs the blur only for a preset that samples it', () => {
     const nonBlurPreset = compileMilkdropPresetSource(
       `
 title=No Blur
@@ -1105,7 +1102,7 @@ comp_shader=saturation=1.4; contrast=1.2
       getShaderTextureBlendModeId: () => 0,
       getShaderSampleDimensionId: () => 0,
     });
-    expect(nonBlurState.feedbackSoftness).toBe(0);
+    expect(nonBlurState.samplesBlur).toBe(false);
 
     const blurPreset = compileMilkdropPresetSource(
       `
@@ -1123,9 +1120,7 @@ comp_shader=ret=texture2D(blur1Tex, uv)
       getShaderTextureBlendModeId: () => 0,
       getShaderSampleDimensionId: () => 0,
     });
-    expect(blurState.feedbackSoftness).toBe(
-      getFeedbackBackendProfile('webgpu').feedbackSoftness,
-    );
+    expect(blurState.samplesBlur).toBe(true);
   });
 
   test('forwards shader color controls into composite uniforms', async () => {

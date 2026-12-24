@@ -13,10 +13,8 @@
  * fallback table — the same resolution both feedback managers make when they
  * bind textures (feedback-manager-shared.ts `applyAssembledDirectShaders`,
  * feedback-manager-webgpu-composite.ts `bindCustomMilkdropSamplerTexture`),
- * so both backends bind the same files for the external rows. The backends
- * differ only in how volume samples read those files: WebGL slices a bundled
- * 2D atlas, WebGPU reads native 3D volumes. Those rows carry `volume: true`
- * so the pane can say which is which.
+ * so both backends bind the same files for the external rows. Samplers read as
+ * a 3D volume carry `volume: true`.
  *
  * Deliberately not listed: the shader-control texture layer and warp texture
  * (`texture_source` / `warp_texture_source` statements — no bundled preset
@@ -46,7 +44,7 @@ export type MilkdropTextureBinding = {
   /** Sample mode the engine derives from MilkDrop's f/p + w/c prefixes. */
   filter: 'linear' | 'nearest' | null;
   wrap: 'repeat' | 'clamp' | null;
-  /** The sampler is read as a 3D volume, where the two backends differ. */
+  /** The sampler is read as a 3D volume. */
   volume: boolean;
   /** The name matched no bundled texture; the engine bound its
    * deterministic stand-in instead. */
@@ -75,7 +73,8 @@ const SAMPLER_REFERENCE_PATTERN = /\bsampler_[A-Za-z_][A-Za-z0-9_]*\b/gu;
 
 /** Volume reads the engine routes to the 3D path: `tex3D`/`texture3D`
  * calls, plus `texture(` calls on the noisevol family — the same call
- * shapes `normalizeHlslToGlsl` special-cases into `sampleNoiseVolume`. */
+ * shapes `normalizeHlslToGlsl` special-cases into
+ * `sampleNoiseVolumeLq` and `sampleNoiseVolumeHq`. */
 const EXPLICIT_VOLUME_SAMPLE_PATTERN =
   /\b(?:texture3D|tex3D)\s*\(\s*(sampler_[A-Za-z_][A-Za-z0-9_]*)\s*,/giu;
 const NOISEVOL_TEXTURE_SAMPLE_PATTERN =
@@ -108,21 +107,17 @@ function classifyInternalSampler(
 ): Pick<MilkdropTextureBinding, 'textureFile' | 'target' | 'volume'> | null {
   const lower = name.toLowerCase();
   if (NOISEVOL_SAMPLER_PATTERN.test(lower)) {
-    // WebGL samples the volume by slicing the bundled simplex atlas
-    // (`sampleNoiseVolume`); WebGPU reads a generated native 3D volume.
-    // The atlas PNG is the one honest preview both paths share.
+    // Generated in code (milkdrop-noise.ts), so there is no file to preview.
     return {
-      textureFile: MILKDROP_TEXTURE_FILES.simplex,
+      textureFile: null,
       target: 'the 3D noise volume',
       volume: true,
     };
   }
   if (NOISE_SAMPLER_PATTERN.test(lower)) {
-    // The rewrite sends the whole family to `noiseTex`, which the manager
-    // binds to the bundled noise PNG.
     return {
-      textureFile: MILKDROP_TEXTURE_FILES.noise,
-      target: 'the bundled noise texture',
+      textureFile: null,
+      target: 'the noise texture',
       volume: false,
     };
   }

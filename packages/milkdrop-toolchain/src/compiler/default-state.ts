@@ -72,6 +72,7 @@ const DEFAULT_MILKDROP_STATE: Record<string, number> = {
   blur2_max: 1,
   blur3_min: 0,
   blur3_max: 1,
+  blur1_edge_darken: 0.25,
   basstime: 0,
   decay: 0.98,
   zoom: 1,

@@ -106,6 +106,7 @@ const CLAIMS: Readonly<Record<PerceptualChannel, readonly string[]>> = {
     'blur2_max',
     'blur3_min',
     'blur3_max',
+    'blur1_edge_darken',
     'video_echo_alpha',
     'wave_a',
     'wave_brighten',

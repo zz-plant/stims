@@ -1,14 +1,14 @@
 {
   "version": 1,
   "presetId": "geiss-game-of-life",
-  "capturedAt": "2026-12-24T16:54:24.690Z",
+  "capturedAt": "2026-12-24T21:51:03.068Z",
   "fps": 60,
   "scenario": "full-mix",
   "frameCount": 120,
   "inputs": null,
   "frames": [
     {
-      "digest": "277f4d3e",
+      "digest": "b2ca3487",
       "variables": {
         "basstime": 0,
         "beat_sensitivity": 0.5,
@@ -16,6 +16,7 @@
         "bg_g": 0,
         "bg_r": 0,
         "blend_duration": 3,
+        "blur1_edge_darken": 0.25,
         "blur1_max": 1,
         "blur1_min": 0,
         "blur2_max": 1,
@@ -2024,236 +2025,236 @@
       "geometry": { "mainWave": 258.54106, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "382bb433",
+      "digest": "ccf60820",
       "variableSummary": {
-        "sum": 19818.84145795326,
-        "magnitude": 19818.84145795326
+        "sum": 19819.09145795326,
+        "magnitude": 19819.09145795326
       },
       "geometry": { "mainWave": 279.103735, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "b501ceec",
+      "digest": "7ad1f2c5",
       "variableSummary": {
-        "sum": 19818.8592016271,
-        "magnitude": 19818.8592016271
+        "sum": 19819.1092016271,
+        "magnitude": 19819.1092016271
       },
       "geometry": { "mainWave": 295.845997, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "909319b6",
+      "digest": "5ad06143",
       "variableSummary": {
-        "sum": 19818.876936742992,
-        "magnitude": 19818.876936742992
+        "sum": 19819.126936742992,
+        "magnitude": 19819.126936742992
       },
       "geometry": { "mainWave": 308.671176, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "6d503261",
+      "digest": "0c467fd2",
       "variableSummary": {
-        "sum": 19818.894659024823,
-        "magnitude": 19818.894659024823
+        "sum": 19819.144659024823,
+        "magnitude": 19819.144659024823
       },
       "geometry": { "mainWave": 318.064333, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "9210393f",
+      "digest": "1da776fc",
       "variableSummary": {
-        "sum": 19818.912364199838,
-        "magnitude": 19818.912364199838
+        "sum": 19819.162364199838,
+        "magnitude": 19819.162364199838
       },
       "geometry": { "mainWave": 323.638111, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "ef18d2e5",
+      "digest": "f51c732a",
       "variableSummary": {
-        "sum": 19818.930047999856,
-        "magnitude": 19818.930047999856
+        "sum": 19819.180047999856,
+        "magnitude": 19819.180047999856
       },
       "geometry": { "mainWave": 326.609065, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "0eaee08f",
+      "digest": "421066de",
       "variableSummary": {
-        "sum": 19818.947706162326,
-        "magnitude": 19818.947706162326
+        "sum": 19819.197706162326,
+        "magnitude": 19819.197706162326
       },
       "geometry": { "mainWave": 325.882253, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "339b5c6b",
+      "digest": "ae7bc706",
       "variableSummary": {
-        "sum": 19818.965334431523,
-        "magnitude": 19818.965334431523
+        "sum": 19819.215334431523,
+        "magnitude": 19819.215334431523
       },
       "geometry": { "mainWave": 321.428977, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "df98f491",
+      "digest": "de4d1286",
       "variableSummary": {
-        "sum": 19818.982928559617,
-        "magnitude": 19818.982928559617
+        "sum": 19819.232928559617,
+        "magnitude": 19819.232928559617
       },
       "geometry": { "mainWave": 314.277984, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "65907847",
+      "digest": "63236570",
       "variableSummary": {
-        "sum": 19819.00048430784,
-        "magnitude": 19819.00048430784
+        "sum": 19819.25048430784,
+        "magnitude": 19819.25048430784
       },
       "geometry": { "mainWave": 304.579798, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "4043be78",
+      "digest": "f9940897",
       "variableSummary": {
-        "sum": 19819.017997447587,
-        "magnitude": 19819.017997447587
+        "sum": 19819.267997447587,
+        "magnitude": 19819.267997447587
       },
       "geometry": { "mainWave": 306.97432, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "0be80944",
+      "digest": "385aa26b",
       "variableSummary": {
-        "sum": 19819.03546376155,
-        "magnitude": 19819.03546376155
+        "sum": 19819.28546376155,
+        "magnitude": 19819.28546376155
       },
       "geometry": { "mainWave": 308.732765, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "40352756",
+      "digest": "af4d6ba7",
       "variableSummary": {
-        "sum": 19819.052879044822,
-        "magnitude": 19819.052879044822
+        "sum": 19819.302879044822,
+        "magnitude": 19819.302879044822
       },
       "geometry": { "mainWave": 310.284172, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "71cab90e",
+      "digest": "4226e04f",
       "variableSummary": {
-        "sum": 19819.07023910601,
-        "magnitude": 19819.07023910601
+        "sum": 19819.32023910601,
+        "magnitude": 19819.32023910601
       },
       "geometry": { "mainWave": 311.396009, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "3dfe1a82",
+      "digest": "51ef16dd",
       "variableSummary": {
-        "sum": 19819.087539768374,
-        "magnitude": 19819.087539768374
+        "sum": 19819.337539768374,
+        "magnitude": 19819.337539768374
       },
       "geometry": { "mainWave": 312.180888, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "9652ebd5",
+      "digest": "f73314c8",
       "variableSummary": {
-        "sum": 19819.104776870892,
-        "magnitude": 19819.104776870892
+        "sum": 19819.354776870892,
+        "magnitude": 19819.354776870892
       },
       "geometry": { "mainWave": 312.694739, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "7527d8c3",
+      "digest": "92441236",
       "variableSummary": {
-        "sum": 19819.121946269377,
-        "magnitude": 19819.121946269377
+        "sum": 19819.371946269377,
+        "magnitude": 19819.371946269377
       },
       "geometry": { "mainWave": 312.255029, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "6958d190",
+      "digest": "ae5ff5e7",
       "variableSummary": {
-        "sum": 19819.139043837586,
-        "magnitude": 19819.139043837586
+        "sum": 19819.389043837586,
+        "magnitude": 19819.389043837586
       },
       "geometry": { "mainWave": 311.892977, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "51641420",
+      "digest": "1cbd6565",
       "variableSummary": {
-        "sum": 19819.1460654683,
-        "magnitude": 19819.1460654683
+        "sum": 19819.3960654683,
+        "magnitude": 19819.3960654683
       },
       "geometry": { "mainWave": 311.010705, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "4057744b",
+      "digest": "eb3b4498",
       "variableSummary": {
-        "sum": 19819.17300707441,
-        "magnitude": 19819.17300707441
+        "sum": 19819.42300707441,
+        "magnitude": 19819.42300707441
       },
       "geometry": { "mainWave": 309.300509, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "fae1dd66",
-      "variableSummary": { "sum": 19819.18986459, "magnitude": 19819.18986459 },
+      "digest": "dace5189",
+      "variableSummary": { "sum": 19819.43986459, "magnitude": 19819.43986459 },
       "geometry": { "mainWave": 307.633713, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "72e69b72",
+      "digest": "a278505d",
       "variableSummary": {
-        "sum": 19819.206633971433,
-        "magnitude": 19819.206633971433
+        "sum": 19819.456633971433,
+        "magnitude": 19819.456633971433
       },
       "geometry": { "mainWave": 305.989374, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "cc8fb5df",
+      "digest": "ddad79ee",
       "variableSummary": {
-        "sum": 19819.22331119839,
-        "magnitude": 19819.22331119839
+        "sum": 19819.47331119839,
+        "magnitude": 19819.47331119839
       },
       "geometry": { "mainWave": 303.2077, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "c79438cf",
+      "digest": "adf5488a",
       "variableSummary": {
-        "sum": 19819.239892274974,
-        "magnitude": 19819.239892274974
+        "sum": 19819.489892274974,
+        "magnitude": 19819.489892274974
       },
       "geometry": { "mainWave": 300.526059, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "26d710ee",
+      "digest": "001005b3",
       "variableSummary": {
-        "sum": 19819.256373230743,
-        "magnitude": 19819.256373230743
+        "sum": 19819.506373230743,
+        "magnitude": 19819.506373230743
       },
       "geometry": { "mainWave": 297.891419, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "539bce7d",
+      "digest": "9de13eb2",
       "variableSummary": {
-        "sum": 19819.272750121727,
-        "magnitude": 19819.272750121727
+        "sum": 19819.522750121727,
+        "magnitude": 19819.522750121727
       },
       "geometry": { "mainWave": 294.114261, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "02c8d7d5",
+      "digest": "72762fb8",
       "variableSummary": {
-        "sum": 19819.28901903155,
-        "magnitude": 19819.28901903155
+        "sum": 19819.53901903155,
+        "magnitude": 19819.53901903155
       },
       "geometry": { "mainWave": 290.936403, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "aa967d2e",
+      "digest": "bae0aff9",
       "variableSummary": {
-        "sum": 19819.30517607238,
-        "magnitude": 19819.30517607238
+        "sum": 19819.55517607238,
+        "magnitude": 19819.55517607238
       },
       "geometry": { "mainWave": 286.967746, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "59c6dc95",
+      "digest": "091b7c3e",
       "variableSummary": {
-        "sum": 19819.32121738601,
-        "magnitude": 19819.32121738601
+        "sum": 19819.57121738601,
+        "magnitude": 19819.57121738601
       },
       "geometry": { "mainWave": 282.872161, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "3ea141e9",
+      "digest": "b3ead656",
       "variables": {
         "basstime": 0,
         "beat_sensitivity": 0.5,
@@ -2261,6 +2262,7 @@
         "bg_g": 0,
         "bg_r": 0,
         "blend_duration": 3,
+        "blur1_edge_darken": 0.25,
         "blur1_max": 1,
         "blur1_min": 0,
         "blur2_max": 1,
@@ -4269,239 +4271,239 @@
       "geometry": { "mainWave": 311.896911, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "7a4f3753",
+      "digest": "7ef2a9fa",
       "variableSummary": {
-        "sum": 19819.352937552947,
-        "magnitude": 19819.352937552947
+        "sum": 19819.602937552947,
+        "magnitude": 19819.602937552947
       },
       "geometry": { "mainWave": 289.614044, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "217f90e5",
+      "digest": "03ee1d6e",
       "variableSummary": {
-        "sum": 19819.368608846988,
-        "magnitude": 19819.368608846988
+        "sum": 19819.618608846988,
+        "magnitude": 19819.618608846988
       },
       "geometry": { "mainWave": 270.30038, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "c1bf2121",
+      "digest": "3b1c9c7c",
       "variableSummary": {
-        "sum": 19819.384149297264,
-        "magnitude": 19819.384149297264
+        "sum": 19819.634149297264,
+        "magnitude": 19819.634149297264
       },
       "geometry": { "mainWave": 254.048021, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "e574638a",
+      "digest": "ccac6cdb",
       "variableSummary": {
-        "sum": 19819.3995552087,
-        "magnitude": 19819.3995552087
+        "sum": 19819.6495552087,
+        "magnitude": 19819.6495552087
       },
       "geometry": { "mainWave": 241.616076, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "21b1b48d",
+      "digest": "0b63b74e",
       "variableSummary": {
-        "sum": 19819.414822921794,
-        "magnitude": 19819.414822921794
+        "sum": 19819.664822921794,
+        "magnitude": 19819.664822921794
       },
       "geometry": { "mainWave": 233.134972, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "61c6c30f",
+      "digest": "b874cfbc",
       "variableSummary": {
-        "sum": 19819.42994881357,
-        "magnitude": 19819.42994881357
+        "sum": 19819.67994881357,
+        "magnitude": 19819.67994881357
       },
       "geometry": { "mainWave": 227.995184, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "8a0f1fbf",
+      "digest": "f41ed358",
       "variableSummary": {
-        "sum": 19819.444929298574,
-        "magnitude": 19819.444929298574
+        "sum": 19819.694929298574,
+        "magnitude": 19819.694929298574
       },
       "geometry": { "mainWave": 226.57979, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "728df70e",
+      "digest": "ddeb79d7",
       "variableSummary": {
-        "sum": 19819.45976082978,
-        "magnitude": 19819.45976082978
+        "sum": 19819.70976082978,
+        "magnitude": 19819.70976082978
       },
       "geometry": { "mainWave": 227.850485, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "0342b0b4",
+      "digest": "f1248e9f",
       "variableSummary": {
-        "sum": 19819.464439899537,
-        "magnitude": 19819.464439899537
+        "sum": 19819.714439899537,
+        "magnitude": 19819.714439899537
       },
       "geometry": { "mainWave": 233.010878, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "adc1e4dd",
+      "digest": "5d1dbdd6",
       "variableSummary": {
-        "sum": 19819.488963040472,
-        "magnitude": 19819.488963040472
+        "sum": 19819.738963040472,
+        "magnitude": 19819.738963040472
       },
       "geometry": { "mainWave": 240.300584, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "e5fc85ea",
+      "digest": "22e3c5f9",
       "variableSummary": {
-        "sum": 19819.503326826438,
-        "magnitude": 19819.503326826438
+        "sum": 19819.753326826438,
+        "magnitude": 19819.753326826438
       },
       "geometry": { "mainWave": 237.87338, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "30bd327c",
+      "digest": "0f198421",
       "variableSummary": {
-        "sum": 19819.517527873366,
-        "magnitude": 19819.517527873366
+        "sum": 19819.767527873366,
+        "magnitude": 19819.767527873366
       },
       "geometry": { "mainWave": 235.410376, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "dfacfcbd",
+      "digest": "7458dd8e",
       "variableSummary": {
-        "sum": 19819.531562840195,
-        "magnitude": 19819.531562840195
+        "sum": 19819.781562840195,
+        "magnitude": 19819.781562840195
       },
       "geometry": { "mainWave": 233.195514, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "2cd8c2be",
+      "digest": "26f32051",
       "variableSummary": {
-        "sum": 19819.545428429716,
-        "magnitude": 19819.545428429716
+        "sum": 19819.795428429716,
+        "magnitude": 19819.795428429716
       },
       "geometry": { "mainWave": 231.527798, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "eeda4d90",
+      "digest": "096b154f",
       "variableSummary": {
-        "sum": 19819.559121389444,
-        "magnitude": 19819.559121389444
+        "sum": 19819.809121389444,
+        "magnitude": 19819.809121389444
       },
       "geometry": { "mainWave": 230.381831, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "255fdf3e",
+      "digest": "7a3c4083",
       "variableSummary": {
-        "sum": 19819.572638512473,
-        "magnitude": 19819.572638512473
+        "sum": 19819.822638512473,
+        "magnitude": 19819.822638512473
       },
       "geometry": { "mainWave": 229.004214, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "5c101292",
+      "digest": "d2de82c5",
       "variableSummary": {
-        "sum": 19819.585976638322,
-        "magnitude": 19819.585976638322
+        "sum": 19819.835976638322,
+        "magnitude": 19819.835976638322
       },
       "geometry": { "mainWave": 228.870814, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "b22e2ab4",
+      "digest": "a7293607",
       "variableSummary": {
-        "sum": 19819.59913265374,
-        "magnitude": 19819.59913265374
+        "sum": 19819.84913265374,
+        "magnitude": 19819.84913265374
       },
       "geometry": { "mainWave": 228.687162, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "0e07c09a",
+      "digest": "ca53b741",
       "variableSummary": {
-        "sum": 19819.612103493535,
-        "magnitude": 19819.612103493535
+        "sum": 19819.862103493535,
+        "magnitude": 19819.862103493535
       },
       "geometry": { "mainWave": 228.734623, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "4e508b38",
+      "digest": "6733148b",
       "variableSummary": {
-        "sum": 19819.62488614136,
-        "magnitude": 19819.62488614136
+        "sum": 19819.87488614136,
+        "magnitude": 19819.87488614136
       },
       "geometry": { "mainWave": 229.863345, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "2a59cf7e",
+      "digest": "29f117b9",
       "variableSummary": {
-        "sum": 19819.637477630502,
-        "magnitude": 19819.637477630502
+        "sum": 19819.887477630502,
+        "magnitude": 19819.887477630502
       },
       "geometry": { "mainWave": 230.768382, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "90620f6c",
+      "digest": "4889e9e9",
       "variableSummary": {
-        "sum": 19819.649875044674,
-        "magnitude": 19819.649875044674
+        "sum": 19819.899875044674,
+        "magnitude": 19819.899875044674
       },
       "geometry": { "mainWave": 232.203686, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "2eba1e5e",
+      "digest": "df3ade67",
       "variableSummary": {
-        "sum": 19819.662075518747,
-        "magnitude": 19819.662075518747
+        "sum": 19819.912075518747,
+        "magnitude": 19819.912075518747
       },
       "geometry": { "mainWave": 234.180655, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "7eb61640",
+      "digest": "770359f1",
       "variableSummary": {
-        "sum": 19819.674076239513,
-        "magnitude": 19819.674076239513
+        "sum": 19819.924076239513,
+        "magnitude": 19819.924076239513
       },
       "geometry": { "mainWave": 236.76179, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "b8588a68",
+      "digest": "388e5719",
       "variableSummary": {
-        "sum": 19819.685874446375,
-        "magnitude": 19819.685874446375
+        "sum": 19819.935874446375,
+        "magnitude": 19819.935874446375
       },
       "geometry": { "mainWave": 239.084211, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "fa3cfb45",
+      "digest": "9d1d5e2e",
       "variableSummary": {
-        "sum": 19819.697467432135,
-        "magnitude": 19819.697467432135
+        "sum": 19819.947467432135,
+        "magnitude": 19819.947467432135
       },
       "geometry": { "mainWave": 242.181407, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "f799cabb",
+      "digest": "8ee5d10c",
       "variableSummary": {
-        "sum": 19819.70885254363,
-        "magnitude": 19819.70885254363
+        "sum": 19819.95885254363,
+        "magnitude": 19819.95885254363
       },
       "geometry": { "mainWave": 245.351179, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "29ceb27d",
+      "digest": "8365c0f8",
       "variableSummary": {
-        "sum": 19819.720027182444,
-        "magnitude": 19819.720027182444
+        "sum": 19819.970027182444,
+        "magnitude": 19819.970027182444
       },
       "geometry": { "mainWave": 248.9797, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "d6733053",
+      "digest": "2545c2f4",
       "variableSummary": {
-        "sum": 19819.72098880557,
-        "magnitude": 19819.72098880557
+        "sum": 19819.97098880557,
+        "magnitude": 19819.97098880557
       },
       "geometry": { "mainWave": 252.630384, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "8c7292b4",
+      "digest": "c128935f",
       "variables": {
         "basstime": 0,
         "beat_sensitivity": 0.5,
@@ -4509,6 +4511,7 @@
         "bg_g": 0,
         "bg_r": 0,
         "blend_duration": 3,
+        "blur1_edge_darken": 0.25,
         "blur1_max": 1,
         "blur1_min": 0,
         "blur2_max": 1,
@@ -6517,239 +6520,239 @@
       "geometry": { "mainWave": 200.355904, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "e5ef39c8",
+      "digest": "10be1cd5",
       "variableSummary": {
-        "sum": 19819.752263113736,
-        "magnitude": 19819.752263113736
+        "sum": 19820.002263113736,
+        "magnitude": 19820.002263113736
       },
       "geometry": { "mainWave": 225.456239, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "3a800100",
+      "digest": "a52fcf89",
       "variableSummary": {
-        "sum": 19819.76257099567,
-        "magnitude": 19819.76257099567
+        "sum": 19820.01257099567,
+        "magnitude": 19820.01257099567
       },
       "geometry": { "mainWave": 245.74575, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "86efabdd",
+      "digest": "94862cc2",
       "variableSummary": {
-        "sum": 19819.77265625692,
-        "magnitude": 19819.77265625692
+        "sum": 19820.02265625692,
+        "magnitude": 19820.02265625692
       },
       "geometry": { "mainWave": 264.424183, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "dd0ad931",
+      "digest": "f7b5d03a",
       "variableSummary": {
-        "sum": 19819.78251664108,
-        "magnitude": 19819.78251664108
+        "sum": 19820.03251664108,
+        "magnitude": 19820.03251664108
       },
       "geometry": { "mainWave": 278.93662, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "d5b111e2",
+      "digest": "1f37d699",
       "variableSummary": {
-        "sum": 19819.792149950845,
-        "magnitude": 19819.792149950845
+        "sum": 19820.042149950845,
+        "magnitude": 19820.042149950845
       },
       "geometry": { "mainWave": 290.023747, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "09425375",
+      "digest": "5211aea2",
       "variableSummary": {
-        "sum": 19819.801554048587,
-        "magnitude": 19819.801554048587
+        "sum": 19820.051554048587,
+        "magnitude": 19820.051554048587
       },
       "geometry": { "mainWave": 297.653612, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "acb5295d",
+      "digest": "89ebe88c",
       "variableSummary": {
-        "sum": 19819.810726856904,
-        "magnitude": 19819.810726856904
+        "sum": 19820.060726856904,
+        "magnitude": 19820.060726856904
       },
       "geometry": { "mainWave": 302.799124, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "11b4a708",
+      "digest": "d4b66591",
       "variableSummary": {
-        "sum": 19819.819666359108,
-        "magnitude": 19819.819666359108
+        "sum": 19820.069666359108,
+        "magnitude": 19820.069666359108
       },
       "geometry": { "mainWave": 303.894822, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "7b99d8f1",
+      "digest": "e935780e",
       "variableSummary": {
-        "sum": 19819.82837059981,
-        "magnitude": 19819.82837059981
+        "sum": 19820.07837059981,
+        "magnitude": 19820.07837059981
       },
       "geometry": { "mainWave": 301.855261, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "2ca0e0ed",
+      "digest": "fe1011ee",
       "variableSummary": {
-        "sum": 19819.83683768532,
-        "magnitude": 19819.83683768532
+        "sum": 19820.08683768532,
+        "magnitude": 19820.08683768532
       },
       "geometry": { "mainWave": 296.551197, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "896ddcec",
+      "digest": "8b73cba1",
       "variableSummary": {
-        "sum": 19819.84506578422,
-        "magnitude": 19819.84506578422
+        "sum": 19820.09506578422,
+        "magnitude": 19820.09506578422
       },
       "geometry": { "mainWave": 299.300842, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "a3054a15",
+      "digest": "8fa58e36",
       "variableSummary": {
-        "sum": 19819.853053127747,
-        "magnitude": 19819.853053127747
+        "sum": 19820.103053127747,
+        "magnitude": 19820.103053127747
       },
       "geometry": { "mainWave": 302.215267, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "ed3f73ca",
+      "digest": "eacbaf19",
       "variableSummary": {
-        "sum": 19819.860798010264,
-        "magnitude": 19819.860798010264
+        "sum": 19820.110798010264,
+        "magnitude": 19820.110798010264
       },
       "geometry": { "mainWave": 305.185717, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "3820bf71",
+      "digest": "769f93e2",
       "variableSummary": {
-        "sum": 19819.868298789715,
-        "magnitude": 19819.868298789715
+        "sum": 19820.118298789715,
+        "magnitude": 19820.118298789715
       },
       "geometry": { "mainWave": 306.980224, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "fd015a23",
+      "digest": "dae6cf56",
       "variableSummary": {
-        "sum": 19819.875553887985,
-        "magnitude": 19819.875553887985
+        "sum": 19820.125553887985,
+        "magnitude": 19820.125553887985
       },
       "geometry": { "mainWave": 309.279363, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "122e45d8",
+      "digest": "66e7a18f",
       "variableSummary": {
-        "sum": 19819.882561791306,
-        "magnitude": 19819.882561791306
+        "sum": 19820.132561791306,
+        "magnitude": 19820.132561791306
       },
       "geometry": { "mainWave": 310.563037, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "ec23301e",
+      "digest": "488b418f",
       "variableSummary": {
-        "sum": 19819.88932105066,
-        "magnitude": 19819.88932105066
+        "sum": 19820.13932105066,
+        "magnitude": 19820.13932105066
       },
       "geometry": { "mainWave": 311.699522, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "0d19d44a",
+      "digest": "b7b354e9",
       "variableSummary": {
-        "sum": 19819.895830282087,
-        "magnitude": 19819.895830282087
+        "sum": 19820.145830282087,
+        "magnitude": 19820.145830282087
       },
       "geometry": { "mainWave": 312.281887, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "a2e7ef71",
+      "digest": "2be09fc6",
       "variableSummary": {
-        "sum": 19819.892088167053,
-        "magnitude": 19819.892088167053
+        "sum": 19820.142088167053,
+        "magnitude": 19820.142088167053
       },
       "geometry": { "mainWave": 312.730583, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "53bbce67",
+      "digest": "f1b01416",
       "variableSummary": {
-        "sum": 19819.90809345276,
-        "magnitude": 19819.90809345276
+        "sum": 19820.15809345276,
+        "magnitude": 19820.15809345276
       },
       "geometry": { "mainWave": 312.514506, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "feb843fd",
+      "digest": "a576fb2e",
       "variableSummary": {
-        "sum": 19819.91384495245,
-        "magnitude": 19819.91384495245
+        "sum": 19820.16384495245,
+        "magnitude": 19820.16384495245
       },
       "geometry": { "mainWave": 311.826226, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "4e9067a3",
+      "digest": "f2b0e7fc",
       "variableSummary": {
-        "sum": 19819.919341545683,
-        "magnitude": 19819.919341545683
+        "sum": 19820.169341545683,
+        "magnitude": 19820.169341545683
       },
       "geometry": { "mainWave": 310.873941, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "a5a863b8",
+      "digest": "f7ac0c43",
       "variableSummary": {
-        "sum": 19819.924582178606,
-        "magnitude": 19819.924582178606
+        "sum": 19820.174582178606,
+        "magnitude": 19820.174582178606
       },
       "geometry": { "mainWave": 309.365565, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "d7aae32e",
+      "digest": "4a0e906b",
       "variableSummary": {
-        "sum": 19819.929565864204,
-        "magnitude": 19819.929565864204
+        "sum": 19820.179565864204,
+        "magnitude": 19820.179565864204
       },
       "geometry": { "mainWave": 307.666972, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "2289df7f",
+      "digest": "2e147a14",
       "variableSummary": {
-        "sum": 19819.934291682526,
-        "magnitude": 19819.934291682526
+        "sum": 19820.184291682526,
+        "magnitude": 19820.184291682526
       },
       "geometry": { "mainWave": 305.388476, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "feef4f10",
+      "digest": "57bbda83",
       "variableSummary": {
-        "sum": 19819.938758780885,
-        "magnitude": 19819.938758780885
+        "sum": 19820.188758780885,
+        "magnitude": 19820.188758780885
       },
       "geometry": { "mainWave": 302.866861, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "e5cd10c2",
+      "digest": "45fef491",
       "variableSummary": {
-        "sum": 19819.942966374074,
-        "magnitude": 19819.942966374074
+        "sum": 19820.192966374074,
+        "magnitude": 19820.192966374074
       },
       "geometry": { "mainWave": 300.300898, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "abfe8399",
+      "digest": "6d3bbc5a",
       "variableSummary": {
-        "sum": 19819.94691374451,
-        "magnitude": 19819.94691374451
+        "sum": 19820.19691374451,
+        "magnitude": 19820.19691374451
       },
       "geometry": { "mainWave": 296.898735, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "78417b24",
+      "digest": "52db9575",
       "variableSummary": {
-        "sum": 19819.950600242406,
-        "magnitude": 19819.950600242406
+        "sum": 19820.200600242406,
+        "magnitude": 19820.200600242406
       },
       "geometry": { "mainWave": 293.726248, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "8a2ebe35",
+      "digest": "2f97722c",
       "variables": {
         "basstime": 0,
         "beat_sensitivity": 0.5,
@@ -6757,6 +6760,7 @@
         "bg_g": 0,
         "bg_r": 0,
         "blend_duration": 3,
+        "blur1_edge_darken": 0.25,
         "blur1_max": 1,
         "blur1_min": 0,
         "blur2_max": 1,
@@ -8765,234 +8769,234 @@
       "geometry": { "mainWave": 367.926052, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "874bc36d",
+      "digest": "162e24b6",
       "variableSummary": {
-        "sum": 19819.957188361215,
-        "magnitude": 19819.957188361215
+        "sum": 19820.207188361215,
+        "magnitude": 19820.207188361215
       },
       "geometry": { "mainWave": 342.470809, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "b6f2c234",
+      "digest": "4d4d8b51",
       "variableSummary": {
-        "sum": 19819.960089022665,
-        "magnitude": 19819.960089022665
+        "sum": 19820.210089022665,
+        "magnitude": 19820.210089022665
       },
       "geometry": { "mainWave": 319.614946, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "1f19041f",
+      "digest": "6f4082d4",
       "variableSummary": {
-        "sum": 19819.962726892834,
-        "magnitude": 19819.962726892834
+        "sum": 19820.212726892834,
+        "magnitude": 19820.212726892834
       },
       "geometry": { "mainWave": 299.306067, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "4a2b3494",
+      "digest": "51157c9d",
       "variableSummary": {
-        "sum": 19819.965101662572,
-        "magnitude": 19819.965101662572
+        "sum": 19820.215101662572,
+        "magnitude": 19820.215101662572
       },
       "geometry": { "mainWave": 282.452689, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "d9d439a8",
+      "digest": "951537a3",
       "variableSummary": {
-        "sum": 19819.96721309109,
-        "magnitude": 19819.96721309109
+        "sum": 19820.21721309109,
+        "magnitude": 19820.21721309109
       },
       "geometry": { "mainWave": 268.385603, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "fa09f3ec",
+      "digest": "3f3214b3",
       "variableSummary": {
-        "sum": 19819.969061005937,
-        "magnitude": 19819.969061005937
+        "sum": 19820.219061005937,
+        "magnitude": 19820.219061005937
       },
       "geometry": { "mainWave": 257.502892, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "010cd6dc",
+      "digest": "47183ea9",
       "variableSummary": {
-        "sum": 19819.97064530303,
-        "magnitude": 19819.97064530303
+        "sum": 19820.22064530303,
+        "magnitude": 19820.22064530303
       },
       "geometry": { "mainWave": 250.636669, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "d43f413f",
+      "digest": "839fc7b6",
       "variableSummary": {
-        "sum": 19819.971965946657,
-        "magnitude": 19819.971965946657
+        "sum": 19820.221965946657,
+        "magnitude": 19820.221965946657
       },
       "geometry": { "mainWave": 246.814381, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "9a34622a",
+      "digest": "06d14359",
       "variableSummary": {
-        "sum": 19819.96302296941,
-        "magnitude": 19819.96302296941
+        "sum": 19820.21302296941,
+        "magnitude": 19820.21302296941
       },
       "geometry": { "mainWave": 246.589685, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "ec3cc9bc",
+      "digest": "0f213a05",
       "variableSummary": {
-        "sum": 19819.973816472153,
-        "magnitude": 19819.973816472153
+        "sum": 19820.223816472153,
+        "magnitude": 19820.223816472153
       },
       "geometry": { "mainWave": 249.676389, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "c3b38971",
+      "digest": "ee51bd00",
       "variableSummary": {
-        "sum": 19819.97434662398,
-        "magnitude": 19819.97434662398
+        "sum": 19820.22434662398,
+        "magnitude": 19820.22434662398
       },
       "geometry": { "mainWave": 246.116554, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "2348fcea",
+      "digest": "0874fe6d",
       "variableSummary": {
-        "sum": 19819.97461366208,
-        "magnitude": 19819.97461366208
+        "sum": 19820.22461366208,
+        "magnitude": 19820.22461366208
       },
       "geometry": { "mainWave": 242.964476, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "8e1eb41f",
+      "digest": "45ae4692",
       "variableSummary": {
-        "sum": 19819.974617891676,
-        "magnitude": 19819.974617891676
+        "sum": 19820.224617891676,
+        "magnitude": 19820.224617891676
       },
       "geometry": { "mainWave": 239.737545, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "dc12ce1a",
+      "digest": "7982b945",
       "variableSummary": {
-        "sum": 19819.974359685864,
-        "magnitude": 19819.974359685864
+        "sum": 19820.224359685864,
+        "magnitude": 19820.224359685864
       },
       "geometry": { "mainWave": 237.171546, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "1c886f4c",
+      "digest": "aedbb045",
       "variableSummary": {
-        "sum": 19819.9738394855,
-        "magnitude": 19819.9738394855
+        "sum": 19820.2238394855,
+        "magnitude": 19820.2238394855
       },
       "geometry": { "mainWave": 234.938858, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "4ff49959",
+      "digest": "fd5c5cc2",
       "variableSummary": {
-        "sum": 19819.973057799038,
-        "magnitude": 19819.973057799038
+        "sum": 19820.223057799038,
+        "magnitude": 19820.223057799038
       },
       "geometry": { "mainWave": 232.566752, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "045b3bc9",
+      "digest": "1a7daa60",
       "variableSummary": {
-        "sum": 19819.97201520231,
-        "magnitude": 19819.97201520231
+        "sum": 19820.22201520231,
+        "magnitude": 19820.22201520231
       },
       "geometry": { "mainWave": 231.094432, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "b731cbb9",
+      "digest": "55334cf6",
       "variableSummary": {
-        "sum": 19819.970712338407,
-        "magnitude": 19819.970712338407
+        "sum": 19820.220712338407,
+        "magnitude": 19820.220712338407
       },
       "geometry": { "mainWave": 229.777741, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "9ff7371e",
+      "digest": "6b68f1a1",
       "variableSummary": {
-        "sum": 19819.969149917382,
-        "magnitude": 19819.969149917382
+        "sum": 19820.219149917382,
+        "magnitude": 19820.219149917382
       },
       "geometry": { "mainWave": 228.922374, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "94c0f26d",
+      "digest": "d20a23bc",
       "variableSummary": {
-        "sum": 19819.96732871607,
-        "magnitude": 19819.96732871607
+        "sum": 19820.21732871607,
+        "magnitude": 19820.21732871607
       },
       "geometry": { "mainWave": 228.640102, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "6b5e018b",
+      "digest": "312a73f2",
       "variableSummary": {
-        "sum": 19819.96524957782,
-        "magnitude": 19819.96524957782
+        "sum": 19820.21524957782,
+        "magnitude": 19820.21524957782
       },
       "geometry": { "mainWave": 228.448462, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "0e77a775",
+      "digest": "67e9591a",
       "variableSummary": {
-        "sum": 19819.962913412226,
-        "magnitude": 19819.962913412226
+        "sum": 19820.212913412226,
+        "magnitude": 19820.212913412226
       },
       "geometry": { "mainWave": 229.069611, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "5a829929",
+      "digest": "8a70df7c",
       "variableSummary": {
-        "sum": 19819.960321194845,
-        "magnitude": 19819.960321194845
+        "sum": 19820.210321194845,
+        "magnitude": 19820.210321194845
       },
       "geometry": { "mainWave": 229.800472, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "97bcd850",
+      "digest": "7f4dbd21",
       "variableSummary": {
-        "sum": 19819.957473966864,
-        "magnitude": 19819.957473966864
+        "sum": 19820.207473966864,
+        "magnitude": 19820.207473966864
       },
       "geometry": { "mainWave": 230.744544, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "c2585b91",
+      "digest": "6e4ac420",
       "variableSummary": {
-        "sum": 19819.95437283484,
-        "magnitude": 19819.95437283484
+        "sum": 19820.20437283484,
+        "magnitude": 19820.20437283484
       },
       "geometry": { "mainWave": 232.739052, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "f4941231",
+      "digest": "fdc06642",
       "variableSummary": {
-        "sum": 19819.951018970285,
-        "magnitude": 19819.951018970285
+        "sum": 19820.201018970285,
+        "magnitude": 19820.201018970285
       },
       "geometry": { "mainWave": 234.863683, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "cd15c9ae",
+      "digest": "b2eae1a1",
       "variableSummary": {
-        "sum": 19819.947413609367,
-        "magnitude": 19819.947413609367
+        "sum": 19820.197413609367,
+        "magnitude": 19820.197413609367
       },
       "geometry": { "mainWave": 236.902456, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "eb5434e2",
+      "digest": "c1df2713",
       "variableSummary": {
-        "sum": 19819.943558052502,
-        "magnitude": 19819.943558052502
+        "sum": 19820.193558052502,
+        "magnitude": 19820.193558052502
       },
       "geometry": { "mainWave": 239.909624, "customWaves": 0, "shapes": 0 }
     },
     {
-      "digest": "17e70757",
+      "digest": "d3754518",
       "variableSummary": {
-        "sum": 19819.92945366397,
-        "magnitude": 19819.92945366397
+        "sum": 19820.17945366397,
+        "magnitude": 19820.17945366397
       },
       "geometry": { "mainWave": 242.804869, "customWaves": 0, "shapes": 0 }
     }

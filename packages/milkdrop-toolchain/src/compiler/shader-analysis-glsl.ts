@@ -199,7 +199,7 @@ const GLSL_IDENTIFIER_UNIFORM_MAP: Readonly<Record<string, string>> = {
   // MilkDrop's hue_* builtins are float3s. Same values as the raw-body
   // chain in shader-analysis.ts; left unmapped, the hoister declared
   // them `uniform float` and every `hue_shader.zxy` failed to compile.
-  hue_shader: 'vec3(colorScale * tint)',
+  hue_shader: 'vec3(hueShaderColor(vUv))',
   hue_secondary: 'vec3(tint)',
   hue_tertiary: 'vec3(colorScale)',
 };

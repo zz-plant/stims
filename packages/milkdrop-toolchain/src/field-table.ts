@@ -161,6 +161,7 @@ export const MILKDROP_FIELDS: readonly MilkdropFieldSpec[] = [
   { key: 'blur1_max', milkdrop2: 'b1x' },
   { key: 'blur2_max', milkdrop2: 'b2x' },
   { key: 'blur3_max', milkdrop2: 'b3x' },
+  { key: 'blur1_edge_darken', milkdrop2: 'b1ed' },
 
   // Written by the exporter's header, not the [preset00] block.
   { key: 'milkdrop_preset_version' },
@@ -183,7 +184,6 @@ export const MILKDROP_FIELDS: readonly MilkdropFieldSpec[] = [
 export const IGNORED_FIELD_SPELLINGS: readonly string[] = [
   'nmotionvectorsdx',
   'nmotionvectorsdy',
-  'b1ed',
   'nechowrap_x',
   'nechowrap_y',
   'nwrapmode_x',

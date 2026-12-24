@@ -13,7 +13,7 @@ test('a frame with blur passes ends with the screen bound', () => {
     WEBGL_MILKDROP_BACKEND_BEHAVIOR,
   ) as unknown as {
     blurEnabled: boolean;
-    profile: { feedbackSoftness: number };
+    warpTarget: unknown;
     blurTargets: unknown[];
     render: (renderer: unknown, scene: Scene, camera: Camera) => void;
     dispose: () => void;
@@ -23,7 +23,6 @@ test('a frame with blur passes ends with the screen bound', () => {
   const drawnInto: unknown[] = [];
 
   try {
-    expect(manager.profile.feedbackSoftness).toBeGreaterThan(0.01);
     manager.render(
       {
         setRenderTarget: (target: unknown) => {
@@ -35,8 +34,10 @@ test('a frame with blur passes ends with the screen bound', () => {
       new Scene(),
       new Camera(),
     );
-    // The blur did run, and the screen was drawn after it.
-    expect(drawnInto).toContain(manager.blurTargets.at(-1));
+    // The blur did run, between the warp and this frame's geometry.
+    const lastBlur = drawnInto.indexOf(manager.blurTargets.at(-1));
+    expect(lastBlur).toBeGreaterThan(drawnInto.indexOf(manager.warpTarget));
+    expect(lastBlur).toBeLessThan(drawnInto.indexOf(null));
     expect(drawnInto.at(-1)).toBe(null);
     expect(bound).toBe(null);
   } finally {

@@ -51,7 +51,9 @@ describe('milkdrop feedback target depth attachments', () => {
       sceneTarget: RenderTarget;
       targets: RenderTarget[];
       displayTargets: RenderTarget[];
-      blurTarget: RenderTarget;
+      warpTarget: RenderTarget;
+      blurTargets: RenderTarget[];
+      blurHTargets: RenderTarget[];
       dispose: () => void;
     };
 
@@ -60,9 +62,11 @@ describe('milkdrop feedback target depth attachments', () => {
       const fullscreenOnly = [
         ...manager.targets,
         ...manager.displayTargets,
-        manager.blurTarget,
+        manager.warpTarget,
+        ...manager.blurTargets,
+        ...manager.blurHTargets,
       ];
-      expect(fullscreenOnly).toHaveLength(5);
+      expect(fullscreenOnly).toHaveLength(11);
       for (const target of fullscreenOnly) {
         expect(target.depthBuffer).toBe(false);
       }
