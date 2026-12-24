@@ -15,7 +15,7 @@
  * COMPOSITE_UNIFORM_BINDINGS for coverage but carry no value here; the shared
  * deterministic scalar/vector defaults are in COMPOSITE_SHARED_UNIFORM_DEFAULTS.
  * Values that are size- or profile-derived (texelSize, texsize, rand_preset,
- * feedbackSoftness, currentFrameBoost) are declared shared but stay with each
+ * currentFrameBoost) are declared shared but stay with each
  * manager, which computes them from its own targets and profile.
  */
 import { Color, Vector2, Vector4 } from 'three';
@@ -99,7 +99,11 @@ export const COMPOSITE_UNIFORM_BINDINGS: Record<
   vignette: 'shared',
   chromaticAberration: 'shared',
   tint: 'shared',
-  feedbackSoftness: 'shared',
+  hueCorner0: 'shared',
+  hueCorner1: 'shared',
+  hueCorner2: 'shared',
+  hueCorner3: 'shared',
+  geometryAmount: 'webgpu',
   currentFrameBoost: 'shared',
   overlayTextureSource: 'shared',
   overlayTextureMode: 'shared',
@@ -206,6 +210,10 @@ export const COMPOSITE_SHARED_UNIFORM_DEFAULTS: Record<
   vignette: 0,
   chromaticAberration: 0,
   tint: [1, 1, 1],
+  hueCorner0: [1, 1, 1],
+  hueCorner1: [1, 1, 1],
+  hueCorner2: [1, 1, 1],
+  hueCorner3: [1, 1, 1],
   overlayTextureSource: 0,
   overlayTextureMode: 0,
   overlayTextureSampleDimension: 0,

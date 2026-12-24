@@ -259,10 +259,10 @@ test('custom-texture texsize identifiers never survive into executable GLSL', ()
   }
 });
 
-test('vec3 volume-noise samples are routed through sampleNoiseVolume', () => {
+test('vec3 volume-noise samples are routed through sampleNoiseVolumeHq', () => {
   const { warp } = assembleShadersForPreset('martin-stormy-sea-2009');
-  expect(warp).toContain('vec4 sampleNoiseVolume(vec3 p)');
-  expect(warp).toContain('sampleNoiseVolume(');
+  expect(warp).toContain('vec4 sampleNoiseVolumeHq(vec3 p)');
+  expect(warp).toMatch(/= .*sampleNoiseVolumeHq\(/);
   // The original tex3D-style call must not survive as a texture2D overload
   // mismatch on the simplex atlas texture.
   expect(warp).not.toMatch(/texture2D\s*\(\s*simplexTex\s*,\s*\(?\s*vec3/);

@@ -62,11 +62,20 @@ import {
   resolveEffectiveTexture,
   subscribeTextureOverrides,
 } from './custom-texture-manager.ts';
-import { compositeSharedUniformDefaultsBag } from './feedback-composite-contract.ts';
 import {
-  MILKDROP_BLEND_DISSOLVE,
-  MILKDROP_FEEDBACK_SOFTNESS_THRESHOLD,
-} from './feedback-composite-profile.ts';
+  BLUR_EDGE_DARKEN_DEFAULT,
+  BLUR_EDGE_DARKEN_SLOPE,
+  BLUR_HORIZONTAL_TAPS,
+  BLUR_LEVEL_SIZES,
+  BLUR_VERTICAL_TAPS,
+  blurTargetSize,
+  type MilkdropBlurRange,
+  type MilkdropBlurTap,
+  resolveBlurEdgeDarken,
+  resolveBlurStoreRange,
+} from './feedback-blur.ts';
+import { compositeSharedUniformDefaultsBag } from './feedback-composite-contract.ts';
+import { MILKDROP_BLEND_DISSOLVE } from './feedback-composite-profile.ts';
 import { MilkdropFeedbackManagerLifecycleBase } from './feedback-manager-lifecycle.ts';
 import { createWebGLFeedbackRenderTarget } from './feedback-render-targets.ts';
 import {
@@ -92,10 +101,15 @@ import {
   resolveAuxTextureName,
 } from './feedback-texture-utils.ts';
 import { applyHarmonicPercussiveUniforms } from './harmonic-percussive-shader-signals.ts';
+import { applyHueCorners } from './hue-shader.ts';
 import {
   createMilkdropNoiseTexture,
   createMilkdropNoiseVolumeAtlasTexture,
 } from './milkdrop-native-noise.ts';
+import {
+  getMilkdropNoiseTexture,
+  type MilkdropNoiseName,
+} from './milkdrop-noise.ts';
 import { installMilkdropWebglShaderErrorTracking } from './shader-compile-diagnostics.ts';
 import type {
   MilkdropFeedbackCompositeState,
@@ -123,16 +137,6 @@ function getCachedGlslForShaderProgram(
   }
   return generatedGlslCache.get(program) ?? null;
 }
-
-const BLUR_PASS_RADII = [2, 4, 8] as const;
-
-/**
- * Per-level blur pyramid resolution, as a fraction of feedback resolution.
- * MilkDrop 2 allocates its blur textures at 1/2, 1/4, 1/8 of the frame;
- * level 0 was previously full-res here, doubling fill cost on both gaussian
- * passes of the largest level for extra sharpness the reference never had.
- */
-const BLUR_LEVEL_SCALES = [0.5, 0.25, 0.125] as const;
 
 const CACHED_BLUR_RANGES = [
   { scale: 1, bias: 0 },
@@ -327,6 +331,7 @@ export function applyCompositeUniformState(
   uniforms.signalBeatPulse.value = state.signalBeatPulse;
   uniforms.signalEnergy.value = state.signalEnergy;
   uniforms.signalTime.value = state.signalTime;
+  applyHueCorners(uniforms, state.signalTime);
   uniforms.signalFrame.value = state.signalFrame ?? 0;
   uniforms.signalProgress.value = state.signalProgress ?? 0;
   uniforms.signalFps.value = state.signalFps ?? 60;
@@ -371,6 +376,22 @@ type SharedAuxTextureMap = Record<AuxTextureName | 'video', Texture>;
  */
 let nativeNoiseTexture: Texture | null = null;
 let nativeNoiseVolumeTexture: Texture | null = null;
+
+/** Read by the renderer only when the program samples them. */
+const lazyNoise = (name: MilkdropNoiseName) => ({
+  get value() {
+    return getMilkdropNoiseTexture(name);
+  },
+});
+
+const MILKDROP_NOISE_UNIFORMS = {
+  milkNoiseLqTex: lazyNoise('lq'),
+  milkNoisePointLqTex: lazyNoise('pointLq'),
+  milkNoiseMqTex: lazyNoise('mq'),
+  milkNoiseHqTex: lazyNoise('hq'),
+  milkNoiseVolumeLqTex: lazyNoise('volumeLq'),
+  milkNoiseVolumeHqTex: lazyNoise('volumeHq'),
+};
 
 function sharedNativeNoiseTexture(): Texture {
   if (!nativeNoiseTexture) {
@@ -1135,16 +1156,8 @@ class SharedMilkdropFeedbackManager
   readonly displayTarget: WebGLRenderTarget;
   readonly feedbackBlendMaterial: ShaderMaterial;
   readonly feedbackBlendScene: Scene;
-  readonly blurTargets: [
-    WebGLRenderTarget,
-    WebGLRenderTarget,
-    WebGLRenderTarget,
-  ];
-  readonly blurHTargets: [
-    WebGLRenderTarget,
-    WebGLRenderTarget,
-    WebGLRenderTarget,
-  ];
+  readonly blurTargets: WebGLRenderTarget[];
+  readonly blurHTargets: WebGLRenderTarget[];
   readonly blurHMaterial: ShaderMaterial;
   readonly blurVMaterial: ShaderMaterial;
   readonly blurQuad: Mesh;
@@ -1172,6 +1185,11 @@ class SharedMilkdropFeedbackManager
   readonly profile: FeedbackBackendProfile;
   readonly auxTextures: SharedAuxTextureMap;
   private blurEnabled = false;
+  /** This manager's own copy: the resolver reuses one array for every deck. */
+  private readonly blurRanges: MilkdropBlurRange[] = BLUR_LEVEL_SIZES.map(
+    () => ({ scale: 1, bias: 0 }),
+  );
+  private blurEdgeDarken = BLUR_EDGE_DARKEN_DEFAULT;
   private lastWarpGlsl: string | null = null;
   private lastCompGlsl: string | null = null;
   /** Bumped per shader swap so a stale async warm-up can't apply. */
@@ -1266,116 +1284,87 @@ class SharedMilkdropFeedbackManager
       samples: this.profile.samples,
       depthBuffer: false,
     });
-    this.blurTargets = [
-      createWebGLFeedbackRenderTarget(width, height, {
-        resolutionScale:
-          this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[0],
+    const createBlurTarget = (share: number) => {
+      const target = createWebGLFeedbackRenderTarget(width, height, {
+        resolutionScale: 1,
         useHalfFloatFeedback: behavior.useHalfFloatFeedback,
         samples: 0,
         depthBuffer: false,
-      }),
-      createWebGLFeedbackRenderTarget(width, height, {
-        resolutionScale:
-          this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[1],
-        useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 0,
-        depthBuffer: false,
-      }),
-      createWebGLFeedbackRenderTarget(width, height, {
-        resolutionScale:
-          this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[2],
-        useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 0,
-        depthBuffer: false,
-      }),
-    ];
-    this.blurHTargets = [
-      createWebGLFeedbackRenderTarget(width, height, {
-        resolutionScale:
-          this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[0],
-        useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 0,
-        depthBuffer: false,
-      }),
-      createWebGLFeedbackRenderTarget(width, height, {
-        resolutionScale:
-          this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[1],
-        useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 0,
-        depthBuffer: false,
-      }),
-      createWebGLFeedbackRenderTarget(width, height, {
-        resolutionScale:
-          this.currentFeedbackResolutionScale * BLUR_LEVEL_SCALES[2],
-        useHalfFloatFeedback: behavior.useHalfFloatFeedback,
-        samples: 0,
-        depthBuffer: false,
-      }),
-    ];
-    const blurVertexShader = `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `;
-    this.blurHMaterial = new ShaderMaterial({
-      uniforms: {
-        sourceTex: { value: null },
-        texelSize: { value: new Vector2(1, 1) },
-        radius: { value: 2 },
-        fade: { value: 1 },
-      },
-      vertexShader: blurVertexShader,
-      fragmentShader: `
-        uniform sampler2D sourceTex;
-        uniform vec2 texelSize;
-        uniform float radius;
-        uniform float fade;
-        varying vec2 vUv;
-        void main() {
-          // Symmetric taps with an early break: the old -8..8 walk ran all
-          // 17 iterations (with a continue) even for the radius-2 pass.
-          vec4 result = texture2D(sourceTex, vUv);
-          float totalWeight = 1.0;
-          for (float x = 1.0; x <= 8.0; x += 1.0) {
-            if (x > radius) break;
-            vec2 offset = vec2(x * texelSize.x, 0.0);
-            result += texture2D(sourceTex, vUv + offset);
-            result += texture2D(sourceTex, vUv - offset);
-            totalWeight += 2.0;
+      });
+      target.setSize(
+        blurTargetSize(width, share),
+        blurTargetSize(height, share),
+      );
+      return target;
+    };
+    this.blurTargets = BLUR_LEVEL_SIZES.map(({ vertical }) =>
+      createBlurTarget(vertical),
+    );
+    this.blurHTargets = BLUR_LEVEL_SIZES.map(({ horizontal }) =>
+      createBlurTarget(horizontal),
+    );
+    const createBlurMaterial = (
+      axis: 'x' | 'y',
+      taps: readonly MilkdropBlurTap[],
+      uniforms: string,
+      finish: string,
+    ) =>
+      new ShaderMaterial({
+        uniforms: {
+          sourceTex: { value: null },
+          texelStep: { value: 1 },
+          storeScale: { value: 1 },
+          storeBias: { value: 0 },
+          edgeDarken: { value: 0 },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
           }
-          gl_FragColor = vec4(result.rgb * fade / totalWeight, 1.0);
-        }
-      `,
-    });
-    this.blurVMaterial = new ShaderMaterial({
-      uniforms: {
-        sourceTex: { value: null },
-        texelSize: { value: new Vector2(1, 1) },
-        radius: { value: 2 },
-      },
-      vertexShader: blurVertexShader,
-      fragmentShader: `
-        uniform sampler2D sourceTex;
-        uniform vec2 texelSize;
-        uniform float radius;
-        varying vec2 vUv;
-        void main() {
-          // Symmetric taps with an early break; see the horizontal pass.
-          vec4 result = texture2D(sourceTex, vUv);
-          float totalWeight = 1.0;
-          for (float y = 1.0; y <= 8.0; y += 1.0) {
-            if (y > radius) break;
-            vec2 offset = vec2(0.0, y * texelSize.y);
-            result += texture2D(sourceTex, vUv + offset);
-            result += texture2D(sourceTex, vUv - offset);
-            totalWeight += 2.0;
+        `,
+        fragmentShader: `
+          uniform sampler2D sourceTex;
+          uniform float texelStep;
+          ${uniforms}
+          varying vec2 vUv;
+          void main() {
+            vec3 blur = vec3(0.0);
+            vec2 off = vec2(0.0);
+            ${taps
+              .map(
+                ({ offset, weight }) => `
+            off.${axis} = ${offset.toFixed(6)} * texelStep;
+            blur += ${weight.toFixed(6)} * (
+              texture2D(sourceTex, vUv + off).rgb +
+              texture2D(sourceTex, vUv - off).rgb
+            );`,
+              )
+              .join('')}
+            ${finish}
+            gl_FragColor = vec4(blur, 1.0);
           }
-          gl_FragColor = result / totalWeight;
-        }
-      `,
-    });
+        `,
+      });
+    this.blurHMaterial = createBlurMaterial(
+      'x',
+      BLUR_HORIZONTAL_TAPS,
+      `uniform float storeScale;
+          uniform float storeBias;`,
+      'blur = clamp(blur * storeScale + storeBias, 0.0, 1.0);',
+    );
+    this.blurVMaterial = createBlurMaterial(
+      'y',
+      BLUR_VERTICAL_TAPS,
+      'uniform float edgeDarken;',
+      `float edge = sqrt(min(
+              min(vUv.x, vUv.y),
+              1.0 - max(vUv.x, vUv.y)
+            ));
+            blur *= 1.0 - edgeDarken +
+              edgeDarken * clamp(edge * ${BLUR_EDGE_DARKEN_SLOPE.toFixed(1)}, 0.0, 1.0);`,
+    );
     this.blurScene = new Scene();
     this.blurQuad = new Mesh(FULLSCREEN_QUAD_GEOMETRY, this.blurHMaterial);
     this.blurScene.add(this.blurQuad);
@@ -1412,6 +1401,7 @@ class SharedMilkdropFeedbackManager
         perlinTex: { value: this.auxTextures.perlin },
         noiseLqTex: { value: sharedNativeNoiseTexture() },
         noisevolTex: { value: sharedNativeNoiseVolumeTexture() },
+        ...MILKDROP_NOISE_UNIFORMS,
         audioTex: { value: null },
         ...BLUR_RANGE_UNIFORM_DEFAULTS,
         warpScale: { value: 1 },
@@ -1422,6 +1412,10 @@ class SharedMilkdropFeedbackManager
         offsetY: { value: 0 },
         colorScale: { value: new Color(1, 1, 1) },
         tint: { value: new Color(1, 1, 1) },
+        hueCorner0: { value: new Color(1, 1, 1) },
+        hueCorner1: { value: new Color(1, 1, 1) },
+        hueCorner2: { value: new Color(1, 1, 1) },
+        hueCorner3: { value: new Color(1, 1, 1) },
         textureWrap: { value: 0 },
         warpTextureSource: { value: 0 },
         warpTextureSampleDimension: { value: 0 },
@@ -1539,9 +1533,9 @@ class SharedMilkdropFeedbackManager
         perlinTex: { value: this.auxTextures.perlin },
         noiseLqTex: { value: sharedNativeNoiseTexture() },
         noisevolTex: { value: sharedNativeNoiseVolumeTexture() },
+        ...MILKDROP_NOISE_UNIFORMS,
         videoEchoAlpha: { value: 0 },
         textureWrap: { value: 0 },
-        feedbackSoftness: { value: this.profile.feedbackSoftness },
         decay: { value: 0.98 },
         hasDirectWarp: { value: 0 },
         texelSize: {
@@ -1814,13 +1808,13 @@ class SharedMilkdropFeedbackManager
         perlinTex: { value: this.auxTextures.perlin },
         noiseLqTex: { value: sharedNativeNoiseTexture() },
         noisevolTex: { value: sharedNativeNoiseVolumeTexture() },
+        ...MILKDROP_NOISE_UNIFORMS,
         audioTex: { value: null },
         warpTex: { value: this.warpTarget.texture },
         blur1Tex: { value: this.blurTargets[0].texture },
         blur2Tex: { value: this.blurTargets[1].texture },
         blur3Tex: { value: this.blurTargets[2].texture },
         ...compositeSharedUniformDefaultsBag(),
-        feedbackSoftness: { value: this.profile.feedbackSoftness },
         currentFrameBoost: { value: this.profile.currentFrameBoost },
         _qa: { value: new Vector4() },
         _qb: { value: new Vector4() },
@@ -2239,6 +2233,10 @@ class SharedMilkdropFeedbackManager
     const blurShaderRanges = resolveMilkdropBlurShaderRanges(
       state.perPixelVariables,
     );
+    blurShaderRanges.forEach((range, level) => {
+      Object.assign(this.blurRanges[level], range);
+    });
+    this.blurEdgeDarken = resolveBlurEdgeDarken(state.perPixelVariables);
     uniforms.scale1.value = blurShaderRanges[0].scale;
     uniforms.bias1.value = blurShaderRanges[0].bias;
     uniforms.scale2.value = blurShaderRanges[1].scale;
@@ -2347,6 +2345,7 @@ class SharedMilkdropFeedbackManager
     wu.signalBeatPulse.value = state.signalBeatPulse;
     wu.signalEnergy.value = state.signalEnergy;
     wu.signalTime.value = state.signalTime;
+    applyHueCorners(wu, state.signalTime);
     wu.signalFrame.value = state.signalFrame ?? 0;
     wu.signalProgress.value = state.signalProgress ?? 0;
     wu.signalFps.value = state.signalFps ?? 60;
@@ -2365,17 +2364,6 @@ class SharedMilkdropFeedbackManager
       if (compositeUniform) {
         compositeUniform.value = value;
       }
-    }
-
-    // Zero for presets that never sample the blur textures: the warp and
-    // feedback-blend softness taps are skipped instead of softened every
-    // frame for no visible result.
-    if (wu.feedbackSoftness) {
-      wu.feedbackSoftness.value = state.feedbackSoftness;
-    }
-    if (this.feedbackBlendMaterial.uniforms.feedbackSoftness) {
-      this.feedbackBlendMaterial.uniforms.feedbackSoftness.value =
-        state.feedbackSoftness;
     }
   }
 
@@ -2542,15 +2530,9 @@ class SharedMilkdropFeedbackManager
       renderer.render(this.warpScene, this.camera);
     }
 
-    // MilkDrop blurs the warped picture here, before this frame's waves and
-    // shapes go on: the comp shader reads this frame's blur, and the next warp
-    // shader reads it once more. Blurring the finished frame instead put the
-    // new waves into the blur, so an edge filter (picture minus blur) in the
-    // warp shader wiped each wave out as soon as it was drawn.
-    if (
-      this.blurEnabled &&
-      this.profile.feedbackSoftness > MILKDROP_FEEDBACK_SOFTNESS_THRESHOLD
-    ) {
+    // Between the warp and this frame's geometry, as in MilkDrop: the comp
+    // shader reads the blur of the frame it finishes, without the new waves.
+    if (this.blurEnabled) {
       this.renderBlurPasses(renderer);
     }
 
@@ -2587,36 +2569,39 @@ class SharedMilkdropFeedbackManager
     render(scene: Scene, camera: Camera): void;
     setRenderTarget?: (target: RenderTarget | null) => void;
   }) {
-    const srcTex = this.warpTarget.texture;
-    const srcW = this.warpTarget.width;
-    const srcH = this.warpTarget.height;
-    // The default warp's fade is applied where the picture is blended, so it
-    // is not in warpTarget yet. A warp shader's own fade is.
-    const { decay, hasDirectWarp } = this.feedbackBlendMaterial.uniforms;
-    this.blurHMaterial.uniforms.fade.value =
-      hasDirectWarp.value > 0.5 ? 1 : decay.value;
+    // The default warp's fade is applied when the new frame is drawn, one pass
+    // later than in MilkDrop, so the blur applies it to its own source.
+    const fade =
+      (this.warpMaterial.uniforms.hasDirectWarp.value as number) > 0.5
+        ? 1
+        : (this.feedbackBlendMaterial.uniforms.decay.value as number);
+    let source = this.warpTarget.texture;
+    let sourceWidth = this.viewportWidth;
 
-    for (let i = 0; i < 3; i++) {
-      const hTarget = this.blurHTargets[i];
-      const vTarget = this.blurTargets[i];
-      const radius = BLUR_PASS_RADII[i];
+    for (let level = 0; level < BLUR_LEVEL_SIZES.length; level += 1) {
+      const hTarget = this.blurHTargets[level];
+      const vTarget = this.blurTargets[level];
+      const store = resolveBlurStoreRange(this.blurRanges, level);
 
-      this.blurHMaterial.uniforms.sourceTex.value = srcTex;
-      this.blurHMaterial.uniforms.texelSize.value.set(1 / srcW, 1 / srcH);
-      this.blurHMaterial.uniforms.radius.value = radius;
+      const horizontal = this.blurHMaterial.uniforms;
+      horizontal.sourceTex.value = source;
+      horizontal.texelStep.value = 1 / sourceWidth;
+      horizontal.storeScale.value = store.scale * (level === 0 ? fade : 1);
+      horizontal.storeBias.value = store.bias;
       this.blurQuad.material = this.blurHMaterial;
       renderer.setRenderTarget?.(hTarget);
       renderer.render(this.blurScene, this.camera);
 
-      this.blurVMaterial.uniforms.sourceTex.value = hTarget.texture;
-      this.blurVMaterial.uniforms.texelSize.value.set(
-        1 / hTarget.width,
-        1 / hTarget.height,
-      );
-      this.blurVMaterial.uniforms.radius.value = radius;
+      const vertical = this.blurVMaterial.uniforms;
+      vertical.sourceTex.value = hTarget.texture;
+      vertical.texelStep.value = 1 / hTarget.height;
+      vertical.edgeDarken.value = level === 0 ? this.blurEdgeDarken : 0;
       this.blurQuad.material = this.blurVMaterial;
       renderer.setRenderTarget?.(vTarget);
       renderer.render(this.blurScene, this.camera);
+
+      source = vTarget.texture;
+      sourceWidth = vTarget.width;
     }
   }
 
@@ -2662,12 +2647,22 @@ class SharedMilkdropFeedbackManager
       feedback(this.savedFrameTargets[1], true),
       // The composite samples the blur the previous frame left behind; the
       // horizontal pass is scratch within renderBlurPasses.
-      ...BLUR_LEVEL_SCALES.flatMap((scale, level) => {
-        const width = Math.max(1, Math.round(feedbackWidth * scale));
-        const height = Math.max(1, Math.round(feedbackHeight * scale));
+      ...BLUR_LEVEL_SIZES.flatMap(({ horizontal, vertical }, level) => {
+        const size = (share: number) => ({
+          width: blurTargetSize(width, share),
+          height: blurTargetSize(height, share),
+        });
         return [
-          { target: this.blurTargets[level], width, height, keepImage: true },
-          { target: this.blurHTargets[level], width, height, keepImage: false },
+          {
+            target: this.blurTargets[level],
+            ...size(vertical),
+            keepImage: true,
+          },
+          {
+            target: this.blurHTargets[level],
+            ...size(horizontal),
+            keepImage: false,
+          },
         ];
       }),
     ]);

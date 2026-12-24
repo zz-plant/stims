@@ -32,9 +32,10 @@ import type { EditorPaneHost } from './editor-pane-host.ts';
 export type TexturesPaneOptions = {
   /**
    * The backend the stage is rendering with right now, or null when the
-   * panel's caller cannot tell. Volume samples differ between backends —
-   * WebGL slices a bundled 2D atlas, WebGPU reads native 3D volumes — so
-   * the pane says which view it is showing rather than guessing.
+   * panel's caller cannot tell. A texture file sampled as a volume differs
+   * between backends (WebGL slices a bundled 2D atlas, WebGPU reads a native
+   * 3D volume), so the pane says which view it is showing rather than
+   * guessing. The noise volumes are the same on both.
    */
   getActiveBackend?: () => 'webgl' | 'webgpu' | null;
 };
@@ -120,10 +121,10 @@ export class TexturesPane {
     // only the volume reads differ, so the hint qualifies just those.
     const backendSentence =
       backend === 'webgpu'
-        ? 'WebGPU is active; volume samples read native 3D textures.'
+        ? 'WebGPU is active; a file sampled as a volume is read in 3D.'
         : backend === 'webgl'
-          ? 'WebGL is active; volume samples slice the bundled 2D atlas.'
-          : 'Resolutions are the WebGL baseline; on WebGPU, volume samples read native 3D textures instead of atlas slices.';
+          ? 'WebGL is active; a file sampled as a volume is read as slices of a flat atlas.'
+          : 'Resolutions are the WebGL baseline; on WebGPU, a file sampled as a volume is read in 3D instead of as atlas slices.';
     this.hint.textContent = `Each sampler is shown with the bundled texture file the engine loads for it. ${backendSentence}`;
   }
 

@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import { parseMilkdropShaderStatement } from 'milkdrop-toolchain/src/shader-ast.ts';
 import { Texture } from 'three';
-import { getCurrentStack, setCurrentStack, stack, vec2 } from 'three/tsl';
+import { getCurrentStack, setCurrentStack, stack, vec2, vec3 } from 'three/tsl';
 import {
   compileShaderExpressionNode,
   runShaderProgram,
@@ -213,9 +214,9 @@ describe('milkdrop WebGPU TSL extended intrinsics', () => {
     expect([...env.unresolvedNames]).toEqual(['nosuchfn()']);
   });
 
-  test('builds a vec3 node for sampleNoiseVolume volume sampling', () => {
+  test('builds a vec3 node for volume-noise sampling', () => {
     const value = compileExpression(
-      'x = sampleNoiseVolume(vec3(0.1, 0.2, 0.3))',
+      'x = sampleNoiseVolumeHq(vec3(0.1, 0.2, 0.3))',
     );
     expect(value).not.toBeNull();
     expect(value?.kind).toBe('vec3');
@@ -463,6 +464,24 @@ describe('milkdrop WebGPU TSL mat3/mat4 element writes', () => {
     expect(env.values.get('point_7')?.kind).toBe('vec3');
     expect(env.values.get('hlsl_8')?.kind).toBe('vec3');
     expect(env.values.get('ret')?.kind).toBe('vec3');
+  });
+
+  test('reads hue_shader, which the compiler writes as a call', () => {
+    // Unknown to the executor, the call dropped its whole statement, so on
+    // WebGPU a preset that ends with a hue_shader line drew plain white.
+    const comp = compileMilkdropPresetSource(
+      '[comp_shader]\nshader_body {\nret = ret * pow (hue_shader.zxy, vec3(8.0));\n}\n',
+      { id: 'hue' },
+    ).ir.post.shaderPrograms.comp;
+    expect(comp?.source).toContain('hueShaderColor');
+    for (const statement of comp?.statements ?? []) {
+      expect(
+        compileShaderExpressionNode(statement.expression, {
+          ...buildShaderEnv(),
+          values: new Map([['ret', { kind: 'vec3', node: vec3(1) }]]),
+        } as ShaderNodeEnv),
+      ).not.toBeNull();
+    }
   });
 
   test('builds a mat4 from columns and reads a column at a runtime index', () => {

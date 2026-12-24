@@ -240,6 +240,6 @@ function minimalState(): MilkdropFeedbackCompositeState {
     signalTime: 0,
     aspect: 1,
     decay: 0.98,
-    feedbackSoftness: 0,
+    samplesBlur: false,
   };
 }

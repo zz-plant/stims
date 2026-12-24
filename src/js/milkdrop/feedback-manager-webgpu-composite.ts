@@ -70,7 +70,7 @@ export type CompositeUniformBag = Record<string, any>;
  * what the differential test (milkdrop-feedback-uniform-contract.test.ts)
  * proves. WebGPU-only uniforms (mixAlpha, zoom, feedbackTexture,
  * warpCenterScale, warpZoomExponent, post/*, texsizeNoise*) and
- * profile/size-derived shared ones (feedbackSoftness, currentFrameBoost,
+ * profile/size-derived shared ones (currentFrameBoost,
  * texelSize, texsize, rand_preset) stay with this manager.
  */
 function sharedCompositeUniformNodes(): Record<string, any> {
@@ -502,11 +502,10 @@ export function createCompositeUniforms(
     // Defaults are MilkDrop's: centre of screen, no anisotropy, flat exponent.
     warpCenterScale: uniform(new Vector4(0.5, 0.5, 1, 1)),
     warpZoomExponent: uniform(1),
-    // Seed the WebGPU path from its backend profile so feedback blur and
-    // current-frame weighting stay in the same lane as the WebGPU renderer.
-    feedbackSoftness: uniform(
-      WEBGPU_MILKDROP_BACKEND_BEHAVIOR.feedbackProfile.feedbackSoftness,
-    ),
+    // 0 while the blend pass draws the warped previous frame on its own.
+    geometryAmount: uniform(1),
+    // Seed the WebGPU path from its backend profile so current-frame
+    // weighting stays in the same lane as the WebGPU renderer.
     currentFrameBoost: uniform(
       WEBGPU_MILKDROP_BACKEND_BEHAVIOR.feedbackProfile.currentFrameBoost,
     ),

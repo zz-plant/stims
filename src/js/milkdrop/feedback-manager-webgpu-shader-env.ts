@@ -26,7 +26,7 @@ import {
 } from './feedback-manager-webgpu-shader-values.ts';
 import type { TslNode } from './renderer-helpers/tsl-node-types.ts';
 
-const { cos, float, sin, uniform, vec3 } = TSL;
+const { cos, float, mix, sin, uniform, uv, vec3 } = TSL;
 
 export type ShaderNodeEnv = {
   values: Map<string, ShaderNodeValue>;
@@ -183,18 +183,20 @@ export function getShaderEnvValue(
           env.uniforms.colorScale.z,
         ),
       ),
-    // MilkDrop's hue_* float3 builtins, valued as in the GLSL emitter.
-    hue_shader: () =>
-      makeShaderValue(
+    hue_shader: () => {
+      // The WebGL twin is hueShaderColor in hue-shader.ts.
+      const { hueCorner0, hueCorner1, hueCorner2, hueCorner3 } = env.uniforms;
+      const at = uv();
+      return makeShaderValue(
         'vec3',
-        vec3(
-          env.uniforms.colorScale.x,
-          env.uniforms.colorScale.y,
-          env.uniforms.colorScale.z,
-        ).mul(
-          vec3(env.uniforms.tint.x, env.uniforms.tint.y, env.uniforms.tint.z),
+        mix(
+          mix(hueCorner1, hueCorner0, at.x),
+          mix(hueCorner3, hueCorner2, at.x),
+          at.y,
         ),
-      ),
+      );
+    },
+    // MilkDrop's other hue_* float3 builtins, valued as in the GLSL emitter.
     hue_secondary: () =>
       makeShaderValue(
         'vec3',

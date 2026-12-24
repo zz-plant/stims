@@ -316,9 +316,10 @@ export function createFeedbackBlendOutputNode(
     // borders land on top where they were drawn. Sampling the scene at the
     // warped coordinate zoomed, rotated and rippled every fresh shape by the
     // preset's own transform before it reached the screen.
-    const current = uniforms.currentTex.sample(
-      sampleUvNode(baseUv, uniforms.textureWrap),
-    );
+    // geometryAmount is 0 in the pass that wants the warp on its own.
+    const current = uniforms.currentTex
+      .sample(sampleUvNode(baseUv, uniforms.textureWrap))
+      .mul(uniforms.geometryAmount);
 
     // Direct warp: mirror the WebGL warp pass. MilkDrop runs the warp shader
     // as its own pass over the previous frame (sampler_main = feedback) and

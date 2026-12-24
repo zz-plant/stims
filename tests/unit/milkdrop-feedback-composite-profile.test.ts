@@ -1,30 +1,9 @@
 import { expect, test } from 'bun:test';
 import {
-  getMilkdropFeedbackBlurBlendAmount,
-  getMilkdropFeedbackBlurSampleOffsetMultiplier,
-  MILKDROP_FEEDBACK_BLUR_BLEND_CAP,
-  MILKDROP_FEEDBACK_BLUR_OFFSET_BASE,
-} from '../../src/js/milkdrop/feedback-composite-profile.ts';
-import {
   createSharedMilkdropFeedbackManager,
   resolveMilkdropBlurShaderRanges,
 } from '../../src/js/milkdrop/feedback-manager-shared.ts';
 import { WEBGL_MILKDROP_BACKEND_BEHAVIOR } from '../../src/js/milkdrop/renderer-adapter.ts';
-
-test('uses the shared milkdrop feedback blur profile across backends', () => {
-  expect(getMilkdropFeedbackBlurSampleOffsetMultiplier(0)).toBeCloseTo(
-    MILKDROP_FEEDBACK_BLUR_OFFSET_BASE,
-    6,
-  );
-  expect(getMilkdropFeedbackBlurSampleOffsetMultiplier(0.65)).toBeCloseTo(
-    1.075,
-    6,
-  );
-  expect(getMilkdropFeedbackBlurBlendAmount(0.65)).toBeCloseTo(0.2925, 6);
-  expect(getMilkdropFeedbackBlurBlendAmount(10)).toBe(
-    MILKDROP_FEEDBACK_BLUR_BLEND_CAP,
-  );
-});
 
 test('keeps overlay replace mode distinct from overlay mix mode in the shared feedback shader', () => {
   const manager = createSharedMilkdropFeedbackManager(

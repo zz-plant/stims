@@ -113,9 +113,9 @@ describe('raw HLSL body finishing for WebGL', () => {
     // wrapped in the helpers that carry HLSL's mixed-width rules.
     expect(glsl).toMatch(/mus = vec3\([^\n]*sqrt\(uv\.x\)/u);
     expect(glsl).toMatch(
-      /mus \*= vec3\([^\n]*texture2D\(noiseTex, vec2\(uv\)\)/u,
+      /mus \*= vec3\([^\n]*texture2D\(milkNoiseLqTex, vec2\(uv\)\)/u,
     );
-    expect(glsl).toContain('rs = vec2(texture2D(noiseTex, vec2(uv)))');
+    expect(glsl).toContain('rs = vec2(texture2D(milkNoiseLqTex, vec2(uv)))');
     expect(glsl).toContain('k = milkdropScalar(ret)');
     expect(glsl).toContain('ret.xy = vec2(q1)');
   });

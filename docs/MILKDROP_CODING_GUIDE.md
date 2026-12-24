@@ -193,9 +193,9 @@ Key uniforms available in both shaders:
 | --------------------------------- | --------- | ----------------------------------------- |
 | `sampler_main`                    | sampler2D | The frame buffer (video feedback)         |
 | `sampler_fc_main`                 | sampler2D | Frame-color: main composited frame        |
-| `sampler_blur1`–`sampler_blur3`   | sampler2D | 3 blur levels (2, 4, 8px)                 |
-| `sampler_noise_lq`                | sampler2D | 256×256 low-quality noise                 |
-| `sampler_noisevol_hq`             | sampler3D | 128×128×128 high-quality volumetric noise |
+| `sampler_blur1`–`sampler_blur3`   | sampler2D | The frame blurred once, twice and 3 times |
+| `sampler_noise_lq`                | sampler2D | 256×256 noise; `_mq`, `_hq` are smoother  |
+| `sampler_noisevol_hq`             | sampler3D | 32×32×32 smooth noise; `_lq` is sharp     |
 | `q1`–`q8`                         | float     | Frame state passed from per_frame         |
 | `t1`–`t32`                        | float     | Per-slot temp state                       |
 | `time`, `fps`, `frame`            | float     | Timing                                    |
@@ -253,7 +253,7 @@ vec3 noise = texture3D(sampler_noisevol_hq,
 ret = noise * 0.5 + 0.5;
 ```
 
-Z-coordinate driven by audio-clock (`q1*5`) for reactive noise fields. The 3D texture is 128³ — cycling through Z creates organic 3D patterns without per-frame storage.
+Z-coordinate driven by audio-clock (`q1*5`) for reactive noise fields. The 3D texture is 32³ — cycling through Z creates organic 3D patterns without per-frame storage.
 
 ### Pattern 12: Shape state machine (Evet)
 
