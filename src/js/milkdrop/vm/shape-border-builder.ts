@@ -172,6 +172,7 @@ export function buildShapes({
     block: MilkdropCompiledPreset['ir']['programs']['init'],
     env: MutableState,
     locals?: MutableState | null,
+    registers?: MutableState,
   ) => void;
   createEnv: (
     signals: MilkdropRuntimeSignals,
@@ -246,7 +247,7 @@ export function buildShapes({
       reloadCustomElementSignals(env, shadowedSignals);
       locals.instance = instance;
       locals.num_inst = instanceCount;
-      runProgram(shape.programs.perFrame, env, locals);
+      runProgram(shape.programs.perFrame, env, locals, locals);
       // Solo/mute from the editor: skipped as `enabled=0` would be, after the
       // instance's per-frame code has run.
       if (

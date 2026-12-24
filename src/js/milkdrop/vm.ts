@@ -917,13 +917,12 @@ export class MilkdropPresetVM implements MilkdropVM {
 
     this.waveState.customWaveTAfterInit = [];
     this.preset.ir.customWaves.forEach((wave, index) => {
+      const initLocals = this.waveState.customWaveLocals[index] ?? {};
       this.runProgram(
         wave.programs.init,
-        this.createEnv(
-          zeroSignals,
-          this.waveState.customWaveLocals[index] ?? {},
-        ),
-        this.waveState.customWaveLocals[index],
+        this.createEnv(zeroSignals, initLocals, { reuseExtraAsEnv: true }),
+        initLocals,
+        initLocals,
       );
       // Capture t1-t8 values after each wave init
       const waveLocals = this.waveState.customWaveLocals[index];
@@ -937,13 +936,12 @@ export class MilkdropPresetVM implements MilkdropVM {
     this.shapeState.customShapeTAfterInit = [];
     this.shapeState.customShapeBaseFields = [];
     this.preset.ir.customShapes.forEach((shape, index) => {
+      const initLocals = this.shapeState.customShapeLocals[index] ?? {};
       this.runProgram(
         shape.programs.init,
-        this.createEnv(
-          zeroSignals,
-          this.shapeState.customShapeLocals[index] ?? {},
-        ),
-        this.shapeState.customShapeLocals[index],
+        this.createEnv(zeroSignals, initLocals, { reuseExtraAsEnv: true }),
+        initLocals,
+        initLocals,
       );
       // Capture t1-t8 values after each shape init
       const shapeLocals = this.shapeState.customShapeLocals[index];
@@ -1175,6 +1173,8 @@ export class MilkdropPresetVM implements MilkdropVM {
     block: MilkdropCompiledPreset['ir']['programs']['init'],
     env: MutableState,
     locals: MutableState | null = null,
+    /** Where writes to q1..q32 go. */
+    registers: MutableState = this.registers,
   ) {
     // Once the step's deadline has passed, skip the remaining per-vertex and
     // per-sample calls. The loop guard stops work inside a call; this stops
@@ -1196,7 +1196,7 @@ export class MilkdropPresetVM implements MilkdropVM {
     program(
       env as Record<string, number>,
       this.state as Record<string, number>,
-      this.registers as Record<string, number>,
+      registers as Record<string, number>,
       (locals ?? null) as Record<string, number> | null,
       this.megabuf,
       this.gmegabuf,

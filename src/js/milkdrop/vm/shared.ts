@@ -4,6 +4,8 @@
  */
 
 import { MILKDROP2_SIGNAL_NAMES } from 'milkdrop-toolchain/src/builtin-docs.ts';
+import { collectAssignedNames } from 'milkdrop-toolchain/src/compiler/ast-constant-fold.ts';
+import type { MilkdropCompiledStatement } from 'milkdrop-toolchain/src/types.ts';
 import {
   deriveMilkdropViewportSignalValues,
   MILKDROP_LEGACY_SIGNAL_ALIASES,
@@ -429,9 +431,17 @@ export function milkdropPresetProgress(
 }
 
 type CustomElementPrograms = {
-  init: { statements: readonly { target: string }[] };
-  perFrame: { statements: readonly { target: string }[] };
+  init: { statements: readonly MilkdropCompiledStatement[] };
+  perFrame: { statements: readonly MilkdropCompiledStatement[] };
 };
+
+/** What MilkDrop loads into every custom wave and shape before each run of its
+ * per-frame code: the audio and clock signals, and the preset's own q1..q32
+ * as `per_frame` left them. */
+const CUSTOM_ELEMENT_RELOADED_NAMES: readonly string[] = [
+  ...MILKDROP2_SIGNAL_NAMES,
+  ...Array.from({ length: 32 }, (_, index) => `q${index + 1}`),
+];
 
 const shadowedSignalsCache = new WeakMap<
   CustomElementPrograms,
@@ -439,25 +449,23 @@ const shadowedSignalsCache = new WeakMap<
 >();
 
 /**
- * The MilkDrop 2 signals a wave or shape's init/per-frame code assigns.
- * MilkDrop reloads all of them into every custom wave and shape before its
- * per-frame code (MILKDROP2_SIGNAL_NAMES); here wave and shape locals persist
- * across frames and shadow the VM's signal env, so one the element assigned
- * — `progress = 0` in a wave's init — would otherwise stay frozen at that
- * value for the rest of the preset. Empty for nearly every element, so the
- * per-frame reload costs nothing for them.
+ * The reloaded names a wave or shape's own code assigns. Wave and shape locals
+ * persist across frames here and shadow the VM's signal env, so a name the
+ * element assigned would otherwise stay frozen at that value for the rest of
+ * the preset. Butterchurn's converter opens an init program with `q1 = 0;` for
+ * every q the element reads, so this is common. Empty for an element that
+ * assigns none of them, and then the reload costs nothing.
  */
 export function customElementShadowedSignals(
   programs: CustomElementPrograms,
 ): readonly string[] {
   let names = shadowedSignalsCache.get(programs);
   if (!names) {
-    const assigned = new Set(
-      [...programs.init.statements, ...programs.perFrame.statements].map(
-        (statement) => statement.target.toLowerCase(),
-      ),
-    );
-    names = MILKDROP2_SIGNAL_NAMES.filter((name) => assigned.has(name));
+    const assigned = collectAssignedNames([
+      ...programs.init.statements,
+      ...programs.perFrame.statements,
+    ]);
+    names = CUSTOM_ELEMENT_RELOADED_NAMES.filter((name) => assigned.has(name));
     shadowedSignalsCache.set(programs, names);
   }
   return names;

@@ -117,6 +117,7 @@ export function buildCustomWaves({
     block: MilkdropCompiledPreset['ir']['programs']['init'],
     env: MutableState,
     locals?: MutableState | null,
+    registers?: MutableState,
   ) => void;
   createEnv: (
     signals: MilkdropRuntimeSignals,
@@ -182,7 +183,7 @@ export function buildCustomWaves({
       frameEnv,
       customElementShadowedSignals(wave.programs),
     );
-    runProgram(wave.programs.perFrame, frameEnv, frameLocals);
+    runProgram(wave.programs.perFrame, frameEnv, frameLocals, frameLocals);
     waveState.customWaveLocals[index] = frameLocals;
 
     // Solo/mute from the editor: skipped exactly as `enabled=0` would be, after
@@ -433,7 +434,7 @@ export function buildCustomWaves({
       );
       pointLocals.ang = Math.atan2(rendererPointY, rendererPointX);
       if (pointEnv) {
-        runProgram(wave.programs.perPoint, pointEnv, pointLocals);
+        runProgram(wave.programs.perPoint, pointEnv, pointLocals, pointLocals);
       }
       if (positions) {
         positions[writeIndex] = (pointLocals.x - 0.5) * aspectFactorX;
