@@ -2,12 +2,12 @@
   "version": 1,
   "presetId": "rovastar-parallel-universe",
   "title": "Rovastar - Parallel Universe",
-  "stimsArtifactId": "stims-capture--milkdrop--preset--rovastar-parallel-universe--20260901223527",
-  "projectmImagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/rovastar-parallel-universe.png",
+  "stimsArtifactId": "stims-capture--milkdrop--preset--rovastar-parallel-universe--20261222055257",
+  "projectmImagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/rovastar-parallel-universe.png",
   "projectmReference": {
-    "imagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/rovastar-parallel-universe.png",
+    "imagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/rovastar-parallel-universe.png",
     "imageSha256": "9f7f71675a73e8c0493a87d60e9cccdecf6e98866ac0c9a4e3c6dfb3c60b8198",
-    "metadataPath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/rovastar-parallel-universe.meta.json",
+    "metadataPath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/rovastar-parallel-universe.meta.json",
     "metadataSha256": "35982196fbaaa2ed12ebdb4158da2dbec2c55c7f60b8805391bce633d24e993b"
   },
   "requiredBackend": "webgpu",
@@ -25,28 +25,28 @@
     "width": 1280,
     "height": 720,
     "totalPixels": 921600,
-    "mismatchedPixels": 640396,
-    "mismatchRatio": 0.6948741319444445,
-    "maxChannelDelta": 218,
-    "meanAbsoluteError": 0.10824268819217502,
-    "rmse": 0.15438029552543128,
+    "mismatchedPixels": 829333,
+    "mismatchRatio": 0.8998838975694444,
+    "maxChannelDelta": 255,
+    "meanAbsoluteError": 0.14726659517973856,
+    "rmse": 0.19412977146264015,
     "exactMatch": false,
     "threshold": 32
   },
   "noise": {
     "noiseBand": {
-      "min": 0.6668131510416667,
-      "max": 0.69919921875,
-      "width": 0.0323860677083333,
+      "min": 0.8988292100694445,
+      "max": 0.900712890625,
+      "width": 0.0018836805555555447,
       "repeats": 7,
       "backend": "webgpu",
-      "measuredAt": "2026-09-01T21:49:12.790Z",
+      "measuredAt": "2026-12-22T05:58:33.304Z",
       "contended": false
     },
     "baselineMismatchRatio": 0.6948741319444445,
-    "mismatchDelta": 0,
-    "noiseResolution": 0.03427196751872213,
-    "changeVerdict": "no-measurable-change"
+    "mismatchDelta": 0.20500976562499995,
+    "noiseResolution": 0.0018836805555555447,
+    "changeVerdict": "regressed"
   },
   "status": "fail",
   "referenceSignal": "ok"

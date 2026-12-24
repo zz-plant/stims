@@ -576,6 +576,25 @@ export async function closePlayToyBrowserSession(
   await closeBrowser(session?.browser);
 }
 
+/**
+ * localStorage entries a capture needs in place before the app boots.
+ *
+ * Certification captures pin the quality preset and switch Reduce flashing
+ * off. The flash governor dims the stage with a CSS brightness filter, and
+ * the canvas screenshot includes that filter: with the preference at its
+ * default (on), 100-square came out at 5% brightness in 5 of 7 captures on
+ * 2026-12-21 (15.65% mismatch against 0.85% undimmed).
+ */
+export function buildPlayToyStorageSeed(
+  catalogMode: PlayToyOptions['catalogMode'],
+): Record<string, string> {
+  if (catalogMode !== 'certification') return {};
+  return {
+    'stims:quality-preset': 'ultra',
+    'stims:accessibility': JSON.stringify({ reduceFlashing: false }),
+  };
+}
+
 async function createPlayToyContext({
   browser,
   options,
@@ -593,10 +612,13 @@ async function createPlayToyContext({
     permissions: ['microphone'],
   });
 
-  if (options.catalogMode === 'certification') {
-    await context.addInitScript(() => {
-      window.localStorage.setItem('stims:quality-preset', 'ultra');
-    });
+  const storageSeed = buildPlayToyStorageSeed(options.catalogMode);
+  if (Object.keys(storageSeed).length > 0) {
+    await context.addInitScript((seed: Record<string, string>) => {
+      for (const [key, value] of Object.entries(seed)) {
+        window.localStorage.setItem(key, value);
+      }
+    }, storageSeed);
   }
 
   if (typeof options.randomSeed === 'number') {
