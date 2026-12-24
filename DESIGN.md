@@ -315,7 +315,8 @@ Printed tabs, not pills: compact width, bold condensed labels, square-ish corner
 
 ### Cards / Containers
 
-- **Cover sheet:** cover stock, 6px corners, rivet at 20px/20px, padding 36px 32px 24px, holding nameplate, promise, transmission graph, tagline, action row and demo note. Pinned to on-stage tokens.
+- **Resume sheet:** a returning visitor's landing is a single sheet at every width. "Welcome back" in small print, the preset's name as the loudest line, its number and makers, Resume across the full width, Browse and Edit as equal halves, then the other sources and the footer, each group set off by a 1px rule and never by a box of its own. No stored still: the preset is running in the window beside it. An upright phone prints the first visit on one sheet too, and drops the rivet, because there is only stock behind the hole.
+- **Cover sheet:** cover stock, 6px corners, rivet at 20px/20px, padding 36px 32px 24px, holding nameplate, promise, transmission graph, tagline and action row. Pinned to on-stage tokens.
 - **Starter strip:** rivet centred at the top, catalog number and look on the spec line, the preview as a die-cut window (92px, 2px corners), then name and maker. Hover pulls it up 6px; a play glyph fades in over the window.
 - **Browse card:** the book opened flat, always dark stock in both themes; 1px rule-line border, 6px corners, full-bleed 4:3 art over a two-line caption. Hover pulls up 4px and strengthens the border; the playing preset gets an amber border plus a 1px inset amber ring.
 - **Internal padding:** 8–12px on strips and cards, 18–36px on sheets.
@@ -335,7 +336,7 @@ Three live columns, bass, mid and treble, each a 1px-based block scaled on the c
 
 ### Home Aperture (signature)
 
-The first-visit cover sits beside a circular window onto the existing stage canvas. A single 1px ring follows its edge; the signal field occupies the same window when attract rendering is unavailable. Start opens the crop across the viewport over 950ms with an exponential ease-out, then releases the clip entirely. The cover fades in place rather than jumping to the live hero geometry. Under reduced motion the stage opens immediately. On phones the window moves to the top edge behind the cover; the copy and Start retain their positions. Shared preset arrivals, embeds and room displays bypass the aperture.
+The landing's cover sits beside a circular window onto the existing stage canvas. A single 1px ring follows its edge; the signal field occupies the same window when attract rendering is unavailable. Start opens the crop across the viewport over 950ms with an exponential ease-out, then releases the clip entirely. The cover fades in place rather than jumping to the live hero geometry. Under reduced motion the stage opens immediately. On an upright phone there is no circle: the preset runs edge to edge across the top of the screen (42% of it for a returning visitor, 34% on a first visit) and one full-width sheet covers the rest. The canvas keeps its size and slides up so the middle of the picture is the middle of the window; Start slides it back. Held sideways, the phone keeps the circle, whole, beside the sheet. Shared preset arrivals, embeds and room displays bypass the aperture.
 
 ### Title Card (signature)
 

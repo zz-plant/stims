@@ -12,9 +12,9 @@ A room link turns a screen or projector into a display nobody has to operate: a 
 
 ## What a room link changes
 
-A link containing `room=1` sets up that visit, and only that visit:
+A link containing `room=1` makes these changes, for that visit only:
 
-- **It starts on its own.** The link opens straight onto the visuals, with the demo track or the room's microphone driving them. No launch page, no Play button.
+- **It starts on its own.** The link opens straight onto the visuals, with the demo track or the room's microphone driving them. There is no launch page and no Play button to press.
 - **Reduce flashing is on.** Presets measured above the WCAG flash limit are skipped, and the stage dims when it detects strobing.
 - **Presets change slowly.** Autoplay holds each preset for the time you choose (three minutes unless the link says otherwise) and moves to the next with an eight-second dissolve.
 - **Brightness and motion can be capped.** The link can lower the brightness ceiling and the camera motion. It cannot raise either above what that computer already has saved.

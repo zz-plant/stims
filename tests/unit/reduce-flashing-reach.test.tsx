@@ -228,7 +228,7 @@ describe('Settings opened from the stage notice', () => {
       expect(
         rendered.container.querySelector('[role="tab"][aria-selected="true"]')
           ?.textContent,
-      ).toBe('Device');
+      ).toBe('Comfort');
       await act(
         () =>
           new Promise<void>((resolve) =>
@@ -242,6 +242,67 @@ describe('Settings opened from the stage notice', () => {
       );
       expect(onRevealed).toHaveBeenCalledTimes(1);
     } finally {
+      rendered.dispose();
+    }
+  });
+
+  test('Comfort leads with it and holds every dial that calms the picture', () => {
+    const rendered = renderWorkspace(
+      <SettingsSheetPanel
+        {...settingsProps}
+        voiceSupported
+        onVoiceEnabledChange={() => {}}
+      />,
+    );
+    const labels = (tab: string) => {
+      rendered.click(rendered.container.querySelector(`#tab-${tab}`));
+      return [
+        ...rendered.container.querySelectorAll(`#panel-${tab} .ctl-row__label`),
+      ].map((label) => label.textContent);
+    };
+    try {
+      expect(labels('comfort')).toEqual([
+        'Reduce flashing',
+        'Stage brightness',
+        'Motion',
+        'Freeze visuals',
+        'Overall intensity',
+        'Predictability',
+        'Breathing pulse',
+      ]);
+      // What stayed behind is about the controls and the device.
+      expect(labels('device')).toEqual([
+        'Theme',
+        'Text size',
+        'High contrast',
+        'Thumb mode',
+        'Touch haptics',
+        'Steer by tilting the device',
+        'Hands-free voice commands',
+      ]);
+    } finally {
+      rendered.dispose();
+    }
+  });
+
+  test('an open Comfort tab follows a change made from the menu', () => {
+    const rendered = renderWorkspace(<SettingsSheetPanel {...settingsProps} />);
+    const reduceFlashing = () =>
+      rendered.container
+        .querySelector('#setting-reduce-flashing')
+        ?.getAttribute('aria-checked');
+    const before = getActiveAccessibilityPreference().reduceFlashing;
+    try {
+      rendered.click(rendered.container.querySelector('#tab-comfort'));
+      expect(reduceFlashing()).toBe(String(before));
+      act(() => {
+        setAccessibilityPreference({ reduceFlashing: !before });
+      });
+      expect(reduceFlashing()).toBe(String(!before));
+    } finally {
+      act(() => {
+        setAccessibilityPreference({ reduceFlashing: before });
+      });
       rendered.dispose();
     }
   });

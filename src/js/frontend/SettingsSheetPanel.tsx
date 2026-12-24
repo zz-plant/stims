@@ -11,12 +11,12 @@ import {
   useSyncExternalStore,
 } from 'react';
 import {
-  applyAccessibility,
   clampMotionScale,
   clampStageBrightness,
   getActiveAccessibilityPreference,
   MIN_STAGE_BRIGHTNESS,
   setAccessibilityPreference,
+  subscribeToAccessibilityPreference,
   type TextScale,
 } from '../core/accessibility-preferences.ts';
 import {
@@ -84,6 +84,21 @@ import {
 function describeQualityNumbers(preset: QualityPreset): string {
   return getQualityImpactSummary(preset).replace(/^What changes:\s*/u, '');
 }
+
+type SettingsTab = 'playback' | 'comfort' | 'hardware' | 'graphics' | 'device';
+
+/** In reading order. `name` is the spoken name, and starts with the label. */
+const SETTINGS_TABS: ReadonlyArray<{
+  id: SettingsTab;
+  label: string;
+  name: string;
+}> = [
+  { id: 'playback', label: 'Playback', name: 'Playback and audio' },
+  { id: 'comfort', label: 'Comfort', name: 'Comfort: flashing and motion' },
+  { id: 'hardware', label: 'Hardware', name: 'Hardware and MIDI' },
+  { id: 'graphics', label: 'Visuals', name: 'Visuals and display' },
+  { id: 'device', label: 'Device', name: 'Device and appearance' },
+];
 
 const REDUCE_FLASHING_SWITCH_ID = 'setting-reduce-flashing';
 
@@ -174,27 +189,133 @@ function nearestStep(
   return closest;
 }
 
-function AccessibilitySection({
-  voiceEnabled = false,
-  voiceSupported = false,
-  voiceListening = false,
-  onVoiceEnabledChange,
-}: {
-  voiceEnabled?: boolean;
-  voiceSupported?: boolean;
-  voiceListening?: boolean;
-  onVoiceEnabledChange?: (enabled: boolean) => void;
-}) {
-  const [prefs, setPrefs] = useState(() => getActiveAccessibilityPreference());
+/** The saved comfort and reading preferences, kept in step with the dock. */
+function useAccessibilityPreference() {
+  return useSyncExternalStore(
+    subscribeToAccessibilityPreference,
+    getActiveAccessibilityPreference,
+    getActiveAccessibilityPreference,
+  );
+}
 
-  useEffect(() => {
-    applyAccessibility(prefs);
-  }, [prefs]);
-
+/**
+ * What protects someone watching the stage, the safety setting first. Each
+ * hint says what its control promises, so a hard limit (brightness) and a
+ * best-effort mitigation (flashing) read differently.
+ */
+function StageComfortSection() {
+  const prefs = useAccessibilityPreference();
   return (
     <section className="ctl-section">
       <div className="ctl-section__head">
-        <h3 className="ctl-section__title">Accessibility</h3>
+        <h3 className="ctl-section__title">Flashing, brightness and motion</h3>
+      </div>
+      <SwitchRow
+        id={REDUCE_FLASHING_SWITCH_ID}
+        label="Reduce flashing"
+        hint="Hides presets measured above the WCAG flash threshold and dims strobing as it happens. It can't catch everything: presets that haven't been measured stay in the list."
+        checked={prefs.reduceFlashing}
+        onChange={(reduceFlashing) => {
+          setAccessibilityPreference({ reduceFlashing });
+        }}
+      />
+      <div className="ctl-row">
+        <span className="ctl-row__text">
+          <label className="ctl-row__label" htmlFor="a11y-stage-brightness">
+            Stage brightness
+          </label>
+          <span className="ctl-row__hint" id="a11y-stage-brightness-hint">
+            Limits how bright any preset can get, down to 30%.
+          </span>
+        </span>
+        <input
+          id="a11y-stage-brightness"
+          type="range"
+          min={MIN_STAGE_BRIGHTNESS}
+          max={1}
+          step={0.05}
+          value={prefs.stageBrightness}
+          aria-describedby="a11y-stage-brightness-hint"
+          aria-valuetext={`${Math.round(prefs.stageBrightness * 100)} percent`}
+          onChange={(event) => {
+            const stageBrightness = clampStageBrightness(
+              Number(event.target.value),
+            );
+            setAccessibilityPreference({ stageBrightness });
+          }}
+        />
+      </div>
+      <div className="ctl-row">
+        <span className="ctl-row__text">
+          <label className="ctl-row__label" htmlFor="a11y-motion-scale">
+            Motion
+          </label>
+          <span className="ctl-row__hint" id="a11y-motion-scale-hint">
+            Scales zoom, spin and drift. At 0% the picture holds still and only
+            the waveforms move.
+          </span>
+        </span>
+        <input
+          id="a11y-motion-scale"
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={prefs.motionScale}
+          aria-describedby="a11y-motion-scale-hint"
+          aria-valuetext={`${Math.round(prefs.motionScale * 100)} percent`}
+          onChange={(event) => {
+            const motionScale = clampMotionScale(Number(event.target.value));
+            setAccessibilityPreference({ motionScale });
+          }}
+        />
+      </div>
+      <SwitchRow
+        label="Freeze visuals"
+        hint="Holds the current frame, even after a reload. To pause for a moment, press Space."
+        checked={prefs.freezeFrame}
+        onChange={(freezeFrame) => {
+          setAccessibilityPreference({ freezeFrame });
+        }}
+      />
+    </section>
+  );
+}
+
+/** How the controls and panels look, as opposed to the picture. */
+function AppearanceSection({
+  themeChoice,
+  onThemeChange,
+}: {
+  themeChoice: ThemeChoice;
+  onThemeChange: (theme: ThemeChoice) => void;
+}) {
+  const prefs = useAccessibilityPreference();
+  return (
+    <section className="ctl-section">
+      <div className="ctl-section__head">
+        <h3 className="ctl-section__title">Appearance</h3>
+      </div>
+      <div className="ctl-row">
+        <span className="ctl-row__text">
+          <label className="ctl-row__label" htmlFor="theme-choice">
+            Theme
+          </label>
+          <span className="ctl-row__hint">
+            Applies to the controls and panels. The visuals themselves always
+            play on a dark stage.
+          </span>
+        </span>
+        <select
+          id="theme-choice"
+          className="ctl-select ctl-select--auto"
+          value={themeChoice}
+          onChange={(e) => onThemeChange(e.target.value as ThemeChoice)}
+        >
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="system">Match system</option>
+        </select>
       </div>
       <div className="ctl-row">
         <span className="ctl-row__text">
@@ -211,7 +332,6 @@ function AccessibilitySection({
           value={prefs.textScale}
           onChange={(e) => {
             const textScale = parseFloat(e.target.value) as TextScale;
-            setPrefs((p) => ({ ...p, textScale }));
             setAccessibilityPreference({ textScale });
           }}
         >
@@ -227,100 +347,9 @@ function AccessibilitySection({
         hint="Stronger borders and brighter text for the control panels."
         checked={prefs.highContrast}
         onChange={(highContrast) => {
-          setPrefs((p) => ({ ...p, highContrast }));
           setAccessibilityPreference({ highContrast });
         }}
       />
-      {/* The stage-comfort controls, gathered after the chrome settings
-          above. Each hint says what its control promises, so a hard limit
-          (brightness) and a best-effort mitigation (flashing) read
-          differently. A shared paragraph used to say this for all three and
-          repeated half of each row's own hint. */}
-      <div className="ctl-row">
-        <span className="ctl-row__text">
-          <label className="ctl-row__label" htmlFor="a11y-stage-brightness">
-            Stage brightness
-          </label>
-          <span className="ctl-row__hint" id="a11y-stage-brightness-hint">
-            A hard ceiling over every preset. The lowest, 30%, is dark enough to
-            rest against.
-          </span>
-        </span>
-        <input
-          id="a11y-stage-brightness"
-          type="range"
-          min={MIN_STAGE_BRIGHTNESS}
-          max={1}
-          step={0.05}
-          value={prefs.stageBrightness}
-          aria-describedby="a11y-stage-brightness-hint"
-          aria-valuetext={`${Math.round(prefs.stageBrightness * 100)} percent`}
-          onChange={(event) => {
-            const stageBrightness = clampStageBrightness(
-              Number(event.target.value),
-            );
-            setPrefs((p) => ({ ...p, stageBrightness }));
-            setAccessibilityPreference({ stageBrightness });
-          }}
-        />
-      </div>
-      <div className="ctl-row">
-        <span className="ctl-row__text">
-          <label className="ctl-row__label" htmlFor="a11y-motion-scale">
-            Motion
-          </label>
-          <span className="ctl-row__hint" id="a11y-motion-scale-hint">
-            Scales zoom, spin and drift. At 0% the picture holds still while the
-            waveforms keep dancing.
-          </span>
-        </span>
-        <input
-          id="a11y-motion-scale"
-          type="range"
-          min={0}
-          max={1}
-          step={0.05}
-          value={prefs.motionScale}
-          aria-describedby="a11y-motion-scale-hint"
-          aria-valuetext={`${Math.round(prefs.motionScale * 100)} percent`}
-          onChange={(event) => {
-            const motionScale = clampMotionScale(Number(event.target.value));
-            setPrefs((p) => ({ ...p, motionScale }));
-            setAccessibilityPreference({ motionScale });
-          }}
-        />
-      </div>
-      <SwitchRow
-        label="Freeze visuals"
-        hint="Holds the current frame still, and stays on after a reload. Space pauses the visuals for now instead."
-        checked={prefs.freezeFrame}
-        onChange={(freezeFrame) => {
-          setPrefs((p) => ({ ...p, freezeFrame }));
-          setAccessibilityPreference({ freezeFrame });
-        }}
-      />
-      <SwitchRow
-        id={REDUCE_FLASHING_SWITCH_ID}
-        label="Reduce flashing"
-        hint="Hides presets measured above the WCAG flash threshold and dims strobing as it happens. A mitigation, not a guarantee: unmeasured presets stay in the list."
-        checked={prefs.reduceFlashing}
-        onChange={(reduceFlashing) => {
-          setPrefs((p) => ({ ...p, reduceFlashing }));
-          setAccessibilityPreference({ reduceFlashing });
-        }}
-      />
-      {voiceSupported && onVoiceEnabledChange ? (
-        <SwitchRow
-          label="Hands-free voice commands"
-          hint={
-            voiceListening
-              ? 'Listening. Say "next", "back", "calm", "breathe", "full screen" or "reset". Audio never leaves the browser.'
-              : 'Listens on this device for short commands like "next" or "calm". Audio never leaves the browser.'
-          }
-          checked={voiceEnabled}
-          onChange={onVoiceEnabledChange}
-        />
-      ) : null}
     </section>
   );
 }
@@ -336,7 +365,7 @@ const BREATHING_CADENCE_OPTIONS = Array.from(
 
 /**
  * Three dials that shape the whole stage at once, after the single-purpose
- * comfort controls above them. Its own section so the reset in the head has
+ * controls above them. Its own section so the reset in the head has
  * an obvious scope.
  */
 function SensoryMoodSection() {
@@ -381,8 +410,8 @@ function SensoryMoodSection() {
             Overall intensity
           </label>
           <span className="ctl-row__hint" id="sensory-overload-ceiling-hint">
-            One dial for brightness and motion together. Turn it down to calm
-            the stage while the music plays on.
+            Sets brightness and motion together. Turn it down for calmer
+            visuals; the music keeps playing.
           </span>
         </span>
         <input
@@ -407,8 +436,7 @@ function SensoryMoodSection() {
             Predictability
           </label>
           <span className="ctl-row__hint" id="sensory-predictability-hint">
-            Turn it up to smooth sudden jumps in movement, so the picture eases
-            into each change instead of snapping.
+            Turn it up to smooth out sudden jumps in movement.
           </span>
         </span>
         <input
@@ -433,8 +461,8 @@ function SensoryMoodSection() {
             Breathing pulse
           </label>
           <span className="ctl-row__hint" id="sensory-breathing-cadence-hint">
-            A slow swell and release in the picture to breathe along with. The
-            time is one full breath, in and out.
+            The picture slowly swells and settles so you can breathe along with
+            it. The time is one full breath, in and out.
           </span>
         </span>
         <select
@@ -498,11 +526,11 @@ function describeAdaptiveQualityStatus(
     case 'degraded':
       return 'Frames were dropping, so detail is currently reduced below your settings to keep motion smooth.';
     case 'recovering':
-      return 'Detail is easing back up toward your settings now that frames have room again.';
+      return 'Detail is rising back to your settings now that frames are keeping up.';
     case 'enhanced':
-      return 'Frames have headroom, so detail is currently a step above your settings.';
+      return 'Frames are keeping up easily, so detail is a step above your settings.';
     default:
-      return 'Running at your selected detail level — frame rate has been steady.';
+      return "The frame rate is steady, so you're getting the detail you chose.";
   }
 }
 
@@ -517,7 +545,7 @@ function LivePerformanceRow() {
   return (
     <SwitchRow
       label="Live performance mode"
-      hint="For driving a projector or a second screen: holds detail steady instead of rescaling it mid-show, ignores the battery frame cap, and keeps drawing in an unfocused window. A fully hidden tab is still paused by the browser — keep the show window visible."
+      hint="Use this when Stims is on a projector or a second screen. Detail stays fixed, the battery frame cap is off, and the visuals keep drawing when the window isn't focused. Browsers still pause a fully hidden tab, so keep the show window visible."
       checked={live}
       onChange={(next) => {
         setLivePerformanceMode(next);
@@ -537,14 +565,14 @@ function describePowerSaving(
   mode: PowerSaverMode,
 ): string {
   if (level === 'saving') {
-    return 'Holding 30 fps to stretch the charge. The low-power GPU is used from the next reload.';
+    return 'Holding 30 fps to save charge. The low-power GPU is used from the next reload.';
   }
   if (level === 'conserving') {
-    return 'Running on battery — holding 60 fps instead of the full display rate.';
+    return 'On battery, so the frame rate is held at 60 fps, below what the display allows.';
   }
   return mode === 'auto'
     ? 'Uncapped while plugged in. On battery it holds 60 fps, then 30 fps below 35% charge.'
-    : 'Uncapped — frames present as fast as the display allows.';
+    : 'Uncapped. Frames draw as fast as the display allows.';
 }
 
 // Lazy loaders live at module scope: an `import()` expression inside a
@@ -884,15 +912,13 @@ export function SettingsSheetPanel({
     getLastRendererFallbackReason(),
   );
 
-  const [activeTab, setActiveTab] = useState<
-    'playback' | 'hardware' | 'graphics' | 'accessibility'
-  >('playback');
+  const [activeTab, setActiveTab] = useState<SettingsTab>('playback');
 
   useLayoutEffect(() => {
-    if (revealReduceFlashing) setActiveTab('accessibility');
+    if (revealReduceFlashing) setActiveTab('comfort');
   }, [revealReduceFlashing]);
   useEffect(() => {
-    if (!revealReduceFlashing || activeTab !== 'accessibility') return;
+    if (!revealReduceFlashing || activeTab !== 'comfort') return;
     // A frame later, or the panel's own opening focus lands after this one.
     const frame = requestAnimationFrame(() => {
       document
@@ -905,12 +931,7 @@ export function SettingsSheetPanel({
 
   // The tablist role promises arrow-key movement; without it the tabs are
   // Tab+Enter only and the roving tabIndex below would strand focus.
-  const tabOrder = [
-    'playback',
-    'hardware',
-    'graphics',
-    'accessibility',
-  ] as const;
+  const tabOrder = SETTINGS_TABS.map((tab) => tab.id);
   const handleTablistKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const index = tabOrder.indexOf(activeTab);
     let next = -1;
@@ -937,58 +958,22 @@ export function SettingsSheetPanel({
         aria-label="Settings categories"
         onKeyDown={handleTablistKeyDown}
       >
-        <button
-          id="tab-playback"
-          aria-label="Playback and audio"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'playback'}
-          aria-controls="panel-playback"
-          tabIndex={activeTab === 'playback' ? 0 : -1}
-          className={`ctl-tab ${activeTab === 'playback' ? 'ctl-tab--active' : ''}`}
-          onClick={() => setActiveTab('playback')}
-        >
-          Playback
-        </button>
-        <button
-          id="tab-hardware"
-          aria-label="Hardware and MIDI"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'hardware'}
-          aria-controls="panel-hardware"
-          tabIndex={activeTab === 'hardware' ? 0 : -1}
-          className={`ctl-tab ${activeTab === 'hardware' ? 'ctl-tab--active' : ''}`}
-          onClick={() => setActiveTab('hardware')}
-        >
-          Hardware
-        </button>
-        <button
-          id="tab-graphics"
-          aria-label="Visuals and display"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'graphics'}
-          aria-controls="panel-graphics"
-          tabIndex={activeTab === 'graphics' ? 0 : -1}
-          className={`ctl-tab ${activeTab === 'graphics' ? 'ctl-tab--active' : ''}`}
-          onClick={() => setActiveTab('graphics')}
-        >
-          Visuals
-        </button>
-        <button
-          id="tab-accessibility"
-          aria-label="Device and appearance"
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'accessibility'}
-          aria-controls="panel-accessibility"
-          tabIndex={activeTab === 'accessibility' ? 0 : -1}
-          className={`ctl-tab ${activeTab === 'accessibility' ? 'ctl-tab--active' : ''}`}
-          onClick={() => setActiveTab('accessibility')}
-        >
-          Device
-        </button>
+        {SETTINGS_TABS.map((tab) => (
+          <button
+            key={tab.id}
+            id={`tab-${tab.id}`}
+            aria-label={tab.name}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            aria-controls={`panel-${tab.id}`}
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            className={`ctl-tab ${activeTab === tab.id ? 'ctl-tab--active' : ''}`}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
       {activeTab === 'playback' ? (
         <div role="tabpanel" id="panel-playback" aria-labelledby="tab-playback">
@@ -1065,6 +1050,13 @@ export function SettingsSheetPanel({
           <RoomDisplaySection />
 
           <SyncSessionSection />
+        </div>
+      ) : null}
+
+      {activeTab === 'comfort' ? (
+        <div role="tabpanel" id="panel-comfort" aria-labelledby="tab-comfort">
+          <StageComfortSection />
+          <SensoryMoodSection />
         </div>
       ) : null}
 
@@ -1218,38 +1210,12 @@ export function SettingsSheetPanel({
         </div>
       ) : null}
 
-      {activeTab === 'accessibility' ? (
-        <div
-          role="tabpanel"
-          id="panel-accessibility"
-          aria-labelledby="tab-accessibility"
-        >
-          <section className="ctl-section">
-            <div className="ctl-section__head">
-              <h3 className="ctl-section__title">Appearance</h3>
-            </div>
-            <div className="ctl-row">
-              <span className="ctl-row__text">
-                <label className="ctl-row__label" htmlFor="theme-choice">
-                  Theme
-                </label>
-                <span className="ctl-row__hint">
-                  Applies to the controls and panels. The visuals themselves
-                  always play on a dark stage.
-                </span>
-              </span>
-              <select
-                id="theme-choice"
-                className="ctl-select ctl-select--auto"
-                value={themeChoice}
-                onChange={(e) => onThemeChange(e.target.value as ThemeChoice)}
-              >
-                <option value="dark">Dark</option>
-                <option value="light">Light</option>
-                <option value="system">Match system</option>
-              </select>
-            </div>
-          </section>
+      {activeTab === 'device' ? (
+        <div role="tabpanel" id="panel-device" aria-labelledby="tab-device">
+          <AppearanceSection
+            themeChoice={themeChoice}
+            onThemeChange={onThemeChange}
+          />
           <section className="ctl-section">
             <div className="ctl-section__head">
               <h3 className="ctl-section__title">On this device</h3>
@@ -1268,10 +1234,22 @@ export function SettingsSheetPanel({
             />
             <SwitchRow
               label="Steer by tilting the device"
-              hint="On a phone or tablet with a motion sensor, tilting it moves the visuals. Not the Motion slider, which scales camera movement."
+              hint="On a phone or tablet with a motion sensor, tilting it moves the visuals. This is separate from the Motion slider, which scales camera movement."
               checked={motionPreference.enabled}
               onChange={onMotionPreferenceChange}
             />
+            {voiceSupported && onVoiceEnabledChange ? (
+              <SwitchRow
+                label="Hands-free voice commands"
+                hint={
+                  voiceListening
+                    ? 'Listening. Say "next", "back", "calm", "breathe", "full screen" or "reset". Audio never leaves the browser.'
+                    : 'Listens on this device for short commands like "next" or "calm". Audio never leaves the browser.'
+                }
+                checked={voiceEnabled}
+                onChange={onVoiceEnabledChange}
+              />
+            ) : null}
             {offline ? (
               <p className="ctl-section__note">
                 You're offline. The AI tools work again once you reconnect.
@@ -1282,13 +1260,6 @@ export function SettingsSheetPanel({
               </button>
             ) : null}
           </section>
-          <AccessibilitySection
-            voiceEnabled={voiceEnabled}
-            voiceSupported={voiceSupported}
-            voiceListening={voiceListening}
-            onVoiceEnabledChange={onVoiceEnabledChange}
-          />
-          <SensoryMoodSection />
           <HelpSection
             onOpenShortcuts={onOpenShortcuts}
             onOpenCredits={onOpenCredits}

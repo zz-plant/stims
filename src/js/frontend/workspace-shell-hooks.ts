@@ -790,7 +790,7 @@ export function useWorkspaceShellOrchestration({
       sharedPreset?.id,
     );
 
-    const carries = local ? " — it carries this preset's code" : '';
+    const carries = local ? " with this preset's code" : '';
     if (result === 'shared') {
       setStatusMessage(`Link shared${carries}.`);
       return;

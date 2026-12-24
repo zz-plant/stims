@@ -55,7 +55,10 @@ jobs:
 
   validate-pr-body:
     name: Validate PR description
-    if: contains(fromJson('["opened","edited","synchronize","reopened"]'), github.event.action)
+    # Dependabot writes its own description and nobody edits it.
+    if: >-
+      contains(fromJson('["opened","edited","synchronize","reopened"]'), github.event.action) &&
+      github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-latest
     steps:
       - name: Enforce PR metadata sections

@@ -8,6 +8,7 @@ import type {
   MilkdropCompiledPreset,
   MilkdropEditorSessionState,
 } from '../types';
+import type { DockTabBadge } from './editor-dock-tabs.ts';
 import type { EditorPaneHost } from './editor-pane-host.ts';
 
 export class CompatPane {
@@ -15,7 +16,7 @@ export class CompatPane {
   private compatHeadline: HTMLElement | null = null;
   private compatEngines: HTMLElement | null = null;
   private compatList: HTMLElement | null = null;
-  private compatTab: HTMLButtonElement | null = null;
+  private compatTab: DockTabBadge | null = null;
   private portabilityHeadline: HTMLElement | null = null;
   private portabilityList: HTMLElement | null = null;
 
@@ -79,14 +80,14 @@ export class CompatPane {
       .join(' · ');
     if (this.compatTab) {
       const count = checklist.items.length;
-      this.compatTab.textContent = count > 0 ? `Compat · ${count}` : 'Compat';
-      this.compatTab.dataset.tone = checklist.items.some(
-        (item) => item.severity === 'blocker',
-      )
-        ? 'danger'
-        : count > 0
-          ? 'warning'
-          : 'muted';
+      this.compatTab.setCount(
+        count,
+        checklist.items.some((item) => item.severity === 'blocker')
+          ? 'danger'
+          : count > 0
+            ? 'warning'
+            : 'muted',
+      );
     }
     const labels = {
       blocker: 'Won\u2019t work',
@@ -179,7 +180,7 @@ export class CompatPane {
   }
 
   /** The dock tab, which shows the item count and worst severity. */
-  bindTab(tab: HTMLButtonElement) {
+  bindTab(tab: DockTabBadge) {
     this.compatTab = tab;
   }
 

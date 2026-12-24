@@ -1,13 +1,13 @@
 ---
 title: "What's new in Stims"
-description: "Recent changes to Stims, with screenshots, plus how actively the project is being improved."
+description: "Recent changes to Stims, with screenshots and the full changelog."
 url: https://toil.fyi/whats-new/
 source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 ---
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 122 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 126 changes in progress.
 
 ## Highlights
 
@@ -15,7 +15,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 ![A new look: the swatchbook](https://toil.fyi/screenshots/whats-new/swatchbook-landing.webp)
 
-Every preset is now printed like a strip from a lighting-gel swatchbook: its catalog number, its name and maker, and a graph of bass, mid and treble with the sounds it reacts to lit. The chrome is matte black card that keeps one amber for whatever is on or playing and leaves every other colour on screen to the preset.
+Every preset is now printed like a strip from a lighting-gel swatchbook: its catalog number, its name and maker, and a graph of bass, mid and treble with the sounds it reacts to lit. The controls are matte black. Amber marks whatever is on or playing, and every other colour on screen comes from the preset.
 
 [Try it](/)
 
@@ -23,7 +23,7 @@ Every preset is now printed like a strip from a lighting-gel swatchbook: its cat
 
 ![The aesthetic compass](https://toil.fyi/screenshots/whats-new/aesthetic-compass.webp)
 
-A draggable map of every previewed preset, projected from the same visual embeddings that power search. Drag from organic liquid to geometric wireframe, or from hypnotic and minimal to reactive and chaotic, and the nearest look plays.
+A map of every previewed preset, placed by how it looks. One direction runs from organic to geometric, the other from calm to chaotic. Drag across it and the nearest preset plays.
 
 [Try it](/?panel=browse)
 
@@ -39,7 +39,7 @@ On a touchscreen, two fingers now steer the picture: pinch to zoom and twirl to 
 
 ![Sensory mood dials](https://toil.fyi/screenshots/whats-new/sensory-dials.webp)
 
-Overall intensity, predictability, and a breathing pace. The dials lower the brightness ceiling, soften motion, smooth sudden jumps, and can breathe with you — and they can never raise the stage above the flash governor's limit.
+Dials for overall intensity, predictability and breathing pace. They can lower the brightness ceiling, soften motion, smooth out sudden jumps and add a slow pulse to breathe along with. They cannot raise the stage above the flash governor's limit.
 
 [Try it](/?preset=shifter-curlique)
 
@@ -47,7 +47,7 @@ Overall intensity, predictability, and a breathing pace. The dials lower the bri
 
 ![Hands-free voice commands](https://toil.fyi/screenshots/whats-new/voice-commands.webp)
 
-Say "next", "calm", "breathe" or "full screen". Recognition runs on your device with the browser's local speech mode, and the switch only appears where the browser can keep audio from leaving it.
+Say "next", "calm", "breathe" or "full screen". Recognition runs on your device, using the browser's local speech mode. The switch appears only in browsers that can keep the audio on the device.
 
 [Try it](/?preset=shifter-curlique)
 
@@ -57,6 +57,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device 
 
 #### Added
 
+- `https://toil.fyi/player/stims-canvas-player.js` is one file that plays presets on another page's own canvas, driven by that page's audio, with the flash limiter on. A manifest beside it gives the commit, size and SHA-256 (`docs/CANVAS_PLAYER.md`).
 - A small line-drawn cuttlefish sits in the controls bar between Edit and the preset title, and rests on the opening card's nameplate. Its skin takes on the playing preset's colours through a slow filter, so it cannot strobe, and it calms further with Reduce flashing or reduced motion. The one in the controls bar is hidden on phones (#1845, #1847, #1852, #1853).
 - The start page frames the running preset beside its cover, and pressing play opens that same picture into the stage. With reduced motion the stage opens at once (#1856).
 - The editor's **Links** tab lists, for the preset on stage, each control the sound reaches and which sounds reach it. Switch a link off and that sound holds still for that one control; the rest of the preset keeps following it, and the preset code is left as it was (#1833).
@@ -97,16 +98,19 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device 
 
 - The cuttlefish in the controls bar is larger and its skin is easier to see move: it shows the middle of the picture, dark bands sweep from head to tail, its fin ripples more, and its eye has a ring so it shows on pale presets. The bands stay too faint to count as flashing, and still mode and reduced motion leave them and the fin ripple out (#1870).
 - Five things close in one step. Live sliders: Escape closes the picker, and one × hides every slider at once (the pins stay, and **Add live sliders** brings them back). Inspect the stage: Escape or the card's × leaves the mode. The variable watch readout, the **Publish a video link** dialog and the shared preset set dialog each have a × in their header, and the video dialog also closes from its backdrop, except while uploading (#1868).
+- The editor's eleven tabs are four: **Tune**, **Understand** (Outline, Links, Inspect), **Write** (Insert, Reference, Assist, History) and **Advanced** (Shader, Compat, Textures), with a second row inside the last three. A Shader or Compat count also shows on Advanced. The code shows about two more lines on a laptop, and on a phone the toolbar fits one row and the first Tune control is on screen (#1909).
 - Stims uses less memory, most of all on weaker devices. WebGL feedback buffers no longer keep a second copy that did nothing; after a crossfade, low- and mid-tier devices free the old preset's buffers at once instead of 30 seconds later; low- and mid-tier laptops and desktops draw feedback at the screen's size instead of 1.25×, so the picture may be slightly softer there; at most 48 compiled presets are kept, about 200 KB each; and Browse previews you have moved away from release their graphics after 20 seconds (#1863, #1864, #1865, #1866, #1867).
 - Weak graphics chips start lower and have further to fall back. Stims recognises GPUs known to struggle (Intel HD and UHD, older Mali, Adreno and PowerVR, software renderers) and starts them on TV or Battery saver quality. A new lowest step draws at 60% and, if frames still run late, caps at 30 fps; bloom, the film effect and particles turn off on the low steps. The weakest devices use 8-bit feedback buffers, which older phone GPUs can draw to, so trails may linger a little longer, as in MilkDrop's own 8-bit buffer. Feedback buffers now follow the quality setting and window resizes, and 120 Hz and 240 Hz phones run at 60 Hz unless power saving is off (#1811, #1841, #1842, #1843).
 - The start page loads less before it paints: the stage inspector and the preset compiler it uses load when first opened, which cuts that JavaScript from 352 to 298 KB compressed (#1817).
 - Preset equations run faster. Their temporary values stay in fast local variables, repeated calls skip a cache lookup (about 6% across 40 presets), and the predictability dial no longer copies the whole engine state every frame (#1723, #1724, #1777).
 - Controls look like what they do. Focus rings are amber everywhere; Settings tabs wrap instead of hiding one off screen; editor tabs fade where more continue; on and open states (saved, full screen, Share, Browse) light amber; menus, popovers, the palette, Browse and dialogs have 44 px touch targets; starter strips show a play badge on touch screens; and Browse says in words which tile is playing (#1848).
+- On a phone the controls bar's menu is a third shorter. Projector, casting, camera, picture in picture, transitions, live sliders, preset sets, the stage inspector, the command palette and What's new move to a second page, **Screens, live set and tools**. Anything running there stays on the first page so it can be stopped in one tap (#1910).
 - Search and sharing: `www.toil.fyi` redirects to `toil.fyi`; links copied out of AI chat answers, which carry hidden citation characters on the end, open the page instead of a 404; `/presets/` starts with Hall of Fame picks and explains how to use a `.milk` file in Stims, MilkDrop 2 and projectM; and the topic pages (Ambient, Space, Fractal, Trippy, Psychedelic and others) each list their own presets instead of mostly the same ones (#1849, #1850, #1851).
 - The Hall of Fame no longer features presets measured as high flash risk, such as Cerebral Demons. They stay in the catalog and in their other collections (#1829).
 - On a wide screen the controls bar's menu no longer repeats the five buttons already on the bar (Similar, Save, Pause, Share and Full screen), and its studio group is called **Create** (#1731).
 - The Live sliders and Up next explainer cards no longer appear over the picture after you press play. Both features still open from the menu and the palette (#1730).
 - Text that repeated a panel title, a control's own label or something drawn right beside it is gone, and the **AI** badge marks only controls whose label does not already say AI (#1710, #1711).
+- Settings has a **Comfort** tab, second in the row: Reduce flashing, stage brightness, motion, freeze and the sensory mood dials, which sat near the bottom of Device. Text size, high contrast and voice commands stay under Device (#1912).
 - Copy on the start page, in the editor, on Learn and What's new, and in page titles reads as plain sentences, and each page keeps its own title in the browser tab instead of switching to "Stims" (#1784, #1786, #1787).
 - The Map of looks puts its axis labels on the edges they name, shows the preset's title, takes arrow keys and Enter, and rings the preset on stage. Sensory mood has its own Settings section with plainer labels and a reset, and Shortcuts and About move to a Help section (#1708).
 - The start page no longer asks for MIDI permission on every visit. It reconnects a controller in the background only when permission was already given, and the Connect button still asks (#1862).

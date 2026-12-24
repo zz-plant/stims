@@ -294,9 +294,9 @@ export async function copyRemixLinkAction({
     const verb = result === 'shared' ? 'shared' : 'copied';
     announce(
       carriesDraft
-        ? `Link ${verb} — it carries your unsaved edits and opens in their editor.`
+        ? `Link ${verb}. It includes your unsaved edits and opens in their editor.`
         : carriesCode
-          ? `Link ${verb} — it carries this preset's code, since it exists only in your browser.`
+          ? `Link ${verb}. It includes this preset's code, because the preset exists only in your browser.`
           : `Link ${verb}.`,
     );
     onSuccess?.();
@@ -503,7 +503,7 @@ export function startQueuedCrossfade({
 export function endWatchParty(announce: (message: string) => void): void {
   leaveSyncSession();
   setSyncUrlParam(null);
-  announce('Watch party ended — viewers keep local control.');
+  announce('Watch party ended. Viewers can carry on without you.');
 }
 
 /**
@@ -564,9 +564,7 @@ export function toggleCameraAction(announce: (message: string) => void): void {
       const on = await toggleCameraVideoSource();
       setCameraInputOn(isCameraVideoActive());
       announce(
-        on
-          ? 'Camera on — presets that sample video now see it.'
-          : 'Camera off.',
+        on ? 'Camera on. Presets that sample video now use it.' : 'Camera off.',
       );
     } catch (error) {
       setCameraInputOn(isCameraVideoActive());

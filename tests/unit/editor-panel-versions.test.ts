@@ -240,7 +240,9 @@ describe('editor panel named versions', () => {
       '- per_frame_1=zoom = 1 + 0.1*bass;',
     );
     const note = compare?.querySelector('.stims-editor__version-listen');
-    expect(note?.textContent).toContain('What changed in how it listens');
+    expect(note?.textContent).toContain(
+      'What changed in how it reacts to sound',
+    );
     expect(note?.textContent).toContain('zoom stopped listening to bass');
 
     // Identical sources: the diff says identical and the summary stays out.

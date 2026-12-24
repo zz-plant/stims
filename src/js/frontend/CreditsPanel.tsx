@@ -56,9 +56,9 @@ export function CreditsPanel() {
     <div className="stims-credits-panel">
       <CreditsSection title="What is Stims?">
         <p>
-          Stims is an independent browser visualizer descended from Ryan Geiss's
-          MilkDrop, built for finding, editing, and sharing audio-reactive
-          presets. Its compatibility labels come from measurement.
+          Stims is a music visualizer that runs in the browser, descended from
+          Ryan Geiss's MilkDrop. You can find, edit and share presets that react
+          to sound. Its compatibility labels come from measurement.
         </p>
         <p className="stims-credits-disclaimer">
           Stims is not affiliated with or endorsed by MilkDrop, Winamp,
@@ -115,33 +115,32 @@ export function CreditsPanel() {
           name="Krash"
           creditRole="Classic-era author; the beat-detection routine credited inline in many preset titles"
         />
-        <p>Curation decided which presets most people ever saw:</p>
+        <p>Two people compiled the collections that ship with projectM:</p>
         <CreditEntry
           name="djdafreund"
-          creditRole="Compiler, Better Living Through Chemicals (BLTC) — ships inside projectM as bltc201"
+          creditRole="Compiled Better Living Through Chemicals (BLTC), which ships inside projectM as bltc201"
         />
         <CreditEntry
           name="Jason Fletcher / ISOSCELES"
-          creditRole="Compiler, Cream of the Crop — the default projectM preset pack since 2022"
+          creditRole="Compiled Cream of the Crop, the default projectM preset pack since 2022"
           url="https://github.com/projectM-visualizer/presets-cream-of-the-crop"
         />
         <p className="stims-credits-disclaimer">
-          MilkDrop credits are accretive: a remixer joins the byline rather than
-          replacing it, so a title like "Stahlregen &amp; Geiss + Rovastar +
-          Illusion + Krash + Rozzor — Cyclopean Shift (Eyeless Mix)" names six
-          hands on one work. Stims preserves those chains in full and never
-          truncates them to "and others."
+          People who remix a MilkDrop preset add their name to the ones already
+          there, so a title like "Stahlregen &amp; Geiss + Rovastar + Illusion +
+          Krash + Rozzor — Cyclopean Shift (Eyeless Mix)" credits six authors
+          for one preset. Stims shows every name in the list.
         </p>
       </CreditsSection>
 
       <CreditsSection title="This implementation">
         <p>
-          Stims is an independent project. It builds on decades of preset-format
-          research, demoscene work, and open-source visualization code, credited
-          on this page and in the code comments and test fixtures.
+          Stims is an independent project. The preset-format research, demoscene
+          work and open-source visualization code it builds on are credited on
+          this page, in code comments and in test fixtures.
         </p>
         <p className="stims-credits-disclaimer">
-          The full source lives at{' '}
+          The full source is at{' '}
           <a
             href={STIMS_REPO_URL}
             target="_blank"

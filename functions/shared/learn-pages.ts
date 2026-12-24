@@ -73,7 +73,7 @@ export const LEARN_PAGES: readonly LearnPage[] = [
     source: 'docs/learn/milkdrop-fidelity.md',
     seoTitle: 'How Stims Measures Fidelity Against projectM',
     description:
-      'How Stims compares frames against native projectM on a fixed clock, separates "compiles and runs" from "diffed against a reference," and refuses captures a blank frame would pass.',
+      'How Stims compares its frames with native projectM on a fixed clock, what each compatibility label means, and which reference captures it rejects.',
     kind: 'landing',
     about: [MILKDROP_ENTITY, PROJECTM_ENTITY],
   },
@@ -91,7 +91,7 @@ export const LEARN_PAGES: readonly LearnPage[] = [
     source: 'docs/authoring/00-play.md',
     seoTitle: 'Remix a MilkDrop Preset With No Code — Track 0',
     description:
-      'Fifteen minutes, no code: find a MilkDrop preset you love, drag its live sliders, remix it with credit preserved, and share it as a link.',
+      'Fifteen minutes, no code: find a MilkDrop preset you like, move its live sliders, remix it with its credits kept, and share it as a link.',
     kind: 'track',
   },
   {
@@ -99,7 +99,7 @@ export const LEARN_PAGES: readonly LearnPage[] = [
     source: 'docs/authoring/01-how-milkdrop-thinks.md',
     seoTitle: 'How MilkDrop Works: Feedback, Pipeline, Decay — Track 1',
     description:
-      'The mental model behind every MilkDrop preset: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time really do.',
+      'How a MilkDrop preset runs: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time do.',
     kind: 'track',
   },
   {
@@ -107,7 +107,7 @@ export const LEARN_PAGES: readonly LearnPage[] = [
     source: 'docs/authoring/02-motion.md',
     seoTitle: 'MilkDrop Motion: zoom, rot, dx, sx, warp — Track 2',
     description:
-      'Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, plus a line-by-line dissection of a Geiss classic.',
+      'Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, with a Geiss preset read line by line.',
     kind: 'track',
   },
   {
@@ -115,7 +115,7 @@ export const LEARN_PAGES: readonly LearnPage[] = [
     source: 'docs/authoring/03-listening.md',
     seoTitle: 'Make Audio-Reactive MilkDrop Presets — Track 3',
     description:
-      'Make a MilkDrop preset react to music: audio bands, smoothing, beat detection without a beat detector, and measuring how reactive it really is.',
+      'Make a MilkDrop preset react to music: audio bands, smoothing, beat detection, and measuring how much it reacts.',
     kind: 'track',
   },
   {
@@ -147,7 +147,7 @@ export const LEARN_PAGES: readonly LearnPage[] = [
     source: 'docs/authoring/07-taste.md',
     seoTitle: 'MilkDrop Masterworks Dissected — Track 7',
     description:
-      'Five celebrated MilkDrop presets taken apart: reaction-diffusion, tempo tracking, hand-rolled HSL, and more, to learn what makes them good.',
+      'Five MilkDrop presets read closely to see what makes them good: reaction-diffusion, tempo tracking, HSL color written in equations, and more.',
     kind: 'track',
   },
   {

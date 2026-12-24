@@ -69,6 +69,9 @@ try {
     throw failedBuild.reason;
   }
 
+  // /player/: the canvas player other sites draw presets with, at this commit.
+  await run('bun', ['run', 'build:canvas-player']);
+
   await mkdir(path.join(distDir, '_worker.js'), { recursive: true });
   await cp(workerOutputDir, path.join(distDir, '_worker.js'), {
     recursive: true,

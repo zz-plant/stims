@@ -18,7 +18,11 @@ import {
 import type { AdaptiveQualityState } from '../../core/services/adaptive-quality-controller.ts';
 import { isMilkdropCapturedVideoReady } from '../../core/services/captured-video-texture.ts';
 import { createGpuRenderTimingSampler } from '../../core/services/gpu-render-timing.ts';
-import { guidedBreathingExpansion } from '../../core/services/guided-breathing.ts';
+import {
+  GUIDED_BREATHING_MIN_PRESET_DWELL_MS,
+  getGuidedBreathing,
+  guidedBreathingExpansion,
+} from '../../core/services/guided-breathing.ts';
 import { notePresetFrame } from '../../core/services/preset-telemetry.ts';
 import {
   calculateBreathingLFO,
@@ -122,6 +126,7 @@ export function createMilkdropExperienceFrameLoop({
   noteFramePresented,
   liveBlend,
   onPresetStalled,
+  onGuidedBreathingStart,
 }: {
   getRuntime: () => ToyRuntimeInstance | null;
   getAdapter: () => {
@@ -164,6 +169,11 @@ export function createMilkdropExperienceFrameLoop({
   };
   /** Called when a preset's failure streak triggers recovery. */
   onPresetStalled?: () => void;
+  /**
+   * Called on the first frame of each paced-breathing session (#1625), so
+   * the runtime can move a preset outside the calm set onto one inside it.
+   */
+  onGuidedBreathingStart?: () => void;
   vm: {
     setDetailScale: (value: number) => void;
     step: (signals: MilkdropRuntimeSignals) => MilkdropFrameState;
@@ -265,6 +275,9 @@ export function createMilkdropExperienceFrameLoop({
   // tracker considers the frame a beat, so feeding it straight to the clock
   // would count one kick several times and halve the estimated interval.
   let beatWasHigh = false;
+  // The breathing session seen on the last frame, so its first frame can be
+  // told apart from the rest.
+  let lastGuidedBreathing: ReturnType<typeof getGuidedBreathing> = null;
   const getCurrentFrameWorkload = () =>
     estimateFrameBlendWorkload(blendWorkloadFrameState);
 
@@ -385,12 +398,20 @@ export function createMilkdropExperienceFrameLoop({
         const beatSnapshot = beatClock.snapshot(frameStartAt);
         noteTempo?.(beatSnapshot);
 
+        const guidedBreathing = getGuidedBreathing();
+        if (guidedBreathing && guidedBreathing !== lastGuidedBreathing) {
+          onGuidedBreathingStart?.();
+        }
+        lastGuidedBreathing = guidedBreathing;
         const autoAdvanceArgs = {
           autoplay: getAutoplay(),
           catalogSize: catalogCoordinator.getCatalogEntries().length,
           now: frameStartAt,
           lastPresetSwitchAt: getLastPresetSwitchAt(),
           blendDuration: getBlendDuration(),
+          minDwellMs: guidedBreathing
+            ? GUIDED_BREATHING_MIN_PRESET_DWELL_MS
+            : 0,
         };
         // The dwell predicate only arms the advance now; the gate decides
         // which frame it actually lands on, so cuts fall on the music.
@@ -463,6 +484,7 @@ export function createMilkdropExperienceFrameLoop({
                 activeBackend,
               ),
               getSensoryTranslationService().getKnobs().predictability,
+              frame.deltaMs,
             ),
             breathingExpansion,
           ),
@@ -512,6 +534,7 @@ export function createMilkdropExperienceFrameLoop({
                         activeBackend,
                       ),
                       getSensoryTranslationService().getKnobs().predictability,
+                      frame.deltaMs,
                     ),
                     breathingExpansion,
                   ),

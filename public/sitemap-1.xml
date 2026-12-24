@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://toil.fyi/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://toil.fyi/whats-new/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -24,7 +24,7 @@
   </url>
   <url>
     <loc>https://toil.fyi/performance/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <image:image>
@@ -35,7 +35,7 @@
   </url>
   <url>
     <loc>https://toil.fyi/presets/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -46,7 +46,7 @@
   </url>
   <url>
     <loc>https://toil.fyi/learn/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -57,7 +57,7 @@
   </url>
   <url>
     <loc>https://toil.fyi/learn/milkdrop-online/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -68,7 +68,7 @@
   </url>
   <url>
     <loc>https://toil.fyi/learn/milkdrop-vs-butterchurn-projectm/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -79,18 +79,18 @@
   </url>
   <url>
     <loc>https://toil.fyi/learn/milkdrop-fidelity/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://toil.fyi/og/milkdrop.png</image:loc>
       <image:title>How Stims Measures Fidelity Against projectM | Stims</image:title>
-      <image:caption>How Stims compares frames against native projectM on a fixed clock, separates &quot;compiles and runs&quot; from &quot;diffed against a reference,&quot; and refuses captures a blank frame would pass.</image:caption>
+      <image:caption>How Stims compares its frames with native projectM on a fixed clock, what each compatibility label means, and which reference captures it rejects.</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://toil.fyi/learn/sensory-room/</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -101,51 +101,51 @@
   </url>
   <url>
     <loc>https://toil.fyi/learn/play/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <lastmod>2026-11-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://toil.fyi/og/milkdrop.png</image:loc>
       <image:title>Remix a MilkDrop Preset With No Code — Track 0 | Stims</image:title>
-      <image:caption>Fifteen minutes, no code: find a MilkDrop preset you love, drag its live sliders, remix it with credit preserved, and share it as a link.</image:caption>
+      <image:caption>Fifteen minutes, no code: find a MilkDrop preset you like, move its live sliders, remix it with its credits kept, and share it as a link.</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://toil.fyi/learn/how-milkdrop-thinks/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://toil.fyi/og/milkdrop.png</image:loc>
       <image:title>How MilkDrop Works: Feedback, Pipeline, Decay — Track 1 | Stims</image:title>
-      <image:caption>The mental model behind every MilkDrop preset: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time really do.</image:caption>
+      <image:caption>How a MilkDrop preset runs: the feedback loop, the per-frame and per-pixel pipeline, and what decay and time do.</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://toil.fyi/learn/motion/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://toil.fyi/og/milkdrop.png</image:loc>
       <image:title>MilkDrop Motion: zoom, rot, dx, sx, warp — Track 2 | Stims</image:title>
-      <image:caption>Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, plus a line-by-line dissection of a Geiss classic.</image:caption>
+      <image:caption>Control how a MilkDrop preset moves with zoom, rot, dx/dy, sx/sy, and warp, with a Geiss preset read line by line.</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://toil.fyi/learn/listening/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://toil.fyi/og/milkdrop.png</image:loc>
       <image:title>Make Audio-Reactive MilkDrop Presets — Track 3 | Stims</image:title>
-      <image:caption>Make a MilkDrop preset react to music: audio bands, smoothing, beat detection without a beat detector, and measuring how reactive it really is.</image:caption>
+      <image:caption>Make a MilkDrop preset react to music: audio bands, smoothing, beat detection, and measuring how much it reacts.</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://toil.fyi/learn/warp-fields/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
@@ -156,7 +156,7 @@
   </url>
   <url>
     <loc>https://toil.fyi/learn/waves-and-shapes/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
@@ -167,7 +167,7 @@
   </url>
   <url>
     <loc>https://toil.fyi/learn/shaders/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
@@ -178,18 +178,18 @@
   </url>
   <url>
     <loc>https://toil.fyi/learn/taste/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
       <image:loc>https://toil.fyi/og/milkdrop.png</image:loc>
       <image:title>MilkDrop Masterworks Dissected — Track 7 | Stims</image:title>
-      <image:caption>Five celebrated MilkDrop presets taken apart: reaction-diffusion, tempo tracking, hand-rolled HSL, and more, to learn what makes them good.</image:caption>
+      <image:caption>Five MilkDrop presets read closely to see what makes them good: reaction-diffusion, tempo tracking, HSL color written in equations, and more.</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://toil.fyi/learn/shipping/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
@@ -200,7 +200,7 @@
   </url>
   <url>
     <loc>https://toil.fyi/learn/technique-glossary/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>
@@ -211,7 +211,7 @@
   </url>
   <url>
     <loc>https://toil.fyi/learn/reference/</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <image:image>

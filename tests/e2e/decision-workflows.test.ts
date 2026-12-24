@@ -202,7 +202,7 @@ requiredBrowserTest(
         .locator('p[role="status"]')
         .textContent();
       expect(animationStatus).toContain(
-        'The motion appears to match your description',
+        'The AI thinks the motion matches your description',
       );
       expect(requests).toHaveLength(2);
       expect(requests[1].task).toBe('prompt-match');

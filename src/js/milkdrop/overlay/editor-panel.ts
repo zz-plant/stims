@@ -30,7 +30,6 @@ import { analyzePresetMath } from 'milkdrop-toolchain/src/preset-math-analyzer.t
 import { webMidiService } from '../../core/services/webmidi-controller.ts';
 import { attachTwoStepConfirm } from '../../core/two-step-confirm.ts';
 import { renderIconSvg } from '../../ui/icon-library.ts';
-import { watchScrollerOverflow } from '../../ui/scroller-overflow.ts';
 import { findControlLine } from '../control-line.ts';
 import {
   COLOR_GROUPS,
@@ -105,6 +104,7 @@ import {
   compatibilityCategoryLabel,
   getPrimaryDegradationReason,
 } from './degradation-reason.ts';
+import { createDockTabs, type DockGroup } from './editor-dock-tabs.ts';
 import { CompatPane } from './editor-pane-compat.ts';
 import { InsertPane } from './editor-pane-insert.ts';
 import { InspectPane } from './editor-pane-inspect.ts';
@@ -413,7 +413,7 @@ export class EditorPanel {
    * the first line that has some, unless the visitor got there first. */
   private revealAudioSourcesPending = false;
   private revealObserver: ResizeObserver | null = null;
-  private disposeTabOverflow: (() => void) | null = null;
+  private disposeDockTabs: (() => void) | null = null;
   /** The note's last content, so an unchanged note is not rewritten: it is
    * a live region, and a rewrite can be read out again. */
   private noteKey = '';
@@ -465,11 +465,10 @@ export class EditorPanel {
     this.element.setAttribute('aria-label', 'Preset code editor');
 
     // ── Status line ───────────────────────────────────────────────
-    // One row replaces the old marketing header plus four static badges.
     // The dot carries the buffer state; the flag only appears when the
-    // stage is showing something other than what the draft says.
-    const statusBar = document.createElement('div');
-    statusBar.className = 'stims-editor__status';
+    // stage is showing something other than what the draft says. It shares
+    // the Problems strip's row under the code: a row of its own above the
+    // toolbar took a line and a half from the code to say "Synced".
 
     this.stateEl = document.createElement('span');
     this.stateEl.className = 'stims-editor__state';
@@ -506,7 +505,6 @@ export class EditorPanel {
     scrubHint.className = 'stims-editor__shortcut';
     scrubHint.textContent = '⌥ drag number to scrub';
     flags.append(this.safetyFlag, scrubHint, shortcutHint);
-    statusBar.append(this.stateEl, flags);
 
     // ── Toolbar ───────────────────────────────────────────────────
     // One primary action, one destructive-free secondary, undo/redo as a
@@ -600,6 +598,13 @@ export class EditorPanel {
       menu.hidden = true;
       menuButton.setAttribute('aria-expanded', 'false');
     };
+    // Picking an item hides the row that holds focus, and the browser then
+    // drops focus on the page. The button takes it first, before the action
+    // runs, so one that moves focus itself (Jump to variable) still wins.
+    const closeMenuToButton = () => {
+      closeMenu();
+      menuButton.focus();
+    };
     const menuItem = (
       label: string,
       onClick: () => void,
@@ -615,7 +620,7 @@ export class EditorPanel {
       item.textContent = label;
       if (tone) item.dataset.tone = tone;
       item.addEventListener('click', () => {
-        closeMenu();
+        closeMenuToButton();
         onClick();
       });
       return item;
@@ -623,6 +628,12 @@ export class EditorPanel {
     // ArrowUp/ArrowDown/Home/End roving focus inside the open menu; the
     // handled keys are consumed so nothing upstream scrolls or navigates.
     menu.addEventListener('keydown', (event) => {
+      // Tab leaves the menu, as in the stage's menus. Not consumed: from the
+      // button, the browser's own Tab carries on to the next control.
+      if (event.key === 'Tab') {
+        closeMenuToButton();
+        return;
+      }
       const items = visibleMenuItems();
       if (items.length === 0) return;
       const index = items.indexOf(document.activeElement as HTMLButtonElement);
@@ -668,7 +679,7 @@ export class EditorPanel {
     attachTwoStepConfirm(this.deleteButton, {
       confirmLabel: 'Delete for good',
       onConfirm: () => {
-        closeMenu();
+        closeMenuToButton();
         this.callbacks.onDeletePreset();
       },
     });
@@ -875,7 +886,7 @@ export class EditorPanel {
     });
     const quickFixBtn = this.renderQuickFix();
     this.quickFixBtn = quickFixBtn;
-    problemsHead.append(problemsToggle, quickFixBtn);
+    problemsHead.append(this.stateEl, flags, problemsToggle, quickFixBtn);
     this.problemsBody = document.createElement('div');
     this.problemsBody.className = 'stims-editor__problems-body';
     this.diagnosticsList = document.createElement('div');
@@ -884,17 +895,11 @@ export class EditorPanel {
     this.problems.append(problemsHead, this.problemsBody);
 
     // ── Dock ──────────────────────────────────────────────────────
-    // Four tabs replace six stacked rail sections. At this panel width
-    // stacking meant everything past the first section was unreachable;
-    // tabs make each tool one click away and give it the full width.
+    // Tabs replace stacked rail sections: at this panel width stacking
+    // meant everything past the first section was unreachable.
     const dock = document.createElement('div');
     dock.className = 'stims-editor__dock';
     dock.dataset.open = 'true';
-    const tabs = document.createElement('div');
-    tabs.className = 'stims-editor__tabs';
-    tabs.setAttribute('role', 'tablist');
-    const dockBody = document.createElement('div');
-    dockBody.className = 'stims-editor__dock-body';
 
     const host = { editor: this.editor };
     this.referencePane = new ReferencePane(host);
@@ -916,111 +921,61 @@ export class EditorPanel {
     });
     this.shaderPane = new ShaderPane(host);
 
-    const panes: Array<{ id: string; label: string; content: HTMLElement }> = [
-      { id: 'tune', label: 'Tune', content: this.renderSliders() },
-      { id: 'outline', label: 'Outline', content: this.outlinePane.element },
-      { id: 'links', label: 'Links', content: this.linksPane.element },
-      { id: 'insert', label: 'Insert', content: this.insertPane.element },
+    const pane = (id: string, label: string, content: HTMLElement) => ({
+      id,
+      label,
+      hint: TAB_HINTS[id],
+      content,
+    });
+    // Tune is the only group of one, so its controls sit straight under the
+    // strip. The rest are grouped by what someone opens them to do.
+    const groups: DockGroup[] = [
       {
-        id: 'reference',
-        label: 'Reference',
-        content: this.referencePane.element,
+        id: 'tune',
+        label: 'Tune',
+        panes: [pane('tune', 'Tune', this.renderSliders())],
       },
-      { id: 'assist', label: 'Assist', content: this.renderAssistPane() },
-      { id: 'inspect', label: 'Inspect', content: this.inspectPane.element },
-      { id: 'shader', label: 'Shader', content: this.shaderPane.element },
-      { id: 'compat', label: 'Compat', content: this.compatPane.element },
       {
-        id: 'textures',
-        label: 'Textures',
-        content: this.texturesPane.element,
+        id: 'understand',
+        label: 'Understand',
+        panes: [
+          pane('outline', 'Outline', this.outlinePane.element),
+          pane('links', 'Links', this.linksPane.element),
+          pane('inspect', 'Inspect', this.inspectPane.element),
+        ],
       },
-      { id: 'history', label: 'History', content: this.renderHistoryPane() },
+      {
+        id: 'write',
+        label: 'Write',
+        panes: [
+          pane('insert', 'Insert', this.insertPane.element),
+          pane('reference', 'Reference', this.referencePane.element),
+          pane('assist', 'Assist', this.renderAssistPane()),
+          pane('history', 'History', this.renderHistoryPane()),
+        ],
+      },
+      {
+        id: 'advanced',
+        label: 'Advanced',
+        panes: [
+          pane('shader', 'Shader', this.shaderPane.element),
+          pane('compat', 'Compat', this.compatPane.element),
+          pane('textures', 'Textures', this.texturesPane.element),
+        ],
+      },
     ];
-    const tabButtons: HTMLButtonElement[] = [];
-    // Selection and roving tabindex move together: the selected tab is the
-    // tablist's single Tab stop, arrows move both focus and selection.
-    const selectTab = (tab: HTMLButtonElement) => {
+    const dockTabs = createDockTabs(groups, (paneId) => {
       // Selecting a tab in a collapsed dock should show it, not silently
       // change a hidden selection.
       dock.dataset.open = 'true';
       paintDockToggle(true);
-      tabButtons.forEach((other, otherIndex) => {
-        const selected = other === tab;
-        other.setAttribute('aria-selected', String(selected));
-        other.tabIndex = selected ? 0 : -1;
-        panes[otherIndex].content.hidden = !selected;
-        if (panes[otherIndex].id === 'inspect') {
-          this.inspectPane.setInspectActive(selected);
-        }
-        if (panes[otherIndex].id === 'tune') {
-          this.setTuneVisible(selected);
-        }
-      });
-    };
-    panes.forEach((pane, index) => {
-      const tab = document.createElement('button');
-      tab.type = 'button';
-      tab.className = 'stims-editor__tab';
-      tab.textContent = pane.label;
-      // The short names are kept (the docs teach them); the tooltip says
-      // what each holds, for the ones a newcomer cannot guess.
-      const tabHint = TAB_HINTS[pane.id];
-      if (tabHint) tab.title = tabHint;
-      tab.id = `stims-editor-tab-${pane.id}`;
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', String(index === 0));
-      tab.setAttribute('aria-controls', `stims-editor-pane-${pane.id}`);
-      tab.tabIndex = index === 0 ? 0 : -1;
-      tab.dataset.pane = pane.id;
-      if (pane.id === 'compat') this.compatPane.bindTab(tab);
-      if (pane.id === 'shader') this.shaderPane.bindTab(tab);
-      if (pane.id === 'textures') this.texturesPane.bindTab(tab);
-      pane.content.classList.add('stims-editor__pane');
-      pane.content.id = `stims-editor-pane-${pane.id}`;
-      pane.content.setAttribute('role', 'tabpanel');
-      pane.content.setAttribute(
-        'aria-labelledby',
-        `stims-editor-tab-${pane.id}`,
-      );
-      pane.content.hidden = index !== 0;
-      tab.addEventListener('click', () => selectTab(tab));
-      tabButtons.push(tab);
-      tabs.appendChild(tab);
-      dockBody.appendChild(pane.content);
+      this.inspectPane.setInspectActive(paneId === 'inspect');
+      this.setTuneVisible(paneId === 'tune');
     });
-    this.selectPane = (id) => {
-      const tab = tabButtons[panes.findIndex((pane) => pane.id === id)];
-      if (tab) selectTab(tab);
-    };
-    tabs.addEventListener('keydown', (event) => {
-      const current = tabButtons.indexOf(event.target as HTMLButtonElement);
-      // The dock toggle shares the strip but is not a tab; leave its keys
-      // (and any unhandled key) alone.
-      if (current === -1) return;
-      let next: number;
-      switch (event.key) {
-        case 'ArrowRight':
-          next = (current + 1) % tabButtons.length;
-          break;
-        case 'ArrowLeft':
-          next = (current - 1 + tabButtons.length) % tabButtons.length;
-          break;
-        case 'Home':
-          next = 0;
-          break;
-        case 'End':
-          next = tabButtons.length - 1;
-          break;
-        default:
-          return;
-      }
-      event.preventDefault();
-      event.stopPropagation();
-      const tab = tabButtons[next];
-      selectTab(tab);
-      tab.focus();
-    });
+    this.compatPane.bindTab(dockTabs.badge('compat'));
+    this.shaderPane.bindTab(dockTabs.badge('shader'));
+    this.texturesPane.bindTab(dockTabs.badge('textures'));
+    this.selectPane = dockTabs.select;
 
     const dockToggle = document.createElement('button');
     dockToggle.type = 'button';
@@ -1041,10 +996,7 @@ export class EditorPanel {
       const open = dock.dataset.open !== 'true';
       dock.dataset.open = String(open);
       paintDockToggle(open);
-      const tuneTab = tabButtons[panes.findIndex((pane) => pane.id === 'tune')];
-      this.setTuneVisible(
-        open && tuneTab?.getAttribute('aria-selected') === 'true',
-      );
+      this.setTuneVisible(open && dockTabs.selected() === 'tune');
     });
     // Sibling of the tablist, not a child of it. A `role="tablist"` may only
     // contain tabs, so putting the collapse button inside made every child
@@ -1053,15 +1005,11 @@ export class EditorPanel {
     // visual arrangement.
     const tabRow = document.createElement('div');
     tabRow.className = 'stims-editor__tabrow';
-    tabRow.append(tabs, dockToggle);
-    dock.append(tabRow, dockBody);
-    // Eleven tabs scroll sideways under a hidden scrollbar; at a phone's
-    // width only the first five show, and nothing said six more existed.
-    // The overflow attribute drives an edge fade on the side that continues.
-    this.disposeTabOverflow = watchScrollerOverflow(tabs);
+    tabRow.append(dockTabs.strip, dockToggle);
+    dock.append(tabRow, dockTabs.body);
+    this.disposeDockTabs = dockTabs.dispose;
 
     this.element.append(
-      statusBar,
       toolbar,
       this.actionNotice,
       this.stage,
@@ -1131,15 +1079,35 @@ export class EditorPanel {
     input.className = 'stims-editor__jump-input';
     input.placeholder = 'Jump to variable…';
     input.setAttribute('aria-label', 'Jump to variable');
+    // Focus stays in the input while the arrows move the highlight, so the
+    // input has to name the highlighted row (see showActive). Without that a
+    // screen reader said nothing as the arrows moved.
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-expanded', 'true');
     const list = document.createElement('ul');
+    list.id = 'stims-editor-jump-list';
     list.className = 'stims-editor__jump-list';
     list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Variables this preset assigns');
+    input.setAttribute('aria-controls', list.id);
     popover.append(input, list);
     this.stage.appendChild(popover);
     this.variableJumpEl = popover;
     this.variableJumpInput = input;
 
     const variables = scanAssignedVariables(this.editor.state.doc.toString());
+    const optionId = (index: number) => `stims-editor-jump-option-${index}`;
+    const showActive = () => {
+      const active = this.variableJumpActive;
+      [...list.children].forEach((child, index) => {
+        (child as HTMLElement).dataset.active = String(index === active);
+        child.setAttribute('aria-selected', String(index === active));
+      });
+      input.setAttribute('aria-activedescendant', optionId(active));
+      // Ten rows are taller than the list, so the last ones start below it.
+      list.children[active]?.scrollIntoView({ block: 'nearest' });
+    };
     const render = () => {
       this.variableJumpMatches = filterVariables(variables, input.value).slice(
         0,
@@ -1148,21 +1116,24 @@ export class EditorPanel {
       this.variableJumpActive = 0;
       list.replaceChildren();
       if (this.variableJumpMatches.length === 0) {
+        // An option, though a disabled one, so that it is read out like any
+        // other highlighted row.
         const empty = document.createElement('li');
+        empty.id = optionId(0);
         empty.className = 'stims-editor__jump-empty';
+        empty.setAttribute('role', 'option');
+        empty.setAttribute('aria-selected', 'false');
+        empty.setAttribute('aria-disabled', 'true');
         empty.textContent = 'No assignments match';
         list.appendChild(empty);
+        input.setAttribute('aria-activedescendant', empty.id);
         return;
       }
       this.variableJumpMatches.forEach((variable, index) => {
         const item = document.createElement('li');
+        item.id = optionId(index);
         item.className = 'stims-editor__jump-item';
         item.setAttribute('role', 'option');
-        item.setAttribute(
-          'aria-selected',
-          String(index === this.variableJumpActive),
-        );
-        item.dataset.active = String(index === this.variableJumpActive);
         const name = document.createElement('span');
         name.textContent = variable.name;
         const count = document.createElement('span');
@@ -1181,17 +1152,14 @@ export class EditorPanel {
         });
         list.appendChild(item);
       });
+      showActive();
     };
 
     const setActive = (index: number) => {
       const max = this.variableJumpMatches.length;
       if (max === 0) return;
       this.variableJumpActive = ((index % max) + max) % max;
-      [...list.children].forEach((child, i) => {
-        const active = i === this.variableJumpActive;
-        (child as HTMLElement).dataset.active = String(active);
-        child.setAttribute('aria-selected', String(active));
-      });
+      showActive();
     };
 
     input.addEventListener('input', render);
@@ -1704,7 +1672,7 @@ export class EditorPanel {
               note.title =
                 'Derived from the static dataflow of both sources: which sounds each control and drawn part can reach, not what is audible right now.';
               const heading = document.createElement('strong');
-              heading.textContent = 'What changed in how it listens: ';
+              heading.textContent = 'What changed in how it reacts to sound: ';
               note.append(heading, `${formatAudioReachSummary(reach)}.`);
               output.appendChild(note);
             }
@@ -2173,7 +2141,7 @@ export class EditorPanel {
       cell.chip.disabled = driven.length === 0;
       cell.chip.title =
         state === 'static'
-          ? `${cell.label} is a literal value in this preset — the control owns it.`
+          ? `${cell.label} is a fixed value in this preset, so this control sets it.`
           : state === 'bound'
             ? `MIDI/MCP is driving ${bound.join(', ')}.`
             : state === 'driven'
@@ -2182,7 +2150,7 @@ export class EditorPanel {
                 }, so the control's value is overwritten.${
                   audio?.length === 0 ? ' No audio reaches it.' : ''
                 } Click to jump to the equation.`
-              : `MIDI/MCP is bound to ${bound.join(', ')}, but this preset's own equations reassign ${driven.join(', ')} every frame — no visible effect. Click to jump to the equation.`;
+              : `MIDI/MCP is bound to ${bound.join(', ')}, but this preset's equations recompute ${driven.join(', ')} every frame, so it has no visible effect. Click to jump to the equation.`;
       cell.chip.setAttribute(
         'aria-label',
         `${cell.label} value source: ${state}${
@@ -2344,8 +2312,8 @@ export class EditorPanel {
     this.disposeMenuDismiss = null;
     this.revealObserver?.disconnect();
     this.revealObserver = null;
-    this.disposeTabOverflow?.();
-    this.disposeTabOverflow = null;
+    this.disposeDockTabs?.();
+    this.disposeDockTabs = null;
     window.clearTimeout(this.abNoticeTimer);
     window.clearTimeout(this.actionNoticeTimer);
     // Solo and Mute hide parts of the live picture; closing the editor
@@ -2737,7 +2705,7 @@ export class EditorPanel {
     hintSummary.textContent = 'How Tune works';
     const hintBody = document.createElement('p');
     hintBody.textContent =
-      'Controls rewrite the matching line in the draft, so every move stays inspectable as code. The chip beside each one says whether the draft owns that value (set) or the preset recomputes it per frame (eq), and from which audio — naming every driving band (eq · bass, mid, treb). midi means a MIDI control or an agent drives it; eq ⚠ means one does, but the equations overwrite it every frame. Click an eq chip to jump to the equation doing it. The ⏺ beside a slider maps it to the next MIDI knob or fader you move; + and × choose whether audio modulation adds to the value or multiplies it.';
+      'Moving a control rewrites the matching line in the draft. The chip beside each control says whether that line sets the value (set) or an equation recomputes it every frame (eq), and which audio bands drive it (eq · bass, mid, treb). midi means a MIDI control or an agent drives it; eq ⚠ means one does, but the equations overwrite it every frame. Click an eq chip to jump to that equation. The ⏺ beside a slider maps it to the next MIDI knob or fader you move; + and × choose whether audio modulation adds to the value or multiplies it.';
     hint.append(hintSummary, hintBody);
     panel.appendChild(hint);
 
@@ -3973,7 +3941,7 @@ export class EditorPanel {
     container.className = 'stims-editor__proposal';
     const heading = document.createElement('div');
     heading.className = 'stims-editor__proposal-head';
-    heading.textContent = `${label} — review the proposed change`;
+    heading.textContent = `${label}: review the proposed change`;
     const lines = buildDiffElement(
       computeSourceDiff(currentSource, nextSource),
     );

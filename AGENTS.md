@@ -20,7 +20,9 @@ The player and the editor are the hobby. The Workers (embed, MCP, sync), their D
 
 Decline, and say in your reply that this is a hobby project:
 
-- new paid services, Workers, bindings, secrets or scheduled jobs;
+- new paid services, Workers, bindings, secrets or scheduled jobs (the owner
+  asked for one, the [daily check on his Mac](docs/DAILY_CHECK.md); do not
+  add to its schedule or approve versions for it);
 - work aimed at audience growth, accounts, sign-ups or anything else that leaves the owner owing users;
 - large refactors and redesigns.
 
@@ -257,6 +259,10 @@ invariant tests worth knowing by name:
 - **PRs**: the body says what changed, each check run with its result, and the
   docs touched; `bun run pr:body` scaffolds it and the
   [steward skill](.claude/skills/steward/SKILL.md) covers CI and squash-merges.
+- **Merging**: a small `fix` pull request
+  [merges itself](docs/AUTO_MERGE.md) when its checks pass. Open it as a draft
+  if the owner asked to see it first or did not ask for it, and title a
+  redesign or new behaviour `feat`, however small.
 - **Deploys**: Cloudflare Workers Builds deploys the `stims` Worker on push
   (production from `main`, previews from other branches; config in
   `wrangler.site.jsonc`). Each trigger runs one script (`deploy` on `main`,

@@ -18,11 +18,11 @@ MilkDrop is the music visualizer Ryan Geiss wrote for Winamp. A MilkDrop _preset
 - **Play your own music.** Start audio from a browser tab, a YouTube link, your microphone, or audio files on your device, and the presets react to it. Pick several files and they play in order as a playlist.
 - **Browse.** The catalog has well over 1,700 presets, searchable by title, author, tag, and how they look, with collections, previews, and favorites. The [discover hubs](/discover/audio-reactive) group them by look and by author.
 - **Edit and remix.** Open the editor to see the real `.milk` source and which part of the sound drives each control, then drag live sliders or change the equations. A remix keeps the credit of whoever you built on.
-- **Bring your own presets.** Import `.milk` files (or a `.zip` pack), export them in the format MilkDrop 2 itself saves — comments, shader code, and fields Stims does not use kept intact — or share a link that carries your edited preset inside the address.
+- **Bring your own presets.** Import `.milk` files (or a `.zip` pack), export them in the format MilkDrop 2 saves, with comments, shader code and fields Stims does not use kept intact, or share a link that contains your edited preset.
 
 ## Coming from Winamp?
 
-If you remember MilkDrop from Winamp, this is the same kind of preset file running in a web page, so there is no player to install and no plugin to hunt down. Stims is an independent project. It is not made by, or affiliated with, Winamp or Ryan Geiss, and it credits the preset authors on every entry.
+If you remember MilkDrop from Winamp, this is the same kind of preset file running in a web page with no player or plugin to install. Stims is an independent project. It is not made by, or affiliated with, Winamp or Ryan Geiss, and it credits the preset authors on every entry.
 
 ## Learn to make your own
 

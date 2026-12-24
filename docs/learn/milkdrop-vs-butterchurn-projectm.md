@@ -2,7 +2,7 @@
 
 Stims is an independent browser visualizer in the line of Ryan Geiss's MilkDrop, Butterchurn, and projectM. It is not affiliated with any of them.
 
-Butterchurn and projectM are the projects most people arrive from, and both are good at what they were built for. They occupy a different slot from Stims: they are renderers you embed or run, while Stims is the workflow around one.
+Butterchurn and projectM are the projects most people arrive from. Both are renderers that you embed in an app or run in a player. Stims is an app for finding, playing and editing presets, with its own renderer.
 
 ## Side by side
 
@@ -19,7 +19,7 @@ Butterchurn and projectM are the projects most people arrive from, and both are 
 Butterchurn ran MilkDrop presets in a browser first, and MilkDrop 2 already let you edit a preset while it played; the Stims editor brings that back. Three things underneath are new:
 - **The warp runs on the GPU.** On WebGPU, a preset's per-pixel equations run for every point of the warp mesh at once, in all but 8 of the 1,102 catalog presets that have them. Butterchurn and projectM work through the points one at a time on the CPU.
 - **Fidelity is measured, one preset at a time.** Frames are compared with native projectM, and every measured preset's result is published, failures included. Only a few presets have been measured so far.
-- **The equations are read, not only run.** Without playing a preset, Stims can say which parts of the music reach which parts of the picture.
+- **Stims analyses the equations as well as running them.** Without playing a preset, it can say which parts of the music reach which parts of the picture.
 
 ## Which should you use?
 
@@ -32,7 +32,7 @@ Butterchurn ran MilkDrop presets in a browser first, and MilkDrop 2 already let 
 
 ### Is Stims a Butterchurn alternative?
 
-For watching and editing presets in a browser, yes. If you need an embeddable renderer inside your own site, Butterchurn is the purpose-built option, and Stims does not replace it for that.
+For watching and editing presets in a browser, yes. If you need a renderer to embed in your own site, use Butterchurn.
 
 ### Does Stims use projectM?
 

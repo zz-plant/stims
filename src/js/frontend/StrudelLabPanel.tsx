@@ -45,7 +45,7 @@ type LabStatus = 'idle' | 'loading' | 'playing' | 'stopped' | 'error';
 const STATUS_TEXT: Record<LabStatus, string> = {
   idle: 'Write a pattern, then Play. Its sound also feeds the audio analysis, so bass, mid and treble drive the preset.',
   loading: 'Loading the Strudel engine…',
-  playing: 'Playing — this pattern is driving the visualizer.',
+  playing: 'Playing. This pattern is driving the visuals.',
   stopped: 'Stopped. Edit the pattern and Play again.',
   error: 'Pattern failed to evaluate.',
 };

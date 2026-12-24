@@ -59,6 +59,21 @@ describe('check:readme-claims objection copy', () => {
     expect(issues[0]).toContain('negation opener');
   });
 
+  test('flags the contrast formula, not every negation', async () => {
+    const issues = await check({
+      'README.md': [
+        "The shape isn't a fixed pentagon — it's six polygons in turn.",
+        'Most presets are not measured yet.',
+        'Draw points, not a line.',
+        "Reload if it isn't playing; the sound starts after a click.",
+        '',
+      ].join('\n'),
+    });
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toContain('README.md:1');
+    expect(issues[0]).toContain('contrast formula');
+  });
+
   test('passes copy that states what the thing does', async () => {
     const issues = await check({
       'README.md': 'Stims plays MilkDrop presets in a browser tab.\n',

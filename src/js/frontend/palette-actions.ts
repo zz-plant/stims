@@ -21,6 +21,7 @@ import {
 import { getProjectorState } from '../core/services/projector-window-service.ts';
 import { isRecordingActive } from '../core/services/recording-state.ts';
 import {
+  DEFAULT_PREDICTABILITY,
   getSensoryMoodKnobs,
   SENSORY_RAMP_MS,
   setSensoryMoodKnobs,
@@ -308,7 +309,7 @@ export function buildPaletteActions(
           (on) =>
             uiRef.current.setStatusMessage(
               on
-                ? 'Variable watch HUD on — it plots the variables you pin in Inspect.'
+                ? 'Variable watch HUD on. It plots the variables you pin in Inspect.'
                 : uiRef.current.stageRef?.current
                   ? 'Variable watch HUD off.'
                   : 'The stage is not running yet.',
@@ -787,8 +788,8 @@ export function buildPaletteActions(
         const live = toggleLivePerformanceMode();
         uiRef.current.setStatusMessage(
           live
-            ? 'Live performance mode on — quality held steady, no battery frame cap, and drawing continues in an unfocused window.'
-            : 'Live performance mode off — quality adapts again and background tabs pause.',
+            ? "Live performance mode on. Quality stays fixed, the battery frame cap is off, and the visuals keep drawing when the window isn't focused."
+            : 'Live performance mode off. Quality adapts again and background tabs pause.',
         );
       },
     },
@@ -875,7 +876,7 @@ export function buildPaletteActions(
         setSensoryMoodKnobs(
           {
             overloadCeiling: 1.0,
-            predictability: 0.5,
+            predictability: DEFAULT_PREDICTABILITY,
             breathingCadenceSeconds: null,
           },
           { rampMs: SENSORY_RAMP_MS },

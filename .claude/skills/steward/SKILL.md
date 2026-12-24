@@ -60,6 +60,8 @@ generic PR rules: it covers conventions and traps specific to Stims.
   red check is on an older commit than the PR head, read its log: when the
   Quality gate line says `success` and the test jobs say `cancelled`, it is not a
   real failure. Wait for the run on the current head; do not re-push or re-run.
+- **Auto-merge** says whether the PR will [merge itself](../../../docs/AUTO_MERGE.md)
+  and why not. It is never a failure. Add the `hold` label to stop a merge.
 - **Visual evidence (manual)** shows `skipped` on ordinary PRs; that is normal.
 
 ## Bot comments

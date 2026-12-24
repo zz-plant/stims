@@ -238,6 +238,20 @@ describe('milkdrop runtime lifecycle seams', () => {
     ).toBe(false);
   });
 
+  test('a dwell floor, such as a breathing session, holds the preset longer', () => {
+    const args = {
+      autoplay: true,
+      catalogSize: 3,
+      lastPresetSwitchAt: 0,
+      blendDuration: 2,
+      minDwellMs: 180_000,
+    };
+    // Past the usual 30s dwell, but inside the three-minute floor.
+    expect(shouldAutoAdvancePreset({ ...args, now: 60_000 })).toBe(false);
+    expect(shouldAutoAdvancePreset({ ...args, now: 180_001 })).toBe(true);
+    expect(shouldPrepareNextPreset({ ...args, now: 60_000 })).toBe(false);
+  });
+
   test('asks to prepare the next pick a lead window before the advance', () => {
     const base = {
       autoplay: true,

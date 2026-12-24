@@ -46,12 +46,13 @@ import {
   type MilkdropShaderCompileDiagnostic,
 } from '../shader-compile-diagnostics.ts';
 import type { MilkdropEditorSessionState } from '../types';
+import type { DockTabBadge } from './editor-dock-tabs.ts';
 import type { EditorPaneHost } from './editor-pane-host.ts';
 
 /** The Shader pane's pointer for presets with no shader blocks. Kept to
  * one sentence: the authoring guide is the documentation, not the pane. */
 const NO_SHADER_BLOCKS_HINT =
-  'No shader blocks in this preset — its look comes from equations alone. docs/authoring/06-shaders.md shows how to add a warp or comp shader.';
+  'This preset has no shader blocks, only equations. docs/authoring/06-shaders.md shows how to add a warp or comp shader.';
 
 const NO_COMPILE_FAILURES_HINT =
   'No shader compile failures recorded on any backend.';
@@ -68,7 +69,7 @@ export class ShaderPane {
   readonly element: HTMLElement;
   private segmentList: HTMLElement | null = null;
   private diagnosticsList: HTMLElement | null = null;
-  private shaderTab: HTMLButtonElement | null = null;
+  private shaderTab: DockTabBadge | null = null;
   /** Stages whose lowered GLSL is expanded; kept across repaints so
    * typing does not collapse it. Bounded to SHADER_STAGES' two entries. */
   private readonly expandedStages = new Set<ShaderStage>();
@@ -214,11 +215,10 @@ export class ShaderPane {
     const list = this.diagnosticsList;
     if (!list) return;
     const records = getMilkdropShaderCompileDiagnostics();
-    if (this.shaderTab) {
-      this.shaderTab.textContent =
-        records.length > 0 ? `Shader \u00b7 ${records.length}` : 'Shader';
-      this.shaderTab.dataset.tone = records.length > 0 ? 'danger' : 'muted';
-    }
+    this.shaderTab?.setCount(
+      records.length,
+      records.length > 0 ? 'danger' : 'muted',
+    );
     if (records.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'stims-editor__hint';
@@ -284,7 +284,7 @@ export class ShaderPane {
   }
 
   /** The dock tab, which counts recorded failures until they are read. */
-  bindTab(tab: HTMLButtonElement) {
+  bindTab(tab: DockTabBadge) {
     this.shaderTab = tab;
   }
 

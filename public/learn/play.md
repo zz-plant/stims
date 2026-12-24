@@ -1,6 +1,6 @@
 ---
 title: "Remix a MilkDrop Preset With No Code — Track 0"
-description: "Fifteen minutes, no code: find a MilkDrop preset you love, drag its live sliders, remix it with credit preserved, and share it as a link."
+description: "Fifteen minutes, no code: find a MilkDrop preset you like, move its live sliders, remix it with its credits kept, and share it as a link."
 url: https://toil.fyi/learn/play/
 source: https://github.com/zz-plant/stims/blob/main/docs/authoring/00-play.md
 license: https://github.com/zz-plant/stims/blob/main/LICENSE
@@ -33,7 +33,7 @@ Choose **Edit this preset**. The studio shows the `.milk` source used by the pre
 
 Use **Tune** to adjust controls for the loaded source, such as zoom, warp, rotation, decay, waveform, and shape parameters. Controls write changes into the draft. Compare the source and stage after a change; some equations override a base value each frame, so a slider may have less effect than you expect. Diagnostics and Inspect help explain that dependency.
 
-The **Insert** pane offers equation snippets. Add one at a time and watch the result before adding another. [Track 1](/learn/how-milkdrop-thinks/) explains the per-frame and per-pixel sections they modify.
+**Insert**, under **Write**, offers equation snippets. Add one at a time and watch the result before adding another. [Track 1](/learn/how-milkdrop-thinks/) explains the per-frame and per-pixel sections they modify.
 
 ## 4 · Remix with credit
 

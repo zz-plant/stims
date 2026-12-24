@@ -160,7 +160,7 @@
 <tr>
 <td>Built-in and custom sampler names</td>
 <td>Frame buffers, blur, noise, and bundled texture resolution</td>
-<td>Unknown or legacy aliases can use approximations; the Textures pane shows resolved bindings</td>
+<td>Unknown or legacy aliases can use approximations; Textures, under Advanced, shows resolved bindings</td>
 </tr>
 <tr>
 <td>Arbitrary external texture files</td>
@@ -173,27 +173,27 @@
 <td>Different sampling paths do not establish which output matches a native reference</td>
 </tr>
 </tbody></table></div>
-<p>Use <strong>Compat</strong>, <strong>Shader</strong>, and <strong>Textures</strong> in the studio to inspect the loaded preset. The implementation owners are <code>packages/milkdrop-toolchain/src/compiler/</code>, <code>src/js/milkdrop/feedback-manager-shared.ts</code>, and the WebGPU feedback modules. The <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#engine-limitations">coding guide</a> explains sampler and dialect limits.</p>
+<p>Use <strong>Compat</strong>, <strong>Shader</strong>, and <strong>Textures</strong>, under <strong>Advanced</strong> in the studio, to inspect the loaded preset. The implementation owners are <code>packages/milkdrop-toolchain/src/compiler/</code>, <code>src/js/milkdrop/feedback-manager-shared.ts</code>, and the WebGPU feedback modules. The <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#engine-limitations">coding guide</a> explains sampler and dialect limits.</p>
 <p>MilkDrop3 extensions such as <code>.milk2</code> double presets and <code>q33</code>–<code>q64</code> are outside this course&#39;s MilkDrop2-era target. Do not infer support for them from the ability to import a <code>.milk</code> file.</p>
 <p>For a fidelity claim, capture a native reference with controlled inputs, compare rendered output, and retain provenance. Certification target membership or a green compile is not a measured pass. See the <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_PROJECTM_PARITY_PLAN.md">parity plan</a>.</p>
 <h2 id="performance-and-quality">Performance and quality</h2>
 <ol>
-<li><strong>Frame-rate correction is not optional.</strong> Any accumulator advanced by a fixed amount per frame (<code>mtime</code>, custom clocks) needs an <code>fps</code>-relative term — <code>x*(75/fps)</code> for anything calibrated against 75fps, or derive your own factor as Track 3&#39;s RC filter does (<code>k/fps</code>). Skip it and the same preset runs at different speeds on different machines.</li>
-<li><strong>Neighbor sampling in a shader costs more than a single sample.</strong> Track 6&#39;s edge-detection example reads six texture samples per pixel (four neighbors, the pixel itself, and one blurred copy); that&#39;s a real, measurable cost multiplier over a one-sample shader, paid by every pixel on screen every frame. Reach for it when the effect needs it — not by default.</li>
-<li><strong>Fewer <code>per_pixel</code> lines beat more.</strong> Every line runs once per mesh point; a preset with a dozen <code>per_pixel</code> equations is doing that work at every vertex, every frame. The <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#professional-vs-amateur-checklist">coding guide&#39;s checklist</a> treats &quot;at least 3 meaningful per_pixel lines&quot; as a floor for depth, not a target to maximize.</li>
-<li><strong><code>warp=1</code> with high <code>decay</code></strong> is the single most common performance-adjacent mistake — not because it&#39;s slow, but because it saturates into a smear that makes every other effect illegible. <a href="/learn/motion/#lesson-5--warp--the-wobble">Track 2</a> covers why.</li>
-<li><strong>Measure instead of guessing.</strong> <a href="/learn/listening/#lesson-5--measuring-it">Track 3, Lesson 5</a> covers <code>bun run lab:reactivity</code>, which runs from a local clone of the repository. Its sibling <code>bun run lab:visual</code> (catalog presets only, currently) adds pixel-level checks (luminance, contrast, colorfulness, and whether the render is blank or static) — the same instrument the Stims project uses on its own bundled catalog.</li>
+<li><strong>Correct for frame rate.</strong> Any accumulator advanced by a fixed amount per frame (<code>mtime</code>, custom clocks) needs an <code>fps</code>-relative term: <code>x*(75/fps)</code> for anything calibrated against 75fps, or your own factor as in Track 3&#39;s RC filter (<code>k/fps</code>). Without it the same preset runs at different speeds on different machines.</li>
+<li><strong>Neighbor sampling in a shader costs more than a single sample.</strong> Track 6&#39;s edge-detection example reads six texture samples per pixel (four neighbors, the pixel itself, and one blurred copy), and every pixel on screen pays for that every frame. Use it only when the effect needs it.</li>
+<li><strong>Fewer <code>per_pixel</code> lines beat more.</strong> Every line runs once per mesh point; a preset with a dozen <code>per_pixel</code> equations is doing that work at every vertex, every frame. The <a href="https://github.com/zz-plant/stims/blob/main/docs/MILKDROP_CODING_GUIDE.md#professional-vs-amateur-checklist">coding guide&#39;s checklist</a> treats &quot;at least 3 meaningful per_pixel lines&quot; as a minimum for depth. Adding more is not a goal in itself.</li>
+<li><strong>Avoid <code>warp=1</code> with high <code>decay</code>.</strong> It runs fast enough, but the picture saturates into a smear that hides every other effect. This is a very common mistake. <a href="/learn/motion/#lesson-5--warp--the-wobble">Track 2</a> covers why.</li>
+<li><strong>Measure instead of guessing.</strong> <a href="/learn/listening/#lesson-5--measuring-it">Track 3, Lesson 5</a> covers <code>bun run lab:reactivity</code>, which runs from a local clone of the repository. Its sibling <code>bun run lab:visual</code> (catalog presets only, currently) adds pixel-level checks (luminance, contrast, colorfulness, and whether the render is blank or static). Stims uses the same tool on its own catalog.</li>
 </ol>
 <h2 id="publishing">Publishing</h2>
 <ol>
-<li>Export your preset (or use Share to create its <code>#code=</code> URL — see <a href="/learn/play/#6--share-it">Track 0</a>).</li>
+<li>Export your preset (or use Share to create its <code>#code=</code> URL, as in <a href="/learn/play/#6--share-it">Track 0</a>).</li>
 <li>From a local clone (<a href="https://github.com/zz-plant/stims/blob/main/CONTRIBUTING.md#set-up">setup</a>), run it through <code>bun run lab:reactivity -- --file your.milk</code> and aim for a <code>reactive</code> verdict on the variables meant to respond to audio.</li>
-<li>Open a PR adding the <code>.milk</code> file to <code>public/milkdrop-presets/</code>, or share the link directly — both paths are covered in the <a href="https://github.com/zz-plant/stims/blob/main/CONTRIBUTING.md#contributing-presets">contributing guide</a>. A link can go in the <a href="https://github.com/zz-plant/stims/discussions/1341">remix thread</a> on GitHub Discussions.</li>
-<li>If you remixed someone else&#39;s work anywhere along the way, keep the credit chain — <strong>Remix</strong> in the editor&#39;s <strong>⋯</strong> menu does this automatically, and the multi-author filename convention (<code>&quot;Author A + Author B — Title&quot;</code>) is how the whole community has tracked lineage for over twenty years. It&#39;s not paperwork; it&#39;s the reason this hobby has a history at all.</li>
+<li>Open a PR adding the <code>.milk</code> file to <code>public/milkdrop-presets/</code>, or share the link directly. Both are covered in the <a href="https://github.com/zz-plant/stims/blob/main/CONTRIBUTING.md#contributing-presets">contributing guide</a>. A link can go in the <a href="https://github.com/zz-plant/stims/discussions/1341">remix thread</a> on GitHub Discussions.</li>
+<li>If you remixed someone else&#39;s work anywhere along the way, keep the credit chain. <strong>Remix</strong> in the editor&#39;s <strong>⋯</strong> menu does this automatically. The multi-author filename convention (<code>&quot;Author A + Author B — Title&quot;</code>) is how the community has tracked lineage for over twenty years.</li>
 </ol>
 <h2 id="what-you-can-now-do">What you can now do</h2>
-<p>Write a preset from the mental model up, wire it to the music, give it depth and shape, reach for a shader when equations aren&#39;t enough, know honestly where it will and won&#39;t run the same elsewhere, and ship it back into the same catalog you started by browsing in Track 0.</p>
-<p>If you want to go further, the essays on palette, pacing, and restraint that turn a technically correct preset into a good one are in <a href="/learn/taste/">Track 7 — Taste</a>.</p>
+<p>You can write a preset, connect it to the music, give it depth and shapes, and use a shader when equations aren&#39;t enough. You can also check where it will look different in other players, and add it to the catalog you browsed in Track 0.</p>
+<p>For more on what makes a preset good, go back to <a href="/learn/taste/">Track 7 — Taste</a>.</p>
 
 <aside class="try" aria-label="Try Stims"><p><strong>Try it now.</strong> Stims plays MilkDrop presets in your browser, with nothing to install.</p><p><a class="cta" href="/">Open Stims</a></p></aside>
 </article>

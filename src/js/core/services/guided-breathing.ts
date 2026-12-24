@@ -24,6 +24,12 @@ export const LONGER_OUT_INHALE_SHARE = 0.4;
 export const GUIDED_BREATHING_AMPLITUDE = 0.03;
 /** A timed session settles to rest over its last few seconds. */
 export const GUIDED_BREATHING_SETTLE_MS = 4000;
+/**
+ * The shortest time autoplay holds a preset while a session runs (#1625):
+ * a change of picture is a change of what the guide is drawn on, so it comes
+ * rarely.
+ */
+export const GUIDED_BREATHING_MIN_PRESET_DWELL_MS = 180_000;
 
 export type BreathingShape = 'even' | 'longer-out';
 

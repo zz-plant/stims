@@ -164,7 +164,7 @@ class MidiGutterMarker extends GutterMarker {
     span.title =
       this.status === 'live'
         ? `MIDI/MCP is driving ${this.target}.`
-        : `MIDI/MCP is bound to ${this.target}, but this preset's own equations reassign it every frame — the binding has no visible effect.`;
+        : `MIDI/MCP is bound to ${this.target}, but this preset's equations recompute it every frame, so the binding has no visible effect.`;
     return span;
   }
 }

@@ -15,10 +15,12 @@ import {
   MAX_BREATHING_CADENCE_SECONDS,
   MAX_OVERLOAD_CEILING,
   MAX_PREDICTABILITY,
+  MAX_PREDICTABILITY_SECONDS,
   MIN_BREATHING_CADENCE_SECONDS,
   MIN_OVERLOAD_CEILING,
   MIN_PREDICTABILITY,
-  MIN_SMOOTHING_ALPHA,
+  migrateLegacyPredictability,
+  predictabilitySmoothingAlpha,
   resetSensoryMoodKnobs,
   resetSensoryTranslationServiceStateForTests,
   SENSORY_MOOD_KNOBS_STORAGE_KEY,
@@ -136,29 +138,83 @@ describe('Sensory translation: mathematical translation', () => {
     expect(Object.keys(mid)).toEqual(['brightnessCeiling', 'motionDampener']);
   });
 
-  test('translatePredictability scales the low-pass alpha and nothing else', () => {
-    // Zero predictability (raw rapid step jumps allowed)
+  test('translatePredictability maps the dial to a time constant on a square curve', () => {
+    // Zero predictability passes jumps straight through.
     const low = translatePredictability(0.0);
-    expect(low.smoothingAlpha).toBe(1.0); // instant response, no low-pass lag
+    expect(low.timeConstantSeconds).toBe(0);
+    expect(low.smoothingAlpha).toBe(1.0);
 
-    // Maximum predictability (1.0) (heavy smoothing)
     const high = translatePredictability(1.0);
-    expect(high.smoothingAlpha).toBe(MIN_SMOOTHING_ALPHA); // heavy low-pass filtering
+    expect(high.timeConstantSeconds).toBe(MAX_PREDICTABILITY_SECONDS);
+    expect(high.smoothingAlpha).toBeCloseTo(
+      1 - Math.exp(-1 / 60 / MAX_PREDICTABILITY_SECONDS),
+      9,
+    );
 
-    // Mid setting (0.5)
     const mid = translatePredictability(0.5);
-    expect(mid.smoothingAlpha).toBeCloseTo(1.0 - 0.95 * 0.5, 6);
+    expect(mid.timeConstantSeconds).toBeCloseTo(
+      0.25 * MAX_PREDICTABILITY_SECONDS,
+      9,
+    );
     // Every output the dial computes is one the frame loop reads.
-    expect(Object.keys(mid)).toEqual(['smoothingAlpha']);
+    expect(Object.keys(mid)).toEqual(['timeConstantSeconds', 'smoothingAlpha']);
+  });
+
+  // #1681: the dial was linear in per-frame alpha, so 0 and 0.5 measured the
+  // same on the stage. Each step of the slider must now smooth more.
+  test('every step along the dial smooths more than the one before', () => {
+    let previous = Number.POSITIVE_INFINITY;
+    for (let step = 0; step <= 20; step += 1) {
+      const alpha = predictabilitySmoothingAlpha(step / 20);
+      expect(alpha).toBeLessThan(previous);
+      previous = alpha;
+    }
+    // A quarter of the way up already takes several frames to follow a jump.
+    expect(translatePredictability(0.25).timeConstantSeconds).toBeGreaterThan(
+      3 / 60,
+    );
+  });
+
+  test('the smoothing takes the same wall time at any frame rate', () => {
+    // One second of steps at 30 fps and at 120 fps closes the same share of
+    // a jump.
+    const settle = (fps: number) => {
+      let value = 0;
+      for (let frame = 0; frame < fps; frame += 1) {
+        value = applyPredictabilityFilter(value, 1, 0.7, 1000 / fps);
+      }
+      return value;
+    };
+    expect(settle(30)).toBeCloseTo(settle(120), 9);
+  });
+
+  test('a stored pre-#1681 predictability keeps the smoothing it had', () => {
+    // The old default lands on the new default.
+    expect(migrateLegacyPredictability(0.5)).toBe(0);
+    expect(migrateLegacyPredictability(0)).toBe(0);
+    // Old 1.0 was a per-frame alpha of 0.05 at 60 fps.
+    const migrated = migrateLegacyPredictability(1);
+    expect(predictabilitySmoothingAlpha(migrated)).toBeCloseTo(0.05, 9);
+    const old = (p: number) => 0.05 + 0.95 * (1 - p);
+    for (const legacy of [0.2, 0.7, 0.9]) {
+      expect(
+        predictabilitySmoothingAlpha(migrateLegacyPredictability(legacy)),
+      ).toBeCloseTo(old(legacy), 9);
+    }
+    expect(migrateLegacyPredictability('x')).toBe(0);
   });
 
   test('applyPredictabilityFilter dampens step jumps according to predictability', () => {
-    // With predictability = 0.0 (alpha = 1.0), jump from 10 to 20 is instantaneous
+    // At 0 a jump from 10 to 20 is instantaneous.
     expect(applyPredictabilityFilter(10, 20, 0.0)).toBe(20);
 
-    // With predictability = 1.0 (alpha = 0.05), jump is heavily smoothed
+    // At 1 one 60 fps frame moves it a small share of the way.
     const filteredHigh = applyPredictabilityFilter(10, 20, 1.0);
-    expect(filteredHigh).toBeCloseTo(10 + 0.05 * 10, 6);
+    expect(filteredHigh).toBeCloseTo(
+      10 + predictabilitySmoothingAlpha(1) * 10,
+      9,
+    );
+    expect(filteredHigh).toBeLessThan(10.2);
 
     // Handles non-finite inputs gracefully
     expect(applyPredictabilityFilter(Number.NaN, 20, 0.5)).toBe(20);
@@ -247,7 +303,7 @@ describe('Sensory translation: service & subscription lifecycle', () => {
     const frame = service.translate(0, 1.0);
     expect(frame.brightnessCeiling).toBe(1.0);
     expect(frame.motionDampener).toBe(1.0);
-    expect(frame.smoothingAlpha).toBeCloseTo(1.0 - 0.95 * 0.5, 6);
+    expect(frame.smoothingAlpha).toBe(1);
     expect(frame.breathingExpansionFactor).toBe(0);
     expect(frame.effectiveBrightness).toBe(1.0);
   });
@@ -327,6 +383,38 @@ describe('Sensory translation: service & subscription lifecycle', () => {
     resetSensoryMoodKnobs();
     expect(getSensoryMoodKnobs()).toEqual(DEFAULT_SENSORY_MOOD_KNOBS);
     unsub();
+  });
+
+  test('dials saved before #1681 load on the new scale and are saved back', () => {
+    localStorage.setItem(
+      SENSORY_MOOD_KNOBS_STORAGE_KEY,
+      JSON.stringify({
+        overloadCeiling: 0.7,
+        predictability: 1,
+        breathingCadenceSeconds: null,
+      }),
+    );
+    const service = new SensoryTranslationService();
+    const knobs = service.getKnobs();
+    expect(knobs.overloadCeiling).toBe(0.7);
+    expect(knobs.predictability).toBeCloseTo(migrateLegacyPredictability(1), 9);
+    const saved = JSON.parse(
+      localStorage.getItem(SENSORY_MOOD_KNOBS_STORAGE_KEY) as string,
+    );
+    expect(saved.predictabilityScale).toBe(2);
+    // Loading again does not migrate a second time.
+    expect(new SensoryTranslationService().getKnobs().predictability).toBe(
+      knobs.predictability,
+    );
+
+    // Someone who never touched the dial had the old default saved.
+    localStorage.setItem(
+      SENSORY_MOOD_KNOBS_STORAGE_KEY,
+      JSON.stringify({ overloadCeiling: 0.4, predictability: 0.5 }),
+    );
+    expect(new SensoryTranslationService().getKnobs().predictability).toBe(
+      DEFAULT_PREDICTABILITY,
+    );
   });
 
   test('service reloads persisted values across instances', () => {

@@ -73,7 +73,7 @@ Use these commands before opening a PR:
 - `bun run dev:host` — start Vite on LAN.
 - `bun run build` — production build.
 - `bun run preview` — preview built output.
-- `bun run site:deploy` — manual production deploy fallback for the site Worker.
+- `bun run site:deploy` — manual production deploy fallback for the site Worker: fast tests, build, deploy, then a live check that undoes a broken release.
 - `bun run site:preview` — upload a preview version of the site Worker without shifting production traffic.
 - `bun run lint` / `bun run lint:fix` — Biome linting.
 - `bun run format` / `bun run format:check` — Biome formatting.

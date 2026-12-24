@@ -122,7 +122,7 @@ export async function createFileAudioStream(
         cleanup();
         reject(
           new Error(
-            `${currentFile.name} could not be decoded — the format may not be supported.`,
+            `${currentFile.name} could not be decoded. The format may not be supported.`,
           ),
         );
       };

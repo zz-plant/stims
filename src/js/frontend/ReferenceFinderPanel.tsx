@@ -167,8 +167,8 @@ export function ReferenceFinderPanel({
       setStatus(
         result.persisted
           ? kind === 'accepted'
-            ? 'Saved: this reference now seeds future searches.'
-            : 'Saved: this reference is a rejected example, not a success.'
+            ? 'Saved. Future searches will use this reference.'
+            : 'Saved as a poor match.'
           : 'Outcome could not be saved to this device; it stays in memory for this session.',
       );
     },
@@ -270,8 +270,8 @@ export function ReferenceFinderPanel({
           chosenCount === 0
             ? `${total} starting point${total === 1 ? '' : 's'} found that look like your reference. Open one to edit.`
             : chosenCount === total
-              ? `${total} starting point${total === 1 ? '' : 's'} found — all name your reference. Open one to edit.`
-              : `${total} starting point${total === 1 ? '' : 's'} found — ${chosenCount} name your reference, the rest just look like it. Open one to edit.`;
+              ? `${total} starting point${total === 1 ? '' : 's'} found by name. Open one to edit.`
+              : `${total} starting point${total === 1 ? '' : 's'} found. ${chosenCount} by name, the rest by look. Open one to edit.`;
         setStatus(status);
       };
       try {
@@ -318,7 +318,7 @@ export function ReferenceFinderPanel({
       if (outcome.kind === 'chosen') {
         setClefPickId(outcome.presetId);
         setStatus(
-          'The AI picked the closest starting point below. Looking similar is not a promise that the preset reproduces your reference.',
+          'The AI picked the closest starting point below. It may look similar without matching your reference closely.',
         );
       } else if (outcome.kind === 'abstained') {
         setStatus(
@@ -427,8 +427,8 @@ export function ReferenceFinderPanel({
   return (
     <section className={styles.panel}>
       <p className={styles.intro}>
-        Find an editable preset from your description — search stays on this
-        device; only an image you ask the AI to judge is sent.
+        Describe a look to find presets you can edit. The search runs on this
+        device. An image is sent only when you ask the AI to judge it.
       </p>
 
       <label className={styles.field}>
@@ -517,8 +517,8 @@ export function ReferenceFinderPanel({
 
       {!imageFile && shortlist && hostedAvailable ? (
         <p className={styles.hint}>
-          The AI pick needs a reference image to judge against. Without one,
-          this ranking stands.
+          The AI pick needs a reference image. Without one, the order stays as
+          it is.
         </p>
       ) : null}
 

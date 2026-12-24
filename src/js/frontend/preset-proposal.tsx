@@ -137,7 +137,7 @@ export function ProposalReview({
       aria-label={`${proposal.label}: proposed change`}
     >
       <p className="stims-shell__refine-proposal-head">
-        {proposal.label} — review the change
+        Review the change: {proposal.label}
       </p>
       <pre className="stims-shell__refine-diff">
         {diff.map((line, index) => (

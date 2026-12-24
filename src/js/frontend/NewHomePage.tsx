@@ -27,6 +27,7 @@ import {
   getArrivalAudioSource,
   getArrivalPresetId,
   isArrivalRendererFallbackReload,
+  isArrivalVisualSession,
 } from './arrival-url.ts';
 import { CuttlefishMascot } from './CuttlefishMascot.tsx';
 import type { PresetCatalogEntry } from './contracts.ts';
@@ -59,8 +60,9 @@ const RESUME_SOURCE_LABEL: Record<ResumableAudioSource, string> = {
  * but a microphone or a screen share is granted per visit, so the button
  * starts the permission prompt or the share picker again.
  */
-const RESUME_SOURCE_NOTE: Record<ResumableAudioSource, string> = {
-  demo: 'A built-in synth loop, no permissions needed.',
+const RESUME_SOURCE_NOTE: Record<ResumableAudioSource, string | null> = {
+  // The demo track asks for nothing, so there is nothing to warn about.
+  demo: null,
   microphone: 'Your browser asks for the microphone again.',
   tab: 'Your browser opens its screen-share picker again; tick Share audio.',
   youtube:
@@ -77,12 +79,15 @@ type LaunchArrival = {
   presetId: string | null;
   audio: string | null;
   rendererFallbackReload: boolean;
+  /** `?driver=` or `?config=`: a session without sound (#1788). */
+  visualSession?: boolean;
 };
 
 const readLaunchArrival = (): LaunchArrival => ({
   presetId: getArrivalPresetId(),
   audio: getArrivalAudioSource(),
   rendererFallbackReload: isArrivalRendererFallbackReload(),
+  visualSession: isArrivalVisualSession(),
 });
 
 /**
@@ -232,6 +237,10 @@ export function NewHomePage({
   useEffect(() => {
     if (autoStartedRef.current) return;
     if (!deepLinkPresetId) return;
+    // A scene link with `?driver=` or `?config=` opens a silent session that
+    // waits for Start; starting the demo track here gave it sound and two
+    // audio contexts before the visitor chose either (#1788).
+    if (arrival.visualSession) return;
     if (!engine.engineReady) return;
     // A resolved entry starts the named preset. A link whose id the settled
     // catalog does NOT contain must still start — handleAudioStart heals the
@@ -252,6 +261,7 @@ export function NewHomePage({
     scheduleAfterPaint(startDeepLinkSession);
   }, [
     deepLinkPresetId,
+    arrival.visualSession,
     deepLinkEntry,
     engine.engineReady,
     engine.missingRequestedPreset,
@@ -352,6 +362,7 @@ export function NewHomePage({
           engine.selectedPreset.author,
         ).title
       : null;
+  const resumeNote = resume ? RESUME_SOURCE_NOTE[resume.session.source] : null;
   return (
     <section
       className="stims-shell__launch stims-shell__launch--minimal"
@@ -359,16 +370,28 @@ export function NewHomePage({
       data-telemetry-surface="landing"
       aria-labelledby="stims-launch-title"
     >
+      {/* A returning visitor's page is one sheet: the preset, the way in, the
+          other sources and the footer, on the same card. The first visit
+          keeps its cover, with the starter strips as strips of their own; on
+          an upright phone it too prints as one sheet (shell-launch.css). */}
       <div
-        className="stims-shell__launch-center"
+        className={
+          resume
+            ? 'stims-shell__launch-center stims-stock'
+            : 'stims-shell__launch-center'
+        }
+        data-on-stage={resume ? 'true' : undefined}
         data-variant={resume ? 'resume' : deepLink ? 'deep-link' : 'launch'}
       >
         {/* The cover of the swatchbook: one sheet of black card, riveted at
-            its corner, holding the promise and the way in. Everything after
-            it sits on the stage as its own strip or tab. */}
+            its corner, holding the promise and the way in. */}
         <div
-          className="stims-shell__launch-cover stims-stock"
-          data-on-stage="true"
+          className={
+            resume
+              ? 'stims-shell__launch-cover'
+              : 'stims-shell__launch-cover stims-stock'
+          }
+          data-on-stage={resume ? undefined : 'true'}
         >
           <Header
             resume={resume}
@@ -387,10 +410,8 @@ export function NewHomePage({
             showEditVisual={engine.attractPreviewLive}
             editTitle={attractTitle}
           />
-          {resume ? (
-            <p className="stims-shell__launch-note">
-              {RESUME_SOURCE_NOTE[resume.session.source]}
-            </p>
+          {resumeNote ? (
+            <p className="stims-shell__launch-note">{resumeNote}</p>
           ) : null}
         </div>
         <AudioSources resume={resume} />
@@ -514,36 +535,46 @@ function Header({
     );
   }
   if (resume) {
-    // The preset is one object — its artwork with its name on it — not a
-    // headline, a "Continue with…" sentence and a strip of art each
-    // announcing the same thing. The decision on this page is small (this
-    // preset, or something else) and the layout should look it.
+    // The preset itself is running in the window beside or above this card,
+    // so the card prints what a picture cannot: its name, its number and its
+    // maker. It used to carry a stored still as well, a frame from another
+    // moment that rarely looked like the preset running next to it.
+    //
+    // The name is the loudest line. "Welcome back" says why this preset is
+    // the one offered and leads it in small print; a curated hub page keeps
+    // its collection's name at display size, as its page title does.
     const { entry } = resume;
+    const display = splitPresetDisplay(resume.title, entry?.author);
     return (
       <>
-        {/* A curated hub page names its collection for returning visitors
-            too, as its page title does; the card below still offers the
-            last session. */}
-        <Title id="stims-launch-title" className="stims-shell__launch-title">
+        <Title
+          id="stims-launch-title"
+          className={
+            discovery
+              ? 'stims-shell__launch-title'
+              : 'stims-shell__launch-title stims-shell__launch-title--lead'
+          }
+        >
           {discovery
             ? semanticRouteHeading(discovery)
             : RESUME_HEADING[resume.origin]}
         </Title>
         <div className="stims-shell__launch-resume-card">
-          {entry ? <PresetArtwork entry={entry} compact /> : null}
-          <div className="stims-shell__launch-resume-card-copy">
-            <SwatchNumber value={entry?.catalogNumber} />
-            <p className="stims-shell__launch-resume-card-title">
-              {resume.title}
-            </p>
-            {entry ? (
-              <p className="stims-shell__launch-resume-card-meta">
-                {entry.author
-                  ? `by ${entry.author}`
+          <p className="stims-shell__launch-resume-card-title">
+            {display.title}
+          </p>
+          {entry ? (
+            <p className="stims-shell__launch-resume-card-meta">
+              <SwatchNumber value={entry.catalogNumber} />
+              <span>
+                {/* The credits in the title name every hand; the catalog's
+                    author field often names only the first. */}
+                {display.byline
+                  ? `by ${display.byline}`
                   : describePresetMood(entry)}
-              </p>
-            ) : null}
-          </div>
+              </span>
+            </p>
+          ) : null}
         </div>
       </>
     );
@@ -753,7 +784,12 @@ function Actions({
           data-action="open-editor"
           onClick={onEditVisual}
         >
-          {editTitle ? `Edit ${editTitle}` : 'Edit the preset behind this page'}
+          {/* The card above already names a returning visitor's preset. */}
+          {resume
+            ? 'Edit this preset'
+            : editTitle
+              ? `Edit ${editTitle}`
+              : 'Edit the preset behind this page'}
         </button>
       ) : null}
       {/* Demo audio is not the visitor's own audio, so it does not belong
@@ -942,7 +978,7 @@ function LaunchSoundflowPreview({
               zoom = 1.0 + 0.08 * bass_att
             </code>
             <span className="stims-shell__launch-soundflow-effect">
-              Frame pulse & scale
+              Zooms the picture
             </span>
           </div>
         </div>
@@ -955,7 +991,7 @@ function LaunchSoundflowPreview({
               warp = 0.02 * mid_att
             </code>
             <span className="stims-shell__launch-soundflow-effect">
-              Fluid wave distortion
+              Bends the picture
             </span>
           </div>
         </div>
@@ -971,7 +1007,7 @@ function LaunchSoundflowPreview({
               rot = 0.01 * sin(treb)
             </code>
             <span className="stims-shell__launch-soundflow-effect">
-              Rotation & particle spin
+              Turns the picture
             </span>
           </div>
         </div>
@@ -1012,7 +1048,7 @@ function ProjectMeta() {
           once, so the beacons described in docs/PRODUCT_MOMENTS.md are not a
           secret. */}
       <p className="stims-shell__launch-meta stims-shell__launch-meta-note">
-        Usage is counted as anonymous events — no account.
+        Stims counts anonymous usage events, with no account attached.
       </p>
     </footer>
   );

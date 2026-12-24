@@ -268,15 +268,15 @@ export function CapturePanel() {
       {!recording ? (
         <p className={engine.audioActive ? styles.status : styles.unsupported}>
           {engine.audioActive
-            ? 'Audio source is active — this recording will include sound.'
-            : 'No audio source is active — this recording will be silent.'}
+            ? 'Sound is playing, so the recording will include it.'
+            : 'No audio source is on, so the recording will be silent.'}
         </p>
       ) : null}
 
       {reduceFlashing ? (
         <p className={styles.status}>
-          Reduce flashing is on — strobing passages are dimmed in the recording
-          as they are on screen.
+          Reduce flashing is on, so strobing is dimmed in the recording as well
+          as on screen.
         </p>
       ) : null}
 
