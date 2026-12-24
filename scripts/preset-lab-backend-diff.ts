@@ -42,19 +42,14 @@
  * `src/data/milkdrop-parity/backend-divergence-allowlist.json` with a reason
  * each, so unexplained divergence is the thing that stands out.
  *
- * WHAT IT CANNOT SEE, measured over a 24-preset sample at 120 frames:
+ * WHAT IT CANNOT SEE:
  *
- * - Native WebGPU is roughly eight times less reproducible run-to-run than
- *   WebGL under identical conditions — median same-backend mismatch 48.9% on
- *   WebGPU against 6.0% on WebGL. The cause is in the runtime, not here:
- *   `renderer-adapter-core.ts` answers a `resetHistory` frame with
- *   `this.feedback.clearHistory?.()`, and only `SharedMilkdropFeedbackManager`
- *   (WebGL) implements it. `WebGPUMilkdropFeedbackManager` does not, so the
- *   deterministic frame pump never clears the WebGPU feedback buffer and every
- *   capture starts from whatever the wall-clock warmup left behind. Until that
- *   is implemented, any WebGPU disagreement smaller than its preset's noise
- *   floor is invisible to this harness — which for chaotic feedback presets is
- *   most of the interesting range.
+ * - Differences smaller than the preset's own noise floor. Both feedback
+ *   managers empty their history on the first pumped frame, so a capture does
+ *   not start from the warm-up's leftovers. The WebGPU one has since
+ *   2026-08-22; before that its median same-backend mismatch was 48.9% against
+ *   6.0% on WebGL, and the 24-preset sample has not been measured again. Read
+ *   the floor this run prints, not those numbers.
  * - Anything both backends get wrong the same way. This measures agreement,
  *   not correctness; `parity:*` against a certified projectM reference is
  *   still the only thing that measures correctness.
