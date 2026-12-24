@@ -1324,12 +1324,14 @@ class SharedMilkdropFeedbackManager
         sourceTex: { value: null },
         texelSize: { value: new Vector2(1, 1) },
         radius: { value: 2 },
+        fade: { value: 1 },
       },
       vertexShader: blurVertexShader,
       fragmentShader: `
         uniform sampler2D sourceTex;
         uniform vec2 texelSize;
         uniform float radius;
+        uniform float fade;
         varying vec2 vUv;
         void main() {
           // Symmetric taps with an early break: the old -8..8 walk ran all
@@ -1343,7 +1345,7 @@ class SharedMilkdropFeedbackManager
             result += texture2D(sourceTex, vUv - offset);
             totalWeight += 2.0;
           }
-          gl_FragColor = result / totalWeight;
+          gl_FragColor = vec4(result.rgb * fade / totalWeight, 1.0);
         }
       `,
     });
@@ -2540,6 +2542,18 @@ class SharedMilkdropFeedbackManager
       renderer.render(this.warpScene, this.camera);
     }
 
+    // MilkDrop blurs the warped picture here, before this frame's waves and
+    // shapes go on: the comp shader reads this frame's blur, and the next warp
+    // shader reads it once more. Blurring the finished frame instead put the
+    // new waves into the blur, so an edge filter (picture minus blur) in the
+    // warp shader wiped each wave out as soon as it was drawn.
+    if (
+      this.blurEnabled &&
+      this.profile.feedbackSoftness > MILKDROP_FEEDBACK_SOFTNESS_THRESHOLD
+    ) {
+      this.renderBlurPasses(renderer);
+    }
+
     // Internal frame (feedback loop): warped previous + fresh geometry.
     renderer.setRenderTarget(this.writeTarget);
     renderer.render(this.feedbackBlendScene, this.camera);
@@ -2556,13 +2570,6 @@ class SharedMilkdropFeedbackManager
       renderer.setRenderTarget(this.displayTarget);
       renderer.render(this.compositeScene, this.camera);
 
-      if (
-        this.blurEnabled &&
-        this.profile.feedbackSoftness > MILKDROP_FEEDBACK_SOFTNESS_THRESHOLD
-      ) {
-        this.renderBlurPasses(renderer);
-      }
-
       if (present) {
         renderer.setRenderTarget(null);
         renderer.render(this.presentScene, this.camera);
@@ -2570,17 +2577,6 @@ class SharedMilkdropFeedbackManager
     } else {
       renderer.setRenderTarget(null);
       renderer.render(this.compositeScene, this.camera);
-
-      if (
-        this.blurEnabled &&
-        this.profile.feedbackSoftness > MILKDROP_FEEDBACK_SOFTNESS_THRESHOLD
-      ) {
-        this.renderBlurPasses(renderer);
-        // The blur passes leave their last buffer bound. Anything that reads
-        // the frame back afterwards (`gl.readPixels`) reads what is bound, so
-        // the frame has to end on the screen.
-        renderer.setRenderTarget(null);
-      }
     }
 
     this.swap();
@@ -2591,9 +2587,14 @@ class SharedMilkdropFeedbackManager
     render(scene: Scene, camera: Camera): void;
     setRenderTarget?: (target: RenderTarget | null) => void;
   }) {
-    const srcTex = this.writeTarget.texture;
-    const srcW = this.writeTarget.width;
-    const srcH = this.writeTarget.height;
+    const srcTex = this.warpTarget.texture;
+    const srcW = this.warpTarget.width;
+    const srcH = this.warpTarget.height;
+    // The default warp's fade is applied where the picture is blended, so it
+    // is not in warpTarget yet. A warp shader's own fade is.
+    const { decay, hasDirectWarp } = this.feedbackBlendMaterial.uniforms;
+    this.blurHMaterial.uniforms.fade.value =
+      hasDirectWarp.value > 0.5 ? 1 : decay.value;
 
     for (let i = 0; i < 3; i++) {
       const hTarget = this.blurHTargets[i];
