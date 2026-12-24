@@ -104,21 +104,21 @@ shapecode_0_a=0.8
   expect(
     flattenRenderTree(root as unknown as RenderTreeNode).length,
   ).toBeLessThan(30);
-  expect(drawnLayers()).toEqual([30, 50, 90, 100]);
+  expect(drawnLayers()).toEqual([30, 50, 90, 110]);
 
   const showMain = batcher.hideLayer?.('main');
-  expect(drawnLayers()).toEqual([90, 100]);
+  expect(drawnLayers()).toEqual([90, 110]);
   showMain?.();
   const showBlend = batcher.hideLayer?.('blend');
   expect(drawnLayers()).toEqual([30, 50]);
   showBlend?.();
-  expect(drawnLayers()).toEqual([30, 50, 90, 100]);
+  expect(drawnLayers()).toEqual([30, 50, 90, 110]);
 
   // A finished blend hides the outgoing layer until it is synced again.
   batcher.hideBlendTargets?.();
   expect(drawnLayers()).toEqual([30, 50]);
   syncBoth();
-  expect(drawnLayers()).toEqual([30, 50, 90, 100]);
+  expect(drawnLayers()).toEqual([30, 50, 90, 110]);
   batcher.dispose();
 });
 
@@ -728,7 +728,7 @@ shapecode_0_thickoutline=1
         ).find(
           (child) =>
             child.geometry?.getAttribute?.('instanceInsets') !== undefined &&
-            drawnInstances(child, 60, 'instanceInsets', [
+            drawnInstances(child, 70, 'instanceInsets', [
               'instanceColorAlpha',
             ]).some(
               (border) =>

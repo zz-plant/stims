@@ -806,6 +806,13 @@ export function withRenderOrder<T extends { renderOrder: number }>(
   return object;
 }
 
+/**
+ * MilkDrop's draw order. Its shapes go first so that the waves land on top of
+ * them: a preset that covers the frame with a textured shape, to zoom or turn
+ * the picture, draws its wave over that shape as the new light. Drawn the
+ * other way round the shape wipes the wave out every frame, and the picture
+ * never starts. Butterchurn and projectM keep the same order.
+ */
 export function getMilkdropLayerRenderOrder(
   target:
     | 'background'
@@ -828,30 +835,30 @@ export function getMilkdropLayerRenderOrder(
       return 0;
     case 'mesh':
       return 10;
-    case 'main-wave':
+    case 'motion-vectors':
       return 20;
-    case 'custom-wave':
+    case 'shapes':
       return 30;
     case 'particle-field':
       return 45;
-    case 'shapes':
+    case 'custom-wave':
       return 50;
-    case 'borders':
+    case 'main-wave':
       return 60;
-    case 'motion-vectors':
+    case 'borders':
       return 70;
-    case 'blend-main-wave':
+    case 'blend-motion-vectors':
       return 80;
-    case 'blend-custom-wave':
+    case 'blend-shapes':
       return 90;
     case 'blend-particle-field':
-      return 95;
-    case 'blend-shapes':
-      return 100;
-    case 'blend-borders':
+      return 105;
+    case 'blend-custom-wave':
       return 110;
-    case 'blend-motion-vectors':
+    case 'blend-main-wave':
       return 120;
+    case 'blend-borders':
+      return 130;
   }
 }
 

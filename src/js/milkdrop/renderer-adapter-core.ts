@@ -503,24 +503,24 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
       this.root.add(this.background);
     }
     this.root.add(this.meshLines);
-    this.root.add(this.mainWaveGroup);
-    this.root.add(this.customWaveGroup);
-    this.root.add(this.particleFieldGroup);
-    this.root.add(this.shapesGroup);
-    this.root.add(this.borderGroup);
     this.motionVectorGroup.add(this.motionVectorCpuGroup);
     this.proceduralMotionVectors.visible = false;
     this.motionVectorGroup.add(this.proceduralMotionVectors);
     this.root.add(this.motionVectorGroup);
-    this.root.add(this.blendWaveGroup);
-    this.root.add(this.blendCustomWaveGroup);
-    this.root.add(this.blendParticleFieldGroup);
-    this.root.add(this.blendShapeGroup);
-    this.root.add(this.blendBorderGroup);
+    this.root.add(this.shapesGroup);
+    this.root.add(this.particleFieldGroup);
+    this.root.add(this.customWaveGroup);
+    this.root.add(this.mainWaveGroup);
+    this.root.add(this.borderGroup);
     this.blendMotionVectorGroup.add(this.blendMotionVectorCpuGroup);
     this.blendProceduralMotionVectors.visible = false;
     this.blendMotionVectorGroup.add(this.blendProceduralMotionVectors);
     this.root.add(this.blendMotionVectorGroup);
+    this.root.add(this.blendShapeGroup);
+    this.root.add(this.blendParticleFieldGroup);
+    this.root.add(this.blendCustomWaveGroup);
+    this.root.add(this.blendWaveGroup);
+    this.root.add(this.blendBorderGroup);
     this.batcher?.attach(this.root);
 
     if (!ThreeMilkdropAdapter.lineThicknessLogged.has(backend)) {
