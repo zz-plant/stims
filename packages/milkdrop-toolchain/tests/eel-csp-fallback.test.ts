@@ -140,6 +140,39 @@ describe('EEL CSP interpreter-only fallback', () => {
     expect(fallback.env.x).toBe(jit.env.x);
   });
 
+  test('reg00 to reg99 are written to the shared state, never to locals', () => {
+    // A wave runs with its own scope as both env and locals, with the
+    // preset's state behind it.
+    const run = (jit: boolean) => {
+      __setJitAvailableForTests(jit);
+      const state: Record<string, number> = { reg01: 3 };
+      const scope: Record<string, number> = Object.create(state);
+      try {
+        compileMilkdropProgram(
+          parseProgram(['reg00 = reg01 + 1', 'n = (reg02 = 5) + reg00']),
+        )(
+          scope,
+          state,
+          {},
+          scope,
+          new Float32Array(64),
+          new Float32Array(64),
+          () => 0.5,
+        );
+      } finally {
+        __setJitAvailableForTests(null);
+      }
+      return { state, own: Object.keys(scope), n: scope.n };
+    };
+    for (const jit of [true, false]) {
+      expect(run(jit)).toEqual({
+        state: { reg00: 4, reg01: 3, reg02: 5 },
+        own: ['n'],
+        n: 9,
+      });
+    }
+  });
+
   test('clamps non-finite nested assignments like the JIT', () => {
     // Regression: the fallback's statement-level clamp only covered the
     // outermost value, so an assignment nested inside an expression stored a
