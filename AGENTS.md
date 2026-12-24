@@ -133,12 +133,12 @@ bun run where <symbol>                 # where it is declared, what uses it, whi
   for CI's shapes, bot-comment noise, and squash-merge conventions. Scaffold
   and check the body with `bun run pr:body`, writing the body file outside the
   repo; after a squash-merge use `bun run branch:restart`.
-- **No browser**: if `bun run doctor` finds no Chromium, run
-  `bun run lab:cloud-browser`. Without one, browser tests skip and still pass.
 - **Software rendering**: on a GPU-less host (`bun run doctor` says so)
   correctness tools work but frame-time tools (`lab:profile`, `profile:frame`,
   `perf:*`, `bench:*`) time the CPU rasterizer and warn. Do not draw
   performance conclusions from them.
+- **No browser**: if `bun run doctor` finds no Chromium, run
+  `bun run lab:cloud-browser`. Without one, browser tests skip and still pass.
 
 ## The loop
 
