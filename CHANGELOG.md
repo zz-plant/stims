@@ -8,6 +8,7 @@ _Latest release: **v1.5.0**._
 
 ### Added
 
+- `https://toil.fyi/player/stims-canvas-player.js` is one file that plays presets on another page's own canvas, driven by that page's audio, with the flash limiter on. A manifest beside it gives the commit, size and SHA-256 (`docs/CANVAS_PLAYER.md`).
 - A small line-drawn cuttlefish sits in the controls bar between Edit and the preset title, and rests on the opening card's nameplate. Its skin takes on the playing preset's colours through a slow filter, so it cannot strobe, and it calms further with Reduce flashing or reduced motion. The one in the controls bar is hidden on phones (#1845, #1847, #1852, #1853).
 - The start page frames the running preset beside its cover, and pressing play opens that same picture into the stage. With reduced motion the stage opens at once (#1856).
 - The editor's **Links** tab lists, for the preset on stage, each control the sound reaches and which sounds reach it. Switch a link off and that sound holds still for that one control; the rest of the preset keeps following it, and the preset code is left as it was (#1833).
