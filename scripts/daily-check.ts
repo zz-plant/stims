@@ -6,12 +6,13 @@
  *   bun run daily-check run                # do today's check now
  *   bun run daily-check run --ids=a,b      # test these presets, record nothing
  *   bun run daily-check status             # what it has found so far
+ *   bun run daily-check queue a b --why="…"  # test these first, once approved
  *   bun run daily-check approve            # move it to the commit you are on
  *
  * It runs a copy of Stims that `approve` built, never the working checkout
  * and never whatever is newest on main. Everything it keeps is in one folder
  * under ~/Library/Application Support. docs/DAILY_CHECK.md explains the
- * rules; the parts are daily-check-{state,browser,issue,mac}.ts.
+ * rules; the parts are daily-check-{state,queue,browser,issue,mac}.ts.
  */
 import {
   appendFileSync,
@@ -48,6 +49,7 @@ import {
   turnJobOff,
   turnJobOn,
 } from './daily-check-mac.ts';
+import { addToQueue, readQueue, writeQueue } from './daily-check-queue.ts';
 import {
   DAILY_BUDGET_MS,
   type DailyState,
@@ -60,6 +62,7 @@ import {
   planBatch,
   recordCanary,
   recordPreset,
+  recordQueued,
   recordSmoothness,
   remainingMs,
   startDay,
@@ -175,6 +178,7 @@ async function runCheck({ scheduled }: { scheduled: boolean }): Promise<void> {
   }
   const commit = commitOf(ROOT);
   const levels = catalog();
+  const queued = readQueue(ROOT).map((entry) => entry.id);
   const started = performance.now();
   const spentBefore = state.day.spentMs;
   const elapsed = () => performance.now() - started;
@@ -203,6 +207,7 @@ async function runCheck({ scheduled }: { scheduled: boolean }): Promise<void> {
     if (looksLikeMachineTrouble(results)) return false;
     for (const result of results) {
       recordPreset(state, result, day, commit);
+      if (queued.includes(result.id)) recordQueued(state, result.id, commit);
       appendFileSync(
         RESULTS,
         `${JSON.stringify({ day, commit, gpu, ...result })}\n`,
@@ -273,7 +278,8 @@ async function runCheck({ scheduled }: { scheduled: boolean }): Promise<void> {
 
       let stopped = 'out of time for today';
       let slowest = 10_000;
-      for (const id of planBatch(state, [...levels.keys()], day, commit)) {
+      const batch = planBatch(state, [...levels.keys()], day, commit, queued);
+      for (const id of batch) {
         if (left() < slowest * 2) break;
         if (scheduled && touchedWithin(BACK_AT_THE_MAC_MS)) {
           stopped = 'the Mac is in use again';
@@ -498,6 +504,19 @@ function status(): void {
     }
   }
   const rows = [...latest.values()];
+  // The approved copy's queue: what is queued in this checkout waits for it.
+  const queue = version ? readQueue(CURRENT) : [];
+  if (queue.length > 0) {
+    console.log(`Queued in the approved version: ${queue.length}`);
+    for (const { id, why } of queue) {
+      const row =
+        state.queueTested.commit === version &&
+        state.queueTested.ids.includes(id)
+          ? latest.get(id)
+          : undefined;
+      console.log(`  ${row ? lineFor(row) : `${id}: waiting`} (${why})`);
+    }
+  }
   const list = (title: string, found: PresetResult[]) => {
     if (found.length === 0) return;
     console.log(`${title}: ${found.length}`);
@@ -515,7 +534,28 @@ function status(): void {
 }
 
 const USAGE =
-  'Usage: bun run daily-check on | off | run [--ids=a,b] | status | approve [commit]';
+  'Usage: bun run daily-check on | off | run [--ids=a,b] | status | approve [commit] | queue [preset…] --why="…"';
+
+/** Edits this checkout's queue, which reaches the Mac when its commit is approved. */
+function queuePresets(args: string[]): void {
+  const flag = args.find((a) => a.startsWith('--why='));
+  const ids = args.filter((a) => !a.startsWith('--'));
+  let queue = readQueue(ROOT);
+  if (ids.length > 0) {
+    queue = addToQueue(
+      queue,
+      ids,
+      flag?.slice('--why='.length) ?? '',
+      new Set(catalog().keys()),
+    );
+    writeQueue(ROOT, queue);
+    console.log(
+      'Commit scripts/daily-check-queue.json with the change. The Mac tests these first once the owner approves a version that has them.',
+    );
+  }
+  for (const { id, why } of queue) console.log(`  ${id} (${why})`);
+  if (queue.length === 0) console.log('Nothing is queued.');
+}
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
@@ -524,6 +564,10 @@ async function main(argv: string[]): Promise<number> {
     ?.slice('--ids='.length)
     .split(',')
     .filter(Boolean);
+  if (command === 'queue') {
+    queuePresets(rest);
+    return 0;
+  }
   mkdirSync(HOME, { recursive: true });
   switch (command) {
     case 'on':
