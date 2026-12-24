@@ -71,7 +71,7 @@ details ul{margin:.2em 0 .8em;padding-left:1.3em}
 <div class="wn-stats">
 <p class="wn-stat">6 releases since 2024</p>
 <p class="wn-stat">latest v1.5.0 on Oct 21, 2026</p>
-<p class="wn-stat">127 changes in progress</p>
+<p class="wn-stat">128 changes in progress</p>
 </div>
 <figure class="wn-chart">
 <figcaption>Releases per quarter</figcaption>
@@ -226,7 +226,8 @@ details ul{margin:.2em 0 .8em;padding-left:1.3em}
 <li>The <code>stims:shortcuts:open</code> and <code>stims:credits:open</code> window listeners, which nothing dispatched (#1580).</li>
 <li>The <code>stims:wide-gamut</code> storage flag and <code>core/wide-gamut.ts</code>. No screen set it, and on WebGPU it narrowed colours instead of widening them (pure red 241 came out 178), so the two backends disagreed. Output is sRGB on both backends, as it was by default.</li></ul>
 <h4>Fixed</h4>
-<ul><li>Every flash rating was measured again. The test had been reading a blur buffer on some presets, and Stims has changed how it draws others since they were rated. 13 presets rated as not flashing do flash, more than three times a second. 35 of the 100 rated presets are now over the limit, and Reduce flashing and stream mode skip them. Six presets that stay black in the test no longer have a rating. The flash ratings feed carries the new numbers.</li>
+<ul><li>107 presets that came up blank draw their picture again, among them the Fractaldrop, Lorenz Chaser and Warpcraft families, Magma Pool and Fishies. The faults were in the player: shape outlines, custom waves, motion lines, <code>mod()</code> and the order things are drawn in now follow MilkDrop. Many presets that already worked look a little different too, and in a sample most of those moved closer to Butterchurn's picture (#1938 to #1951).</li>
+<li>Every flash rating was measured again. The test had been reading a blur buffer on some presets, and Stims has changed how it draws others since they were rated. 13 presets rated as not flashing do flash, more than three times a second. 35 of the 100 rated presets are now over the limit, and Reduce flashing and stream mode skip them. Six presets that stay black in the test no longer have a rating. The flash ratings feed carries the new numbers.</li>
 <li>The What's new page shows bold words, code and links in its entries as formatting, instead of the raw asterisks, backticks and brackets.</li>
 <li>Horizontal motion (<code>dx</code>) ran backwards on WebGPU for every preset, and on WebGL for per-frame <code>dx</code>. It now moves the picture the way MilkDrop does (#1717).</li>
 <li>Additive waves could draw up to twice as bright as MilkDrop allows, which made some Geiss and Swirlie presets flash more than three times a second. Wave brightness is now capped as in MilkDrop and Butterchurn, and Swirlie 1 measures 0–2 flashes a second (#1844).</li>

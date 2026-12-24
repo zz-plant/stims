@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 127 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 128 changes in progress.
 
 ## Highlights
 
@@ -149,6 +149,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 
 #### Fixed
 
+- 107 presets that came up blank draw their picture again, among them the Fractaldrop, Lorenz Chaser and Warpcraft families, Magma Pool and Fishies. The faults were in the player: shape outlines, custom waves, motion lines, `mod()` and the order things are drawn in now follow MilkDrop. Many presets that already worked look a little different too, and in a sample most of those moved closer to Butterchurn's picture (#1938 to #1951).
 - Every flash rating was measured again. The test had been reading a blur buffer on some presets, and Stims has changed how it draws others since they were rated. 13 presets rated as not flashing do flash, more than three times a second. 35 of the 100 rated presets are now over the limit, and Reduce flashing and stream mode skip them. Six presets that stay black in the test no longer have a rating. The flash ratings feed carries the new numbers.
 - The What's new page shows bold words, code and links in its entries as formatting, instead of the raw asterisks, backticks and brackets.
 - Horizontal motion (`dx`) ran backwards on WebGPU for every preset, and on WebGL for per-frame `dx`. It now moves the picture the way MilkDrop does (#1717).

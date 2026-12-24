@@ -223,8 +223,8 @@ The feed is generated from `public/milkdrop-presets/catalog.json`, so it
 changes only when new audit results are merged:
 
 ```bash
-bun run lab:flash-audit -- --ids=a,b,c --out=audit-60.json
-bun run lab:flash-audit -- --ids=a,b,c --fps=30 --out=audit-30.json
+bun run lab:flash-audit -- --ids=a,b,c --beat-pulse --out=audit-60.json
+bun run lab:flash-audit -- --ids=a,b,c --beat-pulse --fps=30 --out=audit-30.json
 bun run catalog:merge-flash -- --in=audit-60.json --in=audit-30.json
 bun run generate:flash-ratings
 bun run catalog:score

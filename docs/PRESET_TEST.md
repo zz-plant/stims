@@ -11,6 +11,37 @@ On 2026-12-23 and 24 all 1,790 catalog presets were rendered with music and agai
 
 Every preset got a result, so none is listed as unmeasured. The result for each preset is in [preset-test-2026-12-23.csv](./evidence/preset-test-2026-12-23.csv).
 
+## Fixed since
+
+On 2026-12-24 the causes of the blank presets were traced and fourteen of them fixed (#1938 to #1951). The 132 blank presets were tested again with all the fixes in: 107 draw and 25 do not. The table above, the lists below and the CSV still show the test as it was before the fixes.
+
+Most of the blank presets had two or three of these faults at once.
+
+| What went wrong | Pull request |
+| --- | --- |
+| The thin outline around shapes had no width | #1938 |
+| A wave or shape that set `q1` to `q32` overwrote the preset's own | #1939 |
+| `tex_capture` turned on a shape's texture | #1940 |
+| Shapes were drawn over waves | #1941 |
+| Copies of a shape carried their changes over to the next copy | #1942 |
+| Stims' own finishing effects ran after a preset's comp shader | #1943 |
+| The texture wrap setting was ignored | #1944 |
+| Waves marked thick were drawn thin | #1945 |
+| A wave's per-point colors were tinted by its stored color, and its opacity counted twice | #1946 |
+| Motion vectors had Stims' own length, spacing and direction | #1947 |
+| `mod()` kept the fraction, where the original `%` counts in whole numbers | #1948 |
+| Additive shapes and waves hid the last frame | #1949 |
+| A wave's own variables were lost after every frame | #1950 |
+| Custom waves read the sound in the wrong range | #1951 |
+
+### Still blank (25)
+
+- **Blank in Butterchurn too (9).** `flexi-alien-fader`, `flexi-geiss-tokamak-fallout-repellor`, `flexi-working-with-infinity`, `martin-adrift-on-a-dead-planet-lard-mix`, `redi-jedi-studio-music-shimmering-love`, `rovastar-starquake-sunquake-md2-mix`, `rovastar-zylot-crystal-ball-many-visions-mix`, `shifter-dark-tides-bdrv-mix-2`, `stahlregen-flexi-dots-layered`. `rovastar-starquake-sunquake-md2-mix` asks for a picture, `sampler_seaweed`, that neither player has.
+- **Not in Butterchurn, so there is nothing to compare with (2).** `dbleja-hovering-over-pluto`, `pieturp-sunflare`.
+- **Drawn by Butterchurn (14).** `cope-the-red`, `flexi-stahlregen-geiss-tobias-wolfboi-space-gelatine-burst-mash0000-chromatidal-pool-mirror-blasphemy`, `flexi-truly-soft-piece-of-software-this-is-generic-texturing-jelly`, `goody-lights-in-the-sky`, `idiot-9-7-02`, `martin-city-of-shadows`, `martin-lock-and-release-ss`, `martin-sphery-tales-slow-version`, `mstress-cleaning-a-path-painterly-crossfire`, `mstress-scattered-gravity-smoked-mix`, `rovastar-geiss-hyperkaleidoscope-glow-2-motion-blur`, `rovastar-geiss-hyperkaleidoscope-glow-2-motion-blur-jelly`, `suksma-blatantic-emissarial-crotch`, `suksma-diploautomatic-autoimmunity-vs-passivematic-aggpressive-float-dev`. Five of these have a picture in some frames, but not in half of them.
+
+Known differences from MilkDrop that are left, and may explain some of the 14: main waves in modes 2, 3 and 5 are several times too bright, the blur textures ignore a preset's own range (`b1n` to `b3x`), and the noise textures are gray where MilkDrop's are colored.
+
 ## Most of the failures are ours
 
 1,743 of the presets came to Stims from [Butterchurn](https://github.com/jberg/butterchurn), so most failures could be played there too, with the same song.
@@ -20,7 +51,7 @@ Every preset got a result, so none is listed as unmeasured. The result for each 
 | Blank (132) | 101 | 10 | 15 | 6 |
 | No reaction (109) | 34 | 54 | 14 | 7 |
 
-111 blank presets and 34 that ignore the music play properly in Butterchurn, so Stims is what goes wrong there. The causes have not been traced. Many of the blank ones come in families, which suggests a few shared causes: `orb-*`, `rovastar-loadus-*fractaldrop*`, `vovan-geiss-bass-with-flover-feedback-mix*`, `flexi-fishbrain-warpcraft*`, `flexi-lorenz-chaser*`, `flexi-infused-with-the-spiral*`, `eo-s-phat-spectrum-bubble*` and `suksma-*`. `orb-lava-lamp` starts well and goes black for good when the sound dips.
+111 blank presets and 34 that ignore the music play properly in Butterchurn, so Stims is what goes wrong there. Many of the blank ones come in families, which suggests a few shared causes: `orb-*`, `rovastar-loadus-*fractaldrop*`, `vovan-geiss-bass-with-flover-feedback-mix*`, `flexi-fishbrain-warpcraft*`, `flexi-lorenz-chaser*`, `flexi-infused-with-the-spiral*`, `eo-s-phat-spectrum-bubble*` and `suksma-*`. `orb-lava-lamp` starts well and goes black for good when the sound dips.
 
 The 54 that react in neither player are probably meant to be that way: they move on their own clock.
 
