@@ -369,7 +369,10 @@ warpanimspeed=1.25
       { id: 'procedural-motion-vectors' },
     );
 
-    const vm = createMilkdropVM(preset);
+    const vm = createMilkdropVM(preset, {
+      ...DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+      proceduralMotionVectors: true,
+    });
     vm.setRenderBackend('webgpu');
     const frameState = vm.step(makeSignals());
 
@@ -429,7 +432,10 @@ warpanimspeed=1.25
       { id: 'legacy-motion-vector-overlay' },
     );
 
-    const vm = createMilkdropVM(preset);
+    const vm = createMilkdropVM(preset, {
+      ...DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+      proceduralMotionVectors: true,
+    });
     vm.setRenderBackend('webgpu');
     const frameState = vm.step(makeSignals());
 

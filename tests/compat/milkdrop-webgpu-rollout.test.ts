@@ -45,7 +45,10 @@ describe('milkdrop webgpu rollout fixture matrix', () => {
     const compiled = compileFixture('supported-procedural.milk');
     const effective = applyMilkdropWebGpuOptimizationFlags(
       compiled.ir.compatibility.gpuDescriptorPlans.webgpu,
-      DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+      {
+        ...DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+        proceduralMotionVectors: true,
+      },
     );
 
     expect(effective.routing).toBe('descriptor-plan');
