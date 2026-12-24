@@ -12,7 +12,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -66,7 +69,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -120,7 +126,11 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "borders", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "borders",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -166,7 +176,9 @@
     "diagnostics": [],
     "normalizedPrograms": {
       "init": [],
-      "perFrame": ["ib_r=0.7+0.4*sin(3*time)"],
+      "perFrame": [
+        "ib_r=0.7+0.4*sin(3*time)"
+      ],
       "perPixel": [],
       "customWaves": [],
       "customShapes": []
@@ -351,7 +363,9 @@
     "diagnostics": [],
     "normalizedPrograms": {
       "init": [],
-      "perFrame": ["ib_r=0.7+0.4* sin(3*time)"],
+      "perFrame": [
+        "ib_r=0.7+0.4* sin(3*time)"
+      ],
       "perPixel": [],
       "customWaves": [],
       "customShapes": []
@@ -409,8 +423,12 @@
     "file": "105-per_frame_init.milk",
     "diagnostics": [],
     "normalizedPrograms": {
-      "init": ["SPEED=10"],
-      "perFrame": ["ib_r=0.7+0.4*sin(time*SPEED)"],
+      "init": [
+        "SPEED=10"
+      ],
+      "perFrame": [
+        "ib_r=0.7+0.4*sin(time*SPEED)"
+      ],
       "perPixel": [],
       "customWaves": [],
       "customShapes": []
@@ -474,7 +492,9 @@
         "ib_g=0.7+0.4*sin(4*time)",
         "ib_b=0.7+0.4*sin(5*time)"
       ],
-      "perPixel": ["zoom=0.9615-rad*0.1"],
+      "perPixel": [
+        "zoom=0.9615-rad*0.1"
+      ],
       "customWaves": [],
       "customShapes": []
     },
@@ -571,7 +591,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -625,7 +648,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -679,7 +705,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -733,7 +762,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -787,7 +819,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -841,7 +876,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -895,7 +933,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -949,7 +990,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1003,7 +1047,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1057,7 +1104,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1111,7 +1161,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1165,7 +1218,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1219,7 +1275,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1273,7 +1332,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1327,7 +1389,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1381,7 +1446,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1434,7 +1502,10 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": ["x=sample", "y=y+value1"]
+          "perPoint": [
+            "x=sample",
+            "y=y+value1"
+          ]
         }
       ],
       "customShapes": []
@@ -1442,7 +1513,11 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "custom-waves",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1531,7 +1606,10 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": ["x=sample", "y=y+value1"]
+          "perPoint": [
+            "x=sample",
+            "y=y+value1"
+          ]
         }
       ],
       "customShapes": []
@@ -1539,7 +1617,11 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "custom-waves",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1628,7 +1710,10 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": ["x=sample", "y=y+value1"]
+          "perPoint": [
+            "x=sample",
+            "y=y+value1"
+          ]
         }
       ],
       "customShapes": []
@@ -1636,7 +1721,11 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "custom-waves",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1725,7 +1814,10 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": ["x=sample", "y=0.4+value1"]
+          "perPoint": [
+            "x=sample",
+            "y=0.4+value1"
+          ]
         }
       ],
       "customShapes": []
@@ -1733,7 +1825,11 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "custom-waves",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1822,7 +1918,10 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": ["x=sample", "y=y+value1"]
+          "perPoint": [
+            "x=sample",
+            "y=y+value1"
+          ]
         }
       ],
       "customShapes": []
@@ -1830,7 +1929,11 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "custom-waves",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1919,7 +2022,10 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": ["x=sample", "y=y+value1"]
+          "perPoint": [
+            "x=sample",
+            "y=y+value1"
+          ]
         }
       ],
       "customShapes": []
@@ -1927,7 +2033,11 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "custom-waves",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -2009,14 +2119,19 @@
     "diagnostics": [],
     "normalizedPrograms": {
       "init": [],
-      "perFrame": ["zoom=1"],
+      "perFrame": [
+        "zoom=1"
+      ],
       "perPixel": [],
       "customWaves": [
         {
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": ["x=x+value1/2", "y=y+value2/2"]
+          "perPoint": [
+            "x=x+value1/2",
+            "y=y+value2/2"
+          ]
         }
       ],
       "customShapes": []
@@ -2142,13 +2257,19 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": ["x=sample", "y=y+value1"]
+          "perPoint": [
+            "x=sample",
+            "y=y+value1"
+          ]
         },
         {
           "index": 2,
           "init": [],
           "perFrame": [],
-          "perPoint": ["x=sample", "y=0.25+value1"]
+          "perPoint": [
+            "x=sample",
+            "y=0.25+value1"
+          ]
         }
       ],
       "customShapes": []
@@ -2156,7 +2277,11 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "custom-waves",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -2281,7 +2406,10 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": ["x=sample", "y=y+value1"]
+          "perPoint": [
+            "x=sample",
+            "y=y+value1"
+          ]
         },
         {
           "index": 2,
@@ -2310,7 +2438,11 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "custom-waves",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -2356,404 +2488,6 @@
               "registerInputs": [],
               "signature": "{\"temporaries\":[],\"registerInputs\":[],\"statements\":[{\"target\":\"x\",\"expression\":{\"type\":\"identifier\",\"name\":\"sample\"}},{\"target\":\"y\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"identifier\",\"name\":\"y\"},\"right\":{\"type\":\"identifier\",\"name\":\"value1\"}}}]}"
             }
-          },
-          {
-            "kind": "procedural-wave",
-            "target": "custom-wave",
-            "slotIndex": 2,
-            "sampleSource": "spectrum",
-            "fieldProgram": {
-              "kind": "gpu-field-program",
-              "statements": [
-                {
-                  "target": "sw",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "*",
-                    "left": {
-                      "type": "binary",
-                      "operator": "-",
-                      "left": {
-                        "type": "literal",
-                        "value": 1
-                      },
-                      "right": {
-                        "type": "identifier",
-                        "name": "sw"
-                      }
-                    },
-                    "right": {
-                      "type": "call",
-                      "name": "below",
-                      "args": [
-                        {
-                          "type": "identifier",
-                          "name": "sample"
-                        },
-                        {
-                          "type": "literal",
-                          "value": 1
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "target": "osa",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "*",
-                    "left": {
-                      "type": "identifier",
-                      "name": "sample"
-                    },
-                    "right": {
-                      "type": "call",
-                      "name": "above",
-                      "args": [
-                        {
-                          "type": "identifier",
-                          "name": "sample"
-                        },
-                        {
-                          "type": "literal",
-                          "value": 0
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "target": "mod",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "-",
-                    "left": {
-                      "type": "identifier",
-                      "name": "value2"
-                    },
-                    "right": {
-                      "type": "identifier",
-                      "name": "value1"
-                    }
-                  }
-                },
-                {
-                  "target": "mod",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "*",
-                    "left": {
-                      "type": "identifier",
-                      "name": "mod"
-                    },
-                    "right": {
-                      "type": "identifier",
-                      "name": "sw"
-                    }
-                  }
-                },
-                {
-                  "target": "y",
-                  "expression": {
-                    "type": "call",
-                    "name": "if",
-                    "args": [
-                      {
-                        "type": "identifier",
-                        "name": "sw"
-                      },
-                      {
-                        "type": "identifier",
-                        "name": "osa"
-                      },
-                      {
-                        "type": "identifier",
-                        "name": "sample"
-                      }
-                    ]
-                  }
-                },
-                {
-                  "target": "y",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "+",
-                    "left": {
-                      "type": "binary",
-                      "operator": "*",
-                      "left": {
-                        "type": "binary",
-                        "operator": "-",
-                        "left": {
-                          "type": "literal",
-                          "value": 1
-                        },
-                        "right": {
-                          "type": "binary",
-                          "operator": "*",
-                          "left": {
-                            "type": "identifier",
-                            "name": "sample"
-                          },
-                          "right": {
-                            "type": "literal",
-                            "value": 1.6
-                          }
-                        }
-                      },
-                      "right": {
-                        "type": "literal",
-                        "value": 0.4
-                      }
-                    },
-                    "right": {
-                      "type": "literal",
-                      "value": 0.42
-                    }
-                  }
-                },
-                {
-                  "target": "x",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "+",
-                    "left": {
-                      "type": "binary",
-                      "operator": "+",
-                      "left": {
-                        "type": "literal",
-                        "value": 0
-                      },
-                      "right": {
-                        "type": "binary",
-                        "operator": "*",
-                        "left": {
-                          "type": "identifier",
-                          "name": "mod"
-                        },
-                        "right": {
-                          "type": "literal",
-                          "value": 0.5
-                        }
-                      }
-                    },
-                    "right": {
-                      "type": "literal",
-                      "value": 0.5
-                    }
-                  }
-                },
-                {
-                  "target": "mo",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "+",
-                    "left": {
-                      "type": "binary",
-                      "operator": "+",
-                      "left": {
-                        "type": "literal",
-                        "value": 3.7
-                      },
-                      "right": {
-                        "type": "binary",
-                        "operator": "*",
-                        "left": {
-                          "type": "identifier",
-                          "name": "mod"
-                        },
-                        "right": {
-                          "type": "literal",
-                          "value": 6
-                        }
-                      }
-                    },
-                    "right": {
-                      "type": "identifier",
-                      "name": "q1"
-                    }
-                  }
-                },
-                {
-                  "target": "r",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "+",
-                    "left": {
-                      "type": "literal",
-                      "value": 0.5
-                    },
-                    "right": {
-                      "type": "binary",
-                      "operator": "*",
-                      "left": {
-                        "type": "call",
-                        "name": "sin",
-                        "args": [
-                          {
-                            "type": "identifier",
-                            "name": "mo"
-                          }
-                        ]
-                      },
-                      "right": {
-                        "type": "literal",
-                        "value": 0.5
-                      }
-                    }
-                  }
-                },
-                {
-                  "target": "g",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "+",
-                    "left": {
-                      "type": "literal",
-                      "value": 0.5
-                    },
-                    "right": {
-                      "type": "binary",
-                      "operator": "*",
-                      "left": {
-                        "type": "call",
-                        "name": "sin",
-                        "args": [
-                          {
-                            "type": "binary",
-                            "operator": "+",
-                            "left": {
-                              "type": "identifier",
-                              "name": "mo"
-                            },
-                            "right": {
-                              "type": "literal",
-                              "value": 1.0472
-                            }
-                          }
-                        ]
-                      },
-                      "right": {
-                        "type": "literal",
-                        "value": 0.5
-                      }
-                    }
-                  }
-                },
-                {
-                  "target": "b",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "+",
-                    "left": {
-                      "type": "literal",
-                      "value": 0.5
-                    },
-                    "right": {
-                      "type": "binary",
-                      "operator": "*",
-                      "left": {
-                        "type": "call",
-                        "name": "sin",
-                        "args": [
-                          {
-                            "type": "binary",
-                            "operator": "+",
-                            "left": {
-                              "type": "identifier",
-                              "name": "mo"
-                            },
-                            "right": {
-                              "type": "literal",
-                              "value": 2.0944
-                            }
-                          }
-                        ]
-                      },
-                      "right": {
-                        "type": "literal",
-                        "value": 0.5
-                      }
-                    }
-                  }
-                },
-                {
-                  "target": "a",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "-",
-                    "left": {
-                      "type": "literal",
-                      "value": 1
-                    },
-                    "right": {
-                      "type": "binary",
-                      "operator": "*",
-                      "left": {
-                        "type": "call",
-                        "name": "abs",
-                        "args": [
-                          {
-                            "type": "identifier",
-                            "name": "mod"
-                          }
-                        ]
-                      },
-                      "right": {
-                        "type": "literal",
-                        "value": 12
-                      }
-                    }
-                  }
-                },
-                {
-                  "target": "a",
-                  "expression": {
-                    "type": "binary",
-                    "operator": "-",
-                    "left": {
-                      "type": "literal",
-                      "value": 1
-                    },
-                    "right": {
-                      "type": "identifier",
-                      "name": "sw"
-                    }
-                  }
-                },
-                {
-                  "target": "a",
-                  "expression": {
-                    "type": "call",
-                    "name": "max",
-                    "args": [
-                      {
-                        "type": "literal",
-                        "value": 0
-                      },
-                      {
-                        "type": "call",
-                        "name": "min",
-                        "args": [
-                          {
-                            "type": "identifier",
-                            "name": "a"
-                          },
-                          {
-                            "type": "literal",
-                            "value": 1
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                }
-              ],
-              "temporaries": ["mo", "mod", "osa", "sw"],
-              "registerInputs": ["q1"],
-              "signature": "{\"temporaries\":[\"mo\",\"mod\",\"osa\",\"sw\"],\"registerInputs\":[\"q1\"],\"statements\":[{\"target\":\"sw\",\"expression\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"binary\",\"operator\":\"-\",\"left\":{\"type\":\"literal\",\"value\":1},\"right\":{\"type\":\"identifier\",\"name\":\"sw\"}},\"right\":{\"type\":\"call\",\"name\":\"below\",\"args\":[{\"type\":\"identifier\",\"name\":\"sample\"},{\"type\":\"literal\",\"value\":1}]}}},{\"target\":\"osa\",\"expression\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"identifier\",\"name\":\"sample\"},\"right\":{\"type\":\"call\",\"name\":\"above\",\"args\":[{\"type\":\"identifier\",\"name\":\"sample\"},{\"type\":\"literal\",\"value\":0}]}}},{\"target\":\"mod\",\"expression\":{\"type\":\"binary\",\"operator\":\"-\",\"left\":{\"type\":\"identifier\",\"name\":\"value2\"},\"right\":{\"type\":\"identifier\",\"name\":\"value1\"}}},{\"target\":\"mod\",\"expression\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"identifier\",\"name\":\"mod\"},\"right\":{\"type\":\"identifier\",\"name\":\"sw\"}}},{\"target\":\"y\",\"expression\":{\"type\":\"call\",\"name\":\"if\",\"args\":[{\"type\":\"identifier\",\"name\":\"sw\"},{\"type\":\"identifier\",\"name\":\"osa\"},{\"type\":\"identifier\",\"name\":\"sample\"}]}},{\"target\":\"y\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"binary\",\"operator\":\"-\",\"left\":{\"type\":\"literal\",\"value\":1},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"identifier\",\"name\":\"sample\"},\"right\":{\"type\":\"literal\",\"value\":1.6}}},\"right\":{\"type\":\"literal\",\"value\":0.4}},\"right\":{\"type\":\"literal\",\"value\":0.42}}},{\"target\":\"x\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":0},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"identifier\",\"name\":\"mod\"},\"right\":{\"type\":\"literal\",\"value\":0.5}}},\"right\":{\"type\":\"literal\",\"value\":0.5}}},{\"target\":\"mo\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":3.7},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"identifier\",\"name\":\"mod\"},\"right\":{\"type\":\"literal\",\"value\":6}}},\"right\":{\"type\":\"identifier\",\"name\":\"q1\"}}},{\"target\":\"r\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":0.5},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"call\",\"name\":\"sin\",\"args\":[{\"type\":\"identifier\",\"name\":\"mo\"}]},\"right\":{\"type\":\"literal\",\"value\":0.5}}}},{\"target\":\"g\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":0.5},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"call\",\"name\":\"sin\",\"args\":[{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"identifier\",\"name\":\"mo\"},\"right\":{\"type\":\"literal\",\"value\":1.0472}}]},\"right\":{\"type\":\"literal\",\"value\":0.5}}}},{\"target\":\"b\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":0.5},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"call\",\"name\":\"sin\",\"args\":[{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"identifier\",\"name\":\"mo\"},\"right\":{\"type\":\"literal\",\"value\":2.0944}}]},\"right\":{\"type\":\"literal\",\"value\":0.5}}}},{\"target\":\"a\",\"expression\":{\"type\":\"binary\",\"operator\":\"-\",\"left\":{\"type\":\"literal\",\"value\":1},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"call\",\"name\":\"abs\",\"args\":[{\"type\":\"identifier\",\"name\":\"mod\"}]},\"right\":{\"type\":\"literal\",\"value\":12}}}},{\"target\":\"a\",\"expression\":{\"type\":\"binary\",\"operator\":\"-\",\"left\":{\"type\":\"literal\",\"value\":1},\"right\":{\"type\":\"identifier\",\"name\":\"sw\"}}},{\"target\":\"a\",\"expression\":{\"type\":\"call\",\"name\":\"max\",\"args\":[{\"type\":\"literal\",\"value\":0},{\"type\":\"call\",\"name\":\"min\",\"args\":[{\"type\":\"identifier\",\"name\":\"a\"},{\"type\":\"literal\",\"value\":1}]}]}}]}"
-            }
           }
         ],
         "proceduralMesh": {
@@ -2798,7 +2532,10 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects"
+      ],
       "gpuDescriptorPlan": {
         "routing": "fallback-webgl",
         "proceduralWaves": [
@@ -2859,7 +2596,11 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": ["base-globals", "post-effects", "volume-textures"],
+      "featuresUsed": [
+        "base-globals",
+        "post-effects",
+        "volume-textures"
+      ],
       "gpuDescriptorPlan": {
         "routing": "fallback-webgl",
         "proceduralWaves": [
@@ -2913,25 +2654,42 @@
     "normalizedPrograms": {
       "init": [],
       "perFrame": [],
-      "perPixel": ["cx=x"],
+      "perPixel": [
+        "cx=x"
+      ],
       "customWaves": [
         {
           "index": 1,
           "init": [],
-          "perFrame": ["t1=if(above(bass,9.5),0.95,bass/10)"],
-          "perPoint": ["x=0.01666 + 0.3*sample", "y=t1 + value1/20"]
+          "perFrame": [
+            "t1=if(above(bass,9.5),0.95,bass/10)"
+          ],
+          "perPoint": [
+            "x=0.01666 + 0.3*sample",
+            "y=t1 + value1/20"
+          ]
         },
         {
           "index": 2,
           "init": [],
-          "perFrame": ["t1=if(above(mid,9.5),0.95,mid/10)"],
-          "perPoint": ["x=0.35 + 0.3*sample", "y=t1 + value2/20"]
+          "perFrame": [
+            "t1=if(above(mid,9.5),0.95,mid/10)"
+          ],
+          "perPoint": [
+            "x=0.35 + 0.3*sample",
+            "y=t1 + value2/20"
+          ]
         },
         {
           "index": 3,
           "init": [],
-          "perFrame": ["t1=if(above(treb,9.5),0.95,treb/10)"],
-          "perPoint": ["x=0.6833 + 0.3*sample", "y=t1 + value1/20"]
+          "perFrame": [
+            "t1=if(above(treb,9.5),0.95,treb/10)"
+          ],
+          "perPoint": [
+            "x=0.6833 + 0.3*sample",
+            "y=t1 + value1/20"
+          ]
         }
       ],
       "customShapes": []
@@ -3011,7 +2769,9 @@
                 }
               ],
               "temporaries": [],
-              "registerInputs": ["t1"],
+              "registerInputs": [
+                "t1"
+              ],
               "signature": "{\"temporaries\":[],\"registerInputs\":[\"t1\"],\"statements\":[{\"target\":\"x\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":0.01666},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"literal\",\"value\":0.3},\"right\":{\"type\":\"identifier\",\"name\":\"sample\"}}}},{\"target\":\"y\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"identifier\",\"name\":\"t1\"},\"right\":{\"type\":\"binary\",\"operator\":\"/\",\"left\":{\"type\":\"identifier\",\"name\":\"value1\"},\"right\":{\"type\":\"literal\",\"value\":20}}}}]}"
             }
           },
@@ -3071,7 +2831,9 @@
                 }
               ],
               "temporaries": [],
-              "registerInputs": ["t1"],
+              "registerInputs": [
+                "t1"
+              ],
               "signature": "{\"temporaries\":[],\"registerInputs\":[\"t1\"],\"statements\":[{\"target\":\"x\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":0.35},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"literal\",\"value\":0.3},\"right\":{\"type\":\"identifier\",\"name\":\"sample\"}}}},{\"target\":\"y\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"identifier\",\"name\":\"t1\"},\"right\":{\"type\":\"binary\",\"operator\":\"/\",\"left\":{\"type\":\"identifier\",\"name\":\"value2\"},\"right\":{\"type\":\"literal\",\"value\":20}}}}]}"
             }
           },
@@ -3131,7 +2893,9 @@
                 }
               ],
               "temporaries": [],
-              "registerInputs": ["t1"],
+              "registerInputs": [
+                "t1"
+              ],
               "signature": "{\"temporaries\":[],\"registerInputs\":[\"t1\"],\"statements\":[{\"target\":\"x\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":0.6833},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"literal\",\"value\":0.3},\"right\":{\"type\":\"identifier\",\"name\":\"sample\"}}}},{\"target\":\"y\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"identifier\",\"name\":\"t1\"},\"right\":{\"type\":\"binary\",\"operator\":\"/\",\"left\":{\"type\":\"identifier\",\"name\":\"value1\"},\"right\":{\"type\":\"literal\",\"value\":20}}}}]}"
             }
           }
