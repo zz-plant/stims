@@ -98,9 +98,9 @@ Full-size frames are too large to carry out of the page at this rate, so each fr
 
 ### On a machine without Playwright's browser
 
-`playwright install` downloads Chromium from a server that sandboxed cloud machines often can't reach, while the npm registry usually works. `bun run lab:cloud-browser` installs a pinned headless Chromium build (`@sparticuz/chromium`, which ships inside its npm package) into `.cache/cloud-browser/`, outside the app's dependencies, then launches it and prints its WebGL renderer. Linux x64 only.
+`playwright install` downloads Chromium from a server that sandboxed cloud machines often can't reach, while the npm registry usually works. `bun run lab:cloud-browser` fetches a pinned headless Chromium build (`@sparticuz/chromium`, which ships inside its npm package), unpacks it beside Playwright's own builds, outside the app's dependencies, and links it into the place Playwright looks. Every browser test and tool then uses it, in every worktree on the machine. It ends by launching the browser and printing its WebGL renderer. Linux x64 only.
 
-The capture and the flash audit then find a browser in this order ([lab-browser.ts](../scripts/lab-browser.ts)): `STIMS_CHROMIUM_PATH` if set, Playwright's Chromium if installed, then the cloud browser. Both record which one ran, its version and its WebGL renderer in their output's `browser` field.
+The capture and the flash audit use `STIMS_CHROMIUM_PATH` if set, then the browser Playwright resolves ([lab-browser.ts](../scripts/lab-browser.ts)). Both record which one ran (`env`, `playwright` or `cloud`), its version and its WebGL renderer in their output's `browser` field.
 
 The cloud browser renders WebGL in software (SwiftShader). That changes how long a frame takes, not what the scene computes: every frame is rendered a fixed step of fake time after the last, and the test signal is a function of that same clock, so a slow renderer sees the same timeline and the same audio as a graphics card. Two cloud runs of the same scene give identical records. What software rendering can change is the pixels themselves, through precision and texture filtering, so a cloud record is the scene as SwiftShader draws it until a real graphics card has been compared.
 

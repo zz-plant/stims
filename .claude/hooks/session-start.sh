@@ -34,7 +34,11 @@ cd "$project_dir" || {
 # Chromium pre-installed via PLAYWRIGHT_BROWSERS_PATH. The setup script does
 # link that build into the layout the pinned Playwright expects, which is what
 # keeps lab:visual / ui:diff / ctl / mcp / e2e usable in a remote session.
+# Where no Chromium shipped, lab:cloud-browser fetches one from the npm
+# registry (~65 MB) and links it in the same way.
 if bash scripts/codex-setup.sh --frozen-lockfile --skip-check; then
+  bun run lab:cloud-browser -- --if-missing ||
+    echo "SessionStart: no Chromium on this machine, so browser tests will skip. Try 'bun run doctor'." >&2
   exit 0
 fi
 

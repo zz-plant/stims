@@ -44,7 +44,7 @@ runs a single file, `tests/e2e/agent-integration.test.ts` (the agent API and the
 `play:toy` smoke), so it is not general browser coverage.
 
 Browser tests skip when Playwright's Chromium is missing; `bun run setup:browsers`
-fixes that. A skipped browser test is not a passing one.
+fixes that, or `bun run lab:cloud-browser` on a machine that ships none. A skipped browser test is not a passing one.
 
 ## Reproducing a failure
 

@@ -373,6 +373,9 @@ export async function ensureDevServer(
       '--port',
       String(port),
       '--strictPort',
+      // Vite 8.4 refuses a second server in one checkout; ours are told apart
+      // by port, and the e2e files run several at once.
+      '--bypass-lock',
     ],
     startupTimeoutMs,
   }: {
