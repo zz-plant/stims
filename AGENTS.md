@@ -8,7 +8,9 @@ tool-specific files listed at the end point back to this one.
 
 Stims is a hobby: the owner decided on 2026-11-10 to keep it for enjoyment, not develop it as a product. Until this section is removed, it overrides the roadmap and any other document that names work to do next.
 
-**Budget:** two merged pull requests a week across Video Night (`zz-plant/video-night`) and Stims (`zz-plant/stims`) together. A fix for something broken does not count against it. Before starting other work, count this repository's merges in the last seven days (`git log --first-parent --since="7 days ago" --oneline origin/main`). When the two repositories together are at two, stop and say the budget is spent; the owner can still ask for more.
+**Budget:** two merged pull requests a week across Video Night (`zz-plant/video-night`) and Stims (`zz-plant/stims`) together, for work the owner did not ask for. What the owner asks for, a fix for something broken and a library update do not count.
+
+Before starting work nobody asked for, read the last seven days of merges (`git log --first-parent --since="7 days ago" --oneline origin/main`). If two or more were neither fixes, nor updates, nor asked for, or you can't tell, suggest the work to the owner instead of starting it. In the pull request, say whether the owner asked for it.
 
 Always take:
 
