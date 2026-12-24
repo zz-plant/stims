@@ -5,8 +5,8 @@
  * "the line that controls this" in a few hundred lines of per-frame
  * equations was the editor's dominant remaining time sink. This module is
  * the pure half: scan the .milk source for assignment targets, rank them,
- * filter them, and pick the next occurrence to visit. The popover UI in
- * editor-panel.ts owns the DOM.
+ * filter them, and pick the next occurrence to visit. The popover itself is
+ * editor-variable-jump-popover.ts.
  */
 
 export interface VariableOccurrence {

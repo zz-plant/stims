@@ -114,10 +114,11 @@ describe('source diff for assisted edits', () => {
   });
 
   test('editor routes every AI action through the diff preview', () => {
-    const panelSource = readFileSync(
-      path.join(root, 'src/js/milkdrop/overlay/editor-panel.ts'),
-      'utf8',
-    );
+    const panelSource = ['editor-panel.ts', 'editor-pane-assist.ts']
+      .map((file) =>
+        readFileSync(path.join(root, 'src/js/milkdrop/overlay', file), 'utf8'),
+      )
+      .join('\n');
     // Every AI response handler routes through the proposal path. The old
     // assertion pinned the exact occurrence count at five, which meant adding
     // a legitimate fifth AI action reddened the suite; the invariant is that
