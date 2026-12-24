@@ -294,13 +294,10 @@ export class MilkdropPresetVM implements MilkdropVM {
     customWaveBaseLocalsPool: [],
   };
   private readonly geometryState: GeometryBuilderState = {
-    lastMotionVectorField: null,
     pointScratch: {},
     meshPoints: [],
     motionVectorFrameIndex: 0,
     motionVectorVisualFrames: [[], []],
-    motionVectorHistoryBuffers: [[], []],
-    motionVectorHistoryBufferIndex: 0,
   };
   private readonly shapeState: ShapeBuilderState = {
     customShapeLocals: [],
@@ -859,7 +856,6 @@ export class MilkdropPresetVM implements MilkdropVM {
     );
 
     this.waveState.pointLocalsScratch = {};
-    this.geometryState.lastMotionVectorField = null;
     this.geometryState.motionVectorFrameIndex = 0;
     this.geometryState.motionVectorVisualFrames[0].length = 0;
     this.geometryState.motionVectorVisualFrames[1].length = 0;

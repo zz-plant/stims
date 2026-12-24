@@ -131,6 +131,7 @@ describe('milkdrop webgpu descriptor gating', () => {
     const gated = applyMilkdropWebGpuOptimizationFlags(basePlan, {
       ...DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
       proceduralMainWave: false,
+      proceduralMotionVectors: true,
       directFeedbackShaders: false,
       renderBundles: false,
     });

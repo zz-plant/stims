@@ -33,8 +33,8 @@ import type {
 export const MAIN_WAVE_FRAME_HISTORY_SIZE = 2;
 export const MAX_CUSTOM_WAVE_SLOTS = 32;
 export const MAX_CUSTOM_SHAPE_SLOTS = 32;
-export const MAX_MOTION_VECTOR_COLUMNS = 96;
-export const MAX_MOTION_VECTOR_ROWS = 72;
+export const MAX_MOTION_VECTOR_COLUMNS = 64;
+export const MAX_MOTION_VECTOR_ROWS = 48;
 
 export type MutableState = Record<string, number>;
 
@@ -55,23 +55,16 @@ export type MeshField = {
   signals: MilkdropGpuFieldSignalInputs | null;
 };
 
-export type MotionVectorHistoryPoint = {
-  sourceX: number;
-  sourceY: number;
-  x: number;
-  y: number;
-};
-
-export type MotionVectorFieldHistory = {
-  countX: number;
-  countY: number;
-  points: MotionVectorHistoryPoint[];
-};
-
 export type MotionVectorDescriptorContext = {
   legacyControls: boolean;
   countX: number;
   countY: number;
+  /** Divides a column or row number into its place across the screen. */
+  spacingX: number;
+  spacingY: number;
+  offsetX: number;
+  offsetY: number;
+  lengthScale: number;
 };
 
 export type WaveFrameBuffers = {
@@ -123,7 +116,6 @@ export type StaticMeshLattice = {
 };
 
 export type GeometryBuilderState = {
-  lastMotionVectorField: MotionVectorFieldHistory | null;
   pointScratch: MutableState;
   meshPoints: MeshFieldPoint[];
   motionVectorFrameIndex: 0 | 1;
@@ -131,11 +123,6 @@ export type GeometryBuilderState = {
     MilkdropMotionVectorVisual[],
     MilkdropMotionVectorVisual[],
   ];
-  motionVectorHistoryBuffers: [
-    MotionVectorHistoryPoint[],
-    MotionVectorHistoryPoint[],
-  ];
-  motionVectorHistoryBufferIndex: 0 | 1;
   meshPositions?: Float32Array;
   /** Reused warp-field vertex buffers; see buildWarpField. */
   warpFieldPositions?: Float32Array;

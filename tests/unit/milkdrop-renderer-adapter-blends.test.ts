@@ -937,7 +937,7 @@ wavecode_0_thick=4
 title=WebGL Line Join Metadata
 motion_vectors=1
 motion_vectors_x=2
-motion_vectors_y=1
+motion_vectors_y=2
 mv_a=0.7
       `.trim(),
       { id: 'webgl-line-join-metadata' },

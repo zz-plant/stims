@@ -51,10 +51,8 @@ function makeSource({
   perPixel: boolean;
   legacy: boolean;
 }) {
-  // 0.55 offset: every column whose base x >= 0.45 clamps to +1, folding
-  // several distinct columns onto the same source point — the case a
-  // coordinate-quantising transform memo used to answer with a NEIGHBOUR's
-  // transform instead of the point's own.
+  // 0.55 offset: over half the columns and rows land off screen, where
+  // MilkDrop draws nothing.
   const legacyLines = legacy
     ? 'mv_dx=0.550000\nmv_dy=0.550000\nnMotionVectorsLoop=1.400000\n'
     : '';
@@ -224,10 +222,11 @@ describe('milkdrop motion-vector geometry paths', () => {
         for (const count of result.counts) {
           expect(count).toBeGreaterThan(0);
         }
-        // A meaningful fraction of the authored grid must survive the
-        // near-zero-magnitude cull, not just a stray vector or two.
+        // The whole grid but its right-hand column and top row, which MilkDrop
+        // places past the edge. The legacy offset pushes over half of what is
+        // left off the screen each way.
         const minimum = Math.min(...result.counts);
-        expect(minimum).toBeGreaterThan(cellCount * 0.5);
+        expect(minimum).toBeGreaterThan(cellCount * (spec.legacy ? 0.18 : 0.8));
         expect(Math.max(...result.counts)).toBeLessThanOrEqual(cellCount);
       });
 
@@ -245,7 +244,7 @@ describe('milkdrop motion-vector geometry paths', () => {
             }
             expect(vector.alpha).toBeCloseTo(0.75, 6);
             expect(vector.thickness).toBe(1);
-            // Head and tail must differ: the builder culls magnitudes < 0.002.
+            // Head and tail must differ: a still point is a pixel long.
             const dx = vector.positions[3] - vector.positions[0];
             const dy = vector.positions[4] - vector.positions[1];
             expect(Math.hypot(dx, dy)).toBeGreaterThan(0);
@@ -278,6 +277,67 @@ describe('milkdrop motion-vector geometry paths', () => {
     const plainFirst = plain.samples[FRAMES - 1][0].positions.join(',');
     const offsetFirst = offset.samples[FRAMES - 1][0].positions.join(',');
     expect(offsetFirst).not.toBe(plainFirst);
+  });
+
+  // milkdropfs.cpp, DrawMotionVectors: x = (i + 0.25) / (mv_x - 0.75) + mv_dx,
+  // and the line runs to where the warp reads that point from.
+  test('places each vector where MilkDrop does and points it at its source', () => {
+    const vectorsFor = (lines: string[]) =>
+      createMilkdropVM(
+        compileMilkdropPresetSource(
+          [
+            'fZoom=1',
+            'fRot=0',
+            'fWarp=0',
+            'nMotionVectorsX=4',
+            'nMotionVectorsY=3',
+            ...lines,
+          ].join('\n'),
+          { id: 'mv-placement' },
+        ),
+      )
+        .step({ ...makeSignals(0), aspect: 1, pixelsx: 1000 })
+        .motionVectors.map(({ positions: [x, y, , toX, toY] }) => ({
+          x: ((x as number) + 1) / 2,
+          y: ((y as number) + 1) / 2,
+          moveX: ((toX as number) - (x as number)) / 2,
+          moveY: ((toY as number) - (y as number)) / 2,
+        }));
+
+    // The picture moves right by a tenth of the screen, so it is read from a
+    // tenth to the left, and mv_l doubles the line.
+    const moving = vectorsFor(['mv_l=2', 'per_frame_1=dx=0.1;']);
+    expect(moving).toHaveLength(6);
+    expect(moving[0]?.x).toBeCloseTo(0.25 / 3.25, 5);
+    expect(moving[0]?.y).toBeCloseTo(0.25 / 2.25, 5);
+    expect(moving[1]?.x).toBeCloseTo(1.25 / 3.25, 5);
+    for (const { moveX, moveY } of moving) {
+      expect(moveX).toBeCloseTo(-0.2, 5);
+      expect(moveY).toBeCloseTo(0, 5);
+    }
+
+    // The fraction of mv_x slides the grid without adding a column.
+    const slid = vectorsFor(['mv_l=2', 'per_frame_1=mv_x=4.5;']);
+    expect(slid[0]?.x).toBeCloseTo(0.25 / 3.75, 5);
+    expect(slid).toHaveLength(8);
+
+    // Where nothing moves MilkDrop still draws a dot, a pixel each way.
+    const still = vectorsFor(['mv_l=2']);
+    expect(still).toHaveLength(6);
+    expect(still[0]?.moveX).toBeCloseTo(0.001, 6);
+  });
+
+  test('a grid with no alpha is opaque, and no grid means no vectors', () => {
+    const alphas = (lines: string[]) =>
+      createMilkdropVM(
+        compileMilkdropPresetSource(lines.join('\n'), { id: 'mv-alpha' }),
+      )
+        .step(makeSignals(0))
+        .motionVectors.map(({ alpha }) => alpha);
+    const grid = ['nMotionVectorsX=8', 'nMotionVectorsY=6', 'mv_l=2'];
+    expect(alphas(grid)[0]).toBe(1);
+    expect(alphas([...grid, 'fMotionVectorsA=0'])).toHaveLength(0);
+    expect(alphas(['fDecay=0.98'])).toHaveLength(0);
   });
 
   test('motion-vector geometry is deterministic for identical input', () => {

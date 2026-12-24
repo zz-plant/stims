@@ -73,7 +73,11 @@ export const DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS = Object.freeze({
   proceduralMainWave: true,
   proceduralCustomWaves: true,
   proceduralMesh: true,
-  proceduralMotionVectors: true,
+  // Off: the shader places and measures the vectors its own way, not
+  // MilkDrop's. WebGPU draws the lines buildMotionVectors computes, as WebGL
+  // does, for at most 288 runs of the per-pixel code a frame. Opt in with
+  // ?milkdrop-webgpu-motion-vectors=1.
+  proceduralMotionVectors: false,
   directFeedbackShaders: true,
   descriptorFallbackToWebgl: false,
   // Measured OFF. The compute VM runs a preset's per_frame block as a

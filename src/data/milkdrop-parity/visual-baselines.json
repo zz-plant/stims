@@ -1176,7 +1176,7 @@
             "checksum": 9.09
           },
           "motionVectors": {
-            "count": 108,
+            "count": 88,
             "checksum": 376.097353
           },
           "post": {
@@ -1210,7 +1210,7 @@
             "checksum": 9.09
           },
           "motionVectors": {
-            "count": 108,
+            "count": 88,
             "checksum": 376.013623
           },
           "post": {
@@ -1244,7 +1244,7 @@
             "checksum": 9.09
           },
           "motionVectors": {
-            "count": 108,
+            "count": 88,
             "checksum": 344.860367
           },
           "post": {
@@ -1278,7 +1278,7 @@
             "checksum": 9.09
           },
           "motionVectors": {
-            "count": 104,
+            "count": 88,
             "checksum": 338.584906
           },
           "post": {
@@ -1319,7 +1319,7 @@
             "checksum": 9.09
           },
           "motionVectors": {
-            "count": 162,
+            "count": 136,
             "checksum": 647.537309
           },
           "post": {
@@ -1353,7 +1353,7 @@
             "checksum": 9.09
           },
           "motionVectors": {
-            "count": 158,
+            "count": 136,
             "checksum": 647.529904
           },
           "post": {
@@ -1387,7 +1387,7 @@
             "checksum": 9.09
           },
           "motionVectors": {
-            "count": 158,
+            "count": 136,
             "checksum": 591.311094
           },
           "post": {
@@ -1421,7 +1421,7 @@
             "checksum": 9.09
           },
           "motionVectors": {
-            "count": 162,
+            "count": 136,
             "checksum": 601.040884
           },
           "post": {
