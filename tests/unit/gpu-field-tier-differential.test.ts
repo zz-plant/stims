@@ -245,6 +245,7 @@ function evalGpu(e: GpuExpr, env: Record<string, number>): number {
         case 'pow':
           return gpuPow(a[0], a[1]);
         case 'mod':
+          return gpuIntMod(a[0], a[1]);
         case 'fmod':
           return gpuMod(a[0], a[1]);
         case 'min':

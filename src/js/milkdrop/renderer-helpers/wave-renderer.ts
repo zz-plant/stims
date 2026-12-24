@@ -5,10 +5,8 @@
 
 import type { Group, Line, LineLoop, Points } from 'three';
 import {
-  AdditiveBlending,
   BufferGeometry,
   LineBasicMaterial,
-  NormalBlending,
   PointsMaterial,
   Group as ThreeGroup,
   Line as ThreeLine,
@@ -19,7 +17,10 @@ import type {
   MilkdropBackendBehavior,
   MilkdropRendererBatcher,
 } from '../renderer-adapter';
-import { ensureDynamicFloatAttribute } from '../renderer-adapter-shared';
+import {
+  ensureDynamicFloatAttribute,
+  getBlendParameters,
+} from '../renderer-adapter-shared';
 import type { MilkdropColor, MilkdropWaveVisual } from '../types';
 import { getMilkdropThickWaveSpread } from './primitive-rasterization-metrics';
 
@@ -46,6 +47,11 @@ function syncWaveVertexColors(
   // carries four components.
   ensureDynamicFloatAttribute(geometry, 'color', colors, 4);
   material.vertexColors = true;
+  // three.js multiplies the vertex colour by the material's. The points
+  // already carry their full colour, so the material has to be white: left at
+  // the wave's own colour, a wave stored as black and coloured point by point
+  // drew nothing.
+  material.color.setRGB(1, 1, 1);
 }
 
 /**
@@ -90,8 +96,8 @@ function getWaveLayerOffsets(layerCount: number, thickness: number) {
   if (layerCount < 4) {
     return STATIC_SINGLE_WAVE_OFFSET;
   }
-  // Use thickness to determine offset: thicker = wider multi-pass spread.
-  // At thickness=2, offset ~2px at 1080p. At thickness=5, offset ~6px.
+  // The passes are a pixel apart in MilkDrop, which doubles a thick line.
+  // At 1080p the spread is 1px for a thickness of 2 and 4px for 5.
   const spread = getMilkdropThickWaveSpread(thickness);
   REUSABLE_THICK_WAVE_OFFSETS[0].x = 0;
   REUSABLE_THICK_WAVE_OFFSETS[0].y = 0;
@@ -137,7 +143,7 @@ function createWaveLayerObject(
         transparent: true,
         depthWrite: false,
         opacity,
-        ...(wave.additive ? { blending: AdditiveBlending } : {}),
+        ...getBlendParameters(wave.additive),
       }),
     );
     object.geometry.userData.skipDynamicBounds = true;
@@ -158,7 +164,7 @@ function createWaveLayerObject(
       transparent: true,
       depthWrite: false,
       opacity,
-      ...(wave.additive ? { blending: AdditiveBlending } : {}),
+      ...getBlendParameters(wave.additive),
     }),
   );
   object.geometry.userData.skipDynamicBounds = true;
@@ -233,14 +239,14 @@ function syncWaveLayerObject(
     const material = existing.material as PointsMaterial;
     material.size = wave.pointSize;
     material.sizeAttenuation = false;
-    material.blending = wave.additive ? AdditiveBlending : NormalBlending;
+    Object.assign(material, getBlendParameters(wave.additive));
     helpers.setMaterialColor(material, wave.color, opacity);
     syncWaveVertexColors(existing.geometry, material, wave.colors);
     applyWaveMaterialAlpha(material, wave);
   } else {
     const material = existing.material as LineBasicMaterial;
     material.linewidth = 1;
-    material.blending = wave.additive ? AdditiveBlending : NormalBlending;
+    Object.assign(material, getBlendParameters(wave.additive));
     helpers.setMaterialColor(material, wave.color, opacity);
     syncWaveVertexColors(existing.geometry, material, wave.colors);
     applyWaveMaterialAlpha(material, wave);
@@ -325,6 +331,13 @@ export function updateWaveObject(
       object.remove(existing);
       helpers.disposeObject(existing);
       object.add(synced);
+      // `add` puts it last; the loop finds the layers by index, so it has to
+      // take the place of the one it replaces.
+      object.children.splice(
+        index,
+        0,
+        object.children.pop() as WaveLayerObject,
+      );
     }
   }
   for (
@@ -403,7 +416,7 @@ export function createLineObject(
         transparent: true,
         depthWrite: false,
         opacity: alpha,
-        ...(additive ? { blending: AdditiveBlending } : {}),
+        ...getBlendParameters(additive),
       }),
     ),
   );
@@ -459,7 +472,7 @@ export function syncLineObject(
 
   helpers.ensureGeometryPositions(existing.geometry, line.positions);
   const material = existing.material as LineBasicMaterial;
-  material.blending = line.additive ? AdditiveBlending : NormalBlending;
+  Object.assign(material, getBlendParameters(line.additive));
   helpers.setMaterialColor(material, line.color, line.alpha * alphaMultiplier);
   existing.position.z = 0.24;
   return existing;

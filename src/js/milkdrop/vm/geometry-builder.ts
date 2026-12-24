@@ -47,10 +47,10 @@ import {
   MAX_MOTION_VECTOR_ROWS,
   type MeshField,
   type MotionVectorDescriptorContext,
-  type MotionVectorHistoryPoint,
   type MutableState,
   milkdropWarpCentreX,
   milkdropWarpCentreY,
+  mix,
   normalizeTransformCenter,
   normalizeTransformCenterY,
   type StaticMeshLattice,
@@ -1078,18 +1078,27 @@ export function getMotionVectorDescriptorContext({
     return null;
   }
 
+  // MilkDrop draws the whole part of mv_x and mv_y, and lets the fraction
+  // stretch the grid, which is how a preset slides it. Past the maximum the
+  // fraction is dropped.
+  const authoredX = Math.max(state.motion_vectors_x ?? 12, 0);
+  const authoredY = Math.max(state.motion_vectors_y ?? 9, 0);
+  const sizeX = Math.min(authoredX, MAX_MOTION_VECTOR_COLUMNS);
+  const sizeY = Math.min(authoredY, MAX_MOTION_VECTOR_ROWS);
+  const countX = Math.floor(sizeX);
+  const countY = Math.floor(sizeY);
+  if (countX === 0 || countY === 0) {
+    return null;
+  }
   return {
     legacyControls,
-    countX: clamp(
-      Math.round(state.motion_vectors_x ?? 16),
-      1,
-      MAX_MOTION_VECTOR_COLUMNS,
-    ),
-    countY: clamp(
-      Math.round(state.motion_vectors_y ?? 12),
-      1,
-      MAX_MOTION_VECTOR_ROWS,
-    ),
+    countX,
+    countY,
+    spacingX: sizeX - 0.75,
+    spacingY: sizeY - 0.75,
+    offsetX: state.mv_dx ?? 0,
+    offsetY: state.mv_dy ?? 0,
+    lengthScale: state.mv_l ?? 0.9,
   };
 }
 
@@ -1558,9 +1567,63 @@ export function buildGpuGeometryHints({
 const MOTION_VECTOR_INTERPOLATION_THRESHOLD = 288;
 const MOTION_VECTOR_EVAL_COLUMNS = 17;
 const MOTION_VECTOR_EVAL_ROWS = 13;
+const MOTION_VECTOR_Z = 0.18;
 // Reused across frames; the VM is single-threaded and buildMotionVectors is
 // not reentrant. Layout: [x0, y0, x1, y1, ...] row-major over the eval grid.
-let motionVectorEvalScratch = new Float32Array(0);
+const motionVectorEvalScratch = new Float32Array(
+  MOTION_VECTOR_EVAL_COLUMNS * MOTION_VECTOR_EVAL_ROWS * 2,
+);
+const motionVectorSample = { x: 0, y: 0 };
+
+/**
+ * Where the warp pass reads each screen point from, in [-1, 1] with y up.
+ * Past the threshold the per-pixel code runs on the coarse grid only.
+ */
+function createWarpSampler(
+  frame: MeshTransformFrame,
+  cellCount: number,
+): (x: number, y: number) => { x: number; y: number } {
+  if (cellCount <= MOTION_VECTOR_INTERPOLATION_THRESHOLD) {
+    return (x, y) => {
+      transformMeshPoint(frame, x, y);
+      return transientGatherResult;
+    };
+  }
+
+  const columns = MOTION_VECTOR_EVAL_COLUMNS;
+  const rows = MOTION_VECTOR_EVAL_ROWS;
+  const grid = motionVectorEvalScratch;
+  for (let row = 0; row < rows; row += 1) {
+    for (let col = 0; col < columns; col += 1) {
+      transformMeshPoint(
+        frame,
+        (col / (columns - 1)) * 2 - 1,
+        (row / (rows - 1)) * 2 - 1,
+      );
+      const offset = (row * columns + col) * 2;
+      grid[offset] = transientGatherResult.x;
+      grid[offset + 1] = transientGatherResult.y;
+    }
+  }
+  const read = (offset: number, right: number, up: number) => {
+    const above = offset + columns * 2;
+    return mix(
+      mix(grid[offset] as number, grid[offset + 2] as number, right),
+      mix(grid[above] as number, grid[above + 2] as number, right),
+      up,
+    );
+  };
+  return (x, y) => {
+    const u = ((x + 1) / 2) * (columns - 1);
+    const v = ((y + 1) / 2) * (rows - 1);
+    const col = Math.min(Math.floor(u), columns - 2);
+    const row = Math.min(Math.floor(v), rows - 2);
+    const offset = (row * columns + col) * 2;
+    motionVectorSample.x = read(offset, u - col, v - row);
+    motionVectorSample.y = read(offset + 1, u - col, v - row);
+    return motionVectorSample;
+  };
+}
 
 /**
  * The warp mesh, in the form the feedback pass draws it.
@@ -1719,78 +1782,36 @@ export function buildMotionVectors({
   ) => MutableState;
   proceduralMotionVectorPlan: MilkdropProceduralMotionVectorDescriptorPlan | null;
 }): MilkdropMotionVectorVisual[] {
-  const motionVectorContext = getMotionVectorDescriptorContext({
-    state,
-    preset,
-  });
-  if (!motionVectorContext) {
-    geometryState.lastMotionVectorField = null;
+  const context = getMotionVectorDescriptorContext({ state, preset });
+  const alpha = clamp(state.mv_a ?? 1, 0, 1);
+  // Classic presets park a dense grid (mv_x=64;mv_y=48) with mv_a=0 to hide
+  // motion vectors; every cell still costs a per-pixel program run. Fully
+  // transparent vectors can never be seen, so skip the whole grid. mv_a is a
+  // frame variable, so a preset that raises it later gets them back.
+  if (!context || alpha <= 0.001) {
     return [];
   }
-
-  const historyBuffers = geometryState.motionVectorHistoryBuffers;
   if (proceduralMotionVectorPlan && meshField.signals) {
-    geometryState.lastMotionVectorField = null;
     return [];
   }
 
-  const {
-    legacyControls: hasLegacyMotionVectorControls,
-    countX,
-    countY,
-  } = motionVectorContext;
+  const { countX, countY, spacingX, spacingY, offsetX, offsetY, lengthScale } =
+    context;
   const colorValue = color(
     state.mv_r ?? 1,
     state.mv_g ?? 1,
     state.mv_b ?? 1,
-    state.mv_a ?? 0.35,
+    alpha,
   );
-  const alpha = clamp(
-    state.mv_a ?? 0.35,
-    hasLegacyMotionVectorControls ? 0 : 0.02,
-    1,
-  );
-  // Classic presets park a dense grid (mv_x=64;mv_y=48) with mv_a=0 to hide
-  // motion vectors; every cell still costs a per-pixel program run. Fully
-  // transparent vectors can never be seen, so skip the whole grid. mv_a is a
-  // frame variable — if a preset later raises it, vectors resume next frame
-  // (history restarts, matching the from-scratch case).
-  if (alpha <= 0.003) {
-    geometryState.lastMotionVectorField = null;
-    return [];
-  }
-  const nextVisualFrameIndex = (geometryState.motionVectorFrameIndex ^ 1) as
-    | 0
-    | 1;
-  const vectors = geometryState.motionVectorVisualFrames[nextVisualFrameIndex];
-  const nextBufferIndex = (geometryState.motionVectorHistoryBufferIndex ^ 1) as
-    | 0
-    | 1;
-  const nextHistoryPoints = historyBuffers[nextBufferIndex];
-  nextHistoryPoints.length = countX * countY;
-  const previousField = geometryState.lastMotionVectorField;
-  const hasPerPixelPrograms = preset.ir.programs.perPixel.statements.length > 0;
-  const legacyOffsetX = clamp(state.mv_dx ?? 0, -1, 1);
-  const legacyOffsetY = clamp(state.mv_dy ?? 0, -1, 1);
-  const legacyLength = Math.max(0, state.mv_l ?? 0);
-  const legacyCellScale =
-    Math.min(2 / Math.max(countX, 1), 2 / Math.max(countY, 1)) * 0.625;
-  const explicitLegacyMagnitude =
-    legacyLength <= 1 ? legacyLength : legacyLength * legacyCellScale;
-  let vectorCount = 0;
+  // Rebuilt into the frame that is not on screen: the blend between presets
+  // still reads the last one.
+  geometryState.motionVectorFrameIndex ^= 1;
+  const vectors =
+    geometryState.motionVectorVisualFrames[
+      geometryState.motionVectorFrameIndex as 0 | 1
+    ];
 
   const aspectRatio = signals.aspect ?? 1;
-  const aspectX = aspectRatio < 1 ? aspectRatio : 1;
-  const aspectY = aspectRatio > 1 ? 1 / aspectRatio : 1;
-  const sceneHalf = sceneHalfExtents(aspectRatio);
-
-  // Motion-vector sample points CAN repeat (legacy mv_dx/mv_dy offsets clamp
-  // several columns onto +/-1) and can coincide with mesh-lattice points. They
-  // are still recomputed each time, matching MilkDrop, which evaluates every
-  // vector independently. A memo keyed on quantised coordinates used to sit
-  // here; it returned a NEIGHBOUR's transform for points closer together than
-  // the quantisation step (~4.9e-4), misplacing ~4 vectors per frame for a
-  // 0.35% hit rate.
   const transformFrame = createMeshTransformFrame({
     signals,
     state,
@@ -1798,165 +1819,63 @@ export function buildMotionVectors({
     geometryState,
     runProgram,
     createEnv,
-    aspectX,
-    aspectY,
+    aspectX: aspectRatio < 1 ? aspectRatio : 1,
+    aspectY: aspectRatio > 1 ? 1 / aspectRatio : 1,
   });
+  // Normally only worked out for presets whose per-pixel code moves the warp.
+  transformFrame.computesGather = true;
+  const sceneHalf = sceneHalfExtents(aspectRatio);
+  const minLength = 1 / Math.max(signals.pixelsx ?? 1024, 1);
 
-  const interpolated = countX * countY > MOTION_VECTOR_INTERPOLATION_THRESHOLD;
-  const evalColumns = interpolated
-    ? Math.min(countX, MOTION_VECTOR_EVAL_COLUMNS)
-    : 0;
-  const evalRows = interpolated ? Math.min(countY, MOTION_VECTOR_EVAL_ROWS) : 0;
-  if (interpolated) {
-    if (motionVectorEvalScratch.length < evalColumns * evalRows * 2) {
-      motionVectorEvalScratch = new Float32Array(evalColumns * evalRows * 2);
-    }
-    for (let row = 0; row < evalRows; row += 1) {
-      for (let col = 0; col < evalColumns; col += 1) {
-        const point = transformMeshPoint(
-          transformFrame,
-          (col / (evalColumns - 1)) * 2 - 1,
-          (row / (evalRows - 1)) * 2 - 1,
-        );
-        const offset = (row * evalColumns + col) * 2;
-        motionVectorEvalScratch[offset] = point.x;
-        motionVectorEvalScratch[offset + 1] = point.y;
-      }
-    }
-  }
+  // MilkDrop reads the motion off its warp mesh between the vertices, so a
+  // coarse grid interpolated is what it draws, and far cheaper than running
+  // the per-pixel code for all of 64x48 vectors.
+  const sampleAt = createWarpSampler(transformFrame, countX * countY);
 
-  let currentPointX = 0;
-  let currentPointY = 0;
+  let vectorCount = 0;
   for (let row = 0; row < countY; row += 1) {
+    const startY = (row + 0.25) / spacingY - offsetY;
+    if (startY <= 0.0001 || startY >= 0.9999) {
+      continue;
+    }
     for (let col = 0; col < countX; col += 1) {
-      const sourceBaseX = countX === 1 ? 0 : (col / (countX - 1)) * 2 - 1;
-      const sourceBaseY = countY === 1 ? 0 : (row / (countY - 1)) * 2 - 1;
-      const sourceX = hasLegacyMotionVectorControls
-        ? clamp(sourceBaseX + legacyOffsetX, -1, 1)
-        : sourceBaseX;
-      const sourceY = hasLegacyMotionVectorControls
-        ? clamp(sourceBaseY + legacyOffsetY, -1, 1)
-        : sourceBaseY;
-      const index = row * countX + col;
-      if (interpolated) {
-        // Bilinear sample of the coarse transformed grid at (sourceX, sourceY).
-        const u = clamp(
-          ((sourceX + 1) / 2) * (evalColumns - 1),
-          0,
-          evalColumns - 1,
-        );
-        const v = clamp(((sourceY + 1) / 2) * (evalRows - 1), 0, evalRows - 1);
-        const col0 = Math.min(Math.floor(u), evalColumns - 2);
-        const row0 = Math.min(Math.floor(v), evalRows - 2);
-        const fu = u - col0;
-        const fv = v - row0;
-        const i00 = (row0 * evalColumns + col0) * 2;
-        const i10 = i00 + 2;
-        const i01 = i00 + evalColumns * 2;
-        const i11 = i01 + 2;
-        const top =
-          motionVectorEvalScratch[i00] * (1 - fu) +
-          motionVectorEvalScratch[i10] * fu;
-        const bottom =
-          motionVectorEvalScratch[i01] * (1 - fu) +
-          motionVectorEvalScratch[i11] * fu;
-        currentPointX = top * (1 - fv) + bottom * fv;
-        const topY =
-          motionVectorEvalScratch[i00 + 1] * (1 - fu) +
-          motionVectorEvalScratch[i10 + 1] * fu;
-        const bottomY =
-          motionVectorEvalScratch[i01 + 1] * (1 - fu) +
-          motionVectorEvalScratch[i11 + 1] * fu;
-        currentPointY = topY * (1 - fv) + bottomY * fv;
-      } else {
-        const currentPoint = transformMeshPoint(
-          transformFrame,
-          sourceX,
-          sourceY,
-        );
-        currentPointX = currentPoint.x;
-        currentPointY = currentPoint.y;
+      const startX = (col + 0.25) / spacingX + offsetX;
+      if (startX <= 0.0001 || startX >= 0.9999) {
+        continue;
       }
-      const pointEntry: MotionVectorHistoryPoint = nextHistoryPoints[index] ?? {
-        sourceX: 0,
-        sourceY: 0,
-        x: 0,
-        y: 0,
-      };
-      pointEntry.sourceX = sourceX;
-      pointEntry.sourceY = sourceY;
-      pointEntry.x = currentPointX;
-      pointEntry.y = currentPointY;
-      nextHistoryPoints[index] = pointEntry;
-      const previous = previousField?.points[index] ?? {
-        sourceX,
-        sourceY,
-        x: sourceX,
-        y: sourceY,
-      };
-      const sourceDx = currentPointX - sourceX;
-      const sourceDy = currentPointY - sourceY;
-      const historyDx = hasPerPixelPrograms
-        ? (currentPointX - previous.x) * 1.1
-        : 0;
-      const historyDy = hasPerPixelPrograms
-        ? (currentPointY - previous.y) * 1.1
-        : 0;
-      const baseDx = sourceDx + historyDx;
-      const baseDy = sourceDy + historyDy;
-      let dx = baseDx;
-      let dy = baseDy;
+      const sampled = sampleAt(startX * 2 - 1, startY * 2 - 1);
+      // From the point to where the warp reads it from, stretched by mv_l and
+      // never shorter than a pixel.
+      let moveX = ((sampled.x + 1) * 0.5 - startX) * lengthScale;
+      let moveY = ((sampled.y + 1) * 0.5 - startY) * lengthScale;
+      const length = Math.hypot(moveX, moveY);
+      if (length <= 0.00000001) {
+        moveX = minLength;
+        moveY = minLength;
+      } else if (length < minLength) {
+        moveX *= minLength / length;
+        moveY *= minLength / length;
+      }
 
-      if (hasLegacyMotionVectorControls && explicitLegacyMagnitude > 0.0001) {
-        const baseSq = baseDx * baseDx + baseDy * baseDy;
-        if (baseSq < 0.0001 * 0.0001) {
-          continue;
-        }
-        const baseMagnitude = Math.sqrt(baseSq);
-        const invMagnitude = explicitLegacyMagnitude / baseMagnitude;
-        dx = baseDx * invMagnitude;
-        dy = baseDy * invMagnitude;
-        if (explicitLegacyMagnitude < 0.002) {
-          continue;
-        }
-      } else {
-        const magSq = baseDx * baseDx + baseDy * baseDy;
-        if (magSq < 0.002 * 0.002) {
-          continue;
-        }
-      }
       const vector = vectors[vectorCount] ?? {
-        positions: [0, 0, 0, 0, 0, 0],
+        positions: [0, 0, MOTION_VECTOR_Z, 0, 0, MOTION_VECTOR_Z],
         color: colorValue,
         alpha: 0,
         thickness: 1,
         additive: false,
       };
-      // The field is sampled in mesh space, which spans the screen as [-1, 1];
-      // the scene camera is in square units, so stretch to its half-extents.
       const positions = vector.positions;
-      positions[0] = (currentPointX - dx * 0.45) * sceneHalf.x;
-      positions[1] = (currentPointY - dy * 0.45) * sceneHalf.y;
-      positions[2] = 0.18;
-      positions[3] = (currentPointX + dx) * sceneHalf.x;
-      positions[4] = (currentPointY + dy) * sceneHalf.y;
-      positions[5] = 0.18;
+      positions[0] = (startX * 2 - 1) * sceneHalf.x;
+      positions[1] = (startY * 2 - 1) * sceneHalf.y;
+      positions[3] = ((startX + moveX) * 2 - 1) * sceneHalf.x;
+      positions[4] = ((startY + moveY) * 2 - 1) * sceneHalf.y;
       vector.color = colorValue;
       vector.alpha = alpha;
-      vector.thickness = 1.0;
-      vector.additive = false;
       vectors[vectorCount] = vector;
       vectorCount += 1;
     }
   }
 
   vectors.length = vectorCount;
-  geometryState.lastMotionVectorField = {
-    countX,
-    countY,
-    points: nextHistoryPoints,
-  };
-  geometryState.motionVectorFrameIndex = nextVisualFrameIndex;
-  geometryState.motionVectorHistoryBufferIndex = nextBufferIndex;
   return vectors;
 }

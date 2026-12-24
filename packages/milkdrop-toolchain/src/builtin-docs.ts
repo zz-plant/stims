@@ -83,13 +83,13 @@ const FUNCTION_DOCS: readonly MilkdropBuiltinDoc[] = [
     name: 'mod',
     kind: 'function',
     params: ['x', 'y'],
-    doc: 'remainder of x/y (0 when y is 0)',
+    doc: 'remainder of x/y in whole numbers, the same as x % y (0 when y is 0)',
   },
   {
     name: 'fmod',
     kind: 'function',
     params: ['x', 'y'],
-    doc: 'alias of mod',
+    doc: 'remainder of x/y with the fraction kept (0 when y is 0)',
   },
   {
     name: 'min',

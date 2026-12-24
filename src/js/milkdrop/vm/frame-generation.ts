@@ -19,7 +19,14 @@ import type {
   MilkdropWaveVisual,
 } from '../types';
 
-import { clamp, color, colorTo, mix, sceneHalfExtents } from './shared';
+import {
+  clamp,
+  color,
+  colorTo,
+  mix,
+  sceneHalfExtents,
+  thickLinePixels,
+} from './shared';
 
 const TWO_PI = Math.PI * 2;
 /** Depth the main wave draws at (before its per-point momentum nudge). */
@@ -947,7 +954,7 @@ export function buildMainWaveFrame({
   // fGammaAdj near 2 that pinned it to white, and Swirlie 1 measured over the
   // WCAG flash limit (4/s with beats, 0/s once clamped).
   alpha = clamp(alpha, 0, 1);
-  const thickness = clamp(state.wave_thick ?? 1, 1, 5);
+  const thickness = thickLinePixels(state.wave_thick, 5);
   const pointSize = clamp((state.wave_thick ?? 1) * 3, 1, 12);
   const closed = drawMode === 'line' && isClosedMainWaveMode(mode);
 

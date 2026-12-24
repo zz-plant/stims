@@ -278,12 +278,6 @@ export class MilkdropPresetVM implements MilkdropVM {
     proceduralCustomWaveFrames: [[], []],
     customWaveVisualPool: [],
     proceduralCustomWavePool: [],
-    channelSample: {
-      sample: 0,
-      value: 0,
-      value1: 0,
-      value2: 0,
-    },
     buffers: {
       liveSamples: new Float32Array(0),
       previousSamples: new Float32Array(0),
@@ -294,13 +288,10 @@ export class MilkdropPresetVM implements MilkdropVM {
     customWaveBaseLocalsPool: [],
   };
   private readonly geometryState: GeometryBuilderState = {
-    lastMotionVectorField: null,
     pointScratch: {},
     meshPoints: [],
     motionVectorFrameIndex: 0,
     motionVectorVisualFrames: [[], []],
-    motionVectorHistoryBuffers: [[], []],
-    motionVectorHistoryBufferIndex: 0,
   };
   private readonly shapeState: ShapeBuilderState = {
     customShapeLocals: [],
@@ -859,7 +850,6 @@ export class MilkdropPresetVM implements MilkdropVM {
     );
 
     this.waveState.pointLocalsScratch = {};
-    this.geometryState.lastMotionVectorField = null;
     this.geometryState.motionVectorFrameIndex = 0;
     this.geometryState.motionVectorVisualFrames[0].length = 0;
     this.geometryState.motionVectorVisualFrames[1].length = 0;
@@ -917,13 +907,12 @@ export class MilkdropPresetVM implements MilkdropVM {
 
     this.waveState.customWaveTAfterInit = [];
     this.preset.ir.customWaves.forEach((wave, index) => {
+      const initLocals = this.waveState.customWaveLocals[index] ?? {};
       this.runProgram(
         wave.programs.init,
-        this.createEnv(
-          zeroSignals,
-          this.waveState.customWaveLocals[index] ?? {},
-        ),
-        this.waveState.customWaveLocals[index],
+        this.createEnv(zeroSignals, initLocals, { reuseExtraAsEnv: true }),
+        initLocals,
+        initLocals,
       );
       // Capture t1-t8 values after each wave init
       const waveLocals = this.waveState.customWaveLocals[index];
@@ -937,13 +926,12 @@ export class MilkdropPresetVM implements MilkdropVM {
     this.shapeState.customShapeTAfterInit = [];
     this.shapeState.customShapeBaseFields = [];
     this.preset.ir.customShapes.forEach((shape, index) => {
+      const initLocals = this.shapeState.customShapeLocals[index] ?? {};
       this.runProgram(
         shape.programs.init,
-        this.createEnv(
-          zeroSignals,
-          this.shapeState.customShapeLocals[index] ?? {},
-        ),
-        this.shapeState.customShapeLocals[index],
+        this.createEnv(zeroSignals, initLocals, { reuseExtraAsEnv: true }),
+        initLocals,
+        initLocals,
       );
       // Capture t1-t8 values after each shape init
       const shapeLocals = this.shapeState.customShapeLocals[index];
@@ -1175,6 +1163,8 @@ export class MilkdropPresetVM implements MilkdropVM {
     block: MilkdropCompiledPreset['ir']['programs']['init'],
     env: MutableState,
     locals: MutableState | null = null,
+    /** Where writes to q1..q32 go. */
+    registers: MutableState = this.registers,
   ) {
     // Once the step's deadline has passed, skip the remaining per-vertex and
     // per-sample calls. The loop guard stops work inside a call; this stops
@@ -1196,7 +1186,7 @@ export class MilkdropPresetVM implements MilkdropVM {
     program(
       env as Record<string, number>,
       this.state as Record<string, number>,
-      this.registers as Record<string, number>,
+      registers as Record<string, number>,
       (locals ?? null) as Record<string, number> | null,
       this.megabuf,
       this.gmegabuf,
@@ -1358,6 +1348,7 @@ export class MilkdropPresetVM implements MilkdropVM {
       preset: this.preset,
       signals,
       detailScale: this.detailScale,
+      waveScale: this.state.wave_scale ?? 1,
       waveState: this.waveState,
       runProgram: this.frameCallbacks.runProgram,
       createEnv: this.frameCallbacks.createEnv,

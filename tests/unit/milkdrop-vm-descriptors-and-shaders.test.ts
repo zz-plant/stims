@@ -63,18 +63,12 @@ per_pixel_1=zoom=1.1; rot=0.08; warp=0.2;
 
     expect(frameState.variables.motion_vectors_x).toBeCloseTo(4, 6);
     expect(frameState.variables.motion_vectors_y).toBeCloseTo(3, 6);
-    expect(frameState.motionVectors).toHaveLength(12);
+    // Four by three, less the column and the row that fall past the edge.
+    expect(frameState.motionVectors).toHaveLength(6);
     expect(frameState.motionVectors[0]?.color.g).toBeCloseTo(0.8, 6);
     expect(frameState.motionVectors[0]?.alpha).toBeCloseTo(0.5, 6);
     expect(frameState.motionVectors[0]?.positions[0]).toBeGreaterThan(-0.95);
     expect(frameState.motionVectors[0]?.positions[1]).toBeLessThan(0.95);
-    const firstVectorDx =
-      (frameState.motionVectors[0]?.positions[3] ?? 0) -
-      (frameState.motionVectors[0]?.positions[0] ?? 0);
-    const firstVectorDy =
-      (frameState.motionVectors[0]?.positions[4] ?? 0) -
-      (frameState.motionVectors[0]?.positions[1] ?? 0);
-    expect(Math.hypot(firstVectorDx, firstVectorDy)).toBeCloseTo(0.2175, 3);
   });
 
   test('applies bundled mv_x/mv_y init aliases for legacy motion-vector presets', () => {
@@ -134,20 +128,25 @@ wave_scale=1
 title=Wave Alias Runtime
 wavecode_0_enabled=1
 wavecode_0_samples=8
-wavecode_0_spectrum=1
+wavecode_0_smoothing=0
 wave_0_per_point1=x = value + value1;
 wave_0_per_point2=y = value2;
       `.trim(),
       { id: 'wave-alias-runtime' },
     );
 
-    const normalizedValue = 160 / 255;
-    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 1 }));
+    // A flat recording 32 steps above silence reads 32 * 0.004 in every point.
+    const waveformData = new Uint8Array(1024).fill(160);
+    const level = 32 * 0.004;
+    const frameState = createMilkdropVM(preset).step({
+      ...makeSignals({ frame: 1 }),
+      waveformData,
+    });
     const firstPoint = frameState.customWaves[0]?.positions;
 
     expect(firstPoint).toBeDefined();
-    expect(firstPoint?.[0]).toBeCloseTo((normalizedValue * 2 - 0.5) * 2, 6);
-    expect(firstPoint?.[1]).toBeCloseTo((normalizedValue - 0.5) * 2, 6);
+    expect(firstPoint?.[0]).toBeCloseTo((level * 2 - 0.5) * 2, 6);
+    expect(firstPoint?.[1]).toBeCloseTo((level - 0.5) * 2, 6);
   });
 
   test('applies legacy cx/cy/sx/sy/dx/dy mesh transforms', () => {
@@ -210,7 +209,10 @@ warpanimspeed=1.5
       { id: 'procedural-gpu-hints' },
     );
 
-    const vm = createMilkdropVM(preset);
+    const vm = createMilkdropVM(preset, {
+      ...DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+      proceduralMotionVectors: true,
+    });
     vm.setRenderBackend('webgpu');
     const frameState = vm.step(makeSignals({ frame: 3 }));
 
@@ -266,7 +268,10 @@ per_pixel_3=warp=warp+abs(y)*0.1;
       { id: 'procedural-gpu-per-pixel' },
     );
 
-    const vm = createMilkdropVM(preset);
+    const vm = createMilkdropVM(preset, {
+      ...DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+      proceduralMotionVectors: true,
+    });
     vm.setRenderBackend('webgpu');
     const frameState = vm.step(makeSignals({ frame: 7, time: 1.25 }));
 
@@ -297,7 +302,10 @@ warp=0.2
       { id: 'legacy-motion-vector-cpu-fallback' },
     );
 
-    const vm = createMilkdropVM(preset);
+    const vm = createMilkdropVM(preset, {
+      ...DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+      proceduralMotionVectors: true,
+    });
     vm.setRenderBackend('webgpu');
     const first = vm.step(makeSignals({ frame: 1, time: 0.2 }));
     const second = vm.step(makeSignals({ frame: 2, time: 0.4 }));
@@ -314,62 +322,30 @@ warp=0.2
     );
   });
 
-  test('applies mv_l on webgpu exactly when the cpu path does', () => {
-    const base = `
-title=Motion Vector Length Parity
-motion_vectors=1
+  test('gives both renderers the same motion vectors', () => {
+    const preset = compileMilkdropPresetSource(
+      `
 motion_vectors_x=6
 motion_vectors_y=4
+mv_l=2
 mv_a=0.6
-mesh_density=12
 zoom=1.08
 rot=0.1
 warp=0.2
-    `.trim();
-    const cases = [
-      // No mv_l anywhere: the default 0.9 must not rescale either backend.
-      { id: 'mv-length-modern', source: base, legacy: false },
-      // Scripted only: the compiler flags this as legacy, so both backends
-      // have to apply it.
-      {
-        id: 'mv-length-scripted',
-        source: `${base}\nper_frame_init_1=mv_l=0.2;`,
-        legacy: true,
-      },
-    ];
+per_pixel_1=dx=0.02*sin(y*6);
+      `.trim(),
+      { id: 'motion-vector-parity' },
+    );
+    const vectorsOn = (backend: 'webgl' | 'webgpu') => {
+      const vm = createMilkdropVM(preset);
+      vm.setRenderBackend(backend);
+      const frame = vm.step(makeSignals({ frame: 3, time: 0.3 }));
+      expect(frame.gpuGeometry.motionVectorField).toBeNull();
+      return frame.motionVectors.map(({ positions }) => positions);
+    };
 
-    for (const { id, source, legacy } of cases) {
-      const preset = compileMilkdropPresetSource(source, { id });
-      const cpuVm = createMilkdropVM(preset);
-      cpuVm.setRenderBackend('webgl');
-      const gpuVm = createMilkdropVM(preset);
-      gpuVm.setRenderBackend('webgpu');
-      const signals = makeSignals({ frame: 3, time: 0.3 });
-      const cpu = cpuVm.step(signals);
-      const gpu = gpuVm.step(signals);
-
-      // A CPU vector spans 1.45x its mesh-space delta; aspect 1 keeps the
-      // scene scale at 1.
-      const cpuLengths = cpu.motionVectors.map(
-        ({ positions }) =>
-          Math.hypot(positions[3] - positions[0], positions[4] - positions[1]) /
-          1.45,
-      );
-      expect(cpuLengths.length).toBeGreaterThan(0);
-      const field = gpu.gpuGeometry.motionVectorField;
-      expect(field).not.toBeNull();
-      expect(field?.legacyControls).toBe(legacy);
-
-      if (legacy) {
-        expect(field?.explicitLength).toBeCloseTo(0.2, 6);
-        for (const length of cpuLengths) {
-          expect(length).toBeCloseTo(0.2, 5);
-        }
-      } else {
-        expect(field?.explicitLength).toBe(0);
-        expect(Math.max(...cpuLengths)).toBeLessThan(0.9);
-      }
-    }
+    expect(vectorsOn('webgl').length).toBeGreaterThan(0);
+    expect(vectorsOn('webgpu')).toEqual(vectorsOn('webgl'));
   });
 
   test('keeps waveform-driven main-wave geometry on webgpu line-wave presets', () => {

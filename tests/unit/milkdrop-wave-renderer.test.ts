@@ -14,9 +14,9 @@ import {
 import type { MilkdropWaveVisual } from '../../src/js/milkdrop/types';
 
 // Matches THICK_WAVE_BASE_OFFSET = 1/512 in wave-renderer.ts with formula:
-// spread = THICK_WAVE_BASE_OFFSET * Math.max(1, thickness * 1.5)
+// spread = THICK_WAVE_BASE_OFFSET * Math.max(1, thickness - 1)
 function passOffset(thickness: number) {
-  return (1 / 512) * Math.max(1, thickness * 1.5);
+  return (1 / 512) * Math.max(1, thickness - 1);
 }
 
 function makeWave(
@@ -109,6 +109,43 @@ describe('milkdrop wave renderer', () => {
     expect(firstLayer).toBeInstanceOf(Points);
     expect((firstLayer.material as PointsMaterial).depthWrite).toBe(false);
     expect((firstLayer.material as PointsMaterial).size).toBe(1);
+  });
+
+  // orb-planetary-alignment and the flexi-infused-with-the-spiral family store
+  // a black wave and colour it point by point.
+  test('draws per-point colors as they are, whatever the wave color is', () => {
+    const helpers = makeHelpers();
+    const behavior = {
+      useLineLoopPrimitives: true,
+    } as MilkdropBackendBehavior;
+    const black = { r: 0, g: 0, b: 0, a: 1 };
+
+    for (const drawMode of ['line', 'dots'] as const) {
+      const wave = makeWave({
+        drawMode,
+        color: black,
+        colors: [1, 0, 0, 1, 0, 1, 1, 1],
+      });
+      const group = createWaveObject(wave, behavior, helpers) as Group;
+      const materialColor = () =>
+        (
+          (group.children[0] as Line | Points).material as LineBasicMaterial
+        ).color.getHex();
+      expect(materialColor()).toBe(0xffffff);
+
+      syncWaveObject(group, wave, behavior, helpers, 1);
+      expect(materialColor()).toBe(0xffffff);
+
+      // Without per-point colors the wave goes back to its own.
+      syncWaveObject(
+        group,
+        makeWave({ drawMode, color: black }),
+        behavior,
+        helpers,
+        1,
+      );
+      expect(materialColor()).toBe(0x000000);
+    }
   });
 
   test('enables vertex colors when custom waves provide per-point color buffers', () => {

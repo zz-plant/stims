@@ -160,6 +160,22 @@ export function buildFeedbackCompositeState({
   });
   const { shaderPrograms } = shaderPlan;
   const perPixelStatements = frameState.post.perPixelStatements ?? null;
+  // MilkDrop's display effects (video echo, gamma, brighten, darken, solarize,
+  // invert) are its built-in composite. A preset's own comp shader replaces
+  // that pass, so none of them run on top of what the shader returns. The
+  // imported files still carry the values their authors last had in the menu,
+  // and applying those squared or solarized finished pictures to black.
+  const post = shaderPrograms.comp
+    ? {
+        ...frameState.post,
+        videoEchoEnabled: false,
+        brighten: false,
+        darken: false,
+        solarize: false,
+        invert: false,
+        gammaAdj: 1,
+      }
+    : frameState.post;
 
   const feedbackSoftness = presetReferencesBlurTextures(
     frameState.post.shaderPrograms,
@@ -174,31 +190,25 @@ export function buildFeedbackCompositeState({
     perPixelPrograms: shaderPlan.perPixelPrograms,
     perPixelVariables: frameState.variables,
     mixAlpha: controls.mixAlpha,
-    videoEchoAlpha: frameState.post.videoEchoEnabled
-      ? frameState.post.videoEchoAlpha
-      : 0,
-    zoom: frameState.post.videoEchoEnabled ? frameState.post.videoEchoZoom : 1,
+    videoEchoAlpha: post.videoEchoEnabled ? post.videoEchoAlpha : 0,
+    zoom: post.videoEchoEnabled ? post.videoEchoZoom : 1,
     // Echo zoom for the display stage. Distinct from `zoom` above, which the
     // feedback pass uses to scale what it samples from the accumulator.
-    videoEchoZoom: frameState.post.videoEchoEnabled
-      ? frameState.post.videoEchoZoom
-      : 1,
+    videoEchoZoom: post.videoEchoEnabled ? post.videoEchoZoom : 1,
     // The orientation flip applies whenever echo does. It used to be
     // suppressed for warp-shader presets because the flip was applied to the
     // accumulator, which rotated the carried history and made shader-heavy
     // themes render upside down; now that echo is a display-stage blend
     // (feedback-manager-shared MILKDROP_VIDEO_ECHO_HELPER) the flip only
     // affects the echoed copy, which is what MilkDrop does.
-    videoEchoOrientation: frameState.post.videoEchoEnabled
-      ? frameState.post.videoEchoOrientation
-      : 0,
-    brighten: frameState.post.brighten ? 1 : 0,
-    darken: frameState.post.darken ? 1 : 0,
-    darkenCenter: frameState.post.darkenCenter ? 1 : 0,
-    solarize: frameState.post.solarize ? 1 : 0,
-    invert: frameState.post.invert ? 1 : 0,
-    redBlueStereo: frameState.post.redBlueStereo ? 1 : 0,
-    gammaAdj: frameState.post.gammaAdj,
+    videoEchoOrientation: post.videoEchoEnabled ? post.videoEchoOrientation : 0,
+    brighten: post.brighten ? 1 : 0,
+    darken: post.darken ? 1 : 0,
+    darkenCenter: post.darkenCenter ? 1 : 0,
+    solarize: post.solarize ? 1 : 0,
+    invert: post.invert ? 1 : 0,
+    redBlueStereo: post.redBlueStereo ? 1 : 0,
+    gammaAdj: post.gammaAdj,
     textureWrap: frameState.post.textureWrap ? 1 : 0,
     feedbackTexture: frameState.post.feedbackTexture ? 1 : 0,
     warpScale: controls.warpScale,

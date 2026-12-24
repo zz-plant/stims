@@ -26,7 +26,7 @@ function createDefaultShapeSlot(index: number): Record<string, number> {
     [`shape_${index}_r2`]: 0,
     [`shape_${index}_g2`]: 1,
     [`shape_${index}_b2`]: 0,
-    [`shape_${index}_border_a`]: 0,
+    [`shape_${index}_border_a`]: 0.1,
     [`shape_${index}_border_r`]: 1,
     [`shape_${index}_border_g`]: 1,
     [`shape_${index}_border_b`]: 1,
@@ -189,11 +189,10 @@ const DEFAULT_MILKDROP_STATE: Record<string, number> = {
   mv_r: 1,
   mv_g: 1,
   mv_b: 1,
-  // mv_a stays 0: projectM's mvA defaults to 0, so a preset that omits it
-  // draws no motion vectors at all. (Sampling the originals suggested 1, but
-  // that sample only contained presets which *declared* mv_a — the ones that
-  // declared 0 matched our old default and never showed up as a divergence.)
-  mv_a: 0,
+  // Whether a preset has motion vectors at all is decided elsewhere, by what
+  // it declares (getMotionVectorDescriptorContext). One that sets up a grid
+  // and leaves the alpha out draws it opaque in MilkDrop and Butterchurn.
+  mv_a: 1,
   ...Object.fromEntries(
     Array.from({ length: MAX_CUSTOM_SHAPES }, (_, index) =>
       Object.entries(createDefaultShapeSlot(index + 1)),

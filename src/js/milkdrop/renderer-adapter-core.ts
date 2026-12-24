@@ -430,6 +430,7 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
   /** What the feedback managers were last sized and scaled to, so a deck
    * created mid-session matches the one it replaces. */
   private feedbackSize = { width: 1, height: 1 };
+  private shapeTextureWrap = true;
   private readonly scratchCssSize = new Vector2();
   private readonly scratchBufferSize = new Vector2();
   private feedbackMultipliers: Partial<{
@@ -503,24 +504,24 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
       this.root.add(this.background);
     }
     this.root.add(this.meshLines);
-    this.root.add(this.mainWaveGroup);
-    this.root.add(this.customWaveGroup);
-    this.root.add(this.particleFieldGroup);
-    this.root.add(this.shapesGroup);
-    this.root.add(this.borderGroup);
     this.motionVectorGroup.add(this.motionVectorCpuGroup);
     this.proceduralMotionVectors.visible = false;
     this.motionVectorGroup.add(this.proceduralMotionVectors);
     this.root.add(this.motionVectorGroup);
-    this.root.add(this.blendWaveGroup);
-    this.root.add(this.blendCustomWaveGroup);
-    this.root.add(this.blendParticleFieldGroup);
-    this.root.add(this.blendShapeGroup);
-    this.root.add(this.blendBorderGroup);
+    this.root.add(this.shapesGroup);
+    this.root.add(this.particleFieldGroup);
+    this.root.add(this.customWaveGroup);
+    this.root.add(this.mainWaveGroup);
+    this.root.add(this.borderGroup);
     this.blendMotionVectorGroup.add(this.blendMotionVectorCpuGroup);
     this.blendProceduralMotionVectors.visible = false;
     this.blendMotionVectorGroup.add(this.blendProceduralMotionVectors);
     this.root.add(this.blendMotionVectorGroup);
+    this.root.add(this.blendShapeGroup);
+    this.root.add(this.blendParticleFieldGroup);
+    this.root.add(this.blendCustomWaveGroup);
+    this.root.add(this.blendWaveGroup);
+    this.root.add(this.blendBorderGroup);
     this.batcher?.attach(this.root);
 
     if (!ThreeMilkdropAdapter.lineThicknessLogged.has(backend)) {
@@ -1135,6 +1136,7 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
   ) {
     this.batcher?.setShapeTexture?.(
       (this.feedback?.getShapeTexture?.() as Texture | null) ?? null,
+      this.shapeTextureWrap,
     );
     return renderShapeGroupHelper({
       target,
@@ -1785,6 +1787,13 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
   render(payload: MilkdropRenderPayload) {
     this.releaseIdleSpareDeck();
     this.syncFeedbackViewport();
+    if (this.feedback) {
+      // The camera's short side is 2 units, whatever the aspect.
+      this.batcher?.setUnitsPerPixel?.(
+        2 / Math.min(this.feedbackSize.width, this.feedbackSize.height),
+      );
+    }
+    this.shapeTextureWrap = payload.frameState.post.textureWrap;
     try {
       this.audioTexture.update(
         payload.frameState.signals.frequencyData,

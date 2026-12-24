@@ -347,7 +347,8 @@ export function toMilkdropExpression(
       }
       return {
         type: 'call',
-        name,
+        // A shader's mod() is the float remainder; an equation's is not.
+        name: name === 'mod' ? 'fmod' : name,
         args,
       };
     }
@@ -532,7 +533,11 @@ export function parseShaderScalar(
     };
   }
 
-  const expressionResult = parseMilkdropExpression(rawValue, 1);
+  const expressionResult = parseMilkdropExpression(
+    // Shader text, where mod() is the float remainder.
+    rawValue.replace(/\bmod\s*\(/giu, 'fmod('),
+    1,
+  );
   if (!expressionResult.value) {
     return null;
   }

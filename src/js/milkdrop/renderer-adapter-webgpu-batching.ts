@@ -38,7 +38,6 @@ import {
 import {
   getMilkdropSegmentWidth,
   MILKDROP_CUSTOM_WAVE_Z,
-  MILKDROP_THICK_SHAPE_PASS_OFFSET,
   MILKDROP_WAVE_Z,
 } from './renderer-helpers/primitive-rasterization-metrics';
 import type {
@@ -64,6 +63,9 @@ const BLEND_MODE_KEYS: readonly BlendModeKey[] = [
   'multiplicative',
 ];
 
+/** The picture textured shapes sample, and whether it repeats past its edges. */
+type ShapeTextureSource = { texture: Texture | null; wrap: boolean };
+
 /**
  * Uniform handles the fill batch pokes every sync. Both the GLSL
  * ShaderMaterial and the native-WebGPU NodeMaterial implementations expose
@@ -73,6 +75,8 @@ export type ShapeFillBatchMaterial = Material & {
   batchUniforms: {
     shapeTexture: { value: Texture | null };
     textureAspectY: { value: number };
+    /** 1 repeats the picture past its edges, 0 stretches the edge pixels. */
+    textureWrap: { value: number };
   };
 };
 
@@ -141,8 +145,6 @@ type BorderRingInstance = {
 const SEGMENT_QUAD_GEOMETRY = createSegmentQuadGeometry();
 
 const BORDER_RING_GEOMETRY = createBorderRingGeometry();
-const SHAPE_OUTLINE_INNER_OFFSET = 0;
-const SHAPE_THICK_OUTLINE_OUTER_OFFSET = MILKDROP_THICK_SHAPE_PASS_OFFSET;
 const PROJECTM_STEREO_OFFSET = 32 / 512;
 const polygonFillGeometryCache = new Map<number, BufferGeometry>();
 const polygonRingGeometryCache = new Map<number, InstancedBufferGeometry>();
@@ -223,25 +225,25 @@ function createBorderRingGeometry() {
   return buildRingGeometryLayout(corners);
 }
 
-function toRadiusNormalizedScale(radius: number, offset: number) {
-  const safeRadius = Math.max(0.0001, radius);
-  const effectiveOffset =
-    offset >= 0
-      ? Math.min(offset, safeRadius * 0.25)
-      : Math.max(offset, -safeRadius * 0.25);
-  return Math.max(0, safeRadius + effectiveOffset) / safeRadius;
-}
-
+/**
+ * The outline as a ring centred on the shape's edge. MilkDrop draws it as a
+ * GPU line, one pixel wide, or two when the outline is thick. The scales move
+ * the corners, so the ring is widened to keep its width along the sides too.
+ */
 function createShapeRingScales(
-  radius: number,
-  {
-    outerOffset = 0,
-    innerOffset = 0,
-  }: { outerOffset?: number; innerOffset?: number } = {},
+  shape: MilkdropShapeVisual,
+  unitsPerPixel: number,
 ) {
+  const radius = Math.max(0.0001, shape.radius);
+  const width = getMilkdropSegmentWidth(
+    shape.thickOutline ? 2 : 1,
+    unitsPerPixel,
+  );
+  const sides = normalizeMilkdropPolygonSides(shape.sides);
+  const halfWidth = width / 2 / Math.cos(Math.PI / sides) / radius;
   return {
-    outerScale: toRadiusNormalizedScale(radius, outerOffset),
-    innerScale: toRadiusNormalizedScale(radius, innerOffset),
+    outerScale: 1 + halfWidth,
+    innerScale: Math.max(0, 1 - halfWidth),
   };
 }
 
@@ -636,18 +638,12 @@ class CompactSegmentUploadBuffer {
     const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
     const halfX = Math.max(1, safeAspect);
     const halfY = Math.max(1, 1 / safeAspect);
-    const maxIndex = Math.max(1, wave.samples.length - 1);
     for (let index = 0; index < wave.samples.length; index += 1) {
-      const sampleT = index / maxIndex;
       const point = buildMilkdropCustomWavePoint(
         wave.centerX,
         wave.centerY,
-        wave.scaling,
-        wave.mystery,
-        wave.spectrum ? 1 : 0,
-        wave.time,
-        sampleT,
         wave.samples[index] ?? 0,
+        (wave.sampleValues2 ?? wave.samples)[index] ?? 0,
       );
       const offset = index * 3;
       positions[offset] = point.x * halfX;
@@ -1077,6 +1073,9 @@ function createGlslShapeFillMaterial(): ShapeFillBatchMaterial {
       textureAspectY: {
         value: 1,
       },
+      textureWrap: {
+        value: 1,
+      },
     },
     vertexShader: `
           attribute vec4 instanceTransform;
@@ -1118,6 +1117,7 @@ function createGlslShapeFillMaterial(): ShapeFillBatchMaterial {
     fragmentShader: `
           uniform sampler2D shapeTexture;
           uniform float textureAspectY;
+          uniform float textureWrap;
           varying vec4 vPrimaryColor;
           varying vec4 vSecondaryColor;
           varying float vGradient;
@@ -1145,7 +1145,10 @@ function createGlslShapeFillMaterial(): ShapeFillBatchMaterial {
                   0.5 * rotated.x * textureAspectY / max(vTextureZoom, 0.0001),
                 0.5 + 0.5 * rotated.y / max(vTextureZoom, 0.0001)
               );
-              vec4 sampled = texture2D(shapeTexture, fract(sampleUv));
+              vec4 sampled = texture2D(
+                shapeTexture,
+                textureWrap > 0.5 ? fract(sampleUv) : clamp(sampleUv, 0.0, 1.0)
+              );
               color = vec4(sampled.rgb * color.rgb, color.a * sampled.a);
             }
             gl_FragColor = color;
@@ -1158,6 +1161,7 @@ function createGlslShapeFillMaterial(): ShapeFillBatchMaterial {
         value: Texture | null;
       },
       textureAspectY: material.uniforms.textureAspectY as { value: number },
+      textureWrap: material.uniforms.textureWrap as { value: number },
     },
   });
 }
@@ -1165,12 +1169,12 @@ function createGlslShapeFillMaterial(): ShapeFillBatchMaterial {
 class InstancedShapeFillBatch {
   readonly mesh: Mesh;
   private readonly material: ShapeFillBatchMaterial;
-  private readonly getShapeTexture: () => Texture | null;
+  private readonly getShapeTexture: () => ShapeTextureSource;
 
   constructor(
     sides: number,
     mode: BlendModeKey,
-    getShapeTexture: () => Texture | null,
+    getShapeTexture: () => ShapeTextureSource,
     renderOrder: number,
     materials: ShapeBatchMaterialFactory,
   ) {
@@ -1188,8 +1192,9 @@ class InstancedShapeFillBatch {
     const geometry = this.mesh.geometry as InstancedBufferGeometry;
     geometry.instanceCount = instances.length;
     this.mesh.visible = instances.length > 0;
-    const shapeTexture = this.getShapeTexture();
+    const { texture: shapeTexture, wrap } = this.getShapeTexture();
     this.material.batchUniforms.shapeTexture.value = shapeTexture;
+    this.material.batchUniforms.textureWrap.value = wrap ? 1 : 0;
     this.material.batchUniforms.textureAspectY.value =
       getTextureAspectY(shapeTexture);
     const transform = ensureInstancedAttribute(
@@ -1384,12 +1389,12 @@ class ShapeBatchBucket {
   readonly group = new Group();
   private readonly fill: InstancedShapeFillBatch;
   private readonly outline: InstancedShapeRingBatch;
-  private readonly getShapeTexture: () => Texture | null;
+  private readonly getShapeTexture: () => ShapeTextureSource;
 
   constructor(
     sides: number,
     mode: BlendModeKey,
-    getShapeTexture: () => Texture | null,
+    getShapeTexture: () => ShapeTextureSource,
     renderOrder: number,
     materials: ShapeBatchMaterialFactory,
   ) {
@@ -1413,15 +1418,16 @@ class ShapeBatchBucket {
     this.group.add(this.fill.mesh, this.outline.mesh);
   }
 
-  sync(shapes: MilkdropShapeVisual[], alphaMultiplier: number) {
+  sync(
+    shapes: MilkdropShapeVisual[],
+    alphaMultiplier: number,
+    unitsPerPixel: number,
+  ) {
     const fillInstances: ShapeFillInstance[] = [];
     const outlineInstances: ShapeRingInstance[] = [];
-    const hasShapeTexture = this.getShapeTexture() !== null;
+    const hasShapeTexture = this.getShapeTexture().texture !== null;
     for (const shape of shapes) {
-      const outlineScales = createShapeRingScales(shape.radius, {
-        outerOffset: shape.thickOutline ? SHAPE_THICK_OUTLINE_OUTER_OFFSET : 0,
-        innerOffset: SHAPE_OUTLINE_INNER_OFFSET,
-      });
+      const outlineScales = createShapeRingScales(shape, unitsPerPixel);
       fillInstances.push({
         x: shape.x,
         y: shape.y,
@@ -1466,12 +1472,12 @@ class ShapeBatchTarget {
   // The old version built a fresh Map, a template-literal key per shape,
   // and fresh bucket arrays every frame.
   private readonly groupScratch = new Map<number, MilkdropShapeVisual[]>();
-  private readonly getShapeTexture: () => Texture | null;
+  private readonly getShapeTexture: () => ShapeTextureSource;
   private readonly renderOrder: number;
   private readonly materials: ShapeBatchMaterialFactory;
 
   constructor(
-    getShapeTexture: () => Texture | null,
+    getShapeTexture: () => ShapeTextureSource,
     renderOrder: number,
     materials: ShapeBatchMaterialFactory,
   ) {
@@ -1481,7 +1487,11 @@ class ShapeBatchTarget {
     this.group.renderOrder = renderOrder;
   }
 
-  sync(shapes: MilkdropShapeVisual[], alphaMultiplier: number) {
+  sync(
+    shapes: MilkdropShapeVisual[],
+    alphaMultiplier: number,
+    unitsPerPixel: number,
+  ) {
     const grouped = this.groupScratch;
     for (const bucketShapes of grouped.values()) {
       bucketShapes.length = 0;
@@ -1516,7 +1526,7 @@ class ShapeBatchTarget {
         this.buckets.set(key, bucket);
         this.group.add(bucket.group);
       }
-      bucket.sync(bucketShapes, alphaMultiplier);
+      bucket.sync(bucketShapes, alphaMultiplier, unitsPerPixel);
     }
 
     // Deleting during Map iteration is well-defined, so no entries() copy.
@@ -1544,6 +1554,7 @@ class WebGPUBatchingLayer implements MilkdropRendererBatcher {
   private readonly waveTargets = new Map<string, InstancedSegmentBatch>();
   private readonly shapeTargets = new Map<string, ShapeBatchTarget>();
   private readonly borderTargets = new Map<string, InstancedBorderBatch>();
+  private unitsPerPixel = 0;
   private readonly segmentUploads: Record<
     BlendModeKey,
     CompactSegmentUploadBuffer
@@ -1553,7 +1564,10 @@ class WebGPUBatchingLayer implements MilkdropRendererBatcher {
     subtractive: new CompactSegmentUploadBuffer(),
     multiplicative: new CompactSegmentUploadBuffer(),
   };
-  private shapeTexture: Texture | null = null;
+  private readonly shapeTexture: ShapeTextureSource = {
+    texture: null,
+    wrap: true,
+  };
   private readonly materials: ShapeBatchMaterialFactory;
 
   constructor(
@@ -1562,8 +1576,13 @@ class WebGPUBatchingLayer implements MilkdropRendererBatcher {
     this.materials = materials;
   }
 
-  setShapeTexture(texture: Texture | null) {
-    this.shapeTexture = texture;
+  setShapeTexture(texture: Texture | null, wrap = true) {
+    this.shapeTexture.texture = texture;
+    this.shapeTexture.wrap = wrap;
+  }
+
+  setUnitsPerPixel(unitsPerPixel: number) {
+    this.unitsPerPixel = unitsPerPixel;
   }
 
   private resetSegmentUploads() {
@@ -1696,7 +1715,11 @@ class WebGPUBatchingLayer implements MilkdropRendererBatcher {
     shapes: MilkdropShapeVisual[],
     alphaMultiplier: number,
   ) {
-    this.getShapeTarget(target).sync(shapes, alphaMultiplier);
+    this.getShapeTarget(target).sync(
+      shapes,
+      alphaMultiplier,
+      this.unitsPerPixel,
+    );
     return true;
   }
 
@@ -1809,7 +1832,8 @@ export function createShapeBatchingLayer(
   const layer = new WebGPUBatchingLayer(materials);
   return {
     attach: (root) => layer.attach(root),
-    setShapeTexture: (texture) => layer.setShapeTexture(texture),
+    setUnitsPerPixel: (unitsPerPixel) => layer.setUnitsPerPixel(unitsPerPixel),
+    setShapeTexture: (texture, wrap) => layer.setShapeTexture(texture, wrap),
     renderShapeGroup: (target, group, shapes, alphaMultiplier) =>
       layer.renderShapeGroup(target, group, shapes, alphaMultiplier),
     renderBorderGroup: (

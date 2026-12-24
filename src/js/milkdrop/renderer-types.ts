@@ -59,10 +59,7 @@ export type MilkdropWaveVisual = MilkdropPolyline & {
    * set the consumer must NOT also apply `alpha`, or the wave is dimmed twice.
    */
   colors?: number[] | Float32Array;
-  /**
-   * True when the per-point block wrote an alpha that differs from the
-   * wave-level `alpha`, so `colors[i * 4 + 3]` is authoritative.
-   */
+  /** True when `colors[i * 4 + 3]` already holds each point's whole alpha. */
   perPointAlpha?: boolean;
   drawMode: 'line' | 'dots';
   additive: boolean;

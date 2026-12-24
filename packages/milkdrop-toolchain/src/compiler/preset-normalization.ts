@@ -37,7 +37,9 @@ const legacyCustomShapeSuffixMap: Record<string, string | null> = {
   thick_outline: 'thickoutline',
   bthickoutline: 'thickoutline',
   bthick_outline: 'thickoutline',
-  tex_capture: 'textured',
+  // Which frame a textured shape samples, in one MilkDrop build. Not whether it
+  // is textured: presets set it on plain shapes, and flip it with the bass.
+  tex_capture: null,
 };
 
 export function normalizeBlockedConstructValue(value: string) {
@@ -299,9 +301,7 @@ export function normalizeFieldKey(field: MilkdropPresetField) {
     );
     if (index !== null) {
       const suffix = normalizeLegacyCustomShapeSuffix(shapecodeMatch[2] ?? '');
-      if (suffix !== null) {
-        return `shape_${index}_${suffix}`;
-      }
+      return suffix === null ? null : `shape_${index}_${suffix}`;
     }
   }
 

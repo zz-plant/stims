@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import {
-  AdditiveBlending,
   Group,
   LineSegments,
   OrthographicCamera,
@@ -10,6 +9,7 @@ import {
 } from 'three';
 import { NodeMaterial } from 'three/webgpu';
 import { createMilkdropRendererAdapter } from '../../src/js/milkdrop/renderer-adapter-factory.ts';
+import { ADDITIVE_BLEND } from '../../src/js/milkdrop/renderer-adapter-shared.ts';
 import { createWebGPUBatchingLayer } from '../../src/js/milkdrop/renderer-adapter-webgpu-batching.ts';
 import {
   buildCustomWaveProgramWgslCode,
@@ -369,7 +369,10 @@ warpanimspeed=1.25
       { id: 'procedural-motion-vectors' },
     );
 
-    const vm = createMilkdropVM(preset);
+    const vm = createMilkdropVM(preset, {
+      ...DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+      proceduralMotionVectors: true,
+    });
     vm.setRenderBackend('webgpu');
     const frameState = vm.step(makeSignals());
 
@@ -395,7 +398,7 @@ warpanimspeed=1.25
         children?: Array<{ type?: string; material?: unknown }>;
       }>;
     };
-    const motionVectorGroup = root.children?.[7] as {
+    const motionVectorGroup = root.children?.[2] as {
       children: Array<{
         type?: string;
         visible?: boolean;
@@ -429,7 +432,10 @@ warpanimspeed=1.25
       { id: 'legacy-motion-vector-overlay' },
     );
 
-    const vm = createMilkdropVM(preset);
+    const vm = createMilkdropVM(preset, {
+      ...DEFAULT_MILKDROP_WEBGPU_OPTIMIZATION_FLAGS,
+      proceduralMotionVectors: true,
+    });
     vm.setRenderBackend('webgpu');
     const frameState = vm.step(makeSignals());
 
@@ -451,7 +457,7 @@ warpanimspeed=1.25
     });
 
     const root = scene.children[0] as RenderTreeNode;
-    const motionVectorGroup = root.children?.[7] as {
+    const motionVectorGroup = root.children?.[2] as {
       children: Array<{
         type?: string;
         visible?: boolean;
@@ -825,7 +831,7 @@ modwavealphaend=0.4
       (child) =>
         isWebGPUSegmentBatchNode(child) &&
         child.material instanceof ShaderMaterial &&
-        child.material.blending === AdditiveBlending,
+        child.material.blending === ADDITIVE_BLEND.blending,
     );
 
     expect(additiveWaveMesh?.material).toBeInstanceOf(ShaderMaterial);

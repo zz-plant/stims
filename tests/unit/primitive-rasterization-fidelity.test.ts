@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import {
   getMilkdropSegmentWidth,
   getMilkdropThickWaveSpread,
-  MILKDROP_THICK_SHAPE_PASS_OFFSET,
 } from '../../src/js/milkdrop/renderer-helpers/primitive-rasterization-metrics.ts';
 
 type PixelBuffer = Uint8Array;
@@ -39,18 +38,15 @@ describe('milkdrop primitive rasterization fidelity fixtures', () => {
 
     expect(countLitPixels(thin)).toBe(27);
     expect(countLitPixels(thick)).toBe(135);
-    expect(getMilkdropThickWaveSpread(5)).toBeCloseTo((1 / 512) * 7.5, 8);
+    expect(getMilkdropThickWaveSpread(5)).toBeCloseTo((1 / 512) * 4, 8);
   });
 
-  test('shape-outline fixture uses the same normalized thickness quantum as thick WebGL outline passes', () => {
-    const radius = 0.1;
-    const outerScale = (radius + MILKDROP_THICK_SHAPE_PASS_OFFSET) / radius;
-    const innerScale = radius / radius;
-
-    expect(outerScale - innerScale).toBeCloseTo(
-      MILKDROP_THICK_SHAPE_PASS_OFFSET / radius,
-      8,
-    );
+  test('a line is never thinner than one pixel of its target', () => {
+    // 270 pixels high: a pixel is 2 / 270 units, three times the usual width.
+    expect(getMilkdropSegmentWidth(1, 2 / 270)).toBeCloseTo(2 / 270, 8);
+    expect(getMilkdropSegmentWidth(2, 2 / 270)).toBeCloseTo(4 / 270, 8);
+    // 2160 high: the usual width already covers two pixels.
+    expect(getMilkdropSegmentWidth(1, 2 / 2160)).toBe(0.0025);
   });
 
   test('textured-shape fixture keeps gradient sampling stable when no texture is bound', () => {

@@ -5,7 +5,6 @@
 
 import type { Group, Mesh } from 'three';
 import {
-  AdditiveBlending,
   Color,
   DoubleSide,
   DynamicDrawUsage,
@@ -16,6 +15,7 @@ import {
   Mesh as ThreeMesh,
 } from 'three';
 import {
+  ADDITIVE_BLEND,
   disposeObject,
   getMilkdropPassRenderOrder,
   markAlwaysOnscreen,
@@ -201,7 +201,7 @@ function createParticleFieldNodeMaterial(
   material.depthTest = false;
   material.depthWrite = false;
   material.side = DoubleSide;
-  material.blending = AdditiveBlending;
+  Object.assign(material, ADDITIVE_BLEND);
   material.vertexNode = cameraProjectionMatrix
     .mul(modelViewMatrix)
     .mul(vec4(animatedAnchor.add(localPosition), 1.0));
@@ -228,7 +228,7 @@ function createParticleFieldShaderMaterial(
     // two-pass render (it bumps material.needsUpdate twice per object per
     // frame, forcing getParameters/getProgram churn on every material).
     forceSinglePass: true,
-    blending: AdditiveBlending,
+    ...ADDITIVE_BLEND,
     uniforms: makeParticleFieldUniforms(
       particleField,
       mesh,

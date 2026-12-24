@@ -337,6 +337,7 @@ wavecode_0_samples=8
 wavecode_0_r=0.25
 wavecode_0_g=0.25
 wavecode_0_b=0.25
+wavecode_0_a=0.5
 wave_0_per_point1=r = if(equal(sample, 0), 1, if(equal(sample, 1), 0, r));
 wave_0_per_point2=g = if(equal(sample, 0), 0, if(equal(sample, 1), 1, g));
 wave_0_per_point3=b = if(equal(sample, 0), 0, if(equal(sample, 1), 1, b));
@@ -359,9 +360,10 @@ wave_0_per_point3=b = if(equal(sample, 0), 0, if(equal(sample, 1), 1, b));
     expect(Array.from(customWave?.colors?.slice(-4, -1) ?? [])).toEqual([
       0, 1, 1,
     ]);
-    // Nothing wrote `a`, so every point keeps the wave's own alpha and the
-    // renderer must not treat this as a per-point-alpha wave.
-    expect(customWave?.perPointAlpha).toBe(false);
+    // Nothing wrote `a`, so every point holds the wave's own alpha, and the
+    // renderer must not apply it a second time.
+    expect(customWave?.colors?.[3]).toBeCloseTo(0.5, 6);
+    expect(customWave?.perPointAlpha).toBe(true);
   });
 
   // 629 of the 2686 bundled presets write a per-point alpha. Dropping it drew

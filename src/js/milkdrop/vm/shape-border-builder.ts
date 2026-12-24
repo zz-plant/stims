@@ -22,6 +22,13 @@ import {
 /** MilkDrop's own ceiling for `shapecode_N_num_inst`. */
 const MAX_SHAPE_INSTANCES = 1024;
 
+/**
+ * MilkDrop casts a shape's switches to whole numbers, so they come on at 1.
+ * The Fractaldrop presets set `additive = 0.5 + 0.15*(bass + bass_att)` to
+ * have a dark shape cover the screen until the bass is loud.
+ */
+const isSwitchOn = (value: number | undefined) => Math.abs(value ?? 0) >= 1;
+
 export function shapeVisualFromLocals(
   key: string,
   locals: MutableState,
@@ -42,7 +49,7 @@ export function shapeVisualFromLocals(
     radius: Math.max(locals.rad ?? 0.15, 0.002),
     sides: Math.max(3, Math.round(locals.sides ?? 6)),
     rotation: locals.ang ?? 0,
-    textured: (locals.textured ?? 0) >= 0.5,
+    textured: isSwitchOn(locals.textured),
     textureZoom: Math.max(0.0001, Math.abs(locals.tex_zoom ?? 1)),
     textureAngle: locals.tex_ang ?? 0,
     color: color(
@@ -68,8 +75,8 @@ export function shapeVisualFromLocals(
       locals.border_b ?? 1,
       locals.border_a ?? 0.82,
     ),
-    additive: (locals.additive ?? 0) >= 0.5,
-    thickOutline: (locals.thickoutline ?? 0) >= 0.5,
+    additive: isSwitchOn(locals.additive),
+    thickOutline: isSwitchOn(locals.thickoutline),
   };
 }
 
@@ -172,6 +179,7 @@ export function buildShapes({
     block: MilkdropCompiledPreset['ir']['programs']['init'],
     env: MutableState,
     locals?: MutableState | null,
+    registers?: MutableState,
   ) => void;
   createEnv: (
     signals: MilkdropRuntimeSignals,
@@ -214,10 +222,11 @@ export function buildShapes({
     //
     // t1..t8 and v1..v8 are the exception and genuinely persist; they are
     // restored from the post-init snapshot below, after this.
+    //
+    // It does so for every instance, not once a frame: an instance that shrinks
+    // its own radius must not hand the shrunk one to the next. amandio-c's
+    // `rad = 0.1*rad*...` over 480 instances left all but the first few at zero.
     const baseFields = shapeState.customShapeBaseFields[index];
-    if (baseFields) {
-      Object.assign(locals, baseFields);
-    }
 
     // Restore t/v from post-init snapshot before instance loop
     const tAfterInit = shapeState.customShapeTAfterInit[index];
@@ -242,11 +251,14 @@ export function buildShapes({
 
     const shadowedSignals = customElementShadowedSignals(shape.programs);
     for (let instance = 0; instance < instanceCount; instance += 1) {
+      if (baseFields) {
+        Object.assign(locals, baseFields);
+      }
       Object.assign(locals, baseTLocals);
       reloadCustomElementSignals(env, shadowedSignals);
       locals.instance = instance;
       locals.num_inst = instanceCount;
-      runProgram(shape.programs.perFrame, env, locals);
+      runProgram(shape.programs.perFrame, env, locals, locals);
       // Solo/mute from the editor: skipped as `enabled=0` would be, after the
       // instance's per-frame code has run.
       if (

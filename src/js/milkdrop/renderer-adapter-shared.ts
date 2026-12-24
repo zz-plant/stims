@@ -6,7 +6,6 @@
 import type { Camera, PointsMaterial, Scene, Texture } from 'three';
 import {
   AddEquation,
-  AdditiveBlending,
   BufferGeometry,
   CustomBlending,
   DstColorFactor,
@@ -29,6 +28,7 @@ import {
   Shape,
   ShapeGeometry,
   Sphere,
+  SrcAlphaFactor,
   Vector2,
   Vector3,
   ZeroFactor,
@@ -93,7 +93,11 @@ export type MilkdropRendererBatcher = {
    * renders only its own preset's geometry. */
   hideLayer?: (layer: 'main' | 'blend') => () => void;
   disposeWithCaches?: () => void;
-  setShapeTexture?: (texture: Texture | null) => void;
+  /** The height of one pixel of the target in scene units, so that no line is
+   * drawn thinner than a pixel. */
+  setUnitsPerPixel?: (unitsPerPixel: number) => void;
+  /** `wrap` follows the preset's bTexWrap: off stretches the edge pixels. */
+  setShapeTexture?: (texture: Texture | null, wrap?: boolean) => void;
   renderWaveGroup?: (
     target:
       | 'main-wave'
@@ -474,6 +478,26 @@ export function isFeedbackCapableRenderer(
   return !!renderer && !!renderer.getSize && !!renderer.setRenderTarget;
 }
 
+/**
+ * Adds light without covering anything. The geometry is drawn into a target of
+ * its own and laid over the warped previous frame by its alpha, so three.js's
+ * AdditiveBlending, which adds the alpha up too, hid the picture behind every
+ * additive shape and wave instead of adding to it.
+ */
+export const ADDITIVE_BLEND = {
+  blending: CustomBlending,
+  blendEquation: AddEquation,
+  blendSrc: SrcAlphaFactor,
+  blendDst: OneFactor,
+  blendSrcAlpha: ZeroFactor,
+  blendDstAlpha: OneFactor,
+} as const;
+
+/** The blend settings for a visual that may be additive. */
+export function getBlendParameters(additive: boolean) {
+  return additive ? ADDITIVE_BLEND : { blending: NormalBlending };
+}
+
 export function setMaterialColor(
   material: LineBasicMaterial | MeshBasicMaterial | PointsMaterial,
   value: { r: number; g: number; b: number },
@@ -481,7 +505,7 @@ export function setMaterialColor(
 ) {
   material.color.setRGB(value.r, value.g, value.b);
   material.opacity = opacity;
-  material.transparent = opacity < 1 || material.blending === AdditiveBlending;
+  material.transparent = opacity < 1 || material.blending !== NormalBlending;
 }
 
 export type SegmentUploadBufferLike = {
@@ -605,20 +629,10 @@ export function syncSegmentMesh(
 export function buildMilkdropCustomWavePoint(
   centerX: number,
   centerY: number,
-  scaling: number,
-  mystery: number,
-  spectrum: number,
-  time: number,
-  sampleT: number,
-  sampleValue: number,
+  value1: number,
+  value2: number,
 ) {
-  const x = centerX + (-1 + sampleT * 2);
-  const baseY =
-    centerY + (sampleValue - 0.5) * 0.55 * scaling * (1 + mystery * 0.25);
-  const orbitalY =
-    centerY +
-    Math.sin(sampleT * Math.PI * 2 * (1 + mystery) + time) * 0.18 * scaling;
-  return { x, y: spectrum >= 0.5 ? baseY : orbitalY };
+  return { x: centerX + value1 * 2, y: centerY + value2 * 2 };
 }
 
 export function setMaterialBlendMode(
@@ -629,7 +643,7 @@ export function setMaterialBlendMode(
   for (const mat of candidates) {
     switch (blendMode) {
       case 'additive':
-        mat.blending = AdditiveBlending;
+        Object.assign(mat, ADDITIVE_BLEND);
         break;
       case 'subtractive':
         mat.blending = CustomBlending;
@@ -806,6 +820,13 @@ export function withRenderOrder<T extends { renderOrder: number }>(
   return object;
 }
 
+/**
+ * MilkDrop's draw order. Its shapes go first so that the waves land on top of
+ * them: a preset that covers the frame with a textured shape, to zoom or turn
+ * the picture, draws its wave over that shape as the new light. Drawn the
+ * other way round the shape wipes the wave out every frame, and the picture
+ * never starts. Butterchurn and projectM keep the same order.
+ */
 export function getMilkdropLayerRenderOrder(
   target:
     | 'background'
@@ -828,30 +849,30 @@ export function getMilkdropLayerRenderOrder(
       return 0;
     case 'mesh':
       return 10;
-    case 'main-wave':
+    case 'motion-vectors':
       return 20;
-    case 'custom-wave':
+    case 'shapes':
       return 30;
     case 'particle-field':
       return 45;
-    case 'shapes':
+    case 'custom-wave':
       return 50;
-    case 'borders':
+    case 'main-wave':
       return 60;
-    case 'motion-vectors':
+    case 'borders':
       return 70;
-    case 'blend-main-wave':
+    case 'blend-motion-vectors':
       return 80;
-    case 'blend-custom-wave':
+    case 'blend-shapes':
       return 90;
     case 'blend-particle-field':
-      return 95;
-    case 'blend-shapes':
-      return 100;
-    case 'blend-borders':
+      return 105;
+    case 'blend-custom-wave':
       return 110;
-    case 'blend-motion-vectors':
+    case 'blend-main-wave':
       return 120;
+    case 'blend-borders':
+      return 130;
   }
 }
 

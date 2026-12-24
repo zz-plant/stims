@@ -4,6 +4,8 @@
  */
 
 import { MILKDROP2_SIGNAL_NAMES } from 'milkdrop-toolchain/src/builtin-docs.ts';
+import { collectAssignedNames } from 'milkdrop-toolchain/src/compiler/ast-constant-fold.ts';
+import type { MilkdropCompiledStatement } from 'milkdrop-toolchain/src/types.ts';
 import {
   deriveMilkdropViewportSignalValues,
   MILKDROP_LEGACY_SIGNAL_ALIASES,
@@ -31,8 +33,8 @@ import type {
 export const MAIN_WAVE_FRAME_HISTORY_SIZE = 2;
 export const MAX_CUSTOM_WAVE_SLOTS = 32;
 export const MAX_CUSTOM_SHAPE_SLOTS = 32;
-export const MAX_MOTION_VECTOR_COLUMNS = 96;
-export const MAX_MOTION_VECTOR_ROWS = 72;
+export const MAX_MOTION_VECTOR_COLUMNS = 64;
+export const MAX_MOTION_VECTOR_ROWS = 48;
 
 export type MutableState = Record<string, number>;
 
@@ -53,23 +55,16 @@ export type MeshField = {
   signals: MilkdropGpuFieldSignalInputs | null;
 };
 
-export type MotionVectorHistoryPoint = {
-  sourceX: number;
-  sourceY: number;
-  x: number;
-  y: number;
-};
-
-export type MotionVectorFieldHistory = {
-  countX: number;
-  countY: number;
-  points: MotionVectorHistoryPoint[];
-};
-
 export type MotionVectorDescriptorContext = {
   legacyControls: boolean;
   countX: number;
   countY: number;
+  /** Divides a column or row number into its place across the screen. */
+  spacingX: number;
+  spacingY: number;
+  offsetX: number;
+  offsetY: number;
+  lengthScale: number;
 };
 
 export type WaveFrameBuffers = {
@@ -96,16 +91,8 @@ export type WaveBuilderState = {
   ];
   customWaveVisualPool: MilkdropWaveVisual[];
   proceduralCustomWavePool: MilkdropProceduralCustomWaveVisual[];
-  channelSample: CustomWaveChannelSample;
   buffers: WaveFrameBuffers;
   pointLocalsScratch: MutableState;
-};
-
-export type CustomWaveChannelSample = {
-  sample: number;
-  value: number;
-  value1: number;
-  value2: number;
 };
 
 export type StaticMeshLattice = {
@@ -121,7 +108,6 @@ export type StaticMeshLattice = {
 };
 
 export type GeometryBuilderState = {
-  lastMotionVectorField: MotionVectorFieldHistory | null;
   pointScratch: MutableState;
   meshPoints: MeshFieldPoint[];
   motionVectorFrameIndex: 0 | 1;
@@ -129,11 +115,6 @@ export type GeometryBuilderState = {
     MilkdropMotionVectorVisual[],
     MilkdropMotionVectorVisual[],
   ];
-  motionVectorHistoryBuffers: [
-    MotionVectorHistoryPoint[],
-    MotionVectorHistoryPoint[],
-  ];
-  motionVectorHistoryBufferIndex: 0 | 1;
   meshPositions?: Float32Array;
   /** Reused warp-field vertex buffers; see buildWarpField. */
   warpFieldPositions?: Float32Array;
@@ -194,54 +175,13 @@ export function hashSeed(input: string) {
   return hash >>> 0;
 }
 
-export function sampleFrequencyData(
-  signals: MilkdropRuntimeSignals,
-  t: number,
-) {
-  const data = signals.frequencyData;
-  if (!data || data.length === 0) {
-    return 0;
-  }
-  const sampleIndex = Math.min(
-    data.length - 1,
-    Math.max(0, Math.round(t * Math.max(0, data.length - 1))),
-  );
-  return (data[sampleIndex] ?? 0) / 255;
-}
-
-function sampleWaveformData(data: Uint8Array, sample: number): number {
-  const scaledIndex = clamp(sample, 0, 1) * Math.max(0, data.length - 1);
-  const lowerIndex = Math.floor(scaledIndex);
-  const upperIndex = Math.min(data.length - 1, lowerIndex + 1);
-  const amount = scaledIndex - lowerIndex;
-  const lower = ((data[lowerIndex] ?? 128) - 128) / 128;
-  const upper = ((data[upperIndex] ?? 128) - 128) / 128;
-  return lower + (upper - lower) * amount;
-}
-
-export function sampleCustomWaveChannels(
-  signals: MilkdropRuntimeSignals,
-  sample: number,
-  mode: 'spectrum' | 'waveform' = 'spectrum',
-  target?: CustomWaveChannelSample,
-) {
-  const normalizedSample =
-    mode === 'waveform' &&
-    signals.waveformData &&
-    signals.waveformData.length > 0
-      ? sampleWaveformData(signals.waveformData, sample)
-      : sampleFrequencyData(signals, sample);
-  const next = target ?? {
-    sample,
-    value: normalizedSample,
-    value1: normalizedSample,
-    value2: normalizedSample,
-  };
-  next.sample = sample;
-  next.value = normalizedSample;
-  next.value1 = normalizedSample;
-  next.value2 = normalizedSample;
-  return next;
+/**
+ * How many pixels wide a wave line is. `bDrawThick` and `bWaveThick` are
+ * switches: MilkDrop draws the line twice as wide when they are 1. Values
+ * above 2 are Stims' own and keep their meaning.
+ */
+export function thickLinePixels(thick: number | undefined, max: number) {
+  return (thick ?? 0) >= 0.5 ? clamp(thick as number, 2, max) : 1;
 }
 
 /**
@@ -429,9 +369,17 @@ export function milkdropPresetProgress(
 }
 
 type CustomElementPrograms = {
-  init: { statements: readonly { target: string }[] };
-  perFrame: { statements: readonly { target: string }[] };
+  init: { statements: readonly MilkdropCompiledStatement[] };
+  perFrame: { statements: readonly MilkdropCompiledStatement[] };
 };
+
+/** What MilkDrop loads into every custom wave and shape before each run of its
+ * per-frame code: the audio and clock signals, and the preset's own q1..q32
+ * as `per_frame` left them. */
+const CUSTOM_ELEMENT_RELOADED_NAMES: readonly string[] = [
+  ...MILKDROP2_SIGNAL_NAMES,
+  ...Array.from({ length: 32 }, (_, index) => `q${index + 1}`),
+];
 
 const shadowedSignalsCache = new WeakMap<
   CustomElementPrograms,
@@ -439,25 +387,23 @@ const shadowedSignalsCache = new WeakMap<
 >();
 
 /**
- * The MilkDrop 2 signals a wave or shape's init/per-frame code assigns.
- * MilkDrop reloads all of them into every custom wave and shape before its
- * per-frame code (MILKDROP2_SIGNAL_NAMES); here wave and shape locals persist
- * across frames and shadow the VM's signal env, so one the element assigned
- * — `progress = 0` in a wave's init — would otherwise stay frozen at that
- * value for the rest of the preset. Empty for nearly every element, so the
- * per-frame reload costs nothing for them.
+ * The reloaded names a wave or shape's own code assigns. Wave and shape locals
+ * persist across frames here and shadow the VM's signal env, so a name the
+ * element assigned would otherwise stay frozen at that value for the rest of
+ * the preset. Butterchurn's converter opens an init program with `q1 = 0;` for
+ * every q the element reads, so this is common. Empty for an element that
+ * assigns none of them, and then the reload costs nothing.
  */
 export function customElementShadowedSignals(
   programs: CustomElementPrograms,
 ): readonly string[] {
   let names = shadowedSignalsCache.get(programs);
   if (!names) {
-    const assigned = new Set(
-      [...programs.init.statements, ...programs.perFrame.statements].map(
-        (statement) => statement.target.toLowerCase(),
-      ),
-    );
-    names = MILKDROP2_SIGNAL_NAMES.filter((name) => assigned.has(name));
+    const assigned = collectAssignedNames([
+      ...programs.init.statements,
+      ...programs.perFrame.statements,
+    ]);
+    names = CUSTOM_ELEMENT_RELOADED_NAMES.filter((name) => assigned.has(name));
     shadowedSignalsCache.set(programs, names);
   }
   return names;

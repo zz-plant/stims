@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import type { Vector2 } from 'three';
 import {
-  AdditiveBlending,
+  Group,
   type Mesh,
   MeshBasicMaterial,
   OrthographicCamera,
@@ -12,6 +12,9 @@ import {
 } from 'three';
 import { createMilkdropRendererAdapterCore } from '../../src/js/milkdrop/renderer-adapter.ts';
 import { createMilkdropRendererAdapter } from '../../src/js/milkdrop/renderer-adapter-factory.ts';
+import { ADDITIVE_BLEND } from '../../src/js/milkdrop/renderer-adapter-shared.ts';
+import { createShapeBatchingLayer } from '../../src/js/milkdrop/renderer-adapter-webgpu-batching.ts';
+import { createNativeWebGpuShapeBatchMaterialFactory } from '../../src/js/milkdrop/renderer-backends/webgpu-batching-materials.ts';
 import type { MilkdropFeedbackManager } from '../../src/js/milkdrop/types.ts';
 import { createMilkdropVM } from '../../src/js/milkdrop/vm.ts';
 import {
@@ -113,7 +116,7 @@ shapecode_0_tex_ang=0.35
     });
 
     const root = scene.children[0] as RenderTreeNode;
-    const shapeChildren = getRootChildByRenderOrder(root, 50) ?? {};
+    const shapeChildren = getRootChildByRenderOrder(root, 30) ?? {};
     const batchedFill = flattenRenderTree(root).find(
       (child) =>
         child.geometry?.getAttribute?.('instanceTransform') !== undefined &&
@@ -201,7 +204,7 @@ shapecode_0_tex_ang=0.2
     });
 
     const root = scene.children[0] as RenderTreeNode;
-    const shapesGroup = getRootChildByRenderOrder(root, 50);
+    const shapesGroup = getRootChildByRenderOrder(root, 30);
     const shapeGroup = shapesGroup?.children?.[0] as
       | { children?: unknown[] }
       | undefined;
@@ -272,7 +275,7 @@ shapecode_1_sides=6
     expect(populatedOutlineMeshes.length).toBeGreaterThan(0);
   });
 
-  test('uses a single thicker WebGPU shape ring across different radii', async () => {
+  test('keeps a thick shape outline equally wide at different radii', async () => {
     const preset = compileMilkdropPresetSource(
       `
 title=Stable Outline Thickness
@@ -328,11 +331,76 @@ shapecode_1_thickoutline=1
 
     expect(frameState.shapes).toHaveLength(2);
     expect(outlineScales).toHaveLength(2);
-    expect(outlineScales[0]?.[0]).toBeCloseTo(1.0024, 3);
-    expect(outlineScales[0]?.[1]).toBe(1);
-    expect(outlineScales[1]?.[0]).toBeCloseTo(1.0049, 3);
-    expect(outlineScales[1]?.[1]).toBe(1);
+    const radii = [0.4, 0.2];
+    const widths = outlineScales.map(
+      ([outer = 0, inner = 0], index) =>
+        (outer - inner) * (radii[index] as number) * Math.cos(Math.PI / 6),
+    );
+    expect(widths[0]).toBeCloseTo(0.005, 5);
+    expect(widths[1]).toBeCloseTo(0.005, 5);
   });
+
+  test('a shape that leaves its border alpha out has a faint outline', () => {
+    const preset = compileMilkdropPresetSource('shapecode_0_enabled=1', {
+      id: 'omitted-border-alpha',
+    });
+    const { shapes } = createMilkdropVM(preset).step(makeSignals());
+    expect(shapes[0]?.borderColor.a).toBeCloseTo(0.1, 6);
+  });
+
+  // WebGL and native WebGPU share the ring's scales and differ only in the
+  // material that reads them, so both are asked for the same width.
+  for (const [backend, createLayer] of [
+    ['WebGL', () => createShapeBatchingLayer()],
+    [
+      'WebGPU',
+      () =>
+        createShapeBatchingLayer(createNativeWebGpuShapeBatchMaterialFactory()),
+    ],
+  ] as const) {
+    test(`draws an outline that is not thick, one pixel wide, on ${backend}`, () => {
+      const root = new Group();
+      const layer = createLayer();
+      layer.attach(root);
+      const shape = {
+        key: 'shape_1',
+        x: 0,
+        y: 0,
+        radius: 0.8,
+        sides: 4,
+        rotation: 0,
+        textured: false,
+        textureZoom: 1,
+        textureAngle: 0,
+        color: { r: 0, g: 0, b: 0, a: 0 },
+        borderColor: { r: 1, g: 1, b: 1, a: 0.4 },
+        additive: false,
+      };
+      const measure = (thickOutline: boolean, unitsPerPixel: number) => {
+        layer.setUnitsPerPixel?.(unitsPerPixel);
+        layer.renderShapeGroup?.(
+          'shapes',
+          root,
+          [{ ...shape, thickOutline }],
+          1,
+        );
+        const ring = flattenRenderTree(root as unknown as RenderTreeNode).find(
+          (child) =>
+            child.geometry?.getAttribute?.('instanceScales') !== undefined,
+        );
+        const [outer = 0, inner = 0] =
+          getFloat32AttributeArray(ring as RenderTreeNode, 'instanceScales') ??
+          [];
+        // The scales move the corners; along a side the ring is narrower.
+        return (outer - inner) * shape.radius * Math.cos(Math.PI / 4);
+      };
+
+      expect(measure(false, 0.01)).toBeCloseTo(0.01, 5);
+      expect(measure(true, 0.01)).toBeCloseTo(0.02, 5);
+      expect(measure(false, 0.001)).toBeCloseTo(0.0025, 5);
+      layer.dispose();
+    });
+  }
 
   test('renders a single WebGPU thick-outline ring layer', async () => {
     const preset = compileMilkdropPresetSource(
@@ -437,13 +505,13 @@ ob_size=0.03
       (child) => child.geometry?.getAttribute?.('instanceInsets') !== undefined,
     );
 
-    expect(waveBatch?.renderOrder).toBe(20);
-    expect(shapeBatch?.renderOrder).toBe(50);
-    expect(borderBatch?.renderOrder).toBe(60);
-    expect(waveBatch?.renderOrder ?? Infinity).toBeLessThan(
-      shapeBatch?.renderOrder ?? -Infinity,
-    );
+    expect(waveBatch?.renderOrder).toBe(60);
+    expect(shapeBatch?.renderOrder).toBe(30);
+    expect(borderBatch?.renderOrder).toBe(70);
     expect(shapeBatch?.renderOrder ?? Infinity).toBeLessThan(
+      waveBatch?.renderOrder ?? -Infinity,
+    );
+    expect(waveBatch?.renderOrder ?? Infinity).toBeLessThan(
       borderBatch?.renderOrder ?? -Infinity,
     );
   });
@@ -487,7 +555,7 @@ mv_y=6
     };
     expect(
       root.children.map((child) => child.renderOrder).slice(0, 14),
-    ).toEqual([0, 10, 20, 30, 45, 50, 60, 70, 80, 90, 95, 100, 110, 120]);
+    ).toEqual([0, 10, 20, 30, 45, 50, 60, 70, 80, 90, 105, 110, 120, 130]);
   });
 
   test('keeps additive custom waves above normal waves across render backends', async () => {
@@ -501,13 +569,13 @@ mv_y=6
             .filter(
               (child) =>
                 child.material instanceof ShaderMaterial &&
-                (child.renderOrder === 30 || child.renderOrder === 31) &&
+                (child.renderOrder === 50 || child.renderOrder === 51) &&
                 (getGeometryInstanceCount(child) ?? 0) > 0,
             )
             .map((child) => child.renderOrder)
             .sort((left, right) => (left ?? 0) - (right ?? 0));
 
-          expect(waveOrders).toEqual([30, 31]);
+          expect(waveOrders).toEqual([50, 51]);
         },
       },
       {
@@ -519,21 +587,21 @@ mv_y=6
             (child) =>
               isWebGPUSegmentBatchNode(child) &&
               child.material instanceof ShaderMaterial &&
-              (child.renderOrder ?? 0) >= 30 &&
-              (child.renderOrder ?? 0) < 40,
+              (child.renderOrder ?? 0) >= 50 &&
+              (child.renderOrder ?? 0) < 60,
           ) as Array<{
             material: ShaderMaterial;
             renderOrder?: number;
           }>;
           const normalBatch = customWaveBatches.find(
-            (child) => child.material.blending !== AdditiveBlending,
+            (child) => child.material.blending !== ADDITIVE_BLEND.blending,
           );
           const additiveBatch = customWaveBatches.find(
-            (child) => child.material.blending === AdditiveBlending,
+            (child) => child.material.blending === ADDITIVE_BLEND.blending,
           );
 
-          expect(normalBatch?.renderOrder).toBe(30);
-          expect(additiveBatch?.renderOrder).toBe(31);
+          expect(normalBatch?.renderOrder).toBe(50);
+          expect(additiveBatch?.renderOrder).toBe(51);
           expect(additiveBatch?.renderOrder ?? Infinity).toBeGreaterThan(
             normalBatch?.renderOrder ?? -Infinity,
           );
@@ -667,7 +735,7 @@ ob_border=1
     // 0.3 for a styled accent ring.
     const borders = drawnInstances(
       scene.children[0] as RenderTreeNode,
-      60,
+      70,
       'instanceInsets',
       ['instanceInsets', 'instanceColorAlpha'],
     );
@@ -830,10 +898,10 @@ shapecode_0_thickoutline=0
     // same centre, radius and rotation (instanceTransform), at the plain
     // preset's border alpha, with nothing left over from the thick outline.
     const root = scene.children[0] as RenderTreeNode;
-    const fills = drawnInstances(root, 50, 'instancePrimaryColorAlpha', [
+    const fills = drawnInstances(root, 30, 'instancePrimaryColorAlpha', [
       'instanceTransform',
     ]);
-    const rings = drawnInstances(root, 50, 'instanceScales', [
+    const rings = drawnInstances(root, 30, 'instanceScales', [
       'instanceTransform',
       'instanceColorAlpha',
     ]);

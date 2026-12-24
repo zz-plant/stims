@@ -5,9 +5,7 @@
 
 import type { Group, Mesh } from 'three';
 import {
-  AdditiveBlending,
   DoubleSide,
-  NormalBlending,
   ShaderMaterial,
   Group as ThreeGroup,
   Mesh as ThreeMesh,
@@ -15,6 +13,7 @@ import {
 import { disposeGeometry, disposeMaterial } from '../utils/three/three-dispose';
 import {
   createSegmentQuadGeometry,
+  getBlendParameters,
   getMilkdropLayerRenderOrder,
   type MilkdropRendererBatcher,
   syncSegmentMesh,
@@ -294,15 +293,12 @@ class InstancedSegmentBatch {
 
   constructor(renderOrder: number) {
     this.group.renderOrder = renderOrder;
-    this.normalMesh = this.createMesh(NormalBlending, renderOrder);
-    this.additiveMesh = this.createMesh(AdditiveBlending, renderOrder + 1);
+    this.normalMesh = this.createMesh(false, renderOrder);
+    this.additiveMesh = this.createMesh(true, renderOrder + 1);
     this.group.add(this.normalMesh, this.additiveMesh);
   }
 
-  private createMesh(
-    blending: typeof NormalBlending | typeof AdditiveBlending,
-    renderOrder: number,
-  ) {
+  private createMesh(additive: boolean, renderOrder: number) {
     const mesh = new ThreeMesh(
       SEGMENT_QUAD_GEOMETRY.clone(),
       new ShaderMaterial({
@@ -314,7 +310,7 @@ class InstancedSegmentBatch {
         // two-pass render (it bumps material.needsUpdate twice per object per
         // frame, forcing getParameters/getProgram churn on every material).
         forceSinglePass: true,
-        blending,
+        ...getBlendParameters(additive),
         vertexShader: `
           attribute vec2 segmentCoord;
           attribute vec4 instanceLine;
@@ -418,6 +414,7 @@ class SegmentBatchingLayer implements MilkdropRendererBatcher {
   >();
   private readonly normalUploads = new CompactSegmentUploadBuffer();
   private readonly additiveUploads = new CompactSegmentUploadBuffer();
+  private unitsPerPixel = 0;
 
   constructor(options: MilkdropSegmentBatchingOptions = {}) {
     this.options = options;
@@ -425,6 +422,10 @@ class SegmentBatchingLayer implements MilkdropRendererBatcher {
 
   attach(root: Group) {
     root.add(this.root);
+  }
+
+  setUnitsPerPixel(unitsPerPixel: number) {
+    this.unitsPerPixel = unitsPerPixel;
   }
 
   private resetUploads() {
@@ -480,7 +481,7 @@ class SegmentBatchingLayer implements MilkdropRendererBatcher {
         // A per-point alpha is already seeded from the wave's own alpha, so
         // only the blend multiplier is left to apply on top of it.
         wave.perPointAlpha ? alphaMultiplier : wave.alpha * alphaMultiplier,
-        getMilkdropSegmentWidth(wave.thickness),
+        getMilkdropSegmentWidth(wave.thickness, this.unitsPerPixel),
         wave.closed,
         wave.colors,
       );
@@ -509,7 +510,7 @@ class SegmentBatchingLayer implements MilkdropRendererBatcher {
         line.positions,
         line.color,
         line.alpha * alphaMultiplier,
-        getMilkdropSegmentWidth(1),
+        getMilkdropSegmentWidth(1, this.unitsPerPixel),
       );
     }
     this.getTarget(target).syncSplit(this.normalUploads, this.additiveUploads);

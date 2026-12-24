@@ -1,14 +1,14 @@
 {
   "version": 1,
   "presetId": "flexi-alien-fish-pond",
-  "capturedAt": "2026-10-14T04:27:58.902Z",
+  "capturedAt": "2026-12-24T10:18:59.497Z",
   "fps": 60,
   "scenario": "full-mix",
   "frameCount": 120,
   "inputs": null,
   "frames": [
     {
-      "digest": "2e0d2ac6",
+      "digest": "1e183ad7",
       "variables": {
         "acceleration": 0,
         "attributes": 32,
@@ -669,7 +669,7 @@
         "q3": 0,
         "q30": 24,
         "q31": 50,
-        "q32": 0,
+        "q32": 32,
         "q4": 0,
         "q5": 0,
         "q6": 0,
@@ -689,7 +689,7 @@
         "shape1_ang": 0,
         "shape1_b": 0,
         "shape1_b2": 0,
-        "shape1_border_a": 0,
+        "shape1_border_a": 0.1,
         "shape1_border_b": 1,
         "shape1_border_g": 1,
         "shape1_border_r": 1,
@@ -730,7 +730,7 @@
         "shape2_ang": 0,
         "shape2_b": 0,
         "shape2_b2": 0,
-        "shape2_border_a": 0,
+        "shape2_border_a": 0.1,
         "shape2_border_b": 1,
         "shape2_border_g": 1,
         "shape2_border_r": 1,
@@ -771,7 +771,7 @@
         "shape3_ang": 0,
         "shape3_b": 0,
         "shape3_b2": 0,
-        "shape3_border_a": 0,
+        "shape3_border_a": 0.1,
         "shape3_border_b": 1,
         "shape3_border_g": 1,
         "shape3_border_r": 1,
@@ -809,30 +809,32 @@
         "shape4_a": 0.5,
         "shape4_a2": 0,
         "shape4_additive": 1,
-        "shape4_ang": 8.092742913959434,
+        "shape4_ang": 8.163722723115121,
         "shape4_b": 1,
         "shape4_b2": 0,
-        "shape4_bending": 0,
+        "shape4_bending": -0.15222824178636074,
         "shape4_border_a": 0,
         "shape4_border_b": 1,
         "shape4_border_g": 1,
         "shape4_border_r": 1,
-        "shape4_dir": -5.73654842376709,
+        "shape4_dir": -5.815139645012096,
         "shape4_enabled": 1,
         "shape4_g": 1,
         "shape4_g2": 0,
         "shape4_i3": 400,
         "shape4_i4": 50,
-        "shape4_index": 0,
+        "shape4_index": 1568,
         "shape4_instance": 399,
         "shape4_num_inst": 400,
         "shape4_ppo": 8,
+        "shape4_q2": 1,
+        "shape4_q32": 32,
         "shape4_r": 0,
         "shape4_r2": 0,
-        "shape4_rad": 0.00590000010561198,
+        "shape4_rad": 0.04999999888241291,
         "shape4_sample": 0.875,
         "shape4_sides": 3,
-        "shape4_size": 0.18880000337958336,
+        "shape4_size": 1.5999999642372131,
         "shape4_t1": 0,
         "shape4_t2": 0,
         "shape4_t3": 0,
@@ -853,8 +855,8 @@
         "shape4_v6": 0,
         "shape4_v7": 0,
         "shape4_v8": 0,
-        "shape4_x": 0.07056442000143237,
-        "shape4_y": 0.6153858695333416,
+        "shape4_x": 1.0361644799376053,
+        "shape4_y": 0.2990768091507697,
         "shape_10_a": 1,
         "shape_10_a2": 0,
         "shape_10_additive": 0,
@@ -862,7 +864,7 @@
         "shape_10_b": 0,
         "shape_10_b2": 0,
         "shape_10_bdrawback": 0,
-        "shape_10_border_a": 0,
+        "shape_10_border_a": 0.1,
         "shape_10_border_b": 1,
         "shape_10_border_g": 1,
         "shape_10_border_r": 1,
@@ -892,7 +894,7 @@
         "shape_11_b": 0,
         "shape_11_b2": 0,
         "shape_11_bdrawback": 0,
-        "shape_11_border_a": 0,
+        "shape_11_border_a": 0.1,
         "shape_11_border_b": 1,
         "shape_11_border_g": 1,
         "shape_11_border_r": 1,
@@ -922,7 +924,7 @@
         "shape_12_b": 0,
         "shape_12_b2": 0,
         "shape_12_bdrawback": 0,
-        "shape_12_border_a": 0,
+        "shape_12_border_a": 0.1,
         "shape_12_border_b": 1,
         "shape_12_border_g": 1,
         "shape_12_border_r": 1,
@@ -952,7 +954,7 @@
         "shape_13_b": 0,
         "shape_13_b2": 0,
         "shape_13_bdrawback": 0,
-        "shape_13_border_a": 0,
+        "shape_13_border_a": 0.1,
         "shape_13_border_b": 1,
         "shape_13_border_g": 1,
         "shape_13_border_r": 1,
@@ -982,7 +984,7 @@
         "shape_14_b": 0,
         "shape_14_b2": 0,
         "shape_14_bdrawback": 0,
-        "shape_14_border_a": 0,
+        "shape_14_border_a": 0.1,
         "shape_14_border_b": 1,
         "shape_14_border_g": 1,
         "shape_14_border_r": 1,
@@ -1012,7 +1014,7 @@
         "shape_15_b": 0,
         "shape_15_b2": 0,
         "shape_15_bdrawback": 0,
-        "shape_15_border_a": 0,
+        "shape_15_border_a": 0.1,
         "shape_15_border_b": 1,
         "shape_15_border_g": 1,
         "shape_15_border_r": 1,
@@ -1042,7 +1044,7 @@
         "shape_16_b": 0,
         "shape_16_b2": 0,
         "shape_16_bdrawback": 0,
-        "shape_16_border_a": 0,
+        "shape_16_border_a": 0.1,
         "shape_16_border_b": 1,
         "shape_16_border_g": 1,
         "shape_16_border_r": 1,
@@ -1072,7 +1074,7 @@
         "shape_17_b": 0,
         "shape_17_b2": 0,
         "shape_17_bdrawback": 0,
-        "shape_17_border_a": 0,
+        "shape_17_border_a": 0.1,
         "shape_17_border_b": 1,
         "shape_17_border_g": 1,
         "shape_17_border_r": 1,
@@ -1102,7 +1104,7 @@
         "shape_18_b": 0,
         "shape_18_b2": 0,
         "shape_18_bdrawback": 0,
-        "shape_18_border_a": 0,
+        "shape_18_border_a": 0.1,
         "shape_18_border_b": 1,
         "shape_18_border_g": 1,
         "shape_18_border_r": 1,
@@ -1132,7 +1134,7 @@
         "shape_19_b": 0,
         "shape_19_b2": 0,
         "shape_19_bdrawback": 0,
-        "shape_19_border_a": 0,
+        "shape_19_border_a": 0.1,
         "shape_19_border_b": 1,
         "shape_19_border_g": 1,
         "shape_19_border_r": 1,
@@ -1162,7 +1164,7 @@
         "shape_1_b": 0,
         "shape_1_b2": 0,
         "shape_1_bdrawback": 0,
-        "shape_1_border_a": 0,
+        "shape_1_border_a": 0.1,
         "shape_1_border_b": 1,
         "shape_1_border_g": 1,
         "shape_1_border_r": 1,
@@ -1192,7 +1194,7 @@
         "shape_20_b": 0,
         "shape_20_b2": 0,
         "shape_20_bdrawback": 0,
-        "shape_20_border_a": 0,
+        "shape_20_border_a": 0.1,
         "shape_20_border_b": 1,
         "shape_20_border_g": 1,
         "shape_20_border_r": 1,
@@ -1222,7 +1224,7 @@
         "shape_21_b": 0,
         "shape_21_b2": 0,
         "shape_21_bdrawback": 0,
-        "shape_21_border_a": 0,
+        "shape_21_border_a": 0.1,
         "shape_21_border_b": 1,
         "shape_21_border_g": 1,
         "shape_21_border_r": 1,
@@ -1252,7 +1254,7 @@
         "shape_22_b": 0,
         "shape_22_b2": 0,
         "shape_22_bdrawback": 0,
-        "shape_22_border_a": 0,
+        "shape_22_border_a": 0.1,
         "shape_22_border_b": 1,
         "shape_22_border_g": 1,
         "shape_22_border_r": 1,
@@ -1282,7 +1284,7 @@
         "shape_23_b": 0,
         "shape_23_b2": 0,
         "shape_23_bdrawback": 0,
-        "shape_23_border_a": 0,
+        "shape_23_border_a": 0.1,
         "shape_23_border_b": 1,
         "shape_23_border_g": 1,
         "shape_23_border_r": 1,
@@ -1312,7 +1314,7 @@
         "shape_24_b": 0,
         "shape_24_b2": 0,
         "shape_24_bdrawback": 0,
-        "shape_24_border_a": 0,
+        "shape_24_border_a": 0.1,
         "shape_24_border_b": 1,
         "shape_24_border_g": 1,
         "shape_24_border_r": 1,
@@ -1342,7 +1344,7 @@
         "shape_25_b": 0,
         "shape_25_b2": 0,
         "shape_25_bdrawback": 0,
-        "shape_25_border_a": 0,
+        "shape_25_border_a": 0.1,
         "shape_25_border_b": 1,
         "shape_25_border_g": 1,
         "shape_25_border_r": 1,
@@ -1372,7 +1374,7 @@
         "shape_26_b": 0,
         "shape_26_b2": 0,
         "shape_26_bdrawback": 0,
-        "shape_26_border_a": 0,
+        "shape_26_border_a": 0.1,
         "shape_26_border_b": 1,
         "shape_26_border_g": 1,
         "shape_26_border_r": 1,
@@ -1402,7 +1404,7 @@
         "shape_27_b": 0,
         "shape_27_b2": 0,
         "shape_27_bdrawback": 0,
-        "shape_27_border_a": 0,
+        "shape_27_border_a": 0.1,
         "shape_27_border_b": 1,
         "shape_27_border_g": 1,
         "shape_27_border_r": 1,
@@ -1432,7 +1434,7 @@
         "shape_28_b": 0,
         "shape_28_b2": 0,
         "shape_28_bdrawback": 0,
-        "shape_28_border_a": 0,
+        "shape_28_border_a": 0.1,
         "shape_28_border_b": 1,
         "shape_28_border_g": 1,
         "shape_28_border_r": 1,
@@ -1462,7 +1464,7 @@
         "shape_29_b": 0,
         "shape_29_b2": 0,
         "shape_29_bdrawback": 0,
-        "shape_29_border_a": 0,
+        "shape_29_border_a": 0.1,
         "shape_29_border_b": 1,
         "shape_29_border_g": 1,
         "shape_29_border_r": 1,
@@ -1492,7 +1494,7 @@
         "shape_2_b": 0,
         "shape_2_b2": 0,
         "shape_2_bdrawback": 0,
-        "shape_2_border_a": 0,
+        "shape_2_border_a": 0.1,
         "shape_2_border_b": 1,
         "shape_2_border_g": 1,
         "shape_2_border_r": 1,
@@ -1522,7 +1524,7 @@
         "shape_30_b": 0,
         "shape_30_b2": 0,
         "shape_30_bdrawback": 0,
-        "shape_30_border_a": 0,
+        "shape_30_border_a": 0.1,
         "shape_30_border_b": 1,
         "shape_30_border_g": 1,
         "shape_30_border_r": 1,
@@ -1552,7 +1554,7 @@
         "shape_31_b": 0,
         "shape_31_b2": 0,
         "shape_31_bdrawback": 0,
-        "shape_31_border_a": 0,
+        "shape_31_border_a": 0.1,
         "shape_31_border_b": 1,
         "shape_31_border_g": 1,
         "shape_31_border_r": 1,
@@ -1582,7 +1584,7 @@
         "shape_32_b": 0,
         "shape_32_b2": 0,
         "shape_32_bdrawback": 0,
-        "shape_32_border_a": 0,
+        "shape_32_border_a": 0.1,
         "shape_32_border_b": 1,
         "shape_32_border_g": 1,
         "shape_32_border_r": 1,
@@ -1612,7 +1614,7 @@
         "shape_3_b": 0,
         "shape_3_b2": 0,
         "shape_3_bdrawback": 0,
-        "shape_3_border_a": 0,
+        "shape_3_border_a": 0.1,
         "shape_3_border_b": 1,
         "shape_3_border_g": 1,
         "shape_3_border_r": 1,
@@ -1672,7 +1674,7 @@
         "shape_5_b": 0,
         "shape_5_b2": 0,
         "shape_5_bdrawback": 0,
-        "shape_5_border_a": 0,
+        "shape_5_border_a": 0.1,
         "shape_5_border_b": 1,
         "shape_5_border_g": 1,
         "shape_5_border_r": 1,
@@ -1702,7 +1704,7 @@
         "shape_6_b": 0,
         "shape_6_b2": 0,
         "shape_6_bdrawback": 0,
-        "shape_6_border_a": 0,
+        "shape_6_border_a": 0.1,
         "shape_6_border_b": 1,
         "shape_6_border_g": 1,
         "shape_6_border_r": 1,
@@ -1732,7 +1734,7 @@
         "shape_7_b": 0,
         "shape_7_b2": 0,
         "shape_7_bdrawback": 0,
-        "shape_7_border_a": 0,
+        "shape_7_border_a": 0.1,
         "shape_7_border_b": 1,
         "shape_7_border_g": 1,
         "shape_7_border_r": 1,
@@ -1762,7 +1764,7 @@
         "shape_8_b": 0,
         "shape_8_b2": 0,
         "shape_8_bdrawback": 0,
-        "shape_8_border_a": 0,
+        "shape_8_border_a": 0.1,
         "shape_8_border_b": 1,
         "shape_8_border_g": 1,
         "shape_8_border_r": 1,
@@ -1792,7 +1794,7 @@
         "shape_9_b": 0,
         "shape_9_b2": 0,
         "shape_9_bdrawback": 0,
-        "shape_9_border_a": 0,
+        "shape_9_border_a": 0.1,
         "shape_9_border_b": 1,
         "shape_9_border_g": 1,
         "shape_9_border_r": 1,
@@ -1927,7 +1929,9 @@
         "wave2_d": 0,
         "wave2_enabled": 1,
         "wave2_g": 1,
+        "wave2_gmegabuf": 0.8176361918449402,
         "wave2_mystery": 0,
+        "wave2_q32": 32,
         "wave2_r": 1,
         "wave2_samples": 65,
         "wave2_scaling": 0.33408,
@@ -2082,362 +2086,362 @@
       },
       "geometry": {
         "mainWave": -852.248165,
-        "customWaves": 109.975095,
-        "shapes": 3188.988836
+        "customWaves": 107.221932,
+        "shapes": 2667.265619
       }
     },
     {
-      "digest": "bbc52951",
+      "digest": "ed610700",
       "variableSummary": {
-        "sum": 22622.70059094231,
-        "magnitude": 22637.635531295913
+        "sum": 24293.24137584416,
+        "magnitude": 24308.307998078984
       },
       "geometry": {
         "mainWave": -851.311137,
-        "customWaves": 182.743719,
-        "shapes": 3188.988836
+        "customWaves": 89.429523,
+        "shapes": 2666.654999
       }
     },
     {
-      "digest": "4be78a80",
+      "digest": "c3e721b2",
       "variableSummary": {
-        "sum": 22622.438039411983,
-        "magnitude": 22637.370198002533
+        "sum": 24292.877343382042,
+        "magnitude": 24308.02232588791
       },
       "geometry": {
         "mainWave": -851.561186,
-        "customWaves": 214.665286,
-        "shapes": 3188.988836
+        "customWaves": 75.03497,
+        "shapes": 2666.142514
       }
     },
     {
-      "digest": "7c07f3bd",
+      "digest": "68934682",
       "variableSummary": {
-        "sum": 22622.800751312843,
-        "magnitude": 22637.730152441636
+        "sum": 24293.105221697147,
+        "magnitude": 24308.327304532006
       },
       "geometry": {
         "mainWave": -851.191588,
-        "customWaves": 225.284893,
-        "shapes": 3188.988836
+        "customWaves": 50.834662,
+        "shapes": 2665.517185
       }
     },
     {
-      "digest": "c2ee8f0e",
+      "digest": "c95a2944",
       "variableSummary": {
-        "sum": 22623.015518254204,
-        "magnitude": 22637.94218600706
+        "sum": 24293.269321245527,
+        "magnitude": 24308.534348659872
       },
       "geometry": {
         "mainWave": -851.45287,
-        "customWaves": 228.061363,
-        "shapes": 3188.988836
+        "customWaves": 40.250729,
+        "shapes": 2664.925346
       }
     },
     {
-      "digest": "3051cf75",
+      "digest": "02b28189",
       "variableSummary": {
-        "sum": 22622.561320906334,
-        "magnitude": 22637.48527918098
+        "sum": 24292.654604774176,
+        "magnitude": 24307.97585027855
       },
       "geometry": {
         "mainWave": -850.743068,
-        "customWaves": 228.218226,
-        "shapes": 3188.988836
+        "customWaves": 22.388844,
+        "shapes": 2664.384118
       }
     },
     {
-      "digest": "1228aed8",
+      "digest": "62685d96",
       "variableSummary": {
-        "sum": 22623.254140457826,
-        "magnitude": 22638.175412905413
+        "sum": 24293.2701807522,
+        "magnitude": 24308.5896119316
       },
       "geometry": {
         "mainWave": -850.969707,
-        "customWaves": 226.555481,
-        "shapes": 3188.988836
+        "customWaves": 9.277086,
+        "shapes": 2663.921741
       }
     },
     {
-      "digest": "bd3a5cd9",
+      "digest": "ddc0f22a",
       "variableSummary": {
-        "sum": 22623.062957368507,
-        "magnitude": 22637.981567449773
+        "sum": 24293.0627645586,
+        "magnitude": 24308.35437882966
       },
       "geometry": {
         "mainWave": -851.716113,
-        "customWaves": 223.339795,
-        "shapes": 3188.988836
+        "customWaves": -5.164928,
+        "shapes": 2663.383617
       }
     },
     {
-      "digest": "02554e90",
+      "digest": "0d834663",
       "variableSummary": {
-        "sum": 22622.548752598967,
-        "magnitude": 22637.464723554454
+        "sum": 24292.405806689236,
+        "magnitude": 24307.670142330335
       },
       "geometry": {
         "mainWave": -851.033025,
-        "customWaves": 218.241756,
-        "shapes": 3188.988836
+        "customWaves": -21.593163,
+        "shapes": 2662.839125
       }
     },
     {
-      "digest": "9f66da40",
+      "digest": "7c2a9326",
       "variableSummary": {
-        "sum": 22622.586507520617,
-        "magnitude": 22637.499862398225
+        "sum": 24292.306600077896,
+        "magnitude": 24307.54568568101
       },
       "geometry": {
         "mainWave": -851.904163,
-        "customWaves": 210.979011,
-        "shapes": 3188.988836
+        "customWaves": -32.884104,
+        "shapes": 2662.28605
       }
     },
     {
-      "digest": "8b91e83f",
+      "digest": "e1d85112",
       "variableSummary": {
-        "sum": 22622.84820383353,
-        "magnitude": 22637.758965458754
+        "sum": 24292.640717865976,
+        "magnitude": 24307.84438304658
       },
       "geometry": {
         "mainWave": -852.214703,
-        "customWaves": 203.888816,
-        "shapes": 3188.988836
+        "customWaves": -39.266996,
+        "shapes": 2661.729512
       }
     },
     {
-      "digest": "b3e1b743",
+      "digest": "cf7e839a",
       "variableSummary": {
-        "sum": 22622.768824508315,
-        "magnitude": 22637.67701551195
+        "sum": 24292.536025973903,
+        "magnitude": 24307.69653804878
       },
       "geometry": {
         "mainWave": -852.222554,
-        "customWaves": 197.661365,
-        "shapes": 3188.988836
+        "customWaves": -41.350497,
+        "shapes": 2661.187771
       }
     },
     {
-      "digest": "7cff83dc",
+      "digest": "a605021b",
       "variableSummary": {
-        "sum": 22623.102353046044,
-        "magnitude": 22638.007995863125
+        "sum": 24292.8296872505,
+        "magnitude": 24307.93803229054
       },
       "geometry": {
         "mainWave": -851.964421,
-        "customWaves": 191.826071,
-        "shapes": 3188.988836
+        "customWaves": -44.692884,
+        "shapes": 2660.652044
       }
     },
     {
-      "digest": "6c364214",
+      "digest": "affeb7aa",
       "variableSummary": {
-        "sum": 22623.10277273212,
-        "magnitude": 22638.00588960098
+        "sum": 24292.894966040723,
+        "magnitude": 24307.945665529114
       },
       "geometry": {
         "mainWave": -852.179585,
-        "customWaves": 186.743719,
-        "shapes": 3188.988836
+        "customWaves": -41.375495,
+        "shapes": 2660.10261
       }
     },
     {
-      "digest": "9faa335a",
+      "digest": "ee09b2e5",
       "variableSummary": {
-        "sum": 22622.613068562387,
-        "magnitude": 22637.51368152369
+        "sum": 24292.3918437031,
+        "magnitude": 24307.388414886245
       },
       "geometry": {
         "mainWave": -852.198209,
-        "customWaves": 182.02215,
-        "shapes": 3188.988836
+        "customWaves": -44.762735,
+        "shapes": 2659.541626
       }
     },
     {
-      "digest": "aa05b29e",
+      "digest": "ab284429",
       "variableSummary": {
-        "sum": 22623.205926283903,
-        "magnitude": 22638.10651927723
+        "sum": 24292.966905386937,
+        "magnitude": 24307.909043402935
       },
       "geometry": {
         "mainWave": -852.045655,
-        "customWaves": 429.959406,
-        "shapes": 3188.988836
+        "customWaves": -45.457354,
+        "shapes": 2658.972105
       }
     },
     {
-      "digest": "b2d3fd84",
+      "digest": "1afb1733",
       "variableSummary": {
-        "sum": 22622.908783115843,
-        "magnitude": 22637.749450717838
+        "sum": 24292.59874058179,
+        "magnitude": 24307.493513839636
       },
       "geometry": {
         "mainWave": -852.436803,
-        "customWaves": 503.920186,
-        "shapes": 3189.138073
+        "customWaves": -43.66864,
+        "shapes": 2658.376208
       }
     },
     {
-      "digest": "5176e3d4",
+      "digest": "34e29048",
       "variableSummary": {
-        "sum": 22623.69296917701,
-        "magnitude": 22638.495727216217
+        "sum": 24293.416465223312,
+        "magnitude": 24308.265401527995
       },
       "geometry": {
         "mainWave": -852.07259,
-        "customWaves": 523.653518,
-        "shapes": 3189.15919
+        "customWaves": -42.27033,
+        "shapes": 2657.762112
       }
     },
     {
-      "digest": "377b2c86",
+      "digest": "02af59bb",
       "variableSummary": {
-        "sum": 22623.65142526677,
-        "magnitude": 22638.45916455172
+        "sum": 24293.38066499971,
+        "magnitude": 24308.19259419583
       },
       "geometry": {
         "mainWave": -852.487416,
-        "customWaves": 519.731949,
-        "shapes": 3189.015334
+        "customWaves": -40.961773,
+        "shapes": 2657.126562
       }
     },
     {
-      "digest": "7183e3a7",
+      "digest": "cd2029ea",
       "variableSummary": {
-        "sum": 22622.928265671468,
-        "magnitude": 22637.734031873097
+        "sum": 24824.44515534757,
+        "magnitude": 24847.127319831172
       },
       "geometry": {
         "mainWave": -852.556193,
-        "customWaves": 512.955479,
-        "shapes": 3188.894839
+        "customWaves": -41.636053,
+        "shapes": 2656.519339
       }
     },
     {
-      "digest": "1047cb1f",
+      "digest": "b1ac5188",
       "variableSummary": {
-        "sum": 23156.956519757437,
-        "magnitude": 23174.793572106882
+        "sum": 24824.820954037907,
+        "magnitude": 24847.73881818447
       },
       "geometry": {
         "mainWave": -851.878713,
-        "customWaves": 503.120185,
-        "shapes": 3188.784661
+        "customWaves": -40.371044,
+        "shapes": 2655.92253
       }
     },
     {
-      "digest": "de6b5b28",
+      "digest": "8ce0bb7d",
       "variableSummary": {
-        "sum": 23157.156020561237,
-        "magnitude": 23174.940876247314
+        "sum": 24824.95993148779,
+        "magnitude": 24847.955697311623
       },
       "geometry": {
         "mainWave": -852.298421,
-        "customWaves": 488.782931,
-        "shapes": 3188.869926
+        "customWaves": -42.403037,
+        "shapes": 2655.351536
       }
     },
     {
-      "digest": "222fb350",
+      "digest": "2419f955",
       "variableSummary": {
-        "sum": 23157.44684317645,
-        "magnitude": 23175.10136100499
+        "sum": 24825.275818490296,
+        "magnitude": 24847.862884073093
       },
       "geometry": {
         "mainWave": -852.913983,
-        "customWaves": 470.257442,
-        "shapes": 3189.040505
+        "customWaves": -41.455646,
+        "shapes": 2654.788592
       }
     },
     {
-      "digest": "1e073ce4",
+      "digest": "b8e88685",
       "variableSummary": {
-        "sum": 23163.889500561836,
-        "magnitude": 23178.353095946284
+        "sum": 24831.495528004525,
+        "magnitude": 24850.993611435602
       },
       "geometry": {
         "mainWave": -852.134533,
-        "customWaves": 446.131953,
-        "shapes": 3188.786958
+        "customWaves": -41.694851,
+        "shapes": 2654.237173
       }
     },
     {
-      "digest": "9827811d",
+      "digest": "00e5b7bb",
       "variableSummary": {
-        "sum": 23163.725059281012,
-        "magnitude": 23178.08406439894
+        "sum": 24831.311623255653,
+        "magnitude": 24850.82518978794
       },
       "geometry": {
         "mainWave": -852.720287,
-        "customWaves": 416.265288,
-        "shapes": 3188.504953
+        "customWaves": -43.687525,
+        "shapes": 2653.676748
       }
     },
     {
-      "digest": "3465ca26",
+      "digest": "05e0cf51",
       "variableSummary": {
-        "sum": 23163.750459879553,
-        "magnitude": 23178.06569264874
+        "sum": 24831.049525119026,
+        "magnitude": 24851.145885730544
       },
       "geometry": {
         "mainWave": -852.889054,
-        "customWaves": 389.551564,
-        "shapes": 3187.94426
+        "customWaves": -39.054523,
+        "shapes": 2653.083881
       }
     },
     {
-      "digest": "92db97a3",
+      "digest": "4c5cb699",
       "variableSummary": {
-        "sum": 23163.21124576991,
-        "magnitude": 23177.586425850335
+        "sum": 24830.513526598494,
+        "magnitude": 24850.623847245908
       },
       "geometry": {
         "mainWave": -852.507845,
-        "customWaves": 365.049604,
-        "shapes": 3186.923529
+        "customWaves": -39.32623,
+        "shapes": 2652.46549
       }
     },
     {
-      "digest": "6484d8ef",
+      "digest": "ade1d8cf",
       "variableSummary": {
-        "sum": 23163.597860832342,
-        "magnitude": 23178.11365239523
+        "sum": 24831.076499972525,
+        "magnitude": 24850.99296385339
       },
       "geometry": {
         "mainWave": -853.334392,
-        "customWaves": 342.947645,
-        "shapes": 3185.433049
+        "customWaves": -37.203484,
+        "shapes": 2651.873434
       }
     },
     {
-      "digest": "b52731d7",
+      "digest": "64777840",
       "variableSummary": {
-        "sum": 23163.1354099602,
-        "magnitude": 23177.800052686765
+        "sum": 24830.875657342003,
+        "magnitude": 24850.79149197387
       },
       "geometry": {
         "mainWave": -852.901434,
-        "customWaves": 322.116273,
-        "shapes": 3183.733708
+        "customWaves": -33.930963,
+        "shapes": 2651.279067
       }
     },
     {
-      "digest": "ebd95a38",
+      "digest": "615d289c",
       "variableSummary": {
-        "sum": 23162.92396677026,
-        "magnitude": 23177.782688849507
+        "sum": 24830.905919725523,
+        "magnitude": 24850.782764556945
       },
       "geometry": {
         "mainWave": -853.019782,
-        "customWaves": 303.998627,
-        "shapes": 3181.632293
+        "customWaves": -36.692379,
+        "shapes": 2650.653124
       }
     },
     {
-      "digest": "dfdccdc0",
+      "digest": "088c3f55",
       "variables": {
-        "acceleration": 0,
+        "acceleration": 0.000001338248810498044,
         "attributes": 32,
         "b": 2,
         "basstime": 0,
@@ -3005,20 +3009,20 @@
         "custom_wave_9_y": 0.5,
         "cx": 0.5,
         "cy": 0.5,
-        "d": 0.7590205073356628,
+        "d": 0.7589544057846069,
         "dampening": 0,
         "darken": 0,
         "darken_center": 0,
         "decay": 0.98,
-        "direction": 4.057801409563746,
-        "distance": 0.6367060542106628,
+        "direction": 4.042489214739527,
+        "distance": 0.6350899934768677,
         "dt": 0.01666666666666667,
         "dx": 0,
         "dy": 0,
         "fRating": 4,
         "feedback_texture": 0,
         "findindex": 8,
-        "fric": 0.9926900515881948,
+        "fric": 0.9923353207260588,
         "friction": 34.13333333333334,
         "gammaadj": 1,
         "gravity": 0,
@@ -3096,7 +3100,7 @@
         "q3": 0,
         "q30": 24,
         "q31": 50,
-        "q32": 0,
+        "q32": 32,
         "q4": 0,
         "q5": 0,
         "q6": 0,
@@ -3105,7 +3109,7 @@
         "q9": 0,
         "random": 0.866,
         "red_blue_stereo": 0,
-        "ref_ang": 4.581297318905326,
+        "ref_ang": 4.580115575931176,
         "rot": 0,
         "rotatefactor": 0,
         "sample": 1,
@@ -3116,7 +3120,7 @@
         "shape1_ang": 0,
         "shape1_b": 0,
         "shape1_b2": 0,
-        "shape1_border_a": 0,
+        "shape1_border_a": 0.1,
         "shape1_border_b": 1,
         "shape1_border_g": 1,
         "shape1_border_r": 1,
@@ -3157,7 +3161,7 @@
         "shape2_ang": 0,
         "shape2_b": 0,
         "shape2_b2": 0,
-        "shape2_border_a": 0,
+        "shape2_border_a": 0.1,
         "shape2_border_b": 1,
         "shape2_border_g": 1,
         "shape2_border_r": 1,
@@ -3198,7 +3202,7 @@
         "shape3_ang": 0,
         "shape3_b": 0,
         "shape3_b2": 0,
-        "shape3_border_a": 0,
+        "shape3_border_a": 0.1,
         "shape3_border_b": 1,
         "shape3_border_g": 1,
         "shape3_border_r": 1,
@@ -3236,30 +3240,32 @@
         "shape4_a": 0.5,
         "shape4_a2": 0,
         "shape4_additive": 1,
-        "shape4_ang": 8.168859590401759,
+        "shape4_ang": 7.980098250464132,
         "shape4_b": 1,
         "shape4_b2": 0,
-        "shape4_bending": -0.17909806221723557,
+        "shape4_bending": -0.03385658113984391,
         "shape4_border_a": 0,
         "shape4_border_b": 1,
         "shape4_border_g": 1,
         "shape4_border_r": 1,
-        "shape4_dir": -5.821620003320277,
+        "shape4_dir": -5.625596589328779,
         "shape4_enabled": 1,
         "shape4_g": 1,
         "shape4_g2": 0,
         "shape4_i3": 400,
         "shape4_i4": 50,
-        "shape4_index": 0,
+        "shape4_index": 1568,
         "shape4_instance": 399,
         "shape4_num_inst": 400,
         "shape4_ppo": 8,
+        "shape4_q2": 1,
+        "shape4_q32": 32,
         "shape4_r": 0,
         "shape4_r2": 0,
-        "shape4_rad": 0.00590000010561198,
+        "shape4_rad": 0.04999999888241291,
         "shape4_sample": 0.875,
         "shape4_sides": 3,
-        "shape4_size": 0.18880000337958336,
+        "shape4_size": 1.5999999642372131,
         "shape4_t1": 0,
         "shape4_t2": 0,
         "shape4_t3": 0,
@@ -3280,8 +3286,8 @@
         "shape4_v6": 0,
         "shape4_v7": 0,
         "shape4_v8": 0,
-        "shape4_x": 0.0666342431926435,
-        "shape4_y": 0.6127409491749201,
+        "shape4_x": 0.9737958775977086,
+        "shape4_y": 0.29594792481087895,
         "shape_10_a": 1,
         "shape_10_a2": 0,
         "shape_10_additive": 0,
@@ -3289,7 +3295,7 @@
         "shape_10_b": 0,
         "shape_10_b2": 0,
         "shape_10_bdrawback": 0,
-        "shape_10_border_a": 0,
+        "shape_10_border_a": 0.1,
         "shape_10_border_b": 1,
         "shape_10_border_g": 1,
         "shape_10_border_r": 1,
@@ -3319,7 +3325,7 @@
         "shape_11_b": 0,
         "shape_11_b2": 0,
         "shape_11_bdrawback": 0,
-        "shape_11_border_a": 0,
+        "shape_11_border_a": 0.1,
         "shape_11_border_b": 1,
         "shape_11_border_g": 1,
         "shape_11_border_r": 1,
@@ -3349,7 +3355,7 @@
         "shape_12_b": 0,
         "shape_12_b2": 0,
         "shape_12_bdrawback": 0,
-        "shape_12_border_a": 0,
+        "shape_12_border_a": 0.1,
         "shape_12_border_b": 1,
         "shape_12_border_g": 1,
         "shape_12_border_r": 1,
@@ -3379,7 +3385,7 @@
         "shape_13_b": 0,
         "shape_13_b2": 0,
         "shape_13_bdrawback": 0,
-        "shape_13_border_a": 0,
+        "shape_13_border_a": 0.1,
         "shape_13_border_b": 1,
         "shape_13_border_g": 1,
         "shape_13_border_r": 1,
@@ -3409,7 +3415,7 @@
         "shape_14_b": 0,
         "shape_14_b2": 0,
         "shape_14_bdrawback": 0,
-        "shape_14_border_a": 0,
+        "shape_14_border_a": 0.1,
         "shape_14_border_b": 1,
         "shape_14_border_g": 1,
         "shape_14_border_r": 1,
@@ -3439,7 +3445,7 @@
         "shape_15_b": 0,
         "shape_15_b2": 0,
         "shape_15_bdrawback": 0,
-        "shape_15_border_a": 0,
+        "shape_15_border_a": 0.1,
         "shape_15_border_b": 1,
         "shape_15_border_g": 1,
         "shape_15_border_r": 1,
@@ -3469,7 +3475,7 @@
         "shape_16_b": 0,
         "shape_16_b2": 0,
         "shape_16_bdrawback": 0,
-        "shape_16_border_a": 0,
+        "shape_16_border_a": 0.1,
         "shape_16_border_b": 1,
         "shape_16_border_g": 1,
         "shape_16_border_r": 1,
@@ -3499,7 +3505,7 @@
         "shape_17_b": 0,
         "shape_17_b2": 0,
         "shape_17_bdrawback": 0,
-        "shape_17_border_a": 0,
+        "shape_17_border_a": 0.1,
         "shape_17_border_b": 1,
         "shape_17_border_g": 1,
         "shape_17_border_r": 1,
@@ -3529,7 +3535,7 @@
         "shape_18_b": 0,
         "shape_18_b2": 0,
         "shape_18_bdrawback": 0,
-        "shape_18_border_a": 0,
+        "shape_18_border_a": 0.1,
         "shape_18_border_b": 1,
         "shape_18_border_g": 1,
         "shape_18_border_r": 1,
@@ -3559,7 +3565,7 @@
         "shape_19_b": 0,
         "shape_19_b2": 0,
         "shape_19_bdrawback": 0,
-        "shape_19_border_a": 0,
+        "shape_19_border_a": 0.1,
         "shape_19_border_b": 1,
         "shape_19_border_g": 1,
         "shape_19_border_r": 1,
@@ -3589,7 +3595,7 @@
         "shape_1_b": 0,
         "shape_1_b2": 0,
         "shape_1_bdrawback": 0,
-        "shape_1_border_a": 0,
+        "shape_1_border_a": 0.1,
         "shape_1_border_b": 1,
         "shape_1_border_g": 1,
         "shape_1_border_r": 1,
@@ -3619,7 +3625,7 @@
         "shape_20_b": 0,
         "shape_20_b2": 0,
         "shape_20_bdrawback": 0,
-        "shape_20_border_a": 0,
+        "shape_20_border_a": 0.1,
         "shape_20_border_b": 1,
         "shape_20_border_g": 1,
         "shape_20_border_r": 1,
@@ -3649,7 +3655,7 @@
         "shape_21_b": 0,
         "shape_21_b2": 0,
         "shape_21_bdrawback": 0,
-        "shape_21_border_a": 0,
+        "shape_21_border_a": 0.1,
         "shape_21_border_b": 1,
         "shape_21_border_g": 1,
         "shape_21_border_r": 1,
@@ -3679,7 +3685,7 @@
         "shape_22_b": 0,
         "shape_22_b2": 0,
         "shape_22_bdrawback": 0,
-        "shape_22_border_a": 0,
+        "shape_22_border_a": 0.1,
         "shape_22_border_b": 1,
         "shape_22_border_g": 1,
         "shape_22_border_r": 1,
@@ -3709,7 +3715,7 @@
         "shape_23_b": 0,
         "shape_23_b2": 0,
         "shape_23_bdrawback": 0,
-        "shape_23_border_a": 0,
+        "shape_23_border_a": 0.1,
         "shape_23_border_b": 1,
         "shape_23_border_g": 1,
         "shape_23_border_r": 1,
@@ -3739,7 +3745,7 @@
         "shape_24_b": 0,
         "shape_24_b2": 0,
         "shape_24_bdrawback": 0,
-        "shape_24_border_a": 0,
+        "shape_24_border_a": 0.1,
         "shape_24_border_b": 1,
         "shape_24_border_g": 1,
         "shape_24_border_r": 1,
@@ -3769,7 +3775,7 @@
         "shape_25_b": 0,
         "shape_25_b2": 0,
         "shape_25_bdrawback": 0,
-        "shape_25_border_a": 0,
+        "shape_25_border_a": 0.1,
         "shape_25_border_b": 1,
         "shape_25_border_g": 1,
         "shape_25_border_r": 1,
@@ -3799,7 +3805,7 @@
         "shape_26_b": 0,
         "shape_26_b2": 0,
         "shape_26_bdrawback": 0,
-        "shape_26_border_a": 0,
+        "shape_26_border_a": 0.1,
         "shape_26_border_b": 1,
         "shape_26_border_g": 1,
         "shape_26_border_r": 1,
@@ -3829,7 +3835,7 @@
         "shape_27_b": 0,
         "shape_27_b2": 0,
         "shape_27_bdrawback": 0,
-        "shape_27_border_a": 0,
+        "shape_27_border_a": 0.1,
         "shape_27_border_b": 1,
         "shape_27_border_g": 1,
         "shape_27_border_r": 1,
@@ -3859,7 +3865,7 @@
         "shape_28_b": 0,
         "shape_28_b2": 0,
         "shape_28_bdrawback": 0,
-        "shape_28_border_a": 0,
+        "shape_28_border_a": 0.1,
         "shape_28_border_b": 1,
         "shape_28_border_g": 1,
         "shape_28_border_r": 1,
@@ -3889,7 +3895,7 @@
         "shape_29_b": 0,
         "shape_29_b2": 0,
         "shape_29_bdrawback": 0,
-        "shape_29_border_a": 0,
+        "shape_29_border_a": 0.1,
         "shape_29_border_b": 1,
         "shape_29_border_g": 1,
         "shape_29_border_r": 1,
@@ -3919,7 +3925,7 @@
         "shape_2_b": 0,
         "shape_2_b2": 0,
         "shape_2_bdrawback": 0,
-        "shape_2_border_a": 0,
+        "shape_2_border_a": 0.1,
         "shape_2_border_b": 1,
         "shape_2_border_g": 1,
         "shape_2_border_r": 1,
@@ -3949,7 +3955,7 @@
         "shape_30_b": 0,
         "shape_30_b2": 0,
         "shape_30_bdrawback": 0,
-        "shape_30_border_a": 0,
+        "shape_30_border_a": 0.1,
         "shape_30_border_b": 1,
         "shape_30_border_g": 1,
         "shape_30_border_r": 1,
@@ -3979,7 +3985,7 @@
         "shape_31_b": 0,
         "shape_31_b2": 0,
         "shape_31_bdrawback": 0,
-        "shape_31_border_a": 0,
+        "shape_31_border_a": 0.1,
         "shape_31_border_b": 1,
         "shape_31_border_g": 1,
         "shape_31_border_r": 1,
@@ -4009,7 +4015,7 @@
         "shape_32_b": 0,
         "shape_32_b2": 0,
         "shape_32_bdrawback": 0,
-        "shape_32_border_a": 0,
+        "shape_32_border_a": 0.1,
         "shape_32_border_b": 1,
         "shape_32_border_g": 1,
         "shape_32_border_r": 1,
@@ -4039,7 +4045,7 @@
         "shape_3_b": 0,
         "shape_3_b2": 0,
         "shape_3_bdrawback": 0,
-        "shape_3_border_a": 0,
+        "shape_3_border_a": 0.1,
         "shape_3_border_b": 1,
         "shape_3_border_g": 1,
         "shape_3_border_r": 1,
@@ -4099,7 +4105,7 @@
         "shape_5_b": 0,
         "shape_5_b2": 0,
         "shape_5_bdrawback": 0,
-        "shape_5_border_a": 0,
+        "shape_5_border_a": 0.1,
         "shape_5_border_b": 1,
         "shape_5_border_g": 1,
         "shape_5_border_r": 1,
@@ -4129,7 +4135,7 @@
         "shape_6_b": 0,
         "shape_6_b2": 0,
         "shape_6_bdrawback": 0,
-        "shape_6_border_a": 0,
+        "shape_6_border_a": 0.1,
         "shape_6_border_b": 1,
         "shape_6_border_g": 1,
         "shape_6_border_r": 1,
@@ -4159,7 +4165,7 @@
         "shape_7_b": 0,
         "shape_7_b2": 0,
         "shape_7_bdrawback": 0,
-        "shape_7_border_a": 0,
+        "shape_7_border_a": 0.1,
         "shape_7_border_b": 1,
         "shape_7_border_g": 1,
         "shape_7_border_r": 1,
@@ -4189,7 +4195,7 @@
         "shape_8_b": 0,
         "shape_8_b2": 0,
         "shape_8_bdrawback": 0,
-        "shape_8_border_a": 0,
+        "shape_8_border_a": 0.1,
         "shape_8_border_b": 1,
         "shape_8_border_g": 1,
         "shape_8_border_r": 1,
@@ -4219,7 +4225,7 @@
         "shape_9_b": 0,
         "shape_9_b2": 0,
         "shape_9_bdrawback": 0,
-        "shape_9_border_a": 0,
+        "shape_9_border_a": 0.1,
         "shape_9_border_b": 1,
         "shape_9_border_g": 1,
         "shape_9_border_r": 1,
@@ -4244,7 +4250,7 @@
         "shape_9_y_wrap_mode": 0,
         "shock": 0.002,
         "smaller": 0,
-        "smallestfind": 0.07954421639442444,
+        "smallestfind": 0.08107055723667145,
         "solarize": 0,
         "sx": 1,
         "sy": 1,
@@ -4281,22 +4287,22 @@
         "t8": 0,
         "t9": 0,
         "texture_wrap": 0,
-        "v": 0.0017894978205648168,
-        "v1": 0.0017764166694104596,
-        "v2": 0,
+        "v": 0.0018463812116292545,
+        "v1": 0.0018334136715521846,
+        "v2": 0.000053176453038211757,
         "video_echo_alpha": 0,
         "video_echo_enabled": 0,
         "video_echo_orientation": 0,
         "video_echo_zoom": 2,
-        "vr": -0.0002511009044255429,
-        "vr2": 0,
-        "vrr": -0.00019105726045249823,
-        "vrr2": -0.0004421581648780412,
-        "vv1": 0.0013516371159879778,
-        "vv2": 0.0031280537853984373,
+        "vr": -0.00030165365204983994,
+        "vr2": -0.000047780554712490595,
+        "vrr": -0.00024094711693905963,
+        "vrr2": -0.0004948202142764089,
+        "vv1": 0.0014077205424073147,
+        "vv2": 0.0031879577609212877,
         "w": 0,
-        "w1": -1.7126235201357842,
-        "w2": 0,
+        "w1": -1.756609270128191,
+        "w2": -2.519719974228469,
         "warp": 0,
         "warp_scale": 7.315,
         "warpanimspeed": 0.442,
@@ -4354,7 +4360,9 @@
         "wave2_d": 0,
         "wave2_enabled": 1,
         "wave2_g": 1,
+        "wave2_gmegabuf": 0.8668689131736755,
         "wave2_mystery": 0,
+        "wave2_q32": 32,
         "wave2_r": 1,
         "wave2_samples": 65,
         "wave2_scaling": 0.33408,
@@ -4509,362 +4517,362 @@
       },
       "geometry": {
         "mainWave": -854.318096,
-        "customWaves": 341.394702,
-        "shapes": 3179.206564
+        "customWaves": 103.189765,
+        "shapes": 2650.012395
       }
     },
     {
-      "digest": "b8d92c83",
+      "digest": "acca31f5",
       "variableSummary": {
-        "sum": 23162.352741899944,
-        "magnitude": 23178.252296441904
+        "sum": 24831.163359820253,
+        "magnitude": 24851.315810443703
       },
       "geometry": {
         "mainWave": -854.214074,
-        "customWaves": 350.900584,
-        "shapes": 3176.816825
+        "customWaves": 87.547868,
+        "shapes": 2649.41252
       }
     },
     {
-      "digest": "d8487e8a",
+      "digest": "7c98bb17",
       "variableSummary": {
-        "sum": 23161.751158715255,
-        "magnitude": 23177.967890408778
+        "sum": 24830.63825241314,
+        "magnitude": 24850.6805732282
       },
       "geometry": {
         "mainWave": -854.471359,
-        "customWaves": 347.261368,
-        "shapes": 3174.490432
+        "customWaves": 75.326725,
+        "shapes": 2648.740281
       }
     },
     {
-      "digest": "e214f24b",
+      "digest": "1b9614ee",
       "variableSummary": {
-        "sum": 23161.798541494547,
-        "magnitude": 23178.11395519422
+        "sum": 24830.606152885986,
+        "magnitude": 24850.729643817773
       },
       "geometry": {
         "mainWave": -854.837626,
-        "customWaves": 336.155484,
-        "shapes": 3172.398175
+        "customWaves": 57.832365,
+        "shapes": 2648.196196
       }
     },
     {
-      "digest": "0c2a43df",
+      "digest": "fa726857",
       "variableSummary": {
-        "sum": 23162.577214013836,
-        "magnitude": 23178.92645984509
+        "sum": 24831.36362645301,
+        "magnitude": 24851.476616630196
       },
       "geometry": {
         "mainWave": -854.717749,
-        "customWaves": 324.484897,
-        "shapes": 3170.37891
+        "customWaves": 44.016317,
+        "shapes": 2647.681716
       }
     },
     {
-      "digest": "a3e0b845",
+      "digest": "6efe022d",
       "variableSummary": {
-        "sum": 23161.90802064299,
-        "magnitude": 23178.246382997717
+        "sum": 24860.77036180297,
+        "magnitude": 24877.840315916153
       },
       "geometry": {
         "mainWave": -855.008189,
-        "customWaves": 312.202543,
-        "shapes": 3168.417111
+        "customWaves": 28.648615,
+        "shapes": 2647.14697
       }
     },
     {
-      "digest": "f566f19d",
+      "digest": "79860ac6",
       "variableSummary": {
-        "sum": 23190.257724937634,
-        "magnitude": 23208.28703815092
+        "sum": 24861.263896478646,
+        "magnitude": 24878.322961819067
       },
       "geometry": {
         "mainWave": -855.262682,
-        "customWaves": 300.5947,
-        "shapes": 3166.568806
+        "customWaves": 11.027266,
+        "shapes": 2646.583752
       }
     },
     {
-      "digest": "8228efef",
+      "digest": "7b818769",
       "variableSummary": {
-        "sum": 23189.632143702547,
-        "magnitude": 23207.36876080114
+        "sum": 24860.49911843749,
+        "magnitude": 24877.560637157032
       },
       "geometry": {
         "mainWave": -854.975587,
-        "customWaves": 288.516269,
-        "shapes": 3164.794055
+        "customWaves": -1.49413,
+        "shapes": 2646.220979
       }
     },
     {
-      "digest": "c1c95aa3",
+      "digest": "6369ef34",
       "variableSummary": {
-        "sum": 23190.63415751624,
-        "magnitude": 23207.97177930023
+        "sum": 24861.28381579371,
+        "magnitude": 24878.310749581196
       },
       "geometry": {
         "mainWave": -854.199472,
-        "customWaves": 275.449603,
-        "shapes": 3162.995952
+        "customWaves": -18.765746,
+        "shapes": 2645.815384
       }
     },
     {
-      "digest": "354f21bd",
+      "digest": "ccb260c1",
       "variableSummary": {
-        "sum": 23189.868155622906,
-        "magnitude": 23206.758374743906
+        "sum": 24860.264045566702,
+        "magnitude": 24877.262808824406
       },
       "geometry": {
         "mainWave": -854.02566,
-        "customWaves": 260.829995,
-        "shapes": 3161.085316
+        "customWaves": -29.930483,
+        "shapes": 2645.268543
       }
     },
     {
-      "digest": "0391db69",
+      "digest": "3572cc52",
       "variableSummary": {
-        "sum": 23190.151881058,
-        "magnitude": 23206.81494143012
+        "sum": 24860.3551248232,
+        "magnitude": 24877.32269759208
       },
       "geometry": {
         "mainWave": -853.937317,
-        "customWaves": 247.935878,
-        "shapes": 3158.950224
+        "customWaves": -37.564954,
+        "shapes": 2644.698639
       }
     },
     {
-      "digest": "6ae8b855",
+      "digest": "500cce66",
       "variableSummary": {
-        "sum": 23190.349502008863,
-        "magnitude": 23206.89102014418
+        "sum": 24860.445132227214,
+        "magnitude": 24877.37955419907
       },
       "geometry": {
         "mainWave": -854.27433,
-        "customWaves": 235.057447,
-        "shapes": 3156.678394
+        "customWaves": -39.005808,
+        "shapes": 2644.104098
       }
     },
     {
-      "digest": "5d0a27bb",
+      "digest": "04ee0480",
       "variableSummary": {
-        "sum": 23190.55127082741,
-        "magnitude": 23206.983593466786
+        "sum": 24860.52803197178,
+        "magnitude": 24877.431075477347
       },
       "geometry": {
         "mainWave": -854.250967,
-        "customWaves": 224.029995,
-        "shapes": 3154.241566
+        "customWaves": -39.302483,
+        "shapes": 2643.531747
       }
     },
     {
-      "digest": "718bdf98",
+      "digest": "8e2f94aa",
       "variableSummary": {
-        "sum": 23190.66147202286,
-        "magnitude": 23207.021136040647
+        "sum": 24860.453701407834,
+        "magnitude": 24877.31871859755
       },
       "geometry": {
         "mainWave": -853.792768,
-        "customWaves": 213.755486,
-        "shapes": 3151.596731
+        "customWaves": -41.351542,
+        "shapes": 2642.92235
       }
     },
     {
-      "digest": "c552f044",
+      "digest": "2f6afd18",
       "variableSummary": {
-        "sum": 23190.678675490857,
-        "magnitude": 23206.995398442956
+        "sum": 24860.5128910702,
+        "magnitude": 24877.343091534236
       },
       "geometry": {
         "mainWave": -854.224325,
-        "customWaves": 204.171172,
-        "shapes": 3148.806125
+        "customWaves": -45.25077,
+        "shapes": 2641.868759
       }
     },
     {
-      "digest": "ef2fda90",
+      "digest": "473dd664",
       "variableSummary": {
-        "sum": 23191.12054378518,
-        "magnitude": 23207.436139342182
+        "sum": 24860.995914435363,
+        "magnitude": 24877.79100951158
       },
       "geometry": {
         "mainWave": -854.3358,
-        "customWaves": 432.516269,
-        "shapes": 3145.876023
+        "customWaves": -46.087281,
+        "shapes": 2640.781524
       }
     },
     {
-      "digest": "db235516",
+      "digest": "5eb3e223",
       "variableSummary": {
-        "sum": 23190.7793776702,
-        "magnitude": 23207.18415238729
+        "sum": 24860.704475464638,
+        "magnitude": 24877.471843210147
       },
       "geometry": {
         "mainWave": -853.657019,
-        "customWaves": 494.680971,
-        "shapes": 3142.51898
+        "customWaves": -44.667988,
+        "shapes": 2639.705288
       }
     },
     {
-      "digest": "eafee681",
+      "digest": "83aa9fe7",
       "variableSummary": {
-        "sum": 23190.189611552796,
-        "magnitude": 23206.664990330948
+        "sum": 24860.16082643743,
+        "magnitude": 24876.9101156216
       },
       "geometry": {
         "mainWave": -854.582308,
-        "customWaves": 512.249598,
-        "shapes": 3139.163151
+        "customWaves": -45.066048,
+        "shapes": 2638.636944
       }
     },
     {
-      "digest": "fa4cdc28",
+      "digest": "4fc22ddc",
       "variableSummary": {
-        "sum": 23190.860185723166,
-        "magnitude": 23207.344292309197
+        "sum": 24860.913111931666,
+        "magnitude": 24877.65192354109
       },
       "geometry": {
         "mainWave": -853.751513,
-        "customWaves": 507.700577,
-        "shapes": 3136.045099
+        "customWaves": -46.699276,
+        "shapes": 2637.621826
       }
     },
     {
-      "digest": "059691a6",
+      "digest": "17591039",
       "variableSummary": {
-        "sum": 23191.002321114654,
-        "magnitude": 23207.496382009493
+        "sum": 24861.047075401882,
+        "magnitude": 24877.777832641776
       },
       "geometry": {
         "mainWave": -853.857988,
-        "customWaves": 500.061362,
-        "shapes": 3132.92938
+        "customWaves": -44.640969,
+        "shapes": 2636.753968
       }
     },
     {
-      "digest": "b9397042",
+      "digest": "95c2a51f",
       "variableSummary": {
-        "sum": 23190.669906066512,
-        "magnitude": 23207.248444841913
+        "sum": 24860.724424630447,
+        "magnitude": 24877.45079700373
       },
       "geometry": {
         "mainWave": -854.314328,
-        "customWaves": 488.767245,
-        "shapes": 3129.453675
+        "customWaves": -45.197304,
+        "shapes": 2635.917601
       }
     },
     {
-      "digest": "1070023b",
+      "digest": "a70ea629",
       "variableSummary": {
-        "sum": 23189.916386547564,
-        "magnitude": 23206.63630769388
+        "sum": 24860.193608212496,
+        "magnitude": 24876.92614570143
       },
       "geometry": {
         "mainWave": -853.713311,
-        "customWaves": 474.398618,
-        "shapes": 3125.614522
+        "customWaves": -40.325427,
+        "shapes": 2635.074181
       }
     },
     {
-      "digest": "426fbd78",
+      "digest": "197c4f2f",
       "variableSummary": {
-        "sum": 23189.93584879853,
-        "magnitude": 23207.24717450248
+        "sum": 24860.47461688333,
+        "magnitude": 24877.22233625703
       },
       "geometry": {
         "mainWave": -853.771775,
-        "customWaves": 455.245678,
-        "shapes": 3121.33262
+        "customWaves": -42.825038,
+        "shapes": 2634.21362
       }
     },
     {
-      "digest": "5e59d4a9",
+      "digest": "6c311c6f",
       "variableSummary": {
-        "sum": 23190.463349002766,
-        "magnitude": 23208.086305078406
+        "sum": 24861.095332465287,
+        "magnitude": 24877.861554472052
       },
       "geometry": {
         "mainWave": -853.904636,
-        "customWaves": 430.555483,
-        "shapes": 3117.323281
+        "customWaves": -39.550927,
+        "shapes": 2633.357544
       }
     },
     {
-      "digest": "f14e6ac3",
+      "digest": "2222ae28",
       "variableSummary": {
-        "sum": 23189.41357430812,
-        "magnitude": 23207.404691351694
+        "sum": 24860.10882703917,
+        "magnitude": 24876.902451175607
       },
       "geometry": {
         "mainWave": -853.654226,
-        "customWaves": 400.735877,
-        "shapes": 3113.125518
+        "customWaves": -41.934786,
+        "shapes": 2632.472797
       }
     },
     {
-      "digest": "c260eb54",
+      "digest": "ecb2a388",
       "variableSummary": {
-        "sum": 23189.93879142478,
-        "magnitude": 23207.983335974805
+        "sum": 24860.707445488042,
+        "magnitude": 24877.52546318061
       },
       "geometry": {
         "mainWave": -853.300729,
-        "customWaves": 373.661368,
-        "shapes": 3109.321887
+        "customWaves": -43.48521,
+        "shapes": 2631.578676
       }
     },
     {
-      "digest": "3903612d",
+      "digest": "94d96efe",
       "variableSummary": {
-        "sum": 23189.695166801215,
-        "magnitude": 23207.500263886268
+        "sum": 24860.37179729367,
+        "magnitude": 24877.21836292423
       },
       "geometry": {
         "mainWave": -853.393488,
-        "customWaves": 348.971174,
-        "shapes": 3105.814382
+        "customWaves": -37.792969,
+        "shapes": 2630.667137
       }
     },
     {
-      "digest": "10404625",
+      "digest": "83e5c25a",
       "variableSummary": {
-        "sum": 23190.150046900602,
-        "magnitude": 23207.843291933907
+        "sum": 24860.797087466133,
+        "magnitude": 24877.664185801797
       },
       "geometry": {
         "mainWave": -853.123384,
-        "customWaves": 326.25745,
-        "shapes": 3102.13783
+        "customWaves": -34.945644,
+        "shapes": 2629.687409
       }
     },
     {
-      "digest": "eb410f1b",
+      "digest": "a5b20fd1",
       "variableSummary": {
-        "sum": 23190.0931046648,
-        "magnitude": 23207.485476212565
+        "sum": 24860.56934928824,
+        "magnitude": 24877.449409913217
       },
       "geometry": {
         "mainWave": -853.192942,
-        "customWaves": 305.896666,
-        "shapes": 3098.604175
+        "customWaves": -37.031249,
+        "shapes": 2628.679401
       }
     },
     {
-      "digest": "103146b7",
+      "digest": "322fbd9f",
       "variableSummary": {
-        "sum": 23190.37138322727,
-        "magnitude": 23207.400106788744
+        "sum": 24860.759151830847,
+        "magnitude": 24877.641876629918
       },
       "geometry": {
         "mainWave": -853.142725,
-        "customWaves": 288.061373,
-        "shapes": 3095.03503
+        "customWaves": -37.357679,
+        "shapes": 2627.614862
       }
     },
     {
-      "digest": "726b5e59",
+      "digest": "eb34e26c",
       "variables": {
-        "acceleration": 0,
+        "acceleration": 0.000002329827519133687,
         "attributes": 32,
         "b": 2,
         "basstime": 0,
@@ -5432,20 +5440,20 @@
         "custom_wave_9_y": 0.5,
         "cx": 0.5,
         "cy": 0.5,
-        "d": 0.7111568450927734,
+        "d": 0.7094489932060242,
         "dampening": 0,
         "darken": 0,
         "darken_center": 0,
         "decay": 0.98,
-        "direction": 3.9721204479548593,
-        "distance": 0.5895335674285889,
+        "direction": 3.9404274662348886,
+        "distance": 0.582053005695343,
         "dt": 0.01666666666666667,
         "dx": 0,
         "dy": 0,
         "fRating": 4,
         "feedback_texture": 0,
         "findindex": 8,
-        "fric": 0.9944969180003995,
+        "fric": 0.9937175487790105,
         "friction": 34.13333333333334,
         "gammaadj": 1,
         "gravity": 0,
@@ -5523,7 +5531,7 @@
         "q3": 0,
         "q30": 24,
         "q31": 50,
-        "q32": 0,
+        "q32": 32,
         "q4": 0,
         "q5": 0,
         "q6": 0,
@@ -5532,7 +5540,7 @@
         "q9": 0,
         "random": 0.967,
         "red_blue_stereo": 0,
-        "ref_ang": 1.2928508804679935,
+        "ref_ang": 1.2810677214218251,
         "rot": 0,
         "rotatefactor": 0,
         "sample": 1,
@@ -5543,7 +5551,7 @@
         "shape1_ang": 0,
         "shape1_b": 0,
         "shape1_b2": 0,
-        "shape1_border_a": 0,
+        "shape1_border_a": 0.1,
         "shape1_border_b": 1,
         "shape1_border_g": 1,
         "shape1_border_r": 1,
@@ -5584,7 +5592,7 @@
         "shape2_ang": 0,
         "shape2_b": 0,
         "shape2_b2": 0,
-        "shape2_border_a": 0,
+        "shape2_border_a": 0.1,
         "shape2_border_b": 1,
         "shape2_border_g": 1,
         "shape2_border_r": 1,
@@ -5625,7 +5633,7 @@
         "shape3_ang": 0,
         "shape3_b": 0,
         "shape3_b2": 0,
-        "shape3_border_a": 0,
+        "shape3_border_a": 0.1,
         "shape3_border_b": 1,
         "shape3_border_g": 1,
         "shape3_border_r": 1,
@@ -5663,30 +5671,32 @@
         "shape4_a": 0.5,
         "shape4_a2": 0,
         "shape4_additive": 1,
-        "shape4_ang": 8.086522758563866,
+        "shape4_ang": 7.884859499816437,
         "shape4_b": 1,
         "shape4_b2": 0,
-        "shape4_bending": 0.014635659754276276,
+        "shape4_bending": -0.04823447088710964,
         "shape4_border_a": 0,
         "shape4_border_b": 1,
         "shape4_border_g": 1,
         "shape4_border_r": 1,
-        "shape4_dir": -5.729596485383809,
+        "shape4_dir": -5.531076733168447,
         "shape4_enabled": 1,
         "shape4_g": 1,
         "shape4_g2": 0,
         "shape4_i3": 400,
         "shape4_i4": 50,
-        "shape4_index": 0,
+        "shape4_index": 1568,
         "shape4_instance": 399,
         "shape4_num_inst": 400,
         "shape4_ppo": 8,
+        "shape4_q2": 1,
+        "shape4_q32": 32,
         "shape4_r": 0,
         "shape4_r2": 0,
-        "shape4_rad": 0.00590000010561198,
+        "shape4_rad": 0.04999999888241291,
         "shape4_sample": 0.875,
         "shape4_sides": 3,
-        "shape4_size": 0.18880000337958336,
+        "shape4_size": 1.5999999642372131,
         "shape4_t1": 0,
         "shape4_t2": 0,
         "shape4_t3": 0,
@@ -5707,8 +5717,8 @@
         "shape4_v6": 0,
         "shape4_v7": 0,
         "shape4_v8": 0,
-        "shape4_x": 0.02733047991111076,
-        "shape4_y": 0.5890993434537113,
+        "shape4_x": 0.9196868812842235,
+        "shape4_y": 0.28917826956591325,
         "shape_10_a": 1,
         "shape_10_a2": 0,
         "shape_10_additive": 0,
@@ -5716,7 +5726,7 @@
         "shape_10_b": 0,
         "shape_10_b2": 0,
         "shape_10_bdrawback": 0,
-        "shape_10_border_a": 0,
+        "shape_10_border_a": 0.1,
         "shape_10_border_b": 1,
         "shape_10_border_g": 1,
         "shape_10_border_r": 1,
@@ -5746,7 +5756,7 @@
         "shape_11_b": 0,
         "shape_11_b2": 0,
         "shape_11_bdrawback": 0,
-        "shape_11_border_a": 0,
+        "shape_11_border_a": 0.1,
         "shape_11_border_b": 1,
         "shape_11_border_g": 1,
         "shape_11_border_r": 1,
@@ -5776,7 +5786,7 @@
         "shape_12_b": 0,
         "shape_12_b2": 0,
         "shape_12_bdrawback": 0,
-        "shape_12_border_a": 0,
+        "shape_12_border_a": 0.1,
         "shape_12_border_b": 1,
         "shape_12_border_g": 1,
         "shape_12_border_r": 1,
@@ -5806,7 +5816,7 @@
         "shape_13_b": 0,
         "shape_13_b2": 0,
         "shape_13_bdrawback": 0,
-        "shape_13_border_a": 0,
+        "shape_13_border_a": 0.1,
         "shape_13_border_b": 1,
         "shape_13_border_g": 1,
         "shape_13_border_r": 1,
@@ -5836,7 +5846,7 @@
         "shape_14_b": 0,
         "shape_14_b2": 0,
         "shape_14_bdrawback": 0,
-        "shape_14_border_a": 0,
+        "shape_14_border_a": 0.1,
         "shape_14_border_b": 1,
         "shape_14_border_g": 1,
         "shape_14_border_r": 1,
@@ -5866,7 +5876,7 @@
         "shape_15_b": 0,
         "shape_15_b2": 0,
         "shape_15_bdrawback": 0,
-        "shape_15_border_a": 0,
+        "shape_15_border_a": 0.1,
         "shape_15_border_b": 1,
         "shape_15_border_g": 1,
         "shape_15_border_r": 1,
@@ -5896,7 +5906,7 @@
         "shape_16_b": 0,
         "shape_16_b2": 0,
         "shape_16_bdrawback": 0,
-        "shape_16_border_a": 0,
+        "shape_16_border_a": 0.1,
         "shape_16_border_b": 1,
         "shape_16_border_g": 1,
         "shape_16_border_r": 1,
@@ -5926,7 +5936,7 @@
         "shape_17_b": 0,
         "shape_17_b2": 0,
         "shape_17_bdrawback": 0,
-        "shape_17_border_a": 0,
+        "shape_17_border_a": 0.1,
         "shape_17_border_b": 1,
         "shape_17_border_g": 1,
         "shape_17_border_r": 1,
@@ -5956,7 +5966,7 @@
         "shape_18_b": 0,
         "shape_18_b2": 0,
         "shape_18_bdrawback": 0,
-        "shape_18_border_a": 0,
+        "shape_18_border_a": 0.1,
         "shape_18_border_b": 1,
         "shape_18_border_g": 1,
         "shape_18_border_r": 1,
@@ -5986,7 +5996,7 @@
         "shape_19_b": 0,
         "shape_19_b2": 0,
         "shape_19_bdrawback": 0,
-        "shape_19_border_a": 0,
+        "shape_19_border_a": 0.1,
         "shape_19_border_b": 1,
         "shape_19_border_g": 1,
         "shape_19_border_r": 1,
@@ -6016,7 +6026,7 @@
         "shape_1_b": 0,
         "shape_1_b2": 0,
         "shape_1_bdrawback": 0,
-        "shape_1_border_a": 0,
+        "shape_1_border_a": 0.1,
         "shape_1_border_b": 1,
         "shape_1_border_g": 1,
         "shape_1_border_r": 1,
@@ -6046,7 +6056,7 @@
         "shape_20_b": 0,
         "shape_20_b2": 0,
         "shape_20_bdrawback": 0,
-        "shape_20_border_a": 0,
+        "shape_20_border_a": 0.1,
         "shape_20_border_b": 1,
         "shape_20_border_g": 1,
         "shape_20_border_r": 1,
@@ -6076,7 +6086,7 @@
         "shape_21_b": 0,
         "shape_21_b2": 0,
         "shape_21_bdrawback": 0,
-        "shape_21_border_a": 0,
+        "shape_21_border_a": 0.1,
         "shape_21_border_b": 1,
         "shape_21_border_g": 1,
         "shape_21_border_r": 1,
@@ -6106,7 +6116,7 @@
         "shape_22_b": 0,
         "shape_22_b2": 0,
         "shape_22_bdrawback": 0,
-        "shape_22_border_a": 0,
+        "shape_22_border_a": 0.1,
         "shape_22_border_b": 1,
         "shape_22_border_g": 1,
         "shape_22_border_r": 1,
@@ -6136,7 +6146,7 @@
         "shape_23_b": 0,
         "shape_23_b2": 0,
         "shape_23_bdrawback": 0,
-        "shape_23_border_a": 0,
+        "shape_23_border_a": 0.1,
         "shape_23_border_b": 1,
         "shape_23_border_g": 1,
         "shape_23_border_r": 1,
@@ -6166,7 +6176,7 @@
         "shape_24_b": 0,
         "shape_24_b2": 0,
         "shape_24_bdrawback": 0,
-        "shape_24_border_a": 0,
+        "shape_24_border_a": 0.1,
         "shape_24_border_b": 1,
         "shape_24_border_g": 1,
         "shape_24_border_r": 1,
@@ -6196,7 +6206,7 @@
         "shape_25_b": 0,
         "shape_25_b2": 0,
         "shape_25_bdrawback": 0,
-        "shape_25_border_a": 0,
+        "shape_25_border_a": 0.1,
         "shape_25_border_b": 1,
         "shape_25_border_g": 1,
         "shape_25_border_r": 1,
@@ -6226,7 +6236,7 @@
         "shape_26_b": 0,
         "shape_26_b2": 0,
         "shape_26_bdrawback": 0,
-        "shape_26_border_a": 0,
+        "shape_26_border_a": 0.1,
         "shape_26_border_b": 1,
         "shape_26_border_g": 1,
         "shape_26_border_r": 1,
@@ -6256,7 +6266,7 @@
         "shape_27_b": 0,
         "shape_27_b2": 0,
         "shape_27_bdrawback": 0,
-        "shape_27_border_a": 0,
+        "shape_27_border_a": 0.1,
         "shape_27_border_b": 1,
         "shape_27_border_g": 1,
         "shape_27_border_r": 1,
@@ -6286,7 +6296,7 @@
         "shape_28_b": 0,
         "shape_28_b2": 0,
         "shape_28_bdrawback": 0,
-        "shape_28_border_a": 0,
+        "shape_28_border_a": 0.1,
         "shape_28_border_b": 1,
         "shape_28_border_g": 1,
         "shape_28_border_r": 1,
@@ -6316,7 +6326,7 @@
         "shape_29_b": 0,
         "shape_29_b2": 0,
         "shape_29_bdrawback": 0,
-        "shape_29_border_a": 0,
+        "shape_29_border_a": 0.1,
         "shape_29_border_b": 1,
         "shape_29_border_g": 1,
         "shape_29_border_r": 1,
@@ -6346,7 +6356,7 @@
         "shape_2_b": 0,
         "shape_2_b2": 0,
         "shape_2_bdrawback": 0,
-        "shape_2_border_a": 0,
+        "shape_2_border_a": 0.1,
         "shape_2_border_b": 1,
         "shape_2_border_g": 1,
         "shape_2_border_r": 1,
@@ -6376,7 +6386,7 @@
         "shape_30_b": 0,
         "shape_30_b2": 0,
         "shape_30_bdrawback": 0,
-        "shape_30_border_a": 0,
+        "shape_30_border_a": 0.1,
         "shape_30_border_b": 1,
         "shape_30_border_g": 1,
         "shape_30_border_r": 1,
@@ -6406,7 +6416,7 @@
         "shape_31_b": 0,
         "shape_31_b2": 0,
         "shape_31_bdrawback": 0,
-        "shape_31_border_a": 0,
+        "shape_31_border_a": 0.1,
         "shape_31_border_b": 1,
         "shape_31_border_g": 1,
         "shape_31_border_r": 1,
@@ -6436,7 +6446,7 @@
         "shape_32_b": 0,
         "shape_32_b2": 0,
         "shape_32_bdrawback": 0,
-        "shape_32_border_a": 0,
+        "shape_32_border_a": 0.1,
         "shape_32_border_b": 1,
         "shape_32_border_g": 1,
         "shape_32_border_r": 1,
@@ -6466,7 +6476,7 @@
         "shape_3_b": 0,
         "shape_3_b2": 0,
         "shape_3_bdrawback": 0,
-        "shape_3_border_a": 0,
+        "shape_3_border_a": 0.1,
         "shape_3_border_b": 1,
         "shape_3_border_g": 1,
         "shape_3_border_r": 1,
@@ -6526,7 +6536,7 @@
         "shape_5_b": 0,
         "shape_5_b2": 0,
         "shape_5_bdrawback": 0,
-        "shape_5_border_a": 0,
+        "shape_5_border_a": 0.1,
         "shape_5_border_b": 1,
         "shape_5_border_g": 1,
         "shape_5_border_r": 1,
@@ -6556,7 +6566,7 @@
         "shape_6_b": 0,
         "shape_6_b2": 0,
         "shape_6_bdrawback": 0,
-        "shape_6_border_a": 0,
+        "shape_6_border_a": 0.1,
         "shape_6_border_b": 1,
         "shape_6_border_g": 1,
         "shape_6_border_r": 1,
@@ -6586,7 +6596,7 @@
         "shape_7_b": 0,
         "shape_7_b2": 0,
         "shape_7_bdrawback": 0,
-        "shape_7_border_a": 0,
+        "shape_7_border_a": 0.1,
         "shape_7_border_b": 1,
         "shape_7_border_g": 1,
         "shape_7_border_r": 1,
@@ -6616,7 +6626,7 @@
         "shape_8_b": 0,
         "shape_8_b2": 0,
         "shape_8_bdrawback": 0,
-        "shape_8_border_a": 0,
+        "shape_8_border_a": 0.1,
         "shape_8_border_b": 1,
         "shape_8_border_g": 1,
         "shape_8_border_r": 1,
@@ -6646,7 +6656,7 @@
         "shape_9_b": 0,
         "shape_9_b2": 0,
         "shape_9_bdrawback": 0,
-        "shape_9_border_a": 0,
+        "shape_9_border_a": 0.1,
         "shape_9_border_b": 1,
         "shape_9_border_g": 1,
         "shape_9_border_r": 1,
@@ -6671,7 +6681,7 @@
         "shape_9_y_wrap_mode": 0,
         "shock": 0.002,
         "smaller": 0,
-        "smallestfind": 0.1097860336303711,
+        "smallestfind": 0.11577079445123672,
         "solarize": 0,
         "sx": 1,
         "sy": 1,
@@ -6708,22 +6718,22 @@
         "t8": 0,
         "t9": 0,
         "texture_wrap": 0,
-        "v": 0.0014783625133570604,
-        "v1": 0.0014702269820789002,
-        "v2": 0.0015914872294410568,
+        "v": 0.0016173671334798303,
+        "v1": 0.0016092011544008543,
+        "v2": 0.0015716353372045987,
         "video_echo_alpha": 0,
         "video_echo_enabled": 0,
         "video_echo_orientation": 0,
         "video_echo_zoom": 2,
-        "vr": -0.00020782065679324056,
-        "vr2": -0.0009161249981372847,
-        "vrr": -0.0003932046594947474,
-        "vrr2": 0.00031509968184929664,
-        "vv1": 0.0015019643422959999,
-        "vv2": 0.0013807040949338433,
+        "vr": -0.0002446602062159645,
+        "vr2": -0.0009102501735556998,
+        "vrr": -0.00041886460551311834,
+        "vrr2": 0.000246725361826617,
+        "vv1": 0.0015993690791895401,
+        "vv2": 0.0016369348963857957,
         "w": 0,
-        "w1": -1.7126235016332585,
-        "w2": -0.9162254042760749,
+        "w1": -1.8004517770455082,
+        "w2": -1.0520963528212854,
         "warp": 0,
         "warp_scale": 7.315,
         "warpanimspeed": 0.442,
@@ -6781,7 +6791,9 @@
         "wave2_d": 0,
         "wave2_enabled": 1,
         "wave2_g": 1,
+        "wave2_gmegabuf": 0.8425426483154297,
         "wave2_mystery": 0,
+        "wave2_q32": 32,
         "wave2_r": 1,
         "wave2_samples": 65,
         "wave2_scaling": 0.33408,
@@ -6936,362 +6948,362 @@
       },
       "geometry": {
         "mainWave": -852.914894,
-        "customWaves": 325.331959,
-        "shapes": 3091.336736
+        "customWaves": 97.945591,
+        "shapes": 2626.528898
       }
     },
     {
-      "digest": "843d9fea",
+      "digest": "ee7ce109",
       "variableSummary": {
-        "sum": 23190.931590117212,
-        "magnitude": 23207.50985945104
+        "sum": 24861.584301296243,
+        "magnitude": 24878.377507649944
       },
       "geometry": {
         "mainWave": -853.06024,
-        "customWaves": 335.76333,
-        "shapes": 3087.624697
+        "customWaves": 87.380001,
+        "shapes": 2625.244141
       }
     },
     {
-      "digest": "d221f337",
+      "digest": "74419b1e",
       "variableSummary": {
-        "sum": 23190.881224591816,
-        "magnitude": 23207.311852209612
+        "sum": 24861.40555641624,
+        "magnitude": 24878.1434010866
       },
       "geometry": {
         "mainWave": -851.503733,
-        "customWaves": 332.641761,
-        "shapes": 3083.796513
+        "customWaves": 79.046473,
+        "shapes": 2624.16268
       }
     },
     {
-      "digest": "6597eacd",
+      "digest": "b52b6540",
       "variableSummary": {
-        "sum": 23191.069571698936,
-        "magnitude": 23207.376226269225
+        "sum": 24861.50081077192,
+        "magnitude": 24878.218564087445
       },
       "geometry": {
         "mainWave": -851.728581,
-        "customWaves": 323.229995,
-        "shapes": 3079.776399
+        "customWaves": 61.16562,
+        "shapes": 2622.782994
       }
     },
     {
-      "digest": "91d1cc6b",
+      "digest": "dd96994e",
       "variableSummary": {
-        "sum": 23190.785491884155,
-        "magnitude": 23206.993796308285
+        "sum": 24860.942947841242,
+        "magnitude": 24877.65111623714
       },
       "geometry": {
         "mainWave": -851.629122,
-        "customWaves": 312.343721,
-        "shapes": 3075.59152
+        "customWaves": 44.829902,
+        "shapes": 2621.543416
       }
     },
     {
-      "digest": "de12326d",
+      "digest": "3e1c3184",
       "variableSummary": {
-        "sum": 23190.9744726545,
-        "magnitude": 23207.144014299167
+        "sum": 24861.04987495143,
+        "magnitude": 24877.75362774027
       },
       "geometry": {
         "mainWave": -851.254288,
-        "customWaves": 301.379015,
-        "shapes": 3071.188991
+        "customWaves": 30.008547,
+        "shapes": 2620.728745
       }
     },
     {
-      "digest": "7c013c69",
+      "digest": "5699b9a2",
       "variableSummary": {
-        "sum": 23191.304588813382,
-        "magnitude": 23207.497609207476
+        "sum": 24861.39436120596,
+        "magnitude": 24878.090106566444
       },
       "geometry": {
         "mainWave": -851.235263,
-        "customWaves": 290.320191,
-        "shapes": 3066.576134
+        "customWaves": 13.965766,
+        "shapes": 2620.723538
       }
     },
     {
-      "digest": "9bc1086e",
+      "digest": "3f5546c5",
       "variableSummary": {
-        "sum": 23190.576918180494,
-        "magnitude": 23206.824824309908
+        "sum": 24860.65594554093,
+        "magnitude": 24877.35354720868
       },
       "geometry": {
         "mainWave": -851.215977,
-        "customWaves": 279.386858,
-        "shapes": 3061.829524
+        "customWaves": 1.231234,
+        "shapes": 2620.703638
       }
     },
     {
-      "digest": "3c3d76a1",
+      "digest": "68e0ebe3",
       "variableSummary": {
-        "sum": 23190.805362472656,
-        "magnitude": 23207.153181987484
+        "sum": 24860.927507886405,
+        "magnitude": 24877.633985948687
       },
       "geometry": {
         "mainWave": -851.713377,
-        "customWaves": 266.931956,
-        "shapes": 3056.844923
+        "customWaves": -11.519273,
+        "shapes": 2620.467079
       }
     },
     {
-      "digest": "8c56cec9",
+      "digest": "8acf7222",
       "variableSummary": {
-        "sum": 23192.134585755477,
-        "magnitude": 23207.31941748275
+        "sum": 24860.905419053724,
+        "magnitude": 24877.62703605816
       },
       "geometry": {
         "mainWave": -851.601194,
-        "customWaves": 253.128034,
-        "shapes": 3056.644781
+        "customWaves": -21.136397,
+        "shapes": 2620.14307
       }
     },
     {
-      "digest": "d4fc2d65",
+      "digest": "c6263b03",
       "variableSummary": {
-        "sum": 23192.10821120344,
-        "magnitude": 23207.72090765399
+        "sum": 24860.853885715427,
+        "magnitude": 24877.59486596242
       },
       "geometry": {
         "mainWave": -852.383783,
-        "customWaves": 240.798623,
-        "shapes": 3107.662588
+        "customWaves": -39.062734,
+        "shapes": 2619.711616
       }
     },
     {
-      "digest": "dc13a1df",
+      "digest": "e813109f",
       "variableSummary": {
-        "sum": 23191.41394142113,
-        "magnitude": 23207.43124381276
+        "sum": 24860.339553929516,
+        "magnitude": 24877.112375511446
       },
       "geometry": {
         "mainWave": -851.479987,
-        "customWaves": 229.049604,
-        "shapes": 3158.111923
+        "customWaves": -41.819474,
+        "shapes": 2619.429416
       }
     },
     {
-      "digest": "4d37eff5",
+      "digest": "4e0953fa",
       "variableSummary": {
-        "sum": 23191.705145972766,
-        "magnitude": 23208.10639224163
+        "sum": 24860.756911171284,
+        "magnitude": 24877.56741160189
       },
       "geometry": {
         "mainWave": -851.871929,
-        "customWaves": 219.010387,
-        "shapes": 3208.045709
+        "customWaves": -42.70779,
+        "shapes": 2619.23626
       }
     },
     {
-      "digest": "af4009e4",
+      "digest": "5c1aac3f",
       "variableSummary": {
-        "sum": 23191.00756345984,
-        "magnitude": 23207.75989289877
+        "sum": 24860.064985724493,
+        "magnitude": 24876.918758022992
       },
       "geometry": {
         "mainWave": -852.004494,
-        "customWaves": 209.629996,
-        "shapes": 3257.569405
+        "customWaves": -42.137161,
+        "shapes": 2618.970648
       }
     },
     {
-      "digest": "ecd84835",
+      "digest": "052777d4",
       "variableSummary": {
-        "sum": 23190.871376272484,
-        "magnitude": 23207.958197188887
+        "sum": 24859.859765670783,
+        "magnitude": 24876.824294231996
       },
       "geometry": {
         "mainWave": -851.257914,
-        "customWaves": 201.049604,
-        "shapes": 3306.666035
+        "customWaves": -44.480329,
+        "shapes": 2618.412943
       }
     },
     {
-      "digest": "ac01000e",
+      "digest": "edd0448a",
       "variableSummary": {
-        "sum": 23191.72023500858,
-        "magnitude": 23209.113690083504
+        "sum": 24860.796698058388,
+        "magnitude": 24877.86353986692
       },
       "geometry": {
         "mainWave": -851.797846,
-        "customWaves": 430.116269,
-        "shapes": 3355.41332
+        "customWaves": -40.978193,
+        "shapes": 2617.785687
       }
     },
     {
-      "digest": "b3de91c8",
+      "digest": "067a2a36",
       "variableSummary": {
-        "sum": 23190.89013314507,
-        "magnitude": 23208.5263778633
+        "sum": 24859.9230152524,
+        "magnitude": 24877.080387003985
       },
       "geometry": {
         "mainWave": -851.820437,
-        "customWaves": 492.924108,
-        "shapes": 3403.955161
+        "customWaves": -42.492319,
+        "shapes": 2617.148777
       }
     },
     {
-      "digest": "5d63b7fd",
+      "digest": "4b6a33c4",
       "variableSummary": {
-        "sum": 23191.30277679965,
-        "magnitude": 23209.255578472646
+        "sum": 24860.354441588373,
+        "magnitude": 24877.57668850998
       },
       "geometry": {
         "mainWave": -851.81837,
-        "customWaves": 511.151558,
-        "shapes": 3451.867942
+        "customWaves": -42.953401,
+        "shapes": 2616.505698
       }
     },
     {
-      "digest": "11b924aa",
+      "digest": "eea2c265",
       "variableSummary": {
-        "sum": 23191.449819775455,
-        "magnitude": 23209.749130474625
+        "sum": 24860.563687280835,
+        "magnitude": 24877.82457248284
       },
       "geometry": {
         "mainWave": -851.694081,
-        "customWaves": 507.355479,
-        "shapes": 3499.334912
+        "customWaves": -44.577822,
+        "shapes": 2615.875689
       }
     },
     {
-      "digest": "7479e77a",
+      "digest": "9eac676a",
       "variableSummary": {
-        "sum": 23190.793469110427,
-        "magnitude": 23209.327444620412
+        "sum": 24859.906370861485,
+        "magnitude": 24877.186276426408
       },
       "geometry": {
         "mainWave": -851.634137,
-        "customWaves": 500.861362,
-        "shapes": 3546.836898
+        "customWaves": -44.675637,
+        "shapes": 2615.249667
       }
     },
     {
-      "digest": "e32f6f25",
+      "digest": "9840e900",
       "variableSummary": {
-        "sum": 23190.716046544716,
-        "magnitude": 23209.559565506614
+        "sum": 24859.897533258878,
+        "magnitude": 24877.180001189994
       },
       "geometry": {
         "mainWave": -851.762348,
-        "customWaves": 490.900578,
-        "shapes": 3593.792757
+        "customWaves": -44.294621,
+        "shapes": 2614.665121
       }
     },
     {
-      "digest": "480f953d",
+      "digest": "bb4459c5",
       "variableSummary": {
-        "sum": 23191.27099142071,
-        "magnitude": 23210.298159026646
+        "sum": 24860.38434993341,
+        "magnitude": 24877.64684561843
       },
       "geometry": {
         "mainWave": -851.862312,
-        "customWaves": 477.661363,
-        "shapes": 3640.944758
+        "customWaves": -42.483241,
+        "shapes": 2614.392629
       }
     },
     {
-      "digest": "294e7e5c",
+      "digest": "95cce5a8",
       "variableSummary": {
-        "sum": 23191.693193062045,
-        "magnitude": 23210.84606365753
+        "sum": 24860.678829844743,
+        "magnitude": 24877.899348275678
       },
       "geometry": {
         "mainWave": -851.839903,
-        "customWaves": 459.716266,
-        "shapes": 3688.189876
+        "customWaves": -44.088298,
+        "shapes": 2614.127614
       }
     },
     {
-      "digest": "a14eccf0",
+      "digest": "d0fadd8b",
       "variableSummary": {
-        "sum": 23190.975807631712,
-        "magnitude": 23210.283148719278
+        "sum": 24859.940773646475,
+        "magnitude": 24877.11199619828
       },
       "geometry": {
         "mainWave": -851.81941,
-        "customWaves": 436.37509,
-        "shapes": 3735.222849
+        "customWaves": -42.679024,
+        "shapes": 2613.868879
       }
     },
     {
-      "digest": "42658c86",
+      "digest": "70faba14",
       "variableSummary": {
-        "sum": 23191.934575785985,
-        "magnitude": 23211.339714412956
+        "sum": 24860.73880445585,
+        "magnitude": 24877.846071273412
       },
       "geometry": {
         "mainWave": -852.145058,
-        "customWaves": 407.888817,
-        "shapes": 3782.505988
+        "customWaves": -40.570381,
+        "shapes": 2613.647896
       }
     },
     {
-      "digest": "6068f74d",
+      "digest": "681a6261",
       "variableSummary": {
-        "sum": 23191.557117027238,
-        "magnitude": 23211.012912890103
+        "sum": 24860.15443226554,
+        "magnitude": 24877.198148734074
       },
       "geometry": {
         "mainWave": -851.94336,
-        "customWaves": 381.975093,
-        "shapes": 3830.145899
+        "customWaves": -41.131019,
+        "shapes": 2614.304698
       }
     },
     {
-      "digest": "6160a837",
+      "digest": "c1d453bf",
       "variableSummary": {
-        "sum": 23192.334364785416,
-        "magnitude": 23211.797515596645
+        "sum": 24860.70947025852,
+        "magnitude": 24877.683431579844
       },
       "geometry": {
         "mainWave": -852.230398,
-        "customWaves": 358.131957,
-        "shapes": 3878.263898
+        "customWaves": -40.865662,
+        "shapes": 2614.886121
       }
     },
     {
-      "digest": "7c43d933",
+      "digest": "c21a32b6",
       "variableSummary": {
-        "sum": 23192.391590303265,
-        "magnitude": 23211.930666385986
+        "sum": 24862.677709729505,
+        "magnitude": 24879.5928003461
       },
       "geometry": {
         "mainWave": -852.453248,
-        "customWaves": 336.845684,
-        "shapes": 3926.209534
+        "customWaves": -37.728651,
+        "shapes": 2615.529235
       }
     },
     {
-      "digest": "3682d972",
+      "digest": "ceacfdc5",
       "variableSummary": {
-        "sum": 23192.09895379239,
-        "magnitude": 23211.81223167327
+        "sum": 24862.309196561437,
+        "magnitude": 24879.210214685118
       },
       "geometry": {
         "mainWave": -852.250225,
-        "customWaves": 317.143724,
-        "shapes": 3973.614915
+        "customWaves": -38.163208,
+        "shapes": 2616.109247
       }
     },
     {
-      "digest": "9579b7d0",
+      "digest": "fb77ff94",
       "variableSummary": {
-        "sum": 23192.64446901342,
-        "magnitude": 23212.52998198789
+        "sum": 24862.764476465716,
+        "magnitude": 24879.653758461245
       },
       "geometry": {
         "mainWave": -852.51574,
-        "customWaves": 299.810392,
-        "shapes": 4020.999536
+        "customWaves": -36.49392,
+        "shapes": 2616.633595
       }
     },
     {
-      "digest": "2918578a",
+      "digest": "42211fc8",
       "variables": {
-        "acceleration": 0,
+        "acceleration": 0.000007375988876447082,
         "attributes": 32,
         "b": 2,
         "basstime": 0,
@@ -7859,20 +7871,20 @@
         "custom_wave_9_y": 0.5,
         "cx": 0.5,
         "cy": 0.5,
-        "d": 0.6706703305244446,
+        "d": 0.6512137055397034,
         "dampening": 0,
         "darken": 0,
         "darken_center": 0,
         "decay": 0.98,
-        "direction": 3.8996836384150644,
-        "distance": 0.5497273802757263,
+        "direction": 3.856643362841334,
+        "distance": 0.5311808586120605,
         "dt": 0.01666666666666667,
         "dx": 0,
         "dy": 0,
         "fRating": 4,
         "feedback_texture": 0,
-        "findindex": 8,
-        "fric": 0.9955612594283054,
+        "findindex": 10,
+        "fric": 0.9936583529781265,
         "friction": 34.13333333333334,
         "gammaadj": 1,
         "gravity": 0,
@@ -7950,7 +7962,7 @@
         "q3": 0,
         "q30": 24,
         "q31": 50,
-        "q32": 0,
+        "q32": 32,
         "q4": 0,
         "q5": 0,
         "q6": 0,
@@ -7959,7 +7971,7 @@
         "q9": 0,
         "random": 0.534,
         "red_blue_stereo": 0,
-        "ref_ang": 1.38392593684052,
+        "ref_ang": 1.4019436363213975,
         "rot": 0,
         "rotatefactor": 0,
         "sample": 1,
@@ -7970,7 +7982,7 @@
         "shape1_ang": 0,
         "shape1_b": 0,
         "shape1_b2": 0,
-        "shape1_border_a": 0,
+        "shape1_border_a": 0.1,
         "shape1_border_b": 1,
         "shape1_border_g": 1,
         "shape1_border_r": 1,
@@ -8011,7 +8023,7 @@
         "shape2_ang": 0,
         "shape2_b": 0,
         "shape2_b2": 0,
-        "shape2_border_a": 0,
+        "shape2_border_a": 0.1,
         "shape2_border_b": 1,
         "shape2_border_g": 1,
         "shape2_border_r": 1,
@@ -8052,7 +8064,7 @@
         "shape3_ang": 0,
         "shape3_b": 0,
         "shape3_b2": 0,
-        "shape3_border_a": 0,
+        "shape3_border_a": 0.1,
         "shape3_border_b": 1,
         "shape3_border_g": 1,
         "shape3_border_r": 1,
@@ -8090,30 +8102,32 @@
         "shape4_a": 0.5,
         "shape4_a2": 0,
         "shape4_additive": 1,
-        "shape4_ang": 9.863355323297789,
+        "shape4_ang": 7.757702659499253,
         "shape4_b": 1,
         "shape4_b2": 0,
-        "shape4_bending": 1.9584528356790543,
+        "shape4_bending": 0.0550722680054605,
         "shape4_border_a": 0,
         "shape4_border_b": 1,
         "shape4_border_g": 1,
         "shape4_border_r": 1,
-        "shape4_dir": -7.409238191321492,
+        "shape4_dir": -5.398754555906635,
         "shape4_enabled": 1,
         "shape4_g": 1,
         "shape4_g2": 0,
         "shape4_i3": 400,
         "shape4_i4": 50,
-        "shape4_index": 0,
+        "shape4_index": 1568,
         "shape4_instance": 399,
         "shape4_num_inst": 400,
         "shape4_ppo": 8,
+        "shape4_q2": 1,
+        "shape4_q32": 32,
         "shape4_r": 0,
         "shape4_r2": 0,
-        "shape4_rad": 0.00590000010561198,
+        "shape4_rad": 0.04999999888241291,
         "shape4_sample": 0.875,
         "shape4_sides": 3,
-        "shape4_size": 0.18880000337958336,
+        "shape4_size": 1.5999999642372131,
         "shape4_t1": 0,
         "shape4_t2": 0,
         "shape4_t3": 0,
@@ -8134,8 +8148,8 @@
         "shape4_v6": 0,
         "shape4_v7": 0,
         "shape4_v8": 0,
-        "shape4_x": 0.03277312752300271,
-        "shape4_y": 0.5460223313214339,
+        "shape4_x": 0.868800192419213,
+        "shape4_y": 0.27883489878171325,
         "shape_10_a": 1,
         "shape_10_a2": 0,
         "shape_10_additive": 0,
@@ -8143,7 +8157,7 @@
         "shape_10_b": 0,
         "shape_10_b2": 0,
         "shape_10_bdrawback": 0,
-        "shape_10_border_a": 0,
+        "shape_10_border_a": 0.1,
         "shape_10_border_b": 1,
         "shape_10_border_g": 1,
         "shape_10_border_r": 1,
@@ -8173,7 +8187,7 @@
         "shape_11_b": 0,
         "shape_11_b2": 0,
         "shape_11_bdrawback": 0,
-        "shape_11_border_a": 0,
+        "shape_11_border_a": 0.1,
         "shape_11_border_b": 1,
         "shape_11_border_g": 1,
         "shape_11_border_r": 1,
@@ -8203,7 +8217,7 @@
         "shape_12_b": 0,
         "shape_12_b2": 0,
         "shape_12_bdrawback": 0,
-        "shape_12_border_a": 0,
+        "shape_12_border_a": 0.1,
         "shape_12_border_b": 1,
         "shape_12_border_g": 1,
         "shape_12_border_r": 1,
@@ -8233,7 +8247,7 @@
         "shape_13_b": 0,
         "shape_13_b2": 0,
         "shape_13_bdrawback": 0,
-        "shape_13_border_a": 0,
+        "shape_13_border_a": 0.1,
         "shape_13_border_b": 1,
         "shape_13_border_g": 1,
         "shape_13_border_r": 1,
@@ -8263,7 +8277,7 @@
         "shape_14_b": 0,
         "shape_14_b2": 0,
         "shape_14_bdrawback": 0,
-        "shape_14_border_a": 0,
+        "shape_14_border_a": 0.1,
         "shape_14_border_b": 1,
         "shape_14_border_g": 1,
         "shape_14_border_r": 1,
@@ -8293,7 +8307,7 @@
         "shape_15_b": 0,
         "shape_15_b2": 0,
         "shape_15_bdrawback": 0,
-        "shape_15_border_a": 0,
+        "shape_15_border_a": 0.1,
         "shape_15_border_b": 1,
         "shape_15_border_g": 1,
         "shape_15_border_r": 1,
@@ -8323,7 +8337,7 @@
         "shape_16_b": 0,
         "shape_16_b2": 0,
         "shape_16_bdrawback": 0,
-        "shape_16_border_a": 0,
+        "shape_16_border_a": 0.1,
         "shape_16_border_b": 1,
         "shape_16_border_g": 1,
         "shape_16_border_r": 1,
@@ -8353,7 +8367,7 @@
         "shape_17_b": 0,
         "shape_17_b2": 0,
         "shape_17_bdrawback": 0,
-        "shape_17_border_a": 0,
+        "shape_17_border_a": 0.1,
         "shape_17_border_b": 1,
         "shape_17_border_g": 1,
         "shape_17_border_r": 1,
@@ -8383,7 +8397,7 @@
         "shape_18_b": 0,
         "shape_18_b2": 0,
         "shape_18_bdrawback": 0,
-        "shape_18_border_a": 0,
+        "shape_18_border_a": 0.1,
         "shape_18_border_b": 1,
         "shape_18_border_g": 1,
         "shape_18_border_r": 1,
@@ -8413,7 +8427,7 @@
         "shape_19_b": 0,
         "shape_19_b2": 0,
         "shape_19_bdrawback": 0,
-        "shape_19_border_a": 0,
+        "shape_19_border_a": 0.1,
         "shape_19_border_b": 1,
         "shape_19_border_g": 1,
         "shape_19_border_r": 1,
@@ -8443,7 +8457,7 @@
         "shape_1_b": 0,
         "shape_1_b2": 0,
         "shape_1_bdrawback": 0,
-        "shape_1_border_a": 0,
+        "shape_1_border_a": 0.1,
         "shape_1_border_b": 1,
         "shape_1_border_g": 1,
         "shape_1_border_r": 1,
@@ -8473,7 +8487,7 @@
         "shape_20_b": 0,
         "shape_20_b2": 0,
         "shape_20_bdrawback": 0,
-        "shape_20_border_a": 0,
+        "shape_20_border_a": 0.1,
         "shape_20_border_b": 1,
         "shape_20_border_g": 1,
         "shape_20_border_r": 1,
@@ -8503,7 +8517,7 @@
         "shape_21_b": 0,
         "shape_21_b2": 0,
         "shape_21_bdrawback": 0,
-        "shape_21_border_a": 0,
+        "shape_21_border_a": 0.1,
         "shape_21_border_b": 1,
         "shape_21_border_g": 1,
         "shape_21_border_r": 1,
@@ -8533,7 +8547,7 @@
         "shape_22_b": 0,
         "shape_22_b2": 0,
         "shape_22_bdrawback": 0,
-        "shape_22_border_a": 0,
+        "shape_22_border_a": 0.1,
         "shape_22_border_b": 1,
         "shape_22_border_g": 1,
         "shape_22_border_r": 1,
@@ -8563,7 +8577,7 @@
         "shape_23_b": 0,
         "shape_23_b2": 0,
         "shape_23_bdrawback": 0,
-        "shape_23_border_a": 0,
+        "shape_23_border_a": 0.1,
         "shape_23_border_b": 1,
         "shape_23_border_g": 1,
         "shape_23_border_r": 1,
@@ -8593,7 +8607,7 @@
         "shape_24_b": 0,
         "shape_24_b2": 0,
         "shape_24_bdrawback": 0,
-        "shape_24_border_a": 0,
+        "shape_24_border_a": 0.1,
         "shape_24_border_b": 1,
         "shape_24_border_g": 1,
         "shape_24_border_r": 1,
@@ -8623,7 +8637,7 @@
         "shape_25_b": 0,
         "shape_25_b2": 0,
         "shape_25_bdrawback": 0,
-        "shape_25_border_a": 0,
+        "shape_25_border_a": 0.1,
         "shape_25_border_b": 1,
         "shape_25_border_g": 1,
         "shape_25_border_r": 1,
@@ -8653,7 +8667,7 @@
         "shape_26_b": 0,
         "shape_26_b2": 0,
         "shape_26_bdrawback": 0,
-        "shape_26_border_a": 0,
+        "shape_26_border_a": 0.1,
         "shape_26_border_b": 1,
         "shape_26_border_g": 1,
         "shape_26_border_r": 1,
@@ -8683,7 +8697,7 @@
         "shape_27_b": 0,
         "shape_27_b2": 0,
         "shape_27_bdrawback": 0,
-        "shape_27_border_a": 0,
+        "shape_27_border_a": 0.1,
         "shape_27_border_b": 1,
         "shape_27_border_g": 1,
         "shape_27_border_r": 1,
@@ -8713,7 +8727,7 @@
         "shape_28_b": 0,
         "shape_28_b2": 0,
         "shape_28_bdrawback": 0,
-        "shape_28_border_a": 0,
+        "shape_28_border_a": 0.1,
         "shape_28_border_b": 1,
         "shape_28_border_g": 1,
         "shape_28_border_r": 1,
@@ -8743,7 +8757,7 @@
         "shape_29_b": 0,
         "shape_29_b2": 0,
         "shape_29_bdrawback": 0,
-        "shape_29_border_a": 0,
+        "shape_29_border_a": 0.1,
         "shape_29_border_b": 1,
         "shape_29_border_g": 1,
         "shape_29_border_r": 1,
@@ -8773,7 +8787,7 @@
         "shape_2_b": 0,
         "shape_2_b2": 0,
         "shape_2_bdrawback": 0,
-        "shape_2_border_a": 0,
+        "shape_2_border_a": 0.1,
         "shape_2_border_b": 1,
         "shape_2_border_g": 1,
         "shape_2_border_r": 1,
@@ -8803,7 +8817,7 @@
         "shape_30_b": 0,
         "shape_30_b2": 0,
         "shape_30_bdrawback": 0,
-        "shape_30_border_a": 0,
+        "shape_30_border_a": 0.1,
         "shape_30_border_b": 1,
         "shape_30_border_g": 1,
         "shape_30_border_r": 1,
@@ -8833,7 +8847,7 @@
         "shape_31_b": 0,
         "shape_31_b2": 0,
         "shape_31_bdrawback": 0,
-        "shape_31_border_a": 0,
+        "shape_31_border_a": 0.1,
         "shape_31_border_b": 1,
         "shape_31_border_g": 1,
         "shape_31_border_r": 1,
@@ -8863,7 +8877,7 @@
         "shape_32_b": 0,
         "shape_32_b2": 0,
         "shape_32_bdrawback": 0,
-        "shape_32_border_a": 0,
+        "shape_32_border_a": 0.1,
         "shape_32_border_b": 1,
         "shape_32_border_g": 1,
         "shape_32_border_r": 1,
@@ -8893,7 +8907,7 @@
         "shape_3_b": 0,
         "shape_3_b2": 0,
         "shape_3_bdrawback": 0,
-        "shape_3_border_a": 0,
+        "shape_3_border_a": 0.1,
         "shape_3_border_b": 1,
         "shape_3_border_g": 1,
         "shape_3_border_r": 1,
@@ -8953,7 +8967,7 @@
         "shape_5_b": 0,
         "shape_5_b2": 0,
         "shape_5_bdrawback": 0,
-        "shape_5_border_a": 0,
+        "shape_5_border_a": 0.1,
         "shape_5_border_b": 1,
         "shape_5_border_g": 1,
         "shape_5_border_r": 1,
@@ -8983,7 +8997,7 @@
         "shape_6_b": 0,
         "shape_6_b2": 0,
         "shape_6_bdrawback": 0,
-        "shape_6_border_a": 0,
+        "shape_6_border_a": 0.1,
         "shape_6_border_b": 1,
         "shape_6_border_g": 1,
         "shape_6_border_r": 1,
@@ -9013,7 +9027,7 @@
         "shape_7_b": 0,
         "shape_7_b2": 0,
         "shape_7_bdrawback": 0,
-        "shape_7_border_a": 0,
+        "shape_7_border_a": 0.1,
         "shape_7_border_b": 1,
         "shape_7_border_g": 1,
         "shape_7_border_r": 1,
@@ -9043,7 +9057,7 @@
         "shape_8_b": 0,
         "shape_8_b2": 0,
         "shape_8_bdrawback": 0,
-        "shape_8_border_a": 0,
+        "shape_8_border_a": 0.1,
         "shape_8_border_b": 1,
         "shape_8_border_g": 1,
         "shape_8_border_r": 1,
@@ -9073,7 +9087,7 @@
         "shape_9_b": 0,
         "shape_9_b2": 0,
         "shape_9_bdrawback": 0,
-        "shape_9_border_a": 0,
+        "shape_9_border_a": 0.1,
         "shape_9_border_b": 1,
         "shape_9_border_g": 1,
         "shape_9_border_r": 1,
@@ -9098,7 +9112,7 @@
         "shape_9_y_wrap_mode": 0,
         "shock": 0.002,
         "smaller": 0,
-        "smallestfind": 0.1421554535627365,
+        "smallestfind": 0.14756765961647034,
         "solarize": 0,
         "sx": 1,
         "sy": 1,
@@ -9135,22 +9149,22 @@
         "t8": 0,
         "t9": 0,
         "texture_wrap": 0,
-        "v": 0.0012739436401047537,
-        "v1": 0.0012682889159642537,
-        "v2": 0.0013509258166978545,
+        "v": 0.001627607435572764,
+        "v1": 0.0016237184527375082,
+        "v2": 0.0012288439445013487,
         "video_echo_alpha": 0,
         "video_echo_enabled": 0,
         "video_echo_orientation": 0,
         "video_echo_zoom": 2,
-        "vr": -0.00017927640232113026,
-        "vr2": -0.000777715257299926,
-        "vrr": -0.0003359053876772831,
-        "vrr2": 0.00026253346730151266,
-        "vv1": 0.0012899174145271346,
-        "vv2": 0.0012072805137935338,
+        "vr": -0.00020207849532978976,
+        "vr2": -0.000782608889736055,
+        "vrr": -0.0003540203117539294,
+        "vrr2": 0.00022651008265233574,
+        "vv1": 0.0015203682222946152,
+        "vv2": 0.001915242730530775,
         "w": 0,
-        "w1": -1.712623527586734,
-        "w2": -0.9162253464332756,
+        "w1": -1.9163771975912607,
+        "w2": -1.124201738296528,
         "warp": 0,
         "warp_scale": 7.315,
         "warpanimspeed": 0.442,
@@ -9208,7 +9222,9 @@
         "wave2_d": 0,
         "wave2_enabled": 1,
         "wave2_g": 1,
+        "wave2_gmegabuf": 0.8259371519088745,
         "wave2_mystery": 0,
+        "wave2_q32": 32,
         "wave2_r": 1,
         "wave2_samples": 65,
         "wave2_scaling": 0.33408,
@@ -9363,356 +9379,356 @@
       },
       "geometry": {
         "mainWave": -852.366628,
-        "customWaves": 339.63784,
-        "shapes": 4068.189687
+        "customWaves": 95.645924,
+        "shapes": 2617.108001
       }
     },
     {
-      "digest": "9b0c3ff5",
+      "digest": "0bc02466",
       "variableSummary": {
-        "sum": 23192.746391200944,
-        "magnitude": 23213.055103565912
+        "sum": 24863.447780744285,
+        "magnitude": 24880.314461618316
       },
       "geometry": {
         "mainWave": -852.886086,
-        "customWaves": 351.04176,
-        "shapes": 4115.018132
+        "customWaves": 85.644489,
+        "shapes": 2617.529033
       }
     },
     {
-      "digest": "2d8f7ef7",
+      "digest": "fd505722",
       "variableSummary": {
-        "sum": 23192.7249874645,
-        "magnitude": 23213.29180004434
+        "sum": 24863.43481609616,
+        "magnitude": 24880.279388564988
       },
       "geometry": {
         "mainWave": -852.554409,
-        "customWaves": 348.924113,
-        "shapes": 4161.545535
+        "customWaves": 76.607214,
+        "shapes": 2617.906991
       }
     },
     {
-      "digest": "7347bab7",
+      "digest": "c048cc26",
       "variableSummary": {
-        "sum": 23192.64071996598,
-        "magnitude": 23213.49185164037
+        "sum": 24863.337446896032,
+        "magnitude": 24880.15692058191
       },
       "geometry": {
         "mainWave": -853.687784,
-        "customWaves": 339.54372,
-        "shapes": 4207.807812
+        "customWaves": 61.716733,
+        "shapes": 2618.212051
       }
     },
     {
-      "digest": "b71bd22d",
+      "digest": "515bfdd5",
       "variableSummary": {
-        "sum": 23191.705411179733,
-        "magnitude": 23212.898097773148
+        "sum": 24862.494224143207,
+        "magnitude": 24879.30438616356
       },
       "geometry": {
         "mainWave": -854.274512,
-        "customWaves": 328.971171,
-        "shapes": 4253.672712
+        "customWaves": 46.448955,
+        "shapes": 2618.484005
       }
     },
     {
-      "digest": "f3874137",
+      "digest": "a92db68c",
       "variableSummary": {
-        "sum": 23193.982124973456,
-        "magnitude": 23215.558753335088
+        "sum": 24862.888367027797,
+        "magnitude": 24879.698522946044
       },
       "geometry": {
         "mainWave": -854.335041,
-        "customWaves": 318.147641,
-        "shapes": 4299.240034
+        "customWaves": 32.480977,
+        "shapes": 2618.672462
       }
     },
     {
-      "digest": "934f1110",
+      "digest": "518f7712",
       "variableSummary": {
-        "sum": 23193.449663188356,
-        "magnitude": 23215.400684302043
+        "sum": 24862.38957088338,
+        "magnitude": 24879.22710595761
       },
       "geometry": {
         "mainWave": -854.322085,
-        "customWaves": 307.277053,
-        "shapes": 4344.778632
+        "customWaves": 17.064137,
+        "shapes": 2618.707255
       }
     },
     {
-      "digest": "1d7a932a",
+      "digest": "c2feb516",
       "variableSummary": {
-        "sum": 23193.98643403912,
-        "magnitude": 23216.3080610505
+        "sum": 24863.001507394423,
+        "magnitude": 24879.86687028079
       },
       "geometry": {
         "mainWave": -854.681583,
-        "customWaves": 296.453523,
-        "shapes": 4390.211249
+        "customWaves": 5.084762,
+        "shapes": 2618.708254
       }
     },
     {
-      "digest": "5b737f90",
+      "digest": "c1d3d9b6",
       "variableSummary": {
-        "sum": 23193.19461470061,
-        "magnitude": 23215.894582913774
+        "sum": 24862.22525905131,
+        "magnitude": 24879.13520679276
       },
       "geometry": {
         "mainWave": -853.693292,
-        "customWaves": 283.967249,
-        "shapes": 4435.426455
+        "customWaves": -9.312501,
+        "shapes": 2618.838138
       }
     },
     {
-      "digest": "f5cb5340",
+      "digest": "6d783b29",
       "variableSummary": {
-        "sum": 23193.178402854814,
-        "magnitude": 23216.228791572117
+        "sum": 24318.822935825137,
+        "magnitude": 24339.642708872885
       },
       "geometry": {
         "mainWave": -854.200186,
-        "customWaves": 269.912347,
-        "shapes": 4480.611613
+        "customWaves": -25.424599,
+        "shapes": 2618.919701
       }
     },
     {
-      "digest": "a1b43392",
+      "digest": "c2a99c59",
       "variableSummary": {
-        "sum": 23192.751884428773,
-        "magnitude": 23216.143616138066
+        "sum": 24318.48481535836,
+        "magnitude": 24339.388077402502
       },
       "geometry": {
         "mainWave": -853.505312,
-        "customWaves": 257.44176,
-        "shapes": 4525.602814
+        "customWaves": -38.179602,
+        "shapes": 2618.998113
       }
     },
     {
-      "digest": "d4aeaf12",
+      "digest": "9bfa6739",
       "variableSummary": {
-        "sum": 23193.457258090515,
-        "magnitude": 23217.16102338786
+        "sum": 24319.1633879767,
+        "magnitude": 24340.198510153652
       },
       "geometry": {
         "mainWave": -853.659808,
-        "customWaves": 245.614309,
-        "shapes": 4570.508491
+        "customWaves": -37.926637,
+        "shapes": 2619.183344
       }
     },
     {
-      "digest": "e24921a8",
+      "digest": "96b51e9c",
       "variableSummary": {
-        "sum": 22655.527032931204,
-        "magnitude": 22678.31977869259
+        "sum": 24318.950365826055,
+        "magnitude": 24340.093585188308
       },
       "geometry": {
         "mainWave": -853.92239,
-        "customWaves": 235.528033,
-        "shapes": 4615.395793
+        "customWaves": -39.278892,
+        "shapes": 2619.532243
       }
     },
     {
-      "digest": "09350f88",
+      "digest": "6c78d0b5",
       "variableSummary": {
-        "sum": 22655.52672205595,
-        "magnitude": 22678.550242385198
+        "sum": 24318.922223046968,
+        "magnitude": 24340.14410559662
       },
       "geometry": {
         "mainWave": -853.855991,
-        "customWaves": 226.36725,
-        "shapes": 4660.259491
+        "customWaves": -41.228414,
+        "shapes": 2619.877731
       }
     },
     {
-      "digest": "bd588d54",
+      "digest": "5a48ec0f",
       "variableSummary": {
-        "sum": 22655.212859440424,
-        "magnitude": 22678.44812170105
+        "sum": 24318.566994831664,
+        "magnitude": 24339.84374262886
       },
       "geometry": {
         "mainWave": -853.948439,
-        "customWaves": 217.833917,
-        "shapes": 4704.926741
+        "customWaves": -41.960235,
+        "shapes": 2620.166552
       }
     },
     {
-      "digest": "bbf8bb24",
+      "digest": "39f2256d",
       "variableSummary": {
-        "sum": 22655.471578627963,
-        "magnitude": 22678.89943320673
+        "sum": 24318.71079277427,
+        "magnitude": 24340.012046832606
       },
       "geometry": {
         "mainWave": -854.039086,
-        "customWaves": 446.743719,
-        "shapes": 4749.387413
+        "customWaves": -44.722975,
+        "shapes": 2620.397324
       }
     },
     {
-      "digest": "3d69ae9a",
+      "digest": "6e896e9b",
       "variableSummary": {
-        "sum": 22654.946591621167,
-        "magnitude": 22678.478351219932
+        "sum": 24318.082679251722,
+        "magnitude": 24339.39035670111
       },
       "geometry": {
         "mainWave": -853.952829,
-        "customWaves": 509.300578,
-        "shapes": 4794.088568
+        "customWaves": -41.792688,
+        "shapes": 2620.564192
       }
     },
     {
-      "digest": "867e49b8",
+      "digest": "5c922743",
       "variableSummary": {
-        "sum": 22655.960065645206,
-        "magnitude": 22679.55847719791
+        "sum": 24318.950253743762,
+        "magnitude": 24340.235552109578
       },
       "geometry": {
         "mainWave": -854.030703,
-        "customWaves": 527.575087,
-        "shapes": 4838.567033
+        "customWaves": -43.430797,
+        "shapes": 2620.68019
       }
     },
     {
-      "digest": "b6bb84a9",
+      "digest": "430f7a33",
       "variableSummary": {
-        "sum": 22655.700608319778,
-        "magnitude": 22679.305098088218
+        "sum": 24318.425868927163,
+        "magnitude": 24339.67210434919
       },
       "geometry": {
         "mainWave": -853.923326,
-        "customWaves": 523.480969,
-        "shapes": 4882.857504
+        "customWaves": -43.444407,
+        "shapes": 2620.757812
       }
     },
     {
-      "digest": "338d7d3a",
+      "digest": "eee103ce",
       "variableSummary": {
-        "sum": 22656.40861684969,
-        "magnitude": 22680.08958502329
+        "sum": 24318.973623568458,
+        "magnitude": 24340.162640272258
       },
       "geometry": {
         "mainWave": -853.860074,
-        "customWaves": 516.422145,
-        "shapes": 4926.077085
+        "customWaves": -45.020951,
+        "shapes": 2620.798526
       }
     },
     {
-      "digest": "449e7eab",
+      "digest": "7ba05e92",
       "variableSummary": {
-        "sum": 22656.164596752693,
-        "magnitude": 22680.045438477682
+        "sum": 24867.033603640273,
+        "magnitude": 24886.994837066806
       },
       "geometry": {
         "mainWave": -853.772685,
-        "customWaves": 505.880969,
-        "shapes": 4968.045466
+        "customWaves": -44.825111,
+        "shapes": 2620.80936
       }
     },
     {
-      "digest": "41161f79",
+      "digest": "0188d552",
       "variableSummary": {
-        "sum": 22655.840340110342,
-        "magnitude": 22679.924968195395
+        "sum": 24866.74351240778,
+        "magnitude": 24886.633091568907
       },
       "geometry": {
         "mainWave": -853.67743,
-        "customWaves": 492.296656,
-        "shapes": 5009.559716
+        "customWaves": -43.906012,
+        "shapes": 2620.798518
       }
     },
     {
-      "digest": "0fda4c9c",
+      "digest": "7fe670c8",
       "variableSummary": {
-        "sum": 22656.167584710416,
-        "magnitude": 22680.563465139345
+        "sum": 24867.143072658604,
+        "magnitude": 24886.9595028963
       },
       "geometry": {
         "mainWave": -853.975021,
-        "customWaves": 473.520187,
-        "shapes": 5049.903209
+        "customWaves": -42.847169,
+        "shapes": 2620.751797
       }
     },
     {
-      "digest": "f574f677",
+      "digest": "3af51aa6",
       "variableSummary": {
-        "sum": 22655.494383331483,
-        "magnitude": 22680.18289654737
+        "sum": 24866.578049035787,
+        "magnitude": 24886.32941943108
       },
       "geometry": {
         "mainWave": -853.964725,
-        "customWaves": 449.143717,
-        "shapes": 5089.869257
+        "customWaves": -43.226868,
+        "shapes": 2620.647149
       }
     },
     {
-      "digest": "4d29db67",
+      "digest": "449c8bcc",
       "variableSummary": {
-        "sum": 22656.018698934542,
-        "magnitude": 22680.935086814596
+        "sum": 24867.247186450604,
+        "magnitude": 24886.981671193123
       },
       "geometry": {
         "mainWave": -852.937377,
-        "customWaves": 419.590778,
-        "shapes": 5129.8092
+        "customWaves": -41.448572,
+        "shapes": 2620.525041
       }
     },
     {
-      "digest": "1fb36b5c",
+      "digest": "dfc99bbd",
       "variableSummary": {
-        "sum": 23200.40682310414,
-        "magnitude": 23224.78930421597
+        "sum": 24866.69454230756,
+        "magnitude": 24886.415406345026
       },
       "geometry": {
         "mainWave": -853.745338,
-        "customWaves": 392.861367,
-        "shapes": 5169.685171
+        "customWaves": -45.800036,
+        "shapes": 2620.354337
       }
     },
     {
-      "digest": "4c365ae5",
+      "digest": "76aace79",
       "variableSummary": {
-        "sum": 23200.66660686293,
-        "magnitude": 23225.234463758734
+        "sum": 24866.877427500876,
+        "magnitude": 24886.587514790335
       },
       "geometry": {
         "mainWave": -853.576355,
-        "customWaves": 368.547643,
-        "shapes": 5208.959724
+        "customWaves": -40.740111,
+        "shapes": 2620.133676
       }
     },
     {
-      "digest": "c6134e96",
+      "digest": "9e87c350",
       "variableSummary": {
-        "sum": 23201.057138484637,
-        "magnitude": 23225.82255508041
+        "sum": 24867.269818803634,
+        "magnitude": 24886.97200078565
       },
       "geometry": {
         "mainWave": -853.141077,
-        "customWaves": 346.288821,
-        "shapes": 5247.784596
+        "customWaves": -42.789152,
+        "shapes": 2619.842088
       }
     },
     {
-      "digest": "23c6ca4d",
+      "digest": "3e1a829c",
       "variableSummary": {
-        "sum": 23200.691847178463,
-        "magnitude": 23225.71277661179
+        "sum": 24867.078673228687,
+        "magnitude": 24886.776910525317
       },
       "geometry": {
         "mainWave": -853.672806,
-        "customWaves": 325.912351,
-        "shapes": 5285.866957
+        "customWaves": -40.350213,
+        "shapes": 2619.516078
       }
     },
     {
-      "digest": "523149e6",
+      "digest": "5ac819db",
       "variableSummary": {
-        "sum": 23200.814326457825,
-        "magnitude": 23226.067632146653
+        "sum": 24867.210087981686,
+        "magnitude": 24886.907529664335
       },
       "geometry": {
         "mainWave": -852.887918,
-        "customWaves": 307.716274,
-        "shapes": 5323.675045
+        "customWaves": -39.900738,
+        "shapes": 2619.147531
       }
     }
   ]

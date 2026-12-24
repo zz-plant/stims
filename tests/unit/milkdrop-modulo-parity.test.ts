@@ -7,7 +7,7 @@ import type {
 } from '../../src/js/milkdrop/types.ts';
 
 /**
- * `%` and `mod()` do not mean the same thing in EEL, and the WGSL compute path
+ * `%` and `fmod()` do not mean the same thing in EEL, and the WGSL compute path
  * drifted once already: it emitted a float remainder for `%`, so any preset
  * using fractional operands computed different values on WebGPU than on the CPU
  * (7.5 % 0.7 gave 0.5 on GPU against 0 on CPU).
@@ -86,15 +86,15 @@ describe('modulo parity between the CPU interpreter and the WGSL compute path', 
     expect(divergences).toEqual([]);
   });
 
-  test('mod() agrees on every operand pair', () => {
+  test('fmod() agrees on every operand pair', () => {
     const divergences: string[] = [];
     for (const left of OPERANDS) {
       for (const right of OPERANDS) {
-        const expected = cpuCall('mod', left, right);
+        const expected = cpuCall('fmod', left, right);
         const actual = wgslFmod(left, right);
         if (Math.abs(expected - actual) > 1e-6) {
           divergences.push(
-            `mod(${left}, ${right}): cpu=${expected} wgsl=${actual}`,
+            `fmod(${left}, ${right}): cpu=${expected} wgsl=${actual}`,
           );
         }
       }
@@ -102,13 +102,24 @@ describe('modulo parity between the CPU interpreter and the WGSL compute path', 
     expect(divergences).toEqual([]);
   });
 
-  test('% and mod() genuinely differ, so one cannot stand in for the other', () => {
-    // The regression that motivated this file emitted the mod() form for `%`.
+  test('% and fmod() genuinely differ, so one cannot stand in for the other', () => {
+    // The regression that motivated this file emitted the fmod() form for `%`.
     // Pin a case where that substitution is observable.
     expect(wgslIntMod(7.5, 0.7)).toBe(0);
     expect(wgslFmod(7.5, 0.7)).toBeCloseTo(0.5, 6);
     expect(cpuBinary('%', 7.5, 0.7)).toBe(0);
-    expect(cpuCall('mod', 7.5, 0.7)).toBeCloseTo(0.5, 6);
+    expect(cpuCall('fmod', 7.5, 0.7)).toBeCloseTo(0.5, 6);
+  });
+
+  // Butterchurn's converter writes `a % b` as `mod(a, b)`. orb-inferno waits
+  // for `mod(time, 2)` to be exactly 1.
+  test('mod() is % spelled as a function', () => {
+    for (const left of OPERANDS) {
+      for (const right of OPERANDS) {
+        expect(cpuCall('mod', left, right)).toBe(cpuBinary('%', left, right));
+      }
+    }
+    expect(cpuCall('mod', 3.7, 2)).toBe(1);
   });
 
   test('the compute program carries both helpers', () => {
