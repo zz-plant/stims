@@ -498,6 +498,34 @@ chromeTest(
 );
 
 chromeTest(
+  'small upright tablet: the first-visit buttons fill the sheet',
+  async () => {
+    // Between a phone's width and a tablet's, the button grid shrank to its
+    // labels and left the right half of the sheet empty.
+    const page = await (browser as Browser).newPage({
+      viewport: { width: 600, height: 900 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      await page.goto(`${server?.url}/?agent=true&renderer=webgl`, {
+        waitUntil: 'domcontentloaded',
+      });
+      const cta = page.locator('.stims-shell__launch-cta');
+      await cta.waitFor({ timeout: 30000 });
+      const cover = await page
+        .locator('.stims-shell__launch-cover')
+        .boundingBox();
+      expect((await cta.boundingBox())?.width).toBe(cover?.width);
+      expect(cover?.width).toBeGreaterThan(500);
+    } finally {
+      await page.close();
+    }
+  },
+  60000,
+);
+
+chromeTest(
   'short landscape: the launch hero scrolls instead of clipping',
   async () => {
     // Start each input path fresh: tabbing after wheeling to the bottom
