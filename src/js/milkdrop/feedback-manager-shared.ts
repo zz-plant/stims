@@ -1001,6 +1001,22 @@ function buildPerFrameVariableDeclarations(
     .join('');
 }
 
+/**
+ * Points a preset body's remaining texture reads and screen coordinate at the
+ * top-down versions in MILKDROP_PRESET_TEXTURE_HELPERS. Only call heads
+ * change; coordinates and closing parens carry over untouched.
+ */
+function toPresetTextureSpace(body: string): string {
+  return body
+    .replace(/\btexture(2D|Lod|Grad)?\s*\(/gu, (_head, kind?: string) =>
+      kind === 'Lod' || kind === 'Grad'
+        ? `presetTexture${kind}(`
+        : 'presetTexture(',
+    )
+    .replace(/\bsampleAuxTexture\s*\(/gu, 'presetAuxTexture(')
+    .replace(/\bvUv\b/gu, 'presetScreenUv');
+}
+
 export function assembleMilkdropDirectFragmentShaders(
   warpGlsl: string | null,
   compGlsl: string | null,
@@ -1009,9 +1025,11 @@ export function assembleMilkdropDirectFragmentShaders(
     ? (extractNativeShaderBody(warpGlsl) ?? warpGlsl)
     : null;
   const cleanWarpBody = rawWarpBody
-    ? rawWarpBody.replace(
-        /\btexture2D\s*\(\s*currentTex\s*,/gu,
-        'sampleWarpSource(',
+    ? toPresetTextureSpace(
+        rawWarpBody.replace(
+          /\btexture2D\s*\(\s*currentTex\s*,/gu,
+          'sampleWarpSource(',
+        ),
       )
     : null;
 
@@ -1036,9 +1054,11 @@ export function assembleMilkdropDirectFragmentShaders(
   // bodies stop discarding the feedback trail. Only the call head changes;
   // the coordinate argument and closing paren carry over untouched.
   const cleanCompBody = rawCompBody
-    ? rawCompBody.replace(
-        /\btexture2D\s*\(\s*(?:currentTex|previousTex|warpTex)\s*,/gu,
-        'sampleCompFrame(',
+    ? toPresetTextureSpace(
+        rawCompBody.replace(
+          /\btexture2D\s*\(\s*(?:currentTex|previousTex|warpTex)\s*,/gu,
+          'sampleCompFrame(',
+        ),
       )
     : null;
 
@@ -2200,9 +2220,10 @@ class SharedMilkdropFeedbackManager
       this.warpMaterial.uniforms.rand_preset.value as Vector4,
     );
 
+    const readsBlur = /\(\s*blur[123]Tex\b/u;
     this.blurEnabled =
-      /texture2D\s*\(\s*blur[123]Tex/.test(composite.fragmentShader) ||
-      /texture2D\s*\(\s*blur[123]Tex/.test(this.warpMaterial.fragmentShader);
+      readsBlur.test(composite.fragmentShader) ||
+      readsBlur.test(this.warpMaterial.fragmentShader);
   }
 
   applyCompositeState(state: MilkdropFeedbackCompositeState) {

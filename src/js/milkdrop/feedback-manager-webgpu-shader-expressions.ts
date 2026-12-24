@@ -128,7 +128,7 @@ const TEXTURE_IDENTIFIER_TO_SAMPLER: Record<string, string> = {
  * variants that take an explicit LOD or gradient cannot route through
  * sampleFeedbackTarget, so they select their coordinate space by hand.
  */
-const screenSampleUvNode = /* @__PURE__ */ createScreenSampleUvNode();
+export const screenSampleUvNode = /* @__PURE__ */ createScreenSampleUvNode();
 
 /** Shader sampler sources backed by one of the feedback manager's own targets. */
 const RENDER_TARGET_SHADER_SOURCES = new Set([
@@ -637,7 +637,10 @@ export function compileShaderExpressionNode(
           resolvedBinding.canonicalSource,
         )
           ? env.sampleUvNode(coordUv, env.uniforms.textureWrap)
-          : screenSampleUvNode(coordUv, env.uniforms.textureWrap);
+          : (env.sampleUploadedUvNode ?? screenSampleUvNode)(
+              coordUv,
+              env.uniforms.textureWrap,
+            );
         if (name === 'tex2dgrad') {
           const dx =
             args.length >= 2

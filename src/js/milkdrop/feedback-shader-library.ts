@@ -746,6 +746,43 @@ ${MILKDROP_AUX_SAMPLING_HELPERS}
         }
       `;
 
+/**
+ * Texture reads for preset shader bodies.
+ *
+ * MilkDrop's shader coordinates run DOWN the screen: uv.y is 0 at the top,
+ * and v = 0 is the top row of every texture. Everything this renderer owns
+ * is the other way up (GL's convention), so both stage templates hand the
+ * body a flipped `uv`/`uv_orig` and the body's own reads flip back here.
+ *
+ * Flipping only one side turns the picture over; flipping neither, which is
+ * what this did before, looks right until a body adds an offset to `uv`.
+ * Then it moves up where MilkDrop moves down, and against the per-frame and
+ * per-pixel motion, which was never affected.
+ */
+export const MILKDROP_PRESET_TEXTURE_HELPERS = `
+        #define presetScreenUv vec2(vUv.x, 1.0 - vUv.y)
+        vec2 flipPresetV(vec2 coord) {
+          return vec2(coord.x, 1.0 - coord.y);
+        }
+        vec4 presetTexture(sampler2D source, vec2 coord) {
+          return texture2D(source, flipPresetV(coord));
+        }
+        vec4 presetTexture(sampler2D source, vec2 coord, float bias) {
+          return texture2D(source, flipPresetV(coord), bias);
+        }
+        vec4 presetTextureLod(sampler2D source, vec2 coord, float level) {
+          return textureLod(source, flipPresetV(coord), level);
+        }
+        vec4 presetTextureGrad(sampler2D source, vec2 coord, vec2 dx, vec2 dy) {
+          return textureGrad(source, flipPresetV(coord), dx, dy);
+        }
+        vec4 presetAuxTexture(float source, float dimension, vec2 coord, float sliceZ) {
+          // Noise volumes have no top row to agree about.
+          vec2 rowDown = dimension > 0.5 ? coord : flipPresetV(coord);
+          return sampleAuxTexture(source, dimension, rowDown, sliceZ);
+        }
+`;
+
 export const MILKDROP_BASE_COMPOSITE_FRAGMENT_SHADER = `
         uniform sampler2D internalTex;
         uniform sampler2D currentTex;
@@ -900,8 +937,8 @@ ${MILKDROP_VIDEO_ECHO_HELPER}
         // *composited* frame — the internal image the feedback-blend pass
         // wrote this frame (warped feedback + geometry). Injected comp
         // bodies have their sampler_main samples rewritten to this helper.
-        vec4 sampleCompFrame(vec2 sampleCoord) {
-          return texture2D(internalTex, sampleUv(sampleCoord, textureWrap));
+${MILKDROP_PRESET_TEXTURE_HELPERS}        vec4 sampleCompFrame(vec2 sampleCoord) {
+          return texture2D(internalTex, sampleUv(flipPresetV(sampleCoord), textureWrap));
         }
 
         // --- DIRECT_WARP_START ---
@@ -938,8 +975,8 @@ ${MILKDROP_VIDEO_ECHO_HELPER}
           color *= colorScale;
           color *= tint;
 
-          vec2 uv = vUv;
-          vec2 uv_orig = vUv;
+          vec2 uv = presetScreenUv;
+          vec2 uv_orig = presetScreenUv;
           vec3 ret = color;
           float rad = length(vec2((uv.x - 0.5) * aspect.x, (uv.y - 0.5) * aspect.y)) * 2.0;
           float ang = atan(uv.y - 0.5, uv.x - 0.5);
@@ -1126,8 +1163,8 @@ ${MILKDROP_AUX_SAMPLING_HELPERS}
 ${MILKDROP_NOISE_VOLUME_HELPERS}
 ${MILKDROP_FEEDBACK_WARP_HELPER}
 
-        vec4 sampleWarpSource(vec2 sampleCoord) {
-          return texture2D(currentTex, sampleUv(sampleCoord, textureWrap));
+${MILKDROP_PRESET_TEXTURE_HELPERS}        vec4 sampleWarpSource(vec2 sampleCoord) {
+          return texture2D(currentTex, sampleUv(flipPresetV(sampleCoord), textureWrap));
         }
 
         // --- DIRECT_WARP_GLOBALS_START ---
@@ -1164,8 +1201,9 @@ ${MILKDROP_FEEDBACK_WARP_HELPER}
           vec2 uv = hasWarpUvField > 0.5
             ? vUv + texture2D(warpUvTex, vUv).xy
             : transformedUv + 0.5;
-          vec2 uv_orig = vUv;
+          vec2 uv_orig = presetScreenUv;
           vec3 ret = texture2D(currentTex, sampleUv(uv, textureWrap)).rgb;
+          uv = flipPresetV(uv);
           float rad = length(vec2((uv.x - 0.5) * aspect.x, (uv.y - 0.5) * aspect.y)) * 2.0;
           float ang = atan(uv.y - 0.5, uv.x - 0.5);
 
