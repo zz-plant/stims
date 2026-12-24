@@ -278,12 +278,6 @@ export class MilkdropPresetVM implements MilkdropVM {
     proceduralCustomWaveFrames: [[], []],
     customWaveVisualPool: [],
     proceduralCustomWavePool: [],
-    channelSample: {
-      sample: 0,
-      value: 0,
-      value1: 0,
-      value2: 0,
-    },
     buffers: {
       liveSamples: new Float32Array(0),
       previousSamples: new Float32Array(0),
@@ -1358,6 +1352,7 @@ export class MilkdropPresetVM implements MilkdropVM {
       preset: this.preset,
       signals,
       detailScale: this.detailScale,
+      waveScale: this.state.wave_scale ?? 1,
       waveState: this.waveState,
       runProgram: this.frameCallbacks.runProgram,
       createEnv: this.frameCallbacks.createEnv,

@@ -14,6 +14,7 @@ import type {
   MilkdropWaveDefinition,
   MilkdropWaveVisual,
 } from '../types';
+import { customWaveSound, fillCustomWaveSamples } from './custom-wave-samples';
 import { buildMainWaveFrame } from './frame-generation';
 import {
   clamp,
@@ -21,7 +22,6 @@ import {
   MAIN_WAVE_FRAME_HISTORY_SIZE,
   type MutableState,
   reloadCustomElementSignals,
-  sampleCustomWaveChannels,
   type WaveBuilderState,
 } from './shared';
 
@@ -38,7 +38,10 @@ export function getCustomWaveSampleLimit(detailScale: number) {
 // Custom-wave geometry runs in MilkDrop clip space (y up, 0 = bottom); only
 // the finished positions are mapped to scene units (milkdropToSceneX/Y).
 const toClip = (value: number) => (value - 0.5) * 2;
-const fromClip = (value: number) => value / 2 + 0.5;
+
+/** `value1` and `value2` of the wave being built. */
+let samplesLeft = new Float32Array(0);
+let samplesRight = new Float32Array(0);
 
 export function buildMainWave({
   state,
@@ -103,6 +106,7 @@ export function buildCustomWaves({
   preset,
   signals,
   detailScale,
+  waveScale,
   waveState,
   runProgram,
   createEnv,
@@ -112,6 +116,8 @@ export function buildCustomWaves({
   preset: MilkdropCompiledPreset;
   signals: MilkdropRuntimeSignals;
   detailScale: number;
+  /** The preset's `wave_scale`, which MilkDrop applies to custom waves too. */
+  waveScale: number;
   waveState: WaveBuilderState;
   runProgram: (
     block: MilkdropCompiledPreset['ir']['programs']['init'],
@@ -140,7 +146,7 @@ export function buildCustomWaves({
   const nextFrameIndex = (waveState.customWaveFrameIndex ^ 1) as 0 | 1;
   const waves = waveState.customWaveVisualFrames[nextFrameIndex];
   const proceduralWaves = waveState.proceduralCustomWaveFrames[nextFrameIndex];
-  const channelSample = waveState.channelSample;
+  const soundFor = customWaveSound(signals);
   let visualWaveCount = 0;
   let proceduralWaveCount = 0;
 
@@ -194,18 +200,28 @@ export function buildCustomWaves({
       continue;
     }
 
+    const drawMode = (frameLocals.usedots ?? 0) >= 0.5 ? 'dots' : 'line';
+    const sep = Math.floor(frameLocals.sep ?? 0);
+    const span = Math.floor(frameLocals.samples ?? 512) - sep;
+    if (span < (drawMode === 'dots' ? 1 : 2)) {
+      continue;
+    }
     const sampleCount = clamp(
-      Math.round((frameLocals.samples ?? 64) * detailScale),
-      8,
+      Math.round(span * detailScale),
+      Math.min(span, 8),
       getCustomWaveSampleLimit(detailScale),
     );
     const aspect = signals.aspect ?? 1;
-    const centerX = toClip(frameLocals.x ?? 0.5);
-    const centerY = toClip(frameLocals.y ?? 0.5);
+    // MilkDrop has no resting place for a custom wave but the middle. Stims'
+    // own `wavecode_N_x`/`_y` fields move it; x and y that per-frame code left
+    // behind do not.
+    const originX = baseLocals.x ?? 0.5;
+    const originY = baseLocals.y ?? 0.5;
+    const centerX = toClip(originX);
+    const centerY = toClip(originY);
     const scaling = frameLocals.scaling ?? 1;
-    const drawMode = (frameLocals.usedots ?? 0) >= 0.5 ? 'dots' : 'line';
     const additive = (frameLocals.additive ?? 0) >= 0.5;
-    const waveAlpha = clamp(frameLocals.a ?? 0.4, 0.02, 1);
+    const waveAlpha = clamp(frameLocals.a ?? 1, 0, 1);
 
     const visualWave = waveState.customWaveVisualPool[visualWaveCount] ?? {
       positions: new Float32Array(0),
@@ -356,10 +372,25 @@ export function buildCustomWaves({
         }
       }
     }
-    channelSample.sample = 0;
-    channelSample.value = 0;
-    channelSample.value1 = 0;
-    channelSample.value2 = 0;
+    const useSpectrum = (frameLocals.spectrum ?? 0) >= 0.5;
+    if (samplesLeft.length < sampleCount) {
+      samplesLeft = new Float32Array(sampleCount);
+      samplesRight = new Float32Array(sampleCount);
+    }
+    fillCustomWaveSamples(
+      soundFor(useSpectrum),
+      {
+        span,
+        count: sampleCount,
+        sep,
+        useSpectrum,
+        scaling,
+        waveScale,
+        smoothing: frameLocals.smoothing ?? 0.5,
+      },
+      samplesLeft,
+      samplesRight,
+    );
 
     // Initialize per-point locals from frame locals (t/v carry point-to-point)
     pointLocals.t1 = frameLocals.t1 ?? 0;
@@ -388,50 +419,37 @@ export function buildCustomWaves({
 
     for (let point = 0; point < sampleCount; point += 1) {
       const sample = point * invSampleMax;
-      const waveChannels = sampleCustomWaveChannels(
-        signals,
-        sample,
-        (frameLocals.spectrum ?? 0) >= 0.5 ? 'spectrum' : 'waveform',
-        channelSample,
-      );
-      const spectrumValue = waveChannels.value1;
-      const baseY =
-        centerY +
-        (spectrumValue - 0.5) *
-          0.55 *
-          scaling *
-          (1 + (frameLocals.mystery ?? 0) * 0.25);
-
+      const value1 = samplesLeft[point] as number;
+      const value2 = samplesRight[point] as number;
       if (proceduralSamples) {
-        proceduralSamples[point] = spectrumValue;
+        proceduralSamples[point] = value1;
         if (proceduralSampleValues2) {
-          proceduralSampleValues2[point] = waveChannels.value2;
+          proceduralSampleValues2[point] = value2;
         }
         continue;
       }
 
       // Update audio-sample-driven and geometry values per point
       // (t/v already initialized above and carry between points)
-      pointLocals.sample = waveChannels.sample;
-      pointLocals.value = waveChannels.value;
-      pointLocals.value1 = waveChannels.value1;
-      pointLocals.value2 = waveChannels.value2;
-      const rendererPointX = centerX + (-1 + sample * 2);
-      const rendererPointY =
-        (frameLocals.spectrum ?? 0) >= 0.5
-          ? baseY
-          : centerY + waveChannels.value * scaling;
-      // Per-point code reads (and may write) x/y in MilkDrop [0,1] space,
-      // y up as projectM and Butterchurn draw custom waves (unlike the mesh's
-      // per-pixel y); rad/ang measure distance from screen centre in clip
-      // space.
-      pointLocals.x = fromClip(rendererPointX);
-      pointLocals.y = fromClip(rendererPointY);
+      pointLocals.sample = sample;
+      pointLocals.value = value1;
+      pointLocals.value1 = value1;
+      pointLocals.value2 = value2;
+      // A point starts at the left sample across and the right sample up, and
+      // the per-point block moves it from there. It reads (and may write) x/y
+      // in MilkDrop [0,1] space, y up as projectM and Butterchurn draw custom
+      // waves (unlike the mesh's per-pixel y); rad/ang measure distance from
+      // screen centre in clip space.
+      pointLocals.x = originX + value1;
+      pointLocals.y = originY + value2;
+      pointLocals.r = waveColor.r;
+      pointLocals.g = waveColor.g;
+      pointLocals.b = waveColor.b;
       pointLocals.a = waveAlpha;
-      pointLocals.rad = Math.sqrt(
-        rendererPointX * rendererPointX + rendererPointY * rendererPointY,
-      );
-      pointLocals.ang = Math.atan2(rendererPointY, rendererPointX);
+      const clipX = toClip(pointLocals.x);
+      const clipY = toClip(pointLocals.y);
+      pointLocals.rad = Math.sqrt(clipX * clipX + clipY * clipY);
+      pointLocals.ang = Math.atan2(clipY, clipX);
       if (pointEnv) {
         runProgram(wave.programs.perPoint, pointEnv, pointLocals);
       }
@@ -442,7 +460,7 @@ export function buildCustomWaves({
         writeIndex += 3;
       }
       if (pointColors) {
-        const pointR = clamp(pointLocals.r ?? waveColor.r, 0, 1);
+        const pointR = clamp(pointLocals.r, 0, 1);
         const pointG = clamp(pointLocals.g ?? waveColor.g, 0, 1);
         const pointB = clamp(pointLocals.b ?? waveColor.b, 0, 1);
         // `pointLocals.a` was seeded with waveAlpha before the block ran, so
@@ -475,7 +493,7 @@ export function buildCustomWaves({
       visualWave.drawMode = drawMode;
       visualWave.additive = additive;
       visualWave.pointSize = clamp((frameLocals.thick ?? 1) * 3.2, 1, 14);
-      visualWave.spectrum = (frameLocals.spectrum ?? 0) >= 0.5;
+      visualWave.spectrum = useSpectrum;
       if ((hasPerPointColors || hasPerPointAlpha) && pointColors) {
         visualWave.colors = pointColors;
         visualWave.perPointAlpha = hasPerPointAlpha;
@@ -511,7 +529,7 @@ export function buildCustomWaves({
       // this, and per-point code reads aspectx/aspecty from it; it used to stay
       // at its initial value, which squeezed GPU custom waves to a square.
       fieldSignals.aspect = signals.aspect ?? 1;
-      proceduralWave.spectrum = (frameLocals.spectrum ?? 0) >= 0.5;
+      proceduralWave.spectrum = useSpectrum;
       proceduralWave.centerX = centerX;
       proceduralWave.centerY = centerY;
       proceduralWave.scaling = scaling;

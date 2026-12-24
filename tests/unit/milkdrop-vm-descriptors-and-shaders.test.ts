@@ -134,20 +134,25 @@ wave_scale=1
 title=Wave Alias Runtime
 wavecode_0_enabled=1
 wavecode_0_samples=8
-wavecode_0_spectrum=1
+wavecode_0_smoothing=0
 wave_0_per_point1=x = value + value1;
 wave_0_per_point2=y = value2;
       `.trim(),
       { id: 'wave-alias-runtime' },
     );
 
-    const normalizedValue = 160 / 255;
-    const frameState = createMilkdropVM(preset).step(makeSignals({ frame: 1 }));
+    // A flat recording 32 steps above silence reads 32 * 0.004 in every point.
+    const waveformData = new Uint8Array(1024).fill(160);
+    const level = 32 * 0.004;
+    const frameState = createMilkdropVM(preset).step({
+      ...makeSignals({ frame: 1 }),
+      waveformData,
+    });
     const firstPoint = frameState.customWaves[0]?.positions;
 
     expect(firstPoint).toBeDefined();
-    expect(firstPoint?.[0]).toBeCloseTo((normalizedValue * 2 - 0.5) * 2, 6);
-    expect(firstPoint?.[1]).toBeCloseTo((normalizedValue - 0.5) * 2, 6);
+    expect(firstPoint?.[0]).toBeCloseTo((level * 2 - 0.5) * 2, 6);
+    expect(firstPoint?.[1]).toBeCloseTo((level - 0.5) * 2, 6);
   });
 
   test('applies legacy cx/cy/sx/sy/dx/dy mesh transforms', () => {

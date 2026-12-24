@@ -1073,19 +1073,10 @@ ${WGSL_SIGNAL_UNPACK}
     var field_spectrum = paramSpectrum;
     var field_scaling = paramScaling;
     var field_mystery = paramMystery;
-    let baseY =
-      paramCenterY +
-      (sampleValue1 - 0.5) * 0.55 * paramScaling * (1.0 + paramMystery * 0.25);
-    let orbitalY =
-      paramCenterY +
-      sin(
-        sampleTValue * 3.141592653589793 * 2.0 * (1.0 + paramMystery) +
-          signalTimeValue
-      ) *
-        0.18 *
-        paramScaling;
-    let rendererPointX = paramCenterX + (-1.0 + sampleTValue * 2.0);
-    let rendererPointY = mix(orbitalY, baseY, paramSpectrum);
+    // The samples arrive scaled and smoothed (vm/custom-wave-samples.ts); a
+    // point starts at the left one across and the right one up.
+    let rendererPointX = paramCenterX + sampleValue1 * 2.0;
+    let rendererPointY = paramCenterY + sampleValue2 * 2.0;
     // Per-point code reads/writes x,y in MilkDrop [0,1] space, y up as
     // projectM and Butterchurn draw custom waves, matching the CPU
     // wave-builder path; rad/ang measure distance from screen centre in clip
@@ -1131,22 +1122,10 @@ function buildCustomWaveVertexWgslCode(
       blendedSignalsD,
       blendedSignalsE${buildGpuFieldRegisterCallArgs(program)}
     );`
-    : `let x = blendedCenterX + (-1.0 + sampleT * 2.0);
-    let baseY =
-      blendedCenterY +
-      (blendedSampleValue - 0.5) *
-        0.55 *
-        blendedScaling *
-        (1.0 + blendedMystery * 0.25);
-    let orbitalY =
-      blendedCenterY +
-      sin(
-        sampleT * 3.141592653589793 * 2.0 * (1.0 + blendedMystery) +
-          blendedSignalTime
-      ) *
-        0.18 *
-        blendedScaling;
-    point = vec2<f32>(x, mix(orbitalY, baseY, blendedSpectrum));`;
+    : `point = vec2<f32>(
+      blendedCenterX + blendedSampleValue * 2.0,
+      blendedCenterY + blendedSampleValue2 * 2.0
+    );`;
 
   return `fn computeProceduralCustomWaveVertex(
     sampleT: f32,
@@ -1182,7 +1161,6 @@ function buildCustomWaveVertexWgslCode(
     let blendedSignalsC = mix(previousSignalsC, signalsC, blendMix);
     let blendedSignalsD = mix(previousSignalsD, signalsD, blendMix);
     let blendedSignalsE = mix(previousSignalsE, signalsE, blendMix);
-    let blendedSignalTime = blendedSignalsA.x;
     var point = vec2<f32>(0.0, 0.0);
     ${pointCode}
     // MilkDrop clip space to the scene's square units (vm/shared.ts
