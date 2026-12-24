@@ -102,6 +102,7 @@ _Latest release: **v1.5.0**._
 ### Fixed
 
 - 107 presets that came up blank draw their picture again, among them the Fractaldrop, Lorenz Chaser and Warpcraft families, Magma Pool and Fishies. The faults were in the player: shape outlines, custom waves, motion lines, `mod()` and the order things are drawn in now follow MilkDrop. Many presets that already worked look a little different too, and in a sample most of those moved closer to Butterchurn's picture (#1938 to #1951).
+- 25 of the presets that came back flash more than three times a second, and so do 12 presets rated calm before, now that Stims draws them differently. All 37 are rated high, so Reduce flashing and stream mode skip them. Parallel Universe and Cubetrace v2 are two of the 12, and leave the Hall of Fame; both stay in Browse.
 - Every flash rating was measured again. The test had been reading a blur buffer on some presets, and Stims has changed how it draws others since they were rated. 13 presets rated as not flashing do flash, more than three times a second. 35 of the 100 rated presets are now over the limit, and Reduce flashing and stream mode skip them. Six presets that stay black in the test no longer have a rating. The flash ratings feed carries the new numbers.
 - The What's new page shows bold words, code and links in its entries as formatting, instead of the raw asterisks, backticks and brackets.
 - Horizontal motion (`dx`) ran backwards on WebGPU for every preset, and on WebGL for per-frame `dx`. It now moves the picture the way MilkDrop does (#1717).

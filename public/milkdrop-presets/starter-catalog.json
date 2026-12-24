@@ -47,9 +47,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.3421200983083215,
-        "maxLuminanceDelta": 0.2549072265625001,
-        "measuredAt": "2026-12-24T05:42:29.097Z"
+        "meanLuminance": 0.25928541512315856,
+        "maxLuminanceDelta": 0.20678710937500006,
+        "measuredAt": "2026-12-24T13:16:09.411Z"
       }
     },
     {
@@ -104,9 +104,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.004471194649055657,
+        "meanLuminance": 0.006861533428634634,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T05:40:03.371Z"
+        "measuredAt": "2026-12-24T13:16:09.411Z"
       }
     },
     {
@@ -116,7 +116,6 @@
       "author": "Rovastar",
       "file": "/milkdrop-presets/rovastar-parallel-universe.milk",
       "tags": [
-        "collection:hall-of-fame",
         "collection:classic-milkdrop",
         "collection:cream-of-the-crop",
         "collection:rovastar-and-collaborators",
@@ -147,24 +146,24 @@
         ]
       },
       "quality": {
-        "score": 0.5084,
+        "score": 0.0084,
         "components": {
           "fidelity": 0.2,
           "evidence": 0.5,
           "staticAudio": 1,
           "measuredReactivity": 0.9413047014053231,
           "motion": null,
-          "flashPenalty": 0,
+          "flashPenalty": 0.5,
           "duplicatePenalty": 0,
           "preview": 0.56
         }
       },
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.15479464608720003,
-        "maxLuminanceDelta": 0.109228515625,
-        "measuredAt": "2026-12-24T04:22:47.067Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.11867731210623897,
+        "maxLuminanceDelta": 0.1199951171875,
+        "measuredAt": "2026-12-24T13:16:09.334Z"
       }
     },
     {
@@ -174,7 +173,6 @@
       "author": "Eo.S. + Phat",
       "file": "/milkdrop-presets/eos-phat-cubetrace-v2.milk",
       "tags": [
-        "collection:hall-of-fame",
         "collection:classic-milkdrop",
         "collection:cream-of-the-crop",
         "collection:rovastar-and-collaborators",
@@ -205,24 +203,24 @@
         ]
       },
       "quality": {
-        "score": 0.5674,
+        "score": 0.0674,
         "components": {
           "fidelity": 0.2,
           "evidence": 0.5,
           "staticAudio": 1,
           "measuredReactivity": 0.9913234854204358,
           "motion": null,
-          "flashPenalty": 0,
+          "flashPenalty": 0.5,
           "duplicatePenalty": 0,
           "preview": 1
         }
       },
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.02919762359585955,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T04:20:11.362Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.046587791760908215,
+        "maxLuminanceDelta": 0.34301757812500006,
+        "measuredAt": "2026-12-24T13:16:09.382Z"
       }
     },
     {
@@ -384,9 +382,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.060660664116312865,
+        "meanLuminance": 0.22238022628790868,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T04:20:11.362Z"
+        "measuredAt": "2026-12-24T13:16:09.411Z"
       }
     },
     {
@@ -485,9 +483,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.7246409628000827,
+        "meanLuminance": 0.7330204268925216,
         "maxLuminanceDelta": 0.12724609374999998,
-        "measuredAt": "2026-12-24T04:20:11.362Z"
+        "measuredAt": "2026-12-24T13:16:09.334Z"
       }
     },
     {
@@ -540,9 +538,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.18838241655855714,
+        "meanLuminance": 0.16784956367872889,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T04:20:11.362Z"
+        "measuredAt": "2026-12-24T13:16:09.382Z"
       }
     },
     {
@@ -695,9 +693,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "medium",
         "maxTransitionsPerSecondEstimate": 3,
-        "meanLuminance": 0.5850605853634938,
-        "maxLuminanceDelta": 0.6994140625,
-        "measuredAt": "2026-12-24T05:30:28.693Z"
+        "meanLuminance": 0.5361720186187136,
+        "maxLuminanceDelta": 0.6983154296875,
+        "measuredAt": "2026-12-24T13:16:09.411Z"
       }
     },
     {
@@ -748,9 +746,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.03556777373275967,
+        "meanLuminance": 0.040708592613952696,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T04:26:36.984Z"
+        "measuredAt": "2026-12-24T13:16:09.334Z"
       }
     },
     {
@@ -917,24 +915,24 @@
         ]
       },
       "quality": {
-        "score": 0.5529,
+        "score": 0.0529,
         "components": {
           "fidelity": 0.2,
           "evidence": 0.5,
           "staticAudio": 1,
           "measuredReactivity": 0.9430446118824816,
           "motion": null,
-          "flashPenalty": 0,
+          "flashPenalty": 0.5,
           "duplicatePenalty": 0,
           "preview": 1
         }
       },
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.054751744933333485,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T04:26:36.984Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 8,
+        "meanLuminance": 0.052269492097969564,
+        "maxLuminanceDelta": 0.20261230468750002,
+        "measuredAt": "2026-12-24T13:16:09.382Z"
       }
     },
     {
@@ -985,9 +983,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.037601371445752804,
+        "meanLuminance": 0.07107879175989666,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T04:26:36.984Z"
+        "measuredAt": "2026-12-24T13:16:09.411Z"
       }
     },
     {
@@ -1037,9 +1035,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.021758985555304325,
+        "meanLuminance": 0.02107842145376357,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T04:30:55.580Z"
+        "measuredAt": "2026-12-24T13:16:09.334Z"
       }
     },
     {
@@ -1187,9 +1185,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.017174211056445503,
+        "meanLuminance": 0.02684409096990221,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T04:30:55.580Z"
+        "measuredAt": "2026-12-24T13:16:09.382Z"
       }
     },
     {
@@ -1239,9 +1237,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.02289911695519845,
+        "meanLuminance": 0.015153839024613334,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T04:23:27.389Z"
+        "measuredAt": "2026-12-24T13:16:09.411Z"
       }
     },
     {
@@ -1291,9 +1289,9 @@
       "sensoryProfile": {
         "flashRiskLevel": "none",
         "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.033119333071519444,
+        "meanLuminance": 0.033034336575951034,
         "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-24T04:30:55.580Z"
+        "measuredAt": "2026-12-24T13:16:09.334Z"
       }
     }
   ]

@@ -34,6 +34,10 @@ Most of the blank presets had two or three of these faults at once.
 | A wave's own variables were lost after every frame | #1950 |
 | Custom waves read the sound in the wrong range | #1951 |
 
+Sixteen of 19 brought-back presets that were tried on WebGPU, in a software renderer, draw there as well. `eo-s-phat-eater-v2` is blank there, and `orb-inferno` and `luxxx-growing-alien-organs-i` gave no picture within 90 seconds. None has been looked at on a real graphics card.
+
+In a sample of 44 presets that already worked, 23 moved closer to Butterchurn's picture, 9 moved further from it and none went blank. The 9 are the same picture, mostly brighter: main waves in modes 2, 3 and 5 were already too bright, and thick lines (#1945) and full-width outlines (#1938) make that easier to see.
+
 ### Still blank (25)
 
 - **Blank in Butterchurn too (9).** `flexi-alien-fader`, `flexi-geiss-tokamak-fallout-repellor`, `flexi-working-with-infinity`, `martin-adrift-on-a-dead-planet-lard-mix`, `redi-jedi-studio-music-shimmering-love`, `rovastar-starquake-sunquake-md2-mix`, `rovastar-zylot-crystal-ball-many-visions-mix`, `shifter-dark-tides-bdrv-mix-2`, `stahlregen-flexi-dots-layered`. `rovastar-starquake-sunquake-md2-mix` asks for a picture, `sampler_seaweed`, that neither player has.

@@ -32,7 +32,7 @@ Read these limits before relying on the feed:
 
 - **Absent means unknown.** Only measured presets are listed. A preset that
   is not in the feed has not been checked, and a player must not treat it as
-  calm. Today 100 of the 1,790 presets in Stims' catalog are rated
+  calm. Today 125 of the 1,790 presets in Stims' catalog are rated
   (`coverage` in the file has the current counts).
 - **No rating means safe.** A rating flags content for review. It is not a
   medical determination, and `none` does not promise that a preset is safe
