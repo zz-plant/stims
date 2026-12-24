@@ -6,7 +6,7 @@
  * On WebGPU there is no CPU warp mesh: vm.ts hands the backend a procedural
  * mesh descriptor, buildMeshField returns zero points, and setWarpField only
  * exists on the WebGL manager. The per-fragment program inside
- * createFeedbackBlendOutputNode (feedback-manager-webgpu-tsl.ts) IS the entire
+ * createFeedbackBlendOutputNode (feedback-manager-webgpu-composite-nodes.ts) IS the entire
  * per-pixel warp path for that backend. Until now it consumed only five of the
  * ten per-pixel outputs -- warp, zoom, rot, dx, dy -- so a preset's writes to
  * cx, cy, sx, sy and zoomexp compiled and then evaporated.
@@ -176,7 +176,7 @@ export type WarpSampleTransformInput = {
 
 /**
  * butterchurn's `rad`: fixed screen centre, aspect to the first power, no
- * doubling. Mirrors setPerPixelEnvGeometry in feedback-manager-webgpu-tsl.ts.
+ * doubling. Mirrors setPerPixelEnvGeometry in feedback-manager-webgpu-shader-programs.ts.
  */
 export function computeWarpSampleRad(
   centeredX: number,

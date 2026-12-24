@@ -23,7 +23,7 @@ export function getMilkdropFeedbackBlurBlendAmount(feedbackSoftness: number) {
 /**
  * Knobs for the present-pass preset-transition dissolve. Both the WebGL
  * fragment shader (feedback-manager-shared.ts) and the WebGPU TSL node
- * (feedback-manager-webgpu-tsl.ts) build their pattern from these values, so
+ * (feedback-manager-webgpu-present.ts) build their pattern from these values, so
  * tuning here keeps the two backends visually identical.
  *
  * The pattern is two octaves of value noise sampled in aspect-corrected UV

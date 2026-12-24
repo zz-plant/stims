@@ -29,6 +29,12 @@ const REPO_ROOT = process.cwd();
 /** The modules that own the WebGPU feedback render targets. */
 const GUARDED_FILES = [
   'src/js/milkdrop/feedback-manager-webgpu-tsl.ts',
+  'src/js/milkdrop/feedback-manager-webgpu-blur.ts',
+  'src/js/milkdrop/feedback-manager-webgpu-present.ts',
+  'src/js/milkdrop/feedback-manager-webgpu-composite-nodes.ts',
+  'src/js/milkdrop/feedback-manager-webgpu-shader-env.ts',
+  'src/js/milkdrop/feedback-manager-webgpu-shader-expressions.ts',
+  'src/js/milkdrop/feedback-manager-webgpu-shader-programs.ts',
   'src/js/milkdrop/feedback-manager-webgpu-composite.ts',
   'src/js/milkdrop/feedback-manager-webgpu-bindings.ts',
 ];

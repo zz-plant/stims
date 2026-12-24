@@ -11,7 +11,7 @@ import {
   createSampleAuxTextureNode,
   createSampleUvNode,
 } from '../../src/js/milkdrop/feedback-manager-webgpu-composite.ts';
-import type { ShaderNodeEnv } from '../../src/js/milkdrop/feedback-manager-webgpu-tsl.ts';
+import type { ShaderNodeEnv } from '../../src/js/milkdrop/feedback-manager-webgpu-shader-env.ts';
 
 function buildShaderEnv() {
   const aux = {

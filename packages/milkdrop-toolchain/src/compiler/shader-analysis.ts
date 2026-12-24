@@ -2634,7 +2634,7 @@ const LITERAL_MATRIX_INDEX_PATTERN = /^(?:u?int\s*\(\s*)?\d+u?\s*\)?$/iu;
  *
  * Literal-index writes on every matrix size run directly: mat2 is packed as a
  * vec4 of its columns, mat3/mat4 carry their columns explicitly (see
- * shaderMatrix in feedback-manager-webgpu-tsl.ts). Every matrix element write
+ * shaderMatrix in feedback-manager-webgpu-shader-values.ts). Every matrix element write
  * in the bundled corpus — 180 of them, all `M[i].c = qNN` on a mat3 — uses a
  * literal index.
  */

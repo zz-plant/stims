@@ -14,7 +14,7 @@ import {
 /**
  * Pure-CPU cover for the WebGPU per-pixel warp transform.
  *
- * The node graph in feedback-manager-webgpu-tsl.ts cannot run without a GPU,
+ * The node graph in feedback-manager-webgpu-composite-nodes.ts cannot run without a GPU,
  * so warp-sample-transform.ts carries a scalar twin of the same algebra and
  * this file pins it. Two things are being protected:
  *
