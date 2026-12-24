@@ -148,6 +148,7 @@ bun run where <symbol>                 # where it is declared, what uses it, whi
 | Full quality gate | `bun run check` | 2–5 min |
 | One test file / affected tests | `bun run test <file>` / `bun run test:changed` | varies |
 | Diagnose a broken environment | `bun run doctor` | < 30 s |
+| Phone and desktop pictures, before and after | `bun run ui:compare` | about 30 s |
 | Start a change in its own worktree | `bun run worktree:new -- <branch>` | ~30 s |
 
 Dev modes, gate tiers, test profiles and the full task-to-check table live in
