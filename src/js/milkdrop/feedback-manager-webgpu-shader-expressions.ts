@@ -344,6 +344,10 @@ export function compileShaderExpressionNode(
       const args = node.args
         .map((arg) => compileShaderExpressionNode(arg, env, depth + 1))
         .filter((value): value is ShaderNodeValue => value !== null);
+      // The compiler writes `hue_shader` as a call for WebGL's sake.
+      if (name === 'hueshadercolor') {
+        return getShaderEnvValue(env, 'hue_shader');
+      }
       // Sampler calls carry a sampler identifier (sampler_main, blur1Tex, …)
       // that resolves through the binding table, not the scalar env, so it is
       // allowed to stay uncompiled. Every other call needs all args.
