@@ -1,0 +1,159 @@
+/**
+ * The playing preset's name card (PresetTitleCard.tsx).
+ */
+@scope (.stims-shell) {
+  /* Preset title card (PresetTitleCard.tsx): the playing preset's swatch
+     page, swung into place about its rivet for a few seconds after each
+     switch. Opaque card in every theme, so the name reads on a white frame
+     without a scrim. Top-left: the bottom of the stage belongs to the dock,
+     the first-run hint toast above it and the status toasts beside it, and a
+     card down there collided with the hint on the very first play. */
+  .stims-shell__title-card {
+    /* The card's widest outer size. PresetTitleCard.tsx reads the line this
+       leaves for the name through the measure probe below, and fits the
+       name's width axis to it. */
+    --title-card-measure: min(72vw, 46rem);
+    --title-card-pad: clamp(18px, 2.4vw, 28px);
+    /* On the stage in every theme, so the card is the dark stock and its
+       print, graph and eyelet use the stage's inks. */
+    --stock-fill: var(--stims-on-stage-panel);
+    --stims-accent: var(--stims-on-stage-accent);
+    --stims-line: var(--stims-on-stage-line);
+    --stims-line-strong: var(--stims-on-stage-line-strong);
+    --stims-ink: var(--stims-on-stage-ink);
+    --stims-ink-dim: #8f8e88;
+    --rivet-x: 18px;
+    --rivet-y: 18px;
+    position: absolute;
+    left: clamp(16px, 4vw, 56px);
+    top: calc(clamp(16px, 5vh, 56px) + env(safe-area-inset-top, 0px));
+    z-index: var(--z-overlay);
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    max-width: var(--title-card-measure);
+    padding: 34px var(--title-card-pad) 18px;
+    pointer-events: none;
+    color: var(--stims-on-stage-ink-strong);
+    transform-origin: var(--rivet-x) var(--rivet-y);
+    animation: title-card-swing 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    transition:
+      opacity 0.32s ease,
+      transform 0.32s cubic-bezier(0.7, 0, 0.84, 0);
+  }
+
+  /* Pulled back out of view the way it came: a small swing up on the rivet. */
+  .stims-shell__title-card[data-leaving="true"] {
+    opacity: 0;
+    transform: rotate(-3deg);
+  }
+
+  /* The title's longest line: the measure less the card's side padding (the
+     card is border-box). Absolutely positioned so it cannot widen the card,
+     which shrinks to its title. */
+  .stims-shell__title-card-measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--title-card-measure) - 2 * var(--title-card-pad));
+    height: 0;
+    visibility: hidden;
+  }
+
+  .stims-shell__title-card-number {
+    position: absolute;
+    top: 13px;
+    left: 34px;
+    font-size: var(--text-sm);
+    color: var(--stims-on-stage-ink);
+  }
+
+  .stims-shell__title-card-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    max-width: 100%;
+    font-size: clamp(var(--text-3xl), 4.6vw, 4rem);
+    font-weight: var(--font-weight-display);
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+  }
+
+  /* Fitted to one line: the width axis has absorbed the name's length, so
+     it never wraps; the ellipsis only shows if the fit was made against a
+     fallback face and the real one is wider. */
+  .stims-shell__title-card-title[data-fit="line"] {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* A name too long for one line even condensed drops a size before it
+     wraps: at full size two lines held about 50 characters on a phone, so
+     "Sunflower Passion (Simple Mix) phat+Eo.S. werid angle mix" lost its
+     end to the ellipsis. */
+  .stims-shell__title-card-title[data-fit="wrap"] {
+    font-size: clamp(var(--text-2xl), 3.8vw, 3.25rem);
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .stims-shell__title-card-byline {
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-medium);
+    color: var(--stims-on-stage-muted);
+  }
+
+  .stims-shell__title-card-graph {
+    --graph-height: 20px;
+    width: min(15rem, 100%);
+    margin-top: 8px;
+  }
+
+  @keyframes title-card-swing {
+    from {
+      opacity: 0;
+      transform: rotate(-3deg);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(0deg);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .stims-shell__title-card {
+      --title-card-measure: calc(100vw - 32px);
+      right: 16px;
+      left: 16px;
+      max-width: none;
+    }
+
+    .stims-shell__title-card-byline {
+      font-size: var(--text-sm);
+    }
+  }
+
+  /* Reduced motion: the card still arrives and leaves — it is information —
+     but as a fade with no swing. */
+  @media (prefers-reduced-motion: reduce) {
+    .stims-shell__title-card {
+      animation-name: title-card-fade;
+    }
+
+    .stims-shell__title-card[data-leaving="true"] {
+      transform: none;
+    }
+  }
+
+  @keyframes title-card-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

@@ -1,0 +1,196 @@
+/**
+ * Skeletons, touch target sizes, and the toast enter and exit motion.
+ */
+@scope (.stims-shell) {
+  /* Skeleton loading states */
+  @keyframes shimmer {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  .stims-shell__skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--stims-skeleton-fill);
+    border-radius: var(--stims-radius-card);
+  }
+
+  /* Suspense fallback while a lazy panel chunk loads: visible skeleton rows
+     instead of an empty sheet. */
+  .stims-shell__panel-loading {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .stims-shell__panel-loading .stims-shell__skeleton {
+    height: var(--touch-target-min);
+  }
+
+  .stims-shell__panel-loading .stims-shell__skeleton:first-child {
+    height: 28px;
+    width: 55%;
+  }
+
+  /* Browse-shaped variant: search field, filter chips, tile grid — the layout
+     that is about to replace it, so the panel resolves into focus instead of
+     swapping one loading state for a different one. */
+  .stims-shell__panel-loading[data-shape="browse"] {
+    gap: 10px;
+  }
+
+  .stims-shell__panel-loading[data-shape="browse"]
+    .stims-shell__skeleton--search {
+    height: 40px;
+    width: 100%;
+  }
+
+  .stims-shell__skeleton-chips {
+    display: flex;
+    gap: 8px;
+  }
+
+  .stims-shell__panel-loading[data-shape="browse"]
+    .stims-shell__skeleton--chip {
+    height: 26px;
+    width: 84px;
+    border-radius: var(--radius-md);
+  }
+
+  .stims-shell__skeleton-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stims-shell__panel-loading[data-shape="browse"]
+    .stims-shell__skeleton--tile {
+    aspect-ratio: 4 / 3;
+  }
+
+  .stims-shell__skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--stims-skeleton-sheen) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
+  .stims-shell__skeleton--card {
+    min-height: 120px;
+    border: 1px solid var(--stims-line-soft);
+  }
+
+  .stims-shell__skeleton--text {
+    height: 1em;
+    border-radius: var(--radius-xs);
+  }
+
+  .stims-shell__skeleton--text-sm {
+    width: 60%;
+  }
+
+  .stims-shell__skeleton--text-md {
+    width: 80%;
+  }
+  /* Scroll anchoring for smooth user experience */
+  .stims-shell__preset-list {
+    scroll-behavior: smooth;
+  }
+
+  /* Confirmation dialog styling */
+
+  /* Breadcrumb navigation */
+
+  /* Touch target size guarantees for accessibility.
+     Checkboxes and radios are excluded: they are fixed-size glyphs whose
+     touch target comes from the label wrapping them, and a min-height here
+     stretches them into bars. */
+  button,
+  a,
+  input:not([type="checkbox"], [type="radio"]),
+  select {
+    min-height: var(--touch-target-min);
+  }
+  @media (pointer: coarse) {
+    button,
+    a,
+    input:not([type="checkbox"], [type="radio"]),
+    select {
+      min-height: var(--touch-target-min);
+    }
+  }
+  .cta-button svg[data-icon="spinner"] {
+    animation: spin 1s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta-button svg[data-icon="spinner"] {
+      animation: none;
+    }
+
+    .cta-button,
+    .cta-button:hover:not(:disabled),
+    .cta-button:active:not(:disabled) {
+      transform: none;
+    }
+  }
+
+  /* A phone gives each action the full row, as index.css used to. */
+  @media (max-width: 520px) {
+    .cta-button {
+      width: 100%;
+    }
+  }
+
+  /* Toast animations with spring physics */
+  /* A short settle, not a fly-in with a bounce at 60%: the same restrained
+     entrance as the help and silent-audio notices, over a live canvas. */
+  @keyframes toast-enter {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes toast-exit {
+    0% {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(100%) scale(0.9);
+    }
+  }
+
+  .stims-shell__toast {
+    animation: toast-enter var(--motion-enter);
+  }
+
+  .stims-shell__toast[data-exit="true"] {
+    animation: toast-exit 0.25s ease-out forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stims-shell__toast {
+      animation: toast-enter 0.2s ease-out;
+    }
+
+    .stims-shell__toast[data-exit="true"] {
+      animation: toast-exit 0.15s ease-out forwards;
+    }
+  }
+}

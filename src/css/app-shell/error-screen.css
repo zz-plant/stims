@@ -1,0 +1,147 @@
+/**
+ * The error screen and sized skeletons.
+ */
+/* ── Error Boundary & Skeleton Utilities ────────────────────────────── */
+.stims-shell__error-boundary {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  background: var(--bg-color);
+  color: var(--text-color);
+  font-family: var(--font-family-base);
+  text-align: center;
+  padding: 24px;
+}
+
+.stims-shell__error-card {
+  background: var(--stims-panel-strong);
+  border: 1px solid var(--stims-white-08);
+  border-radius: var(--radius-xl);
+  padding: 32px 40px;
+  max-width: 460px;
+  width: 100%;
+  box-shadow: 0 24px 60px var(--stims-shadow-34);
+}
+
+.stims-shell__error-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 123, 114, 0.1);
+  border: 1px solid rgba(255, 123, 114, 0.2);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 16px;
+  color: var(--stims-bad);
+}
+
+.stims-shell__error-icon .stims-icon-slot--md {
+  width: 22px;
+  height: 22px;
+}
+
+.stims-shell__error-heading {
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: 8px;
+  color: var(--stims-bad);
+}
+
+.stims-shell__error-copy {
+  opacity: 0.8;
+  font-size: 0.9375rem;
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.stims-shell__error-details {
+  margin: 0 0 16px;
+  text-align: left;
+  font-size: 0.8125rem;
+  background: var(--stims-white-04);
+  border: 1px solid var(--stims-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.stims-shell__error-details-summary {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+  color: var(--stims-ink-dim);
+  user-select: none;
+}
+
+.stims-shell__error-stack {
+  margin: 0;
+  padding: 8px 12px;
+  max-height: 140px;
+  overflow-y: auto;
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--stims-bad);
+  border-top: 1px solid var(--stims-line);
+}
+
+.stims-shell__error-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.stims-shell__error-btn {
+  margin: 4px;
+  padding: 12px 24px;
+  background: var(--stims-white-06);
+  color: var(--text-color);
+  border: 1px solid var(--stims-line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.01em;
+  transition:
+    opacity var(--transition-slow),
+    transform var(--transition-slow);
+}
+
+.stims-shell__error-btn:hover {
+  transform: scale(1.02);
+  opacity: 0.95;
+}
+
+.stims-shell__error-btn:active {
+  transform: scale(0.97);
+}
+
+.stims-shell__error-btn--primary {
+  background: var(--stims-ink-strong);
+  color: var(--bg-color);
+  border: none;
+}
+
+.stims-shell__error-btn--primary:hover {
+  transform: translateY(-2px);
+}
+
+.stims-shell__skeleton--preset-art {
+  min-height: 164px;
+}
+
+.stims-shell__skeleton--title {
+  height: 18px;
+}
+
+.stims-shell__skeleton--sub-40 {
+  height: 14px;
+  width: 40%;
+}
+
+.stims-shell__skeleton--sub-70 {
+  height: 14px;
+  width: 70%;
+}
