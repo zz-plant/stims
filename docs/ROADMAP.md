@@ -2,6 +2,8 @@
 
 Stims is building a browser-native studio around the original MilkDrop presets. The roadmap prioritizes user-visible workflow improvements and measurable compatibility before speculative rendering or hardware breadth.
 
+**Most of this page is parked.** Stims has been a hobby project since 2026-11-10, and the [hobby rules](../AGENTS.md#hobby-project-since-2026-11-10) override this roadmap wherever the two differ. A section marked _Parked_ is not for an agent to start unless the owner asks for it. The other sections are open in small steps: fixes, and finishing what the player, the editor, sharing and accessibility already do. In GitHub issues the labels `ready` and `parked` say the same.
+
 [`PRODUCT_MOMENTS.md`](./PRODUCT_MOMENTS.md) names the visitor moments this work serves, what counts as correct in each, and the policies agents apply without asking.
 
 ## Product principles
@@ -28,6 +30,8 @@ Audited against the code on 2026-10-06. PR numbers mark what changed in that pas
 See [`IMPLEMENTATION_STATUS.md`](./IMPLEMENTATION_STATUS.md) for file-level status and [`TECHNICAL_ACHIEVEMENTS.md`](./TECHNICAL_ACHIEVEMENTS.md) for evidence boundaries.
 
 ## Where Stims can win
+
+_Parked._ These are directions to choose from, not work to start.
 
 Build on the source format, an inspectable editor, GPU equation execution and measured compatibility. These advantages should guide the studio loop. Competitor implementation details, upstream adoption and corpus counts need dated source evidence before they become public comparisons; the figures proposed on 2026-10-26 are research inputs, not release claims.
 
@@ -119,6 +123,8 @@ Exit criteria:
 
 ### Creator-grade export & vertical formats
 
+_Parked._ Optional surface. Fix what exists.
+
 Recording is a `MediaRecorder` beta. 4K, the three 1080×1920 presets and the 1080×1080 square render natively, by resizing the renderer; Full HD crops and scales the live canvas. Frames are copied in the render loop's frame-drawn notification with the flash governor's dimming, the blackout and the white flash painted in; the brightness ceiling is left out (`stage-presentation.ts`). The first four items below are [#1441](https://github.com/zz-plant/stims/issues/1441).
 - Keep frames coming when the tab is hidden during a recording. `hidden-tab-policy.ts` now exempts active recording and `animation-loop.ts` has background frame pumping. Verify sustained background output on supported browsers; the implementation alone does not establish continuity.
 - Verify the recording-aware power policy in `power-state.ts` against decoded frame counts; `captureStream(60)` alone does not establish 60 fps.
@@ -161,6 +167,8 @@ Exit criteria:
 
 ### Clef decision-model assistance (routing and catalog pilots)
 
+_Parked._ Model-backed routes stay as they are and get no new siblings.
+
 A typed Clef decision layer shipped in #1514 (2026-10-18), with capture/source evidence fixes in #1525. Five server-owned tasks cover visual profiles, prompt checks, audio matching, scene choice, and capture review. The [decision-model reference](./DECISION_MODELS.md) owns their schemas, limits, consent, CLI/MCP entry points, and promotion rules. Flash handles text/image judgments; this integration selects Omni for audio/video. Results retain question versions, input hashes, model identity, and review/abstention dispositions.
 
 The app also ships explicit short-clip audio matching, Check animation, and a one-shot saved-scene choice with a local ramp (#1536). These are optional actions with orchestration coverage; they do not establish model accuracy, musical fit, or continuous performance control.
@@ -187,6 +195,8 @@ Exit criteria:
 - either the routing pilot lands (Flash routing beats the deterministic fallback and a fixed-generator baseline on compile, reactivity, adherence, latency and cost over the frozen prompt set) or the catalog pilot lands (accepted `visual-profile` labels beat current tags and embeddings on held-out families by human-rated relevance), with the other roadmapped with its evidence.
 
 ### Learning loops for authoring and discovery
+
+_Parked._ Model-backed authoring does not grow.
 
 **Slice 1 shipped, 2026-10-23.** The [learning-loop specification](./LEARNING_LOOPS_SPEC.md) owns episode/index contracts, all nine loops, model roles, bounds, privacy, and release evidence. The [page specifications](./PAGE_SPECIFICATIONS.md#planned-learning-loop-interactions) own the proposed interaction states. This work does not change the ordered recording, comfort, and parity priorities above.
 
@@ -252,6 +262,8 @@ These deepen the compatibility lane, compiler runtime, and live-performance capa
 
 ### Live performance, VJing & hardware control
 
+_Parked._ Optional surface. Fix what exists.
+
 Shipped:
 - WebMIDI learn: touch a control, turn a knob. Mappings are saved per device, with hot-plug, LED and motor feedback, and factory profiles for known controllers.
 - A cue monitor with a hand crossfader; both presets keep running through the fade.
@@ -281,6 +293,8 @@ Exit criteria:
 
 ### Dual-backend differential evidence (Closing the WebGL2 gap)
 
+_Parked._ The parity and certification pipeline does not grow. Using `lab:backend-diff` to check a fix is fine.
+
 - Extend the parity diff harness (`scripts/run-parity-diff-suite.ts`) to capture and grade WebGL2 frame captures alongside WebGPU, which is currently the only judged backend.
 - Grade both backends against the same contract the suite already uses: mismatch below the preset's configured `failThreshold` (`0.02` in `visual-reference-manifest.json`), outside its measured noise band, and against a reference a blank frame would not also pass.
 - Eliminate the unmeasured status of WebGL2, which carries a large share of visits ([Rendering backends](./ARCHITECTURE.md#rendering-backends)), so fidelity claims cover the renderer those visitors see.
@@ -302,6 +316,8 @@ Exit criteria:
 
 ### Vectorized GPU compute offloading for waveforms & geometry
 
+_Parked._ The GPU compute path is an experiment the rules do not expand.
+
 - Offload per-point custom wavecode generation ($4 \text{ waves} \times 512 \text{ points} = 2,048 \text{ evaluations/frame}$) from the CPU JIT to the GPU. Per-pixel mesh programs already run inside the mesh shader on the full WebGPU path ([Architecture](./ARCHITECTURE.md#frame-data-flow)); per-point wave programs are the CPU lane left.
 - Eliminate remaining main-thread CPU spikes, building on the frame-work reduction recorded in [RUNTIME_PERFORMANCE.md](./RUNTIME_PERFORMANCE.md) ($3.43 \text{ ms} \rightarrow 2.87 \text{ ms}$ at 1×, about 16%; $17.56 \text{ ms} \rightarrow 15.31 \text{ ms}$ at 4× CPU throttle, about 13%).
 
@@ -317,6 +333,8 @@ Exit criteria:
 - Frame drift test suite passes on 10-minute continuous execution benchmark against native $f64$ baseline.
 
 ### Deterministic creator-grade export via headless compute
+
+_Parked._ New surface with no visitor asking for it.
 
 - Connect the headless browser rendering engine and WebCodecs (`VideoEncoder` + `OffscreenCanvas`) to the studio export panel.
 - Enable frame-exact, non-realtime 4K 60fps video and audio multiplexing without dropped frames or thermal throttling on consumer laptops.
@@ -337,6 +355,8 @@ The authoring curriculum shipped as ten tracks in [docs/authoring/](./authoring/
 
 ## Engineering health
 
+_Parked._ Large refactors need the owner's word. A small step beside a fix is fine.
+
 Checked against the code on 2026-10-13. These carry no visitor-facing change; each lowers the cost or risk of the work above. They come from the September architecture proposal, the September toolchain audit and the WebGPU revamp plan, all [archived](./archive/).
 - **One shader source for the composite pass.** `src/js/milkdrop/feedback-manager-webgpu-tsl.ts` (4,786 lines) mirrors the GLSL composite in `feedback-manager-shared.ts` (2,633) by hand, and nothing fails when they drift. Two attempts at a shared IR were removed because nothing consumed them. Start with a uniform table both managers read their defaults from, plus a differential test that every composite uniform is bound on both backends or declared backend-only (`feedback-composite-contract.ts`, `milkdrop-feedback-uniform-contract.test.ts`, both NEW); decide on generating shaders from it after that.
 - **Break up `App.tsx`.** It has 1,496 lines and 33 `useEffect` calls. Extract lifecycle hooks one concern per PR, split `EngineContextValue` into actions and data by change cadence, and add a guard that fails when the effect count rises (`check-app-shell-effects.ts`, NEW).
@@ -351,6 +371,8 @@ Checked against the code on 2026-10-13. These carry no visitor-facing change; ea
 
 ## Later: platform expansion & ecosystem
 
+_Parked._ New platforms, services and audience growth are outside a hobby project.
+
 These workstreams begin only after their prerequisite user flows and proof contracts are stable.
 
 | Workstream                                 | Prerequisite                                                                                                                                                   | User Value                                                                                                                       |
@@ -364,6 +386,8 @@ These workstreams begin only after their prerequisite user flows and proof contr
 | **Multi-Display or Venue Output**          | Deterministic timing, remote recovery, and a supported transport contract                                                                                      | Multi-screen synchronized canvases spanning broad venue projection rigs.                                                         |
 
 ## Research, not roadmap commitments
+
+_Parked._ Outside a hobby project.
 
 Research code may exist for these areas, but it remains labeled as scaffolding until an end-to-end product workflow and verification plan exist:
 - **Syphon (macOS), Spout (Windows) & NDI Video Output**: Zero-latency GPU texture streaming into Resolume, TouchDesigner, and OBS via native sidecar or WebRTC bridges;
