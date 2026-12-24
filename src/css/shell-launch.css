@@ -238,12 +238,17 @@
     width: 100%;
   }
 
+  /* Browse alone, when nothing is running to edit, takes the whole row. */
   .stims-shell__launch-center[data-variant="resume"]
     .stims-shell__launch-actions-minimal
     > :is(
       .stims-shell__launch-cta,
       .stims-shell__launch-status,
-      .stims-shell__launch-demo-link
+      .stims-shell__launch-demo-link,
+      .stims-shell__launch-secondary:not(
+        :has(~ .stims-shell__launch-secondary),
+        .stims-shell__launch-secondary ~ .stims-shell__launch-secondary
+      )
     ) {
     grid-column: 1 / -1;
   }
@@ -350,7 +355,11 @@
       > :is(
         .stims-shell__launch-cta,
         .stims-shell__launch-status,
-        .stims-shell__launch-demo-link
+        .stims-shell__launch-demo-link,
+        .stims-shell__launch-secondary:not(
+          :has(~ .stims-shell__launch-secondary),
+          .stims-shell__launch-secondary ~ .stims-shell__launch-secondary
+        )
       ) {
       grid-column: 1 / -1;
     }
