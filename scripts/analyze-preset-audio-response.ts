@@ -46,7 +46,7 @@
  */
 
 import { writeFileSync } from 'node:fs';
-import { chromium, type Page } from 'playwright';
+import type { Page } from 'playwright';
 import type { StimulusSpec } from '../src/js/core/testing/synthetic-stimulus.ts';
 import {
   autonomyVariance,
@@ -55,6 +55,7 @@ import {
   pearsonCorrelation,
 } from './audio-visual-transfer.ts';
 import { ensureDevServer } from './dev-server.ts';
+import { launchLabChromium } from './lab-browser.ts';
 
 const DEFAULT_COUNT = 5;
 const DEFAULT_PORT = 5198; // distinct from analyze-preset-flash.ts's 5199
@@ -430,7 +431,7 @@ async function main() {
   );
 
   const devServer = await ensureDevServer(args.port);
-  const browser = await chromium.launch({ headless: args.headless });
+  const { browser } = await launchLabChromium({ headless: args.headless });
   const ctx = await browser.newContext({ viewport: VIEWPORT });
   let page = await ctx.newPage();
 
