@@ -44,7 +44,7 @@ A preset whose rating changed was measured a second time in both rates. Most rep
 
 Six presets lost their rating, because they stayed black or nearly black under the synthetic signal, even after a 6-second warm-up: `185`, `cope-matrixcode7`, `evet-proteus-core-element-5`, `flexi-swimmer-fractal-template-the-freedom-of-torusland`, `pieturp-sunflare` and `rovastar-loadus-geiss-fractaldrop-cauliflower-mix`. A blank capture cannot show a flash, so they are unmeasured rather than calm. In the hall of fame, `shifter-snakeskin` and `eos-heater-core-c` are unmeasured for the same reason. `aderrasi-potion-of-spirits`, which used to stay blank, now draws and reads 8 flashes a second.
 
-The hall of fame is meant to keep no preset rated over the limit: the governor can keep one safe only by dimming toward a near-black stage. On 2026-12-04 four were taken out on that rule (#1408).
+The hall of fame is meant to keep no preset rated over the limit: the governor can keep one safe only by dimming toward a near-black stage. On 2026-12-04 four were taken out on that rule (#1408), and `aderrasi-potion-of-spirits` followed on 2026-12-24.
 
 The same profiles are published for other players as a feed at `/milkdrop-presets/flash-ratings.json`, so projectM, Kodi and Butterchurn-based players can warn on or skip measured flashing presets. It lists only measured presets; [Flash ratings feed](./FLASH_RATINGS_FEED.md) documents the format and its limits. `bun run generate:flash-ratings` rebuilds it after a merge.
 

@@ -47,17 +47,17 @@ type CatalogDocument = {
  * No preset the flash ratings feed (`flash-ratings.json`) rates over the WCAG
  * 2.3.1 limit belongs here (#1408). The flash guard keeps such a preset safe
  * only by dimming the stage toward black, so featuring it shows new visitors
- * its worst version. Four were taken out on that rule:
+ * its worst version. Five were taken out on that rule:
  * `krash-rovastar-cerebral-demons-stars`, `geiss-spiral-artifact`,
- * `orb-radiation` and `rovastar-harlequins-liquid-dragon`. They stay in the
- * catalog and in their other collections. A `medium` rating, under the limit,
+ * `orb-radiation`, `rovastar-harlequins-liquid-dragon` and
+ * `aderrasi-potion-of-spirits`. They stay in the catalog and in their other
+ * collections. A `medium` rating, under the limit,
  * stays.
  */
 export const HALL_OF_FAME = [
   'eos-glowsticks-v2-03-music',
   'rovastar-parallel-universe',
   'eos-phat-cubetrace-v2',
-  'aderrasi-potion-of-spirits',
   'geiss-casino',
   'shifter-snakeskin',
   'shifter-swarm',
