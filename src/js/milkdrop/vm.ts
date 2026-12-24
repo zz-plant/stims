@@ -279,7 +279,6 @@ export class MilkdropPresetVM implements MilkdropVM {
     customWaveVisualPool: [],
     proceduralCustomWavePool: [],
     buffers: {
-      liveSamples: new Float32Array(0),
       previousSamples: new Float32Array(0),
       smoothedSamples: new Float32Array(0),
       momentumSamples: new Float32Array(0),
@@ -853,7 +852,6 @@ export class MilkdropPresetVM implements MilkdropVM {
     this.geometryState.motionVectorFrameIndex = 0;
     this.geometryState.motionVectorVisualFrames[0].length = 0;
     this.geometryState.motionVectorVisualFrames[1].length = 0;
-    this.waveState.buffers.liveSamples = new Float32Array(0);
     this.waveState.buffers.previousSamples = new Float32Array(0);
     this.waveState.buffers.smoothedSamples = new Float32Array(0);
     this.waveState.buffers.momentumSamples = new Float32Array(0);

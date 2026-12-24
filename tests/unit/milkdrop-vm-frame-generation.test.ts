@@ -150,7 +150,6 @@ describe('milkdrop vm frame generation', () => {
     };
 
     const buffers = {
-      liveSamples: sharedSamples,
       previousSamples: alternateSamples,
       smoothedSamples: sharedSamples,
       momentumSamples: sharedMomentum,
@@ -175,7 +174,6 @@ describe('milkdrop vm frame generation', () => {
     });
 
     expect(first.nextSamples).toBe(alternateSamples);
-    expect(buffers.liveSamples).not.toBe(sharedSamples);
     expect(first.nextMomentum).toBe(sharedMomentum);
     expect(second.nextSamples).toBe(sharedSamples);
     expect(second.nextSamples).not.toBe(first.nextSamples);
@@ -247,7 +245,7 @@ describe('milkdrop vm frame generation', () => {
 
     const proceduralFrame = buildMainWaveFrame({
       state: {
-        wave_mode: 1,
+        wave_mode: 0,
         wave_x: 0.5,
         wave_y: 0.5,
         wave_scale: 1,

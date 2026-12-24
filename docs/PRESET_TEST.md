@@ -44,6 +44,12 @@ In a sample of 44 presets that already worked, 23 moved closer to Butterchurn's 
 - **Not in Butterchurn, so there is nothing to compare with (2).** `dbleja-hovering-over-pluto`, `pieturp-sunflare`.
 - **Drawn by Butterchurn (14).** `cope-the-red`, `flexi-stahlregen-geiss-tobias-wolfboi-space-gelatine-burst-mash0000-chromatidal-pool-mirror-blasphemy`, `flexi-truly-soft-piece-of-software-this-is-generic-texturing-jelly`, `goody-lights-in-the-sky`, `idiot-9-7-02`, `martin-city-of-shadows`, `martin-lock-and-release-ss`, `martin-sphery-tales-slow-version`, `mstress-cleaning-a-path-painterly-crossfire`, `mstress-scattered-gravity-smoked-mix`, `rovastar-geiss-hyperkaleidoscope-glow-2-motion-blur`, `rovastar-geiss-hyperkaleidoscope-glow-2-motion-blur-jelly`, `suksma-blatantic-emissarial-crotch`, `suksma-diploautomatic-autoimmunity-vs-passivematic-aggpressive-float-dev`. Five of these have a picture in some frames, but not in half of them.
 
+### Main waves
+
+Tracing why some presets flash more after those fixes turned up an older fault. MilkDrop smooths each stereo channel along its length by `fWaveSmoothing`, and every wave mode draws from its own part of those two buffers. Stims read raw samples for modes 2, 3, 5 and 7 and for one channel of modes 1 and 4, so many main waves came out jagged and too tall. They now go through `vm/main-wave-samples.ts`.
+
+With the test song, `geiss-swirlie-1`, `geiss-swirlie-2`, `aderrasi-ghast-quarter-past-ghast-mix`, `aderrasi-ghast-entity` and `mig-056` flash at most once a second, as in Butterchurn; three of them went as high as 9 to 11 before. Nine others that went over the limit after the fixes go over it in Butterchurn too, so they are drawn right and need a rating, not a fix. 905 presets draw a main wave. In 48 of those picked at random, 7 moved closer to Butterchurn's picture, 1 moved further from it (`geiss-planar-travel`, whose lines are now the right shape in the wrong tint) and none went blank.
+
 Known differences from MilkDrop that are left, and may explain some of the 14: main waves in modes 2, 3 and 5 are several times too bright, the blur textures ignore a preset's own range (`b1n` to `b3x`), and the noise textures are gray where MilkDrop's are colored.
 
 ## Most of the failures are ours

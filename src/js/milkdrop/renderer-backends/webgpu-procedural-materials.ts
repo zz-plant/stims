@@ -1529,7 +1529,7 @@ const PROCEDURAL_WAVE_POINT_WGSL = `
     let pointBeatPulse = mix(previousBeatPulse, beatPulse, blendMix);
     let pointTrebleAtt = mix(previousTrebleAtt, trebleAtt, blendMix);
 
-    // sampleValue is in [-1, 1] (from sampleByteData: ((data[i] - 128) / 128)).
+    // sampleValue is in [-1, 1] (see vm/main-wave-samples.ts).
     // Do NOT recenter with sampleValue - 0.5.
     var x: f32 = 0.0;
     var y: f32 = 0.0;

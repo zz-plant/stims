@@ -19,6 +19,7 @@ import type {
   MilkdropWaveVisual,
 } from '../types';
 
+import { readMainWaveSamples } from './main-wave-samples';
 import {
   clamp,
   color,
@@ -132,105 +133,6 @@ function catmullRomInterpolateTo(
   target[writeIdx++] = source[lastOut + 2];
 }
 
-function sampleByteData(data: Uint8Array, t: number) {
-  const len = data.length;
-  if (len === 0) {
-    return 0;
-  }
-  const maxIdx = len - 1;
-  const normT = t <= 0 ? 0 : t >= 1 ? 1 : t;
-  const scaledIndex = normT * maxIdx;
-  const lowerIndex = scaledIndex | 0;
-  const upperIndex = lowerIndex < maxIdx ? lowerIndex + 1 : maxIdx;
-  const amount = scaledIndex - lowerIndex;
-  const lower = ((data[lowerIndex] ?? 128) - 128) * 0.0078125;
-  const upper = ((data[upperIndex] ?? 128) - 128) * 0.0078125;
-  return lower + (upper - lower) * amount;
-}
-
-function sampleFloatData(data: Float32Array, t: number) {
-  const len = data.length;
-  if (len === 0) {
-    return 0;
-  }
-  const maxIdx = len - 1;
-  const normT = t <= 0 ? 0 : t >= 1 ? 1 : t;
-  const scaledIndex = normT * maxIdx;
-  const lowerIndex = scaledIndex | 0;
-  const upperIndex = lowerIndex < maxIdx ? lowerIndex + 1 : maxIdx;
-  const amount = scaledIndex - lowerIndex;
-  const v0 = data[lowerIndex] ?? 0;
-  const v1 = data[upperIndex] ?? 0;
-  return v0 + (v1 - v0) * amount;
-}
-
-function sampleWaveformData(signals: MilkdropRuntimeSignals, t: number) {
-  // Float PCM avoids the 1/128 byte staircase, which reads as blocky wave
-  // outlines now that waves draw at full fWaveScale amplitude.
-  const floatData = signals.waveformFloatData;
-  if (floatData && floatData.length > 0) {
-    return sampleFloatData(floatData, t);
-  }
-  const waveformData =
-    signals.waveformData && signals.waveformData.length > 0
-      ? signals.waveformData
-      : signals.frequencyData;
-  if (!waveformData || waveformData.length === 0) {
-    return 0;
-  }
-  return sampleByteData(waveformData, t);
-}
-
-// MilkDrop indexes offset samples modulo the buffer length (e.g. the
-// mode-2 spiro reads waveL[(i + 32) % 512]); wrapping keeps the tail of
-// the wave live instead of collapsing it onto the final sample.
-function wrapUnit(t: number) {
-  if (t >= 0 && t < 1) {
-    return t;
-  }
-  const wrapped = t - Math.floor(t);
-  return wrapped < 0 ? wrapped + 1 : wrapped;
-}
-
-function sampleWaveformDataOffset(
-  signals: MilkdropRuntimeSignals,
-  t: number,
-  offset: number,
-): number {
-  return sampleWaveformData(signals, wrapUnit(t + offset));
-}
-
-function sampleStereoWaveformData(
-  signals: MilkdropRuntimeSignals,
-  channel: 'left' | 'right',
-  t: number,
-  offset: number,
-): number {
-  const floatLeft = signals.waveformFloatDataL;
-  const floatRight = signals.waveformFloatDataR;
-  if (
-    floatLeft &&
-    floatLeft.length > 0 &&
-    floatRight &&
-    floatRight.length > 0
-  ) {
-    return sampleFloatData(
-      channel === 'left' ? floatLeft : floatRight,
-      wrapUnit(t + offset),
-    );
-  }
-  const left = signals.waveformDataL;
-  const right = signals.waveformDataR;
-  if (left && left.length > 0 && right && right.length > 0) {
-    return sampleByteData(
-      channel === 'left' ? left : right,
-      wrapUnit(t + offset),
-    );
-  }
-
-  return sampleWaveformDataOffset(signals, t, offset);
-}
-
 function normalizeWaveMode(value: number) {
   const rounded = Math.round(value);
   return ((rounded % 8) + 8) % 8;
@@ -261,7 +163,7 @@ function assignColor(target: MilkdropColor | undefined, source: MilkdropColor) {
 }
 
 function isClosedMainWaveMode(mode: number) {
-  return mode === 0 || mode === 1;
+  return mode === 0;
 }
 
 // Modes 2 and 3 share identical geometry in MilkDrop (same 512-sample
@@ -547,7 +449,6 @@ export function buildMainWaveFrame({
   previousSamples,
   previousMomentum,
   buffers = {
-    liveSamples: new Float32Array(0),
     previousSamples: new Float32Array(0),
     smoothedSamples: new Float32Array(0),
     momentumSamples: new Float32Array(0),
@@ -562,7 +463,6 @@ export function buildMainWaveFrame({
   previousSamples: Float32Array;
   previousMomentum: Float32Array;
   buffers?: {
-    liveSamples: Float32Array;
     previousSamples?: Float32Array;
     smoothedSamples: Float32Array;
     momentumSamples: Float32Array;
@@ -581,7 +481,9 @@ export function buildMainWaveFrame({
   // separate lines, which the single-strip procedural path cannot draw. Mode
   // 4 is a line too, built in clip space here and scaled to scene units.
   const lineMode = isMilkdropLineWaveMode(mode);
-  const proceduralGeometry = useProcedural && !lineMode && mode !== 4;
+  // Modes 1, 2, 3 and 5 read both channels, and the procedural path carries
+  // one, so only the circle takes it.
+  const proceduralGeometry = useProcedural && mode === 0;
   const waveformData =
     signals.waveformData && signals.waveformData.length > 0
       ? signals.waveformData
@@ -609,18 +511,8 @@ export function buildMainWaveFrame({
   const modWaveAlphaEnd = clamp(state.modwavealphaend ?? 0.95, 0, 2);
   const alphaByVolume = (state.bmodwavealphabyvolume ?? 0) >= 0.5;
   // Reuse Float32Arrays when size matches; allocate fresh only when needed
-  let liveSamples: Float32Array;
   let smoothedSamples: Float32Array;
   let nextMomentum: Float32Array;
-  if (
-    buffers.liveSamples.length === samples &&
-    buffers.liveSamples !== previousSamples
-  ) {
-    liveSamples = buffers.liveSamples;
-  } else {
-    liveSamples = new Float32Array(samples);
-    buffers.liveSamples = liveSamples;
-  }
   const alternateSamples = buffers.previousSamples;
   if (
     buffers.smoothedSamples.length === samples &&
@@ -643,21 +535,9 @@ export function buildMainWaveFrame({
     nextMomentum = new Float32Array(samples);
     buffers.momentumSamples = nextMomentum;
   }
-  // IIR causal filter along sample axis (matching ProjectM's WaveformMath).
-  // Each sample blends with its predecessor, creating a "comet tail" within
-  // a single frame rather than frame-to-frame persistence.
-  const iirScale = 1.0;
+  const wave = readMainWaveSamples(signals, mode, smoothing);
   for (let index = 0; index < samples; index += 1) {
-    const t = index / Math.max(1, samples - 1);
-    const raw = sampleWaveformData(signals, t);
-    liveSamples[index] = raw;
-    if (index === 0) {
-      smoothedSamples[index] = iirScale * raw;
-    } else {
-      smoothedSamples[index] =
-        iirScale * (1 - smoothing) * raw +
-        smoothing * smoothedSamples[index - 1];
-    }
+    smoothedSamples[index] = wave.primary(index / Math.max(1, samples - 1));
   }
 
   const drawMode = (state.wave_usedots ?? 0) >= 0.5 ? 'dots' : 'line';
@@ -731,8 +611,7 @@ export function buildMainWaveFrame({
 
   for (let index = 0; index < samples; index += 1) {
     const t = index / Math.max(1, samples - 1);
-    const sampleValue =
-      smoothedSamples[index] ?? sampleWaveformData(signals, t);
+    const sampleValue = smoothedSamples[index] ?? 0;
     const prevSample = previousSamples[index] ?? sampleValue;
     const prevMomentumVal = previousMomentum[index] ?? 0;
     const prevCurrent = smoothedSamples[Math.max(0, index - 1)] ?? sampleValue;
@@ -761,7 +640,7 @@ export function buildMainWaveFrame({
       }
       case 1: {
         const sampleR = sampleValue;
-        const sampleL = sampleWaveformDataOffset(signals, t, 32 / 512);
+        const sampleL = wave.secondary(t);
         const radius = 0.53 + 0.43 * sampleR * scale + mystery;
         const angle = sampleL * scale * 1.5708 + signals.time * 2.3;
         x = sceneCenterX + Math.cos(angle) * radius;
@@ -773,10 +652,8 @@ export function buildMainWaveFrame({
         // CenteredSpiro / CenteredSpiroVolume: MilkDrop plots R->X,
         // L[(i+32) % len]->Y (stereo Lissajous) at full fWaveScale for
         // both modes; mode 3 differs only in treble-modulated alpha.
-        const sampleR = sampleStereoWaveformData(signals, 'right', t, 0);
-        const sampleL = sampleStereoWaveformData(signals, 'left', t, 32 / 512);
-        x = sceneCenterX + sampleR * scale;
-        y = sceneCenterY + sampleL * scale;
+        x = sceneCenterX + sampleValue * scale;
+        y = sceneCenterY + wave.secondary(t) * scale;
         break;
       }
       case 4: {
@@ -784,13 +661,7 @@ export function buildMainWaveFrame({
         // and unshifted L for Y.
         const w1 = 0.45 + 0.5 * (mystery * 0.5 + 0.5);
         const w2 = 1 - w1;
-        x =
-          -1 +
-          2 * t +
-          centerX +
-          sampleStereoWaveformData(signals, 'right', t, 25 / 512) *
-            0.44 *
-            scale;
+        x = -1 + 2 * t + centerX + wave.secondary(t) * 0.44 * scale;
         y = centerY + sampleValue * 0.47 * scale;
         if (index > 1) {
           x = x * w2 + w1 * (prevX * 2 - prevPrevX);
@@ -802,15 +673,10 @@ export function buildMainWaveFrame({
         // ExplosiveHash: complex product of the wave with its offset self,
         // rotated by time. MilkDrop: x0 = R[i]*L[i+32] + L[i]*R[i+32],
         // y0 = R[i]^2 - L[i+32]^2, with fWaveScale on each factor (scale^2).
-        const sampleR = sampleStereoWaveformData(signals, 'right', t, 0);
-        const sampleL = sampleStereoWaveformData(signals, 'left', t, 0);
-        const sampleR2 = sampleStereoWaveformData(
-          signals,
-          'right',
-          t,
-          32 / 512,
-        );
-        const sampleL2 = sampleStereoWaveformData(signals, 'left', t, 32 / 512);
+        const sampleR = sampleValue;
+        const sampleL = wave.leftHere(t);
+        const sampleR2 = wave.rightAhead(t);
+        const sampleL2 = wave.secondary(t);
         const scale2 = scale * scale;
         const x0 = (sampleR * sampleL2 + sampleL * sampleR2) * scale2;
         const y0 = (sampleR * sampleR - sampleL2 * sampleL2) * scale2;
@@ -853,12 +719,8 @@ export function buildMainWaveFrame({
       mystery: state.wave_mystery ?? 0,
       scale,
       count: samples,
-      // mode 6 reads the smoothed mono wave, mode 7 one line per channel
-      sampleLeft:
-        mode === 6
-          ? (t) => smoothedSamples[Math.round(t * (samples - 1))] ?? 0
-          : (t) => sampleStereoWaveformData(signals, 'left', t, 0),
-      sampleRight: (t) => sampleStereoWaveformData(signals, 'right', t, 0),
+      sampleLeft: wave.primary,
+      sampleRight: wave.secondary,
       half,
     });
     // Each line is smoothed on its own, then the two are joined by a pair of
