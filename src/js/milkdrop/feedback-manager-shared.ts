@@ -1005,8 +1005,14 @@ export function assembleMilkdropDirectFragmentShaders(
   warpGlsl: string | null,
   compGlsl: string | null,
 ): { warp: string; composite: string; perFrameVariables: string[] } {
-  const cleanWarpBody = warpGlsl
+  const rawWarpBody = warpGlsl
     ? (extractNativeShaderBody(warpGlsl) ?? warpGlsl)
+    : null;
+  const cleanWarpBody = rawWarpBody
+    ? rawWarpBody.replace(
+        /\btexture2D\s*\(\s*currentTex\s*,/gu,
+        'sampleWarpSource(',
+      )
     : null;
 
   // Split function declarations (which must live at global scope) from
@@ -1031,7 +1037,7 @@ export function assembleMilkdropDirectFragmentShaders(
   // the coordinate argument and closing paren carry over untouched.
   const cleanCompBody = rawCompBody
     ? rawCompBody.replace(
-        /\btexture2D\s*\(\s*currentTex\s*,/gu,
+        /\btexture2D\s*\(\s*(?:currentTex|previousTex|warpTex)\s*,/gu,
         'sampleCompFrame(',
       )
     : null;

@@ -93,10 +93,11 @@ export type MilkdropRendererBatcher = {
    * renders only its own preset's geometry. */
   hideLayer?: (layer: 'main' | 'blend') => () => void;
   disposeWithCaches?: () => void;
-  setShapeTexture?: (texture: Texture | null) => void;
   /** The height of one pixel of the target in scene units, so that no line is
    * drawn thinner than a pixel. */
   setUnitsPerPixel?: (unitsPerPixel: number) => void;
+  /** `wrap` follows the preset's bTexWrap: off stretches the edge pixels. */
+  setShapeTexture?: (texture: Texture | null, wrap?: boolean) => void;
   renderWaveGroup?: (
     target:
       | 'main-wave'

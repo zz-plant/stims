@@ -28,11 +28,11 @@ export function createMilkdropWebGLBatcher(
       segments.attach(root);
       shapes.attach(root);
     },
-    setShapeTexture: (texture) => shapes.setShapeTexture?.(texture),
     setUnitsPerPixel: (unitsPerPixel) => {
       segments.setUnitsPerPixel(unitsPerPixel);
       shapes.setUnitsPerPixel?.(unitsPerPixel);
     },
+    setShapeTexture: (texture, wrap) => shapes.setShapeTexture?.(texture, wrap),
     renderWaveGroup: (target, group, waves, alphaMultiplier) =>
       segments.renderWaveGroup(target, group, waves, alphaMultiplier),
     renderLineVisualGroup: (target, group, lines, alphaMultiplier) =>
