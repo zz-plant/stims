@@ -44,6 +44,23 @@ A skipped step is unverified, not passed.
 
 ## Recorded runs
 
+### 2026-12-24: phones, Safari's engine and in-app browsers ([#1408](https://github.com/zz-plant/stims/issues/1408))
+
+The step 5 flow on Cerebral Demons (Stars Remix), then Browse, the menu, Settings, Comfort and the editor, on the production build of `ef6ee73ed`. **None of these is a real phone or Safari.** WebKitGTK is the engine Safari uses, built for Linux; here it drew in software, with no touch screen and no WebGPU. Playwright could not download its own WebKit on this host.
+
+| Browser | Backend | Shared link, cold open and reload | Rest of the tour |
+| --- | --- | --- | --- |
+| WebKitGTK 2.52.6, 1280x760, macOS Safari user agent | WebGL | fail: the link had no edit in it | editor passes; the rest not run |
+| WebKitGTK 2.52.6, 390x760, iPhone Safari user agent | WebGL | fail, same | pass |
+| WebKitGTK 2.52.6, 390x700, Instagram on iPhone user agent | WebGL | fail, same | the in-app note on the start page could not be read |
+| Chromium 158, Pixel 7 emulation with touch, upright and sideways | WebGL | fail, same (upright) | pass, swipe included |
+| Chromium 158, Android WebView user agent | WebGL | not run | the in-app note, same |
+| Safari on macOS or iOS, a real phone, the Codex in-app browser | — | untested | untested |
+
+- **The link lost the edit in every browser.** The editor read an edit that was already formatted as no edit. Fixed in #1955, after which the cold open and the reload both kept it in all four rows that ran it.
+- **The black stage is the flash governor again.** In WebKitGTK the canvas stayed bright while the governor held the stage at 0.066, as in the 2026-10-27 run.
+- **Presets draw.** 45 catalog presets, spread evenly, drew in WebKitGTK with no shader error and the same shader path as Chromium.
+
 ### 2026-12-03: shared remix flow in Firefox ([#1649](https://github.com/zz-plant/stims/issues/1649))
 
 The [#1649](https://github.com/zz-plant/stims/issues/1649) steps on Curlique Shifter (`shifter-curlique`), run by Boulea7 against production and reported in [their comment](https://github.com/zz-plant/stims/issues/1649#issuecomment-7367655324). Host: Firefox 161.0.1 on macOS 27.0.1, Apple M5 Max, headless through WebDriver BiDi in a clean private profile. `__stims_agent.getState()` reported `backend: "webgl"`.
