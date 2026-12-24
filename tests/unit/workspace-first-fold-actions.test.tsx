@@ -293,19 +293,21 @@ describe('workspace first-fold launch hierarchy', () => {
       const text = rendered.text();
       const { container } = rendered;
       expect(text).toContain('Welcome back');
-      expect(text).toContain('eo.s. + phat - chasers 11');
       expect(text).not.toContain('Continue with');
-      // The preset name is part of the card, not a tagline above it.
+      // The preset name is part of the card, not a tagline above it, and
+      // every hand in the title is credited under it.
       expect(
         container.querySelector(
           '.stims-shell__launch-resume-card .stims-shell__launch-resume-card-title',
         )?.textContent,
-      ).toBe('eo.s. + phat - chasers 11');
+      ).toBe('chasers 11');
       expect(
-        container.querySelector(
-          '.stims-shell__launch-resume-card .stims-shell__preset-art',
-        ),
-      ).not.toBeNull();
+        container.querySelector('.stims-shell__launch-resume-card-meta')
+          ?.textContent,
+      ).toContain('by eo.s. + phat');
+      // The preset runs in the window beside the card. A stored still of it,
+      // from another moment, is not shown as well.
+      expect(container.querySelector('.stims-shell__preset-art')).toBeNull();
       // The usual source is the primary button, and carries that source's
       // automation hook — not the demo one.
       const cta = container.querySelector<HTMLButtonElement>(
@@ -356,6 +358,8 @@ describe('workspace first-fold launch hierarchy', () => {
       );
       expect(cta?.textContent).toBe('Resume with demo audio');
       expect(cta?.hasAttribute('data-demo-audio-btn')).toBe(true);
+      // The demo track asks for nothing, so no note stands under Resume.
+      expect(container.querySelector('.stims-shell__launch-note')).toBeNull();
       expect(
         container.querySelector('.stims-shell__launch-demo-link'),
       ).toBeNull();
@@ -689,7 +693,8 @@ describe('launch page after the WebGL fallback reload', () => {
       const text = rendered.text();
       expect(text).not.toContain('Shared with you');
       expect(text).toContain('Ready to resume');
-      expect(text).toContain('martin - witchcraft reloaded');
+      expect(text).toContain('witchcraft reloaded');
+      expect(text).toContain('by martin');
       const cta = rendered.container.querySelector<HTMLButtonElement>(
         '.stims-shell__launch-cta',
       );
