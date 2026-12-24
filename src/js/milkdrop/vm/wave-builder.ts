@@ -22,6 +22,7 @@ import {
   type MutableState,
   reloadCustomElementSignals,
   sampleCustomWaveChannels,
+  thickLinePixels,
   type WaveBuilderState,
 } from './shared';
 
@@ -471,7 +472,7 @@ export function buildCustomWaves({
       // drawing both lists knows not to draw this one twice.
       visualWave.proceduralBacked = useProcedural;
       visualWave.alpha = waveAlpha;
-      visualWave.thickness = clamp(frameLocals.thick ?? 1, 1, 6);
+      visualWave.thickness = thickLinePixels(frameLocals.thick, 6);
       visualWave.drawMode = drawMode;
       visualWave.additive = additive;
       visualWave.pointSize = clamp((frameLocals.thick ?? 1) * 3.2, 1, 14);
@@ -537,7 +538,7 @@ export function buildCustomWaves({
       proceduralWave.color.a = waveColor.a;
       proceduralWave.alpha = waveAlpha;
       proceduralWave.additive = additive;
-      proceduralWave.thickness = clamp(frameLocals.thick ?? 1, 1, 6);
+      proceduralWave.thickness = thickLinePixels(frameLocals.thick, 6);
       proceduralWaves[proceduralWaveCount] = proceduralWave;
       proceduralWaveCount += 1;
     }
