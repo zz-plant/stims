@@ -51,6 +51,7 @@
     "catalog:techniques": "bun run scripts/report-technique-glossary.ts",
     "catalog:visual-embeddings": "bun run scripts/build-visual-embeddings.ts",
     "cf:whoami": "bunx wrangler whoami",
+    "daily-check": "bun run scripts/daily-check.ts",
     "deploy": "bun run site:deploy",
     "deploy:dry-run": "bun run site:check",
     "deploy:preview": "bun run site:preview",
