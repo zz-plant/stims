@@ -1,5 +1,5 @@
 import { buildGeneratePrompt } from '../../src/js/milkdrop/preset-prompt.ts';
-import { enforceAiRateLimit, type RateLimiter } from './_ai-guard.ts';
+import { AI_CALL, enforceAiRateLimit, type RateLimiter } from './_ai-guard.ts';
 import { json, methodGuard } from './_http.ts';
 
 interface Env {
@@ -10,6 +10,7 @@ interface Env {
         messages?: Array<{ role: string; content: string }>;
         image?: string;
       },
+      options?: typeof AI_CALL,
     ) => Promise<{ response?: string }>;
   };
   AI_RATE_LIMITER?: RateLimiter;
@@ -77,16 +78,20 @@ export async function onRequest(context: { request: Request; env: Env }) {
     let description = '';
 
     if (env.AI) {
-      const visionResult = await env.AI.run(VISION_MODEL, {
-        messages: [
-          {
-            role: 'user',
-            content:
-              'Describe the visual characteristics of this image in under 3 sentences, focusing on colors, shapes, patterns, motion, and mood.',
-          },
-        ],
-        image: imageBase64,
-      });
+      const visionResult = await env.AI.run(
+        VISION_MODEL,
+        {
+          messages: [
+            {
+              role: 'user',
+              content:
+                'Describe the visual characteristics of this image in under 3 sentences, focusing on colors, shapes, patterns, motion, and mood.',
+            },
+          ],
+          image: imageBase64,
+        },
+        AI_CALL,
+      );
       description = (visionResult.response || '').trim();
     } else {
       description = 'abstract geometric patterns with vibrant colors';
@@ -101,12 +106,16 @@ export async function onRequest(context: { request: Request; env: Env }) {
       const systemPrompt = buildGeneratePrompt(combinedDescription, 'moderate');
       const userPrompt = `Generate a MilkDrop preset that: ${combinedDescription}`;
 
-      const genResult = await env.AI.run(GENERATION_MODEL, {
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-      });
+      const genResult = await env.AI.run(
+        GENERATION_MODEL,
+        {
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+        },
+        AI_CALL,
+      );
 
       const response = genResult.response || '';
       const marker = '[preset00]';

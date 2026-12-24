@@ -1,4 +1,5 @@
 // Shared decision inference and body limits. The underscore prevents routing.
+
 import {
   DECISION_LIMITS,
   type DecisionModel,
@@ -14,6 +15,7 @@ import {
   parseDecisionAnswers,
   parseDecisionUsage,
 } from '../../src/js/core/decision-model.ts';
+import { AI_CALL } from './_ai-guard.ts';
 
 export class DecisionProviderError extends Error {
   constructor(
@@ -122,7 +124,7 @@ export async function runDecisionQuestions(
   let output: unknown;
   try {
     output = await deadline(
-      ai.run(`@cf/cloudflare/${input.model}`, input),
+      ai.run(`@cf/cloudflare/${input.model}`, input, AI_CALL),
       DECISION_TIMEOUT_MS,
     );
   } catch (error) {

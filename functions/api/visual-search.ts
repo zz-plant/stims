@@ -2,7 +2,7 @@ import {
   clampVisualSearchResults,
   DEFAULT_VISUAL_SEARCH_RESULTS,
 } from '../../src/js/core/edge-contracts.ts';
-import { enforceAiRateLimit } from './_ai-guard.ts';
+import { AI_CALL, enforceAiRateLimit } from './_ai-guard.ts';
 import { json, methodGuard } from './_http.ts';
 
 interface Env {
@@ -91,9 +91,13 @@ export async function onRequest(context: { request: Request; env: Env }) {
     let queryEmbedding: number[] = [];
 
     if (env.AI) {
-      const result = (await env.AI.run('@cf/baai/bge-base-en-v1.5', {
-        text: [body.description],
-      })) as { data?: number[][] };
+      const result = (await env.AI.run(
+        '@cf/baai/bge-base-en-v1.5',
+        {
+          text: [body.description],
+        },
+        AI_CALL,
+      )) as { data?: number[][] };
       queryEmbedding = result.data?.[0] ?? [];
     }
 

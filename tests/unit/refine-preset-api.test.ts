@@ -18,9 +18,11 @@ function chatCompletion(content: string) {
 describe('refine preset endpoint', () => {
   test('reads hosted chat-completion output from the requested model', async () => {
     const models: string[] = [];
+    const gateways: unknown[] = [];
     const ai: WorkersAI = {
-      run: async (model) => {
+      run: async (model, _inputs, options) => {
         models.push(model);
+        gateways.push(options?.gateway);
         return chatCompletion('<think>zoom</think>[preset00]\nfZoom=1.04');
       },
     };
@@ -34,6 +36,10 @@ describe('refine preset endpoint', () => {
     });
     expect(response.status).toBe(200);
     expect(models).toEqual(['@cf/qwen/qwen3-30b-a3b-fp8']);
+    // Its cost is counted under Stims, and what the visitor typed isn't logged.
+    expect(gateways).toEqual([
+      { id: 'default', metadata: { project: 'stims' }, collectLog: false },
+    ]);
     expect(await response.json()).toEqual({
       milkSource: '[preset00]\nfZoom=1.04',
     });

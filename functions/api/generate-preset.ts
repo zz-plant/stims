@@ -4,6 +4,7 @@ import {
 } from '../../src/js/core/decision-model.ts';
 import { buildGeneratePrompt } from '../../src/js/milkdrop/preset-prompt.ts';
 import {
+  AI_CALL,
   allowedModelOrNull,
   enforceAiRateLimit,
   generatedText,
@@ -155,18 +156,22 @@ export async function onRequest(context: { request: Request; env: Env }) {
     );
     const userPrompt = `Generate a MilkDrop preset that: ${body.description}`;
 
-    const result = await env.AI.run(selectedModel, {
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      // qwen3-30b-a3b-fp8 is a reasoning model: its thinking output is billed
-      // from the same completion budget, and the default 2000-token cap is
-      // often exhausted by reasoning_content alone, returning an empty
-      // `content` (observed intermittently on the routing pilot bench).
-      // Raise the cap so the final answer always has room.
-      max_tokens: 8192,
-    });
+    const result = await env.AI.run(
+      selectedModel,
+      {
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        // qwen3-30b-a3b-fp8 is a reasoning model: its thinking output is billed
+        // from the same completion budget, and the default 2000-token cap is
+        // often exhausted by reasoning_content alone, returning an empty
+        // `content` (observed intermittently on the routing pilot bench).
+        // Raise the cap so the final answer always has room.
+        max_tokens: 8192,
+      },
+      AI_CALL,
+    );
     const rawResponse = generatedText(result);
     if (!rawResponse) {
       return new Response(
@@ -204,6 +209,7 @@ export async function onRequest(context: { request: Request; env: Env }) {
             { role: 'user', content: milkSource.slice(0, 500) },
           ],
         },
+        AI_CALL,
       );
       title = (generatedText(nameResult) || 'AI Generated').replace(
         /["']/g,
