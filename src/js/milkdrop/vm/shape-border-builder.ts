@@ -215,10 +215,11 @@ export function buildShapes({
     //
     // t1..t8 and v1..v8 are the exception and genuinely persist; they are
     // restored from the post-init snapshot below, after this.
+    //
+    // It does so for every instance, not once a frame: an instance that shrinks
+    // its own radius must not hand the shrunk one to the next. amandio-c's
+    // `rad = 0.1*rad*...` over 480 instances left all but the first few at zero.
     const baseFields = shapeState.customShapeBaseFields[index];
-    if (baseFields) {
-      Object.assign(locals, baseFields);
-    }
 
     // Restore t/v from post-init snapshot before instance loop
     const tAfterInit = shapeState.customShapeTAfterInit[index];
@@ -243,6 +244,9 @@ export function buildShapes({
 
     const shadowedSignals = customElementShadowedSignals(shape.programs);
     for (let instance = 0; instance < instanceCount; instance += 1) {
+      if (baseFields) {
+        Object.assign(locals, baseFields);
+      }
       Object.assign(locals, baseTLocals);
       reloadCustomElementSignals(env, shadowedSignals);
       locals.instance = instance;
