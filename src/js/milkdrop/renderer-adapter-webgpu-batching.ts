@@ -638,18 +638,12 @@ class CompactSegmentUploadBuffer {
     const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
     const halfX = Math.max(1, safeAspect);
     const halfY = Math.max(1, 1 / safeAspect);
-    const maxIndex = Math.max(1, wave.samples.length - 1);
     for (let index = 0; index < wave.samples.length; index += 1) {
-      const sampleT = index / maxIndex;
       const point = buildMilkdropCustomWavePoint(
         wave.centerX,
         wave.centerY,
-        wave.scaling,
-        wave.mystery,
-        wave.spectrum ? 1 : 0,
-        wave.time,
-        sampleT,
         wave.samples[index] ?? 0,
+        (wave.sampleValues2 ?? wave.samples)[index] ?? 0,
       );
       const offset = index * 3;
       positions[offset] = point.x * halfX;

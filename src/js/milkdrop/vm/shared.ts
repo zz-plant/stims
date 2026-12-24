@@ -91,16 +91,8 @@ export type WaveBuilderState = {
   ];
   customWaveVisualPool: MilkdropWaveVisual[];
   proceduralCustomWavePool: MilkdropProceduralCustomWaveVisual[];
-  channelSample: CustomWaveChannelSample;
   buffers: WaveFrameBuffers;
   pointLocalsScratch: MutableState;
-};
-
-export type CustomWaveChannelSample = {
-  sample: number;
-  value: number;
-  value1: number;
-  value2: number;
 };
 
 export type StaticMeshLattice = {
@@ -181,56 +173,6 @@ export function hashSeed(input: string) {
     hash = Math.imul(hash, 16777619);
   }
   return hash >>> 0;
-}
-
-export function sampleFrequencyData(
-  signals: MilkdropRuntimeSignals,
-  t: number,
-) {
-  const data = signals.frequencyData;
-  if (!data || data.length === 0) {
-    return 0;
-  }
-  const sampleIndex = Math.min(
-    data.length - 1,
-    Math.max(0, Math.round(t * Math.max(0, data.length - 1))),
-  );
-  return (data[sampleIndex] ?? 0) / 255;
-}
-
-function sampleWaveformData(data: Uint8Array, sample: number): number {
-  const scaledIndex = clamp(sample, 0, 1) * Math.max(0, data.length - 1);
-  const lowerIndex = Math.floor(scaledIndex);
-  const upperIndex = Math.min(data.length - 1, lowerIndex + 1);
-  const amount = scaledIndex - lowerIndex;
-  const lower = ((data[lowerIndex] ?? 128) - 128) / 128;
-  const upper = ((data[upperIndex] ?? 128) - 128) / 128;
-  return lower + (upper - lower) * amount;
-}
-
-export function sampleCustomWaveChannels(
-  signals: MilkdropRuntimeSignals,
-  sample: number,
-  mode: 'spectrum' | 'waveform' = 'spectrum',
-  target?: CustomWaveChannelSample,
-) {
-  const normalizedSample =
-    mode === 'waveform' &&
-    signals.waveformData &&
-    signals.waveformData.length > 0
-      ? sampleWaveformData(signals.waveformData, sample)
-      : sampleFrequencyData(signals, sample);
-  const next = target ?? {
-    sample,
-    value: normalizedSample,
-    value1: normalizedSample,
-    value2: normalizedSample,
-  };
-  next.sample = sample;
-  next.value = normalizedSample;
-  next.value1 = normalizedSample;
-  next.value2 = normalizedSample;
-  return next;
 }
 
 /**

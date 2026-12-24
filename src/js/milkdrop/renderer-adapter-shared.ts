@@ -629,20 +629,10 @@ export function syncSegmentMesh(
 export function buildMilkdropCustomWavePoint(
   centerX: number,
   centerY: number,
-  scaling: number,
-  mystery: number,
-  spectrum: number,
-  time: number,
-  sampleT: number,
-  sampleValue: number,
+  value1: number,
+  value2: number,
 ) {
-  const x = centerX + (-1 + sampleT * 2);
-  const baseY =
-    centerY + (sampleValue - 0.5) * 0.55 * scaling * (1 + mystery * 0.25);
-  const orbitalY =
-    centerY +
-    Math.sin(sampleT * Math.PI * 2 * (1 + mystery) + time) * 0.18 * scaling;
-  return { x, y: spectrum >= 0.5 ? baseY : orbitalY };
+  return { x: centerX + value1 * 2, y: centerY + value2 * 2 };
 }
 
 export function setMaterialBlendMode(
