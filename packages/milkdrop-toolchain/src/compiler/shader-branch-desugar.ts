@@ -51,7 +51,7 @@
  * `sampleNoiseVolume(...)` as `f32` and fail WGSL compilation before the async
  * PNG loaded, plus routing `sampleNoiseVolume` through `simplex` instead of
  * the RGBA `noisevol` 3D volume — is now fixed in
- * `feedback-manager-webgpu-composite.ts` and `feedback-manager-webgpu-tsl.ts`.
+ * `feedback-manager-webgpu-composite.ts` and `feedback-manager-webgpu-shader-expressions.ts`.
  */
 
 /**

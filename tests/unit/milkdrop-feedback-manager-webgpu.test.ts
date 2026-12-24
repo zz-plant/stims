@@ -21,10 +21,8 @@ import {
   getSharedMilkdropAuxTextures,
   resolveAuxTextureName,
 } from '../../src/js/milkdrop/feedback-manager-webgpu-composite.ts';
-import {
-  compileShaderExpressionNode,
-  type ShaderNodeEnv,
-} from '../../src/js/milkdrop/feedback-manager-webgpu-tsl.ts';
+import type { ShaderNodeEnv } from '../../src/js/milkdrop/feedback-manager-webgpu-shader-env.ts';
+import { compileShaderExpressionNode } from '../../src/js/milkdrop/feedback-manager-webgpu-shader-expressions.ts';
 import { buildFeedbackCompositeState } from '../../src/js/milkdrop/renderer-helpers/feedback-composite.ts';
 import type {
   MilkdropFeedbackCompositeState,
