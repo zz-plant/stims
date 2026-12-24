@@ -28,6 +28,9 @@ Decline, and say in your reply that this is a hobby project:
 
 The owner can still ask for any of these. Do one only when the request says it overrides this section.
 
+Issues say which side they are on: `ready` can be started now, and `parked`
+waits for the owner to ask, or for a person or device. Read the label first.
+
 ### Optional surface (parked)
 
 Core surface is the player, the editor, sharing, accessibility, and fidelity
@@ -103,10 +106,17 @@ bun run where <symbol>                 # where it is declared, what uses it, whi
 
 ## What costs time if you learn it the hard way
 
+[Known traps](docs/agents/known-traps.md) covers the code and the browser: read
+it before shader, capture or measurement work, and add what surprises you.
+
 - **Hot spots**: `fix(milkdrop)` (shader/GLSL/HLSL translation, in
   `packages/milkdrop-toolchain`) and `fix(webgpu)` dominate. Reproduce with
   `lab:replay` / `lab:nan-sweep`, fix the _class_ across the corpus (not one
   preset), add a fixture, and check both backends with `lab:backend-diff`.
+- **Both renderers**: a change to how one backend draws needs a test on the
+  other, or a line in the pull request that says what is untested there and
+  what a visitor on it would see. Half or more of visits draw on WebGPU, and a
+  WebGL-only fix looks finished in a cloud browser (#1913).
 - **Search noise**: `.ignore` hides `public/milkdrop-presets/`,
   `screenshots/`, and the parity fixtures from ripgrep. Use
   `rg --no-ignore <pat> <path>` on purpose.
