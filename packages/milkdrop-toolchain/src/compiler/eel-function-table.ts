@@ -111,7 +111,7 @@ export type EelJitContext = {
 const CF = MILKDROP_EEL_CLOSE_FACTOR;
 
 export type EelFunctionSpec = {
-  /** Alternate spellings resolving to the same entry (e.g. fmod → mod). */
+  /** Alternate spellings resolving to the same entry (e.g. lerp → mix). */
   aliases?: readonly string[];
   /**
    * Default value per parameter; also declares the arity. Renderers receive
@@ -174,6 +174,18 @@ export const EEL_F32_MAX_WGSL = EEL_F32_MAX.toExponential().replace('e+', 'e');
 export const finiteOrZero = (value: number) =>
   Number.isFinite(value) ? value : 0;
 
+function integerRemainder(left: number, right: number) {
+  const leftInt = toMilkdropInt(left);
+  const rightInt = toMilkdropInt(right);
+  return rightInt === 0 ? 0 : leftInt % rightInt;
+}
+
+function integerRemainderJit(left: string, right: string, ctx: EelJitContext) {
+  const aTemp = ctx.temp();
+  const bTemp = ctx.temp();
+  return `(${aTemp} = Math.trunc(${left}) || 0, ${bTemp} = Math.trunc(${right}) || 0, ${bTemp} === 0 ? 0 : ${aTemp} % ${bTemp})`;
+}
+
 export const EEL_BINARY_OPERATORS: Record<string, EelBinaryOperatorSpec> = {
   '+': {
     interp: (l, r) => l + r,
@@ -208,17 +220,9 @@ export const EEL_BINARY_OPERATORS: Record<string, EelBinaryOperatorSpec> = {
   },
   '%': {
     // C-style truncated INTEGER modulo — both operands truncate first.
-    // Float mod stays available through the mod()/fmod() functions.
-    interp: (l, r) => {
-      const leftInt = toMilkdropInt(l);
-      const rightInt = toMilkdropInt(r);
-      return rightInt === 0 ? 0 : leftInt % rightInt;
-    },
-    jit: (l, r, ctx) => {
-      const aTemp = ctx.temp();
-      const bTemp = ctx.temp();
-      return `(${aTemp} = Math.trunc(${l}) || 0, ${bTemp} = Math.trunc(${r}) || 0, ${bTemp} === 0 ? 0 : ${aTemp} % ${bTemp})`;
-    },
+    // Float remainder stays available through the fmod() function.
+    interp: integerRemainder,
+    jit: integerRemainderJit,
     wgslVm: (l, r) => `milkdropIntMod(${l}, ${r})`,
     wgslField: (l, r) => `milkdropIntMod(${l}, ${r})`,
   },
@@ -415,10 +419,20 @@ export const EEL_FUNCTIONS: Record<string, EelFunctionSpec> = {
     wgslVm: (a) => `milkdropPow(${a[0]}, ${a[1]})`,
     wgslField: (a) => `milkdropPow(${a[0]}, ${a[1]})`,
   },
-  // Float truncated remainder (sign follows the dividend), unlike the
-  // integer % operator.
+  // The function spelling of `%`. ns-eel2 has no mod(): every mod() in the
+  // bundled catalog is a `%` that Butterchurn's converter rewrote, so it has
+  // to count in whole numbers as `%` does. `mod(time, 2)` is the parity of the
+  // second, not a ramp.
   mod: {
-    aliases: ['fmod'],
+    defaults: [0, 0],
+    interp: (a) => integerRemainder(a[0], a[1]),
+    jit: (a, ctx) => integerRemainderJit(a[0], a[1], ctx),
+    wgslVm: (a) => `milkdropIntMod(${a[0]}, ${a[1]})`,
+    wgslField: (a) => `milkdropIntMod(${a[0]}, ${a[1]})`,
+  },
+  // Float truncated remainder (sign follows the dividend), and what a
+  // shader's mod() lowers to.
+  fmod: {
     defaults: [0, 0],
     interp: (a) => (a[1] === 0 ? 0 : a[0] % a[1]),
     jit: (a, ctx) => {

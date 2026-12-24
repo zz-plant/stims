@@ -48,8 +48,8 @@ The equation language is NS-EEL, inherited from Winamp:
 | `abs(x)` | absolute value |
 | `sqrt(x)` | square root |
 | `pow(x, y)` | x raised to the power y |
-| `mod(x, y)` | remainder of x/y (0 when y is 0) |
-| `fmod(x, y)` | alias of mod |
+| `mod(x, y)` | remainder of x/y in whole numbers, the same as x % y (0 when y is 0) |
+| `fmod(x, y)` | remainder of x/y with the fraction kept (0 when y is 0) |
 | `min(a, b)` | smaller of a and b |
 | `max(a, b)` | larger of a and b |
 | `mix(a, b, t)` | linear blend from a to b by t |
