@@ -1126,6 +1126,10 @@ ${MILKDROP_AUX_SAMPLING_HELPERS}
 ${MILKDROP_NOISE_VOLUME_HELPERS}
 ${MILKDROP_FEEDBACK_WARP_HELPER}
 
+        vec4 sampleWarpSource(vec2 sampleCoord) {
+          return texture2D(currentTex, sampleUv(sampleCoord, textureWrap));
+        }
+
         // --- DIRECT_WARP_GLOBALS_START ---
         // --- DIRECT_WARP_GLOBALS_END ---
 

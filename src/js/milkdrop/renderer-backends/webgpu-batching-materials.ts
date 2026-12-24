@@ -82,6 +82,7 @@ function rotate2d(
 function createTslShapeFillMaterial(): ShapeFillBatchMaterial {
   const shapeTextureNode = texture(getFallbackShapeTexture());
   const textureAspectY = uniform(1);
+  const textureWrap = uniform(1);
 
   const transform = typedAttribute(TSL, 'instanceTransform', 'vec4');
   const primary = typedAttribute(TSL, 'instancePrimaryColorAlpha', 'vec4');
@@ -113,7 +114,9 @@ function createTslShapeFillMaterial(): ShapeFillBatchMaterial {
     float(0.5).add(texRotated.x.mul(0.5).mul(textureAspectY).div(zoom)),
     float(0.5).add(texRotated.y.mul(0.5).div(zoom)),
   );
-  const sampled = shapeTextureNode.sample(fract(sampleUv));
+  const sampled = shapeTextureNode.sample(
+    mix(clamp(sampleUv, 0.0, 1.0), fract(sampleUv), step(0.5, textureWrap)),
+  );
   const texturedColor = vec4(
     sampled.rgb.mul(baseColor.rgb),
     baseColor.a.mul(sampled.a),
@@ -132,6 +135,7 @@ function createTslShapeFillMaterial(): ShapeFillBatchMaterial {
         },
       },
       textureAspectY: textureAspectY as unknown as { value: number },
+      textureWrap: textureWrap as unknown as { value: number },
     },
   }) as ShapeFillBatchMaterial;
 }

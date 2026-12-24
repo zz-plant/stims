@@ -430,6 +430,7 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
   /** What the feedback managers were last sized and scaled to, so a deck
    * created mid-session matches the one it replaces. */
   private feedbackSize = { width: 1, height: 1 };
+  private shapeTextureWrap = true;
   private readonly scratchCssSize = new Vector2();
   private readonly scratchBufferSize = new Vector2();
   private feedbackMultipliers: Partial<{
@@ -1135,6 +1136,7 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
   ) {
     this.batcher?.setShapeTexture?.(
       (this.feedback?.getShapeTexture?.() as Texture | null) ?? null,
+      this.shapeTextureWrap,
     );
     return renderShapeGroupHelper({
       target,
@@ -1785,6 +1787,7 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
   render(payload: MilkdropRenderPayload) {
     this.releaseIdleSpareDeck();
     this.syncFeedbackViewport();
+    this.shapeTextureWrap = payload.frameState.post.textureWrap;
     try {
       this.audioTexture.update(
         payload.frameState.signals.frequencyData,
