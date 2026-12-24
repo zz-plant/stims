@@ -167,3 +167,318 @@
     }
   }
 }
+
+/* One sheet. A returning visitor's page prints everything on the resume card
+   at any width; an upright phone prints the first visit that way too. Inside
+   the sheet a group is a 1px rule and a gap, never a box of its own: the
+   sources, their note and the footer each used to sit on a separate slab of a
+   different width. */
+@scope (.stims-shell) {
+  .stims-shell__launch-center[data-variant="resume"] {
+    --rivet-x: 20px;
+    --rivet-y: 20px;
+    gap: 0;
+    width: min(34rem, 100%);
+    padding: 36px clamp(20px, 3vw, 32px) 20px;
+  }
+
+  .stims-shell__launch-center[data-variant="resume"]
+    .stims-shell__launch-cover {
+    width: 100%;
+    padding: 0;
+  }
+
+  .stims-shell__launch-center[data-variant="resume"]
+    :is(.stims-shell__launch-sources-inline, .stims-shell__launch-footer) {
+    margin-top: 20px;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--stims-line);
+    border-radius: 0;
+    background: none;
+  }
+
+  .stims-shell__launch-center[data-variant="resume"]
+    :is(
+      .stims-shell__source-heading .stims-shell__section-label,
+      .stims-shell__source-note,
+      .stims-shell__source-feedback
+    ) {
+    width: auto;
+    padding: 0;
+    background: none;
+  }
+
+  /* Quieter than the buttons above it: these are the alternatives. */
+  .stims-shell__launch-center[data-variant="resume"]
+    .stims-shell__source-heading
+    .stims-shell__section-label {
+    color: var(--stims-muted);
+  }
+
+  .stims-shell__launch-center[data-variant="resume"]
+    .stims-shell__source-card--chip {
+    box-shadow: none;
+  }
+
+  .stims-shell__launch-center[data-variant="resume"]
+    .stims-shell__launch-footer {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    text-align: left;
+  }
+
+  /* Resume on its own row, then the two other ways in as equal halves, and
+     the sources on the same two columns. */
+  .stims-shell__launch-center[data-variant="resume"]
+    .stims-shell__launch-actions-minimal {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* Browse alone, when nothing is running to edit, takes the whole row. */
+  .stims-shell__launch-center[data-variant="resume"]
+    .stims-shell__launch-actions-minimal
+    > :is(
+      .stims-shell__launch-cta,
+      .stims-shell__launch-status,
+      .stims-shell__launch-demo-link,
+      .stims-shell__launch-secondary:not(
+        :has(~ .stims-shell__launch-secondary),
+        .stims-shell__launch-secondary ~ .stims-shell__launch-secondary
+      )
+    ) {
+    grid-column: 1 / -1;
+  }
+
+  .stims-shell__launch-center[data-variant="resume"]
+    .stims-shell__source-card--chip {
+    flex: 1 1 calc(50% - 4px);
+    justify-content: center;
+  }
+
+  /* An upright phone: the preset runs edge to edge across the top of the
+     screen and the sheet rises from below it, full width, over its lower
+     edge. The desktop window beside the cover became a slice of a circle
+     here, with the card over most of it. */
+  @media (max-width: 767px) and (orientation: portrait) {
+    /* How much of the screen the preset keeps. index.html's boot cover
+       repeats both heights. The first visit has more to say. */
+    .stims-shell__stage-frame {
+      --launch-window: 34dvh;
+    }
+
+    .stims-shell__stage-frame:has(
+        .stims-shell__launch-center[data-variant="resume"]
+      ) {
+      --launch-window: 42dvh;
+    }
+
+    .stims-shell__stage-frame:is(
+        [data-mode="home"],
+        [data-mode="live"]:where([data-launch-aperture])
+      )
+      .stims-shell__stage-hero {
+      grid-template-rows: minmax(max-content, 1fr);
+      padding: var(--launch-window) 0 0;
+    }
+
+    /* The canvas stays the size of the screen, because resizing it would
+       clear the picture, and slides up so the middle of the picture is the
+       middle of the window. Start slides it back while the sheet fades. The
+       canvas moves, not the stage around it, whose box other chrome reads. */
+    .stims-shell__stage-frame[data-launch-aperture] {
+      --aperture-window: none;
+    }
+
+    .stims-shell__stage-frame[data-launch-aperture][data-mode="home"]
+      .stims-shell__stage-root
+      > canvas {
+      transform: translateY(calc(var(--launch-window) / 2 - 50%));
+    }
+
+    /* On the live state alone, so the page does not open mid-slide while
+       it finds out whether there is a session to resume. */
+    .stims-shell__stage-frame[data-launch-aperture][data-mode="live"]
+      .stims-shell__stage-root {
+      animation: none;
+    }
+
+    .stims-shell__stage-frame[data-launch-aperture][data-mode="live"]
+      .stims-shell__stage-root
+      > canvas {
+      transition: transform 950ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stims-shell__aperture-rim {
+      display: none;
+    }
+
+    .stims-shell__stage-frame[data-mode="home"] .stims-shell__launch {
+      padding-bottom: 0;
+    }
+
+    /* The sheet always reaches the bottom of the screen, and grows with its
+       content past it. */
+    .stims-shell__launch {
+      grid-template-rows: minmax(max-content, 1fr);
+    }
+
+    .stims-shell__launch-center,
+    .stims-shell__launch-center[data-variant="resume"] {
+      gap: 0;
+      width: 100%;
+      padding: 24px 20px max(20px, env(safe-area-inset-bottom, 0px));
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      background: var(--stims-on-stage-panel);
+      box-shadow: 0 -12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .stims-shell__launch-cover,
+    .stims-shell__launch-cover.stims-stock[data-on-stage="true"] {
+      width: 100%;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    /* No rivet on a phone, as on the dock: the hole is punched to show the
+       preset, and at the sheet's corner there is only stock behind it. */
+    .stims-shell__launch-center.stims-stock::before,
+    .stims-shell__launch-center.stims-stock::after,
+    .stims-shell__launch-cover.stims-stock::before,
+    .stims-shell__launch-cover.stims-stock::after {
+      content: none;
+    }
+
+    .stims-shell__launch-actions-minimal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stims-shell__launch-actions-minimal
+      > :is(
+        .stims-shell__launch-cta,
+        .stims-shell__launch-status,
+        .stims-shell__launch-demo-link,
+        .stims-shell__launch-secondary:not(
+          :has(~ .stims-shell__launch-secondary),
+          .stims-shell__launch-secondary ~ .stims-shell__launch-secondary
+        )
+      ) {
+      grid-column: 1 / -1;
+    }
+
+    .stims-shell__launch-secondary {
+      padding-inline: 8px;
+    }
+
+    .stims-shell__launch-center
+      :is(
+        .stims-shell__launch-sources-inline,
+        .stims-shell__launch-showcase,
+        .stims-shell__launch-soundflow,
+        .stims-shell__launch-footer
+      ) {
+      margin-top: 20px;
+      padding: 16px 0 0;
+      border: 0;
+      border-top: 1px solid var(--stims-line);
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .stims-shell__launch-center
+      :is(
+        .stims-shell__source-heading .stims-shell__section-label,
+        .stims-shell__launch-showcase > .stims-shell__section-label,
+        .stims-shell__source-note,
+        .stims-shell__source-feedback
+      ) {
+      width: auto;
+      padding: 0;
+      background: none;
+    }
+
+    .stims-shell__launch-footer {
+      display: grid;
+      justify-items: start;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .stims-shell__source-grid--chips .stims-shell__source-card--chip {
+      flex: 1 1 calc(50% - 4px);
+      justify-content: center;
+      box-shadow: none;
+    }
+  }
+
+  /* Held sideways, a phone is a short desktop: the sheet on the left and a
+     whole round window beside it, where the upright phone's offset left a
+     slice of one behind the sheet's corner. */
+  @media (orientation: landscape) and (max-height: 480px) {
+    .stims-shell__stage-frame[data-launch-aperture] {
+      --aperture-radius: min(calc(21vw - 12px), 42dvh);
+      --aperture-x: 79%;
+      --aperture-y: 50dvh;
+    }
+
+    .stims-shell__launch-cover,
+    .stims-shell__launch-center[data-variant="resume"] {
+      width: min(34rem, 55vw);
+    }
+
+    .stims-shell__launch-center[data-variant="resume"] {
+      --rivet-x: calc(100% - 18px);
+      padding: 16px 20px 14px;
+    }
+
+    .stims-shell__launch-center[data-variant="resume"]
+      .stims-shell__launch-title--lead {
+      font-size: var(--text-base);
+    }
+
+    .stims-shell__launch-center[data-variant="resume"]
+      .stims-shell__launch-actions-minimal {
+      margin-top: 12px;
+    }
+
+    .stims-shell__launch-center[data-variant="resume"]
+      .stims-shell__launch-secondary {
+      padding-inline: 8px;
+    }
+
+    .stims-shell__launch-resume-card {
+      gap: 6px;
+    }
+
+    .stims-shell__stage-frame:is(
+        [data-mode="home"],
+        [data-mode="live"]:where([data-launch-aperture])
+      )
+      .stims-shell__stage-hero {
+      padding-top: 24px;
+    }
+  }
+
+  /* Two labels side by side need about 125px each inside their buttons. */
+  @media (max-width: 349px) and (orientation: portrait) {
+    .stims-shell__launch-actions-minimal,
+    .stims-shell__launch-center[data-variant="resume"]
+      .stims-shell__launch-actions-minimal {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stims-shell__stage-frame[data-launch-aperture][data-mode="live"]
+      .stims-shell__stage-root
+      > canvas {
+      transition: none;
+    }
+  }
+}

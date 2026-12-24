@@ -429,6 +429,75 @@ chromeTest(
 );
 
 chromeTest(
+  'mobile: the preset keeps the top of the screen and one sheet the rest',
+  async () => {
+    // A returning visitor's phone used to show a slice of the preset round
+    // the edges of the card, and the sources, their note and the footer each
+    // on a slab of its own width.
+    const page = await (browser as Browser).newPage({
+      viewport: { width: 412, height: 740 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          'stims:last-session',
+          JSON.stringify({
+            presetId: 'shifter-curlique',
+            presetTitle: 'Shifter - Curlique',
+            source: 'demo',
+            savedAt: Date.now(),
+          }),
+        );
+      });
+      await page.goto(`${server?.url}/?agent=true&renderer=webgl`, {
+        waitUntil: 'domcontentloaded',
+      });
+      await page.waitForSelector('.stims-shell__launch-resume-card', {
+        timeout: 30000,
+      });
+      await page.waitForSelector('.stims-shell__stage-root > canvas', {
+        timeout: 30000,
+      });
+      const layout = await page.evaluate(() => {
+        const box = (selector: string) => {
+          const rect = document
+            .querySelector(selector)
+            ?.getBoundingClientRect();
+          if (!rect) throw new Error(`${selector} did not render`);
+          return rect;
+        };
+        const sheet = box('.stims-shell__launch-center');
+        const stage = box('.stims-shell__stage-root > canvas');
+        const cta = box('.stims-shell__launch-cta');
+        const footer = box('.stims-shell__launch-footer');
+        return {
+          windowShare: sheet.top / innerHeight,
+          sheetWidth: sheet.width,
+          sheetReachesBottom: sheet.bottom >= innerHeight,
+          footerOnSheet: footer.bottom <= sheet.bottom,
+          ctaBottom: cta.bottom,
+          // The middle of the picture sits in the middle of the window.
+          pictureOffset: Math.abs(stage.top + stage.height / 2 - sheet.top / 2),
+          stageTop: stage.top,
+        };
+      });
+      expect(layout.windowShare).toBeGreaterThan(0.38);
+      expect(layout.sheetWidth).toBe(412);
+      expect(layout.sheetReachesBottom).toBe(true);
+      expect(layout.footerOnSheet).toBe(true);
+      expect(layout.ctaBottom).toBeLessThan(740);
+      expect(layout.pictureOffset).toBeLessThanOrEqual(1);
+      expect(layout.stageTop).toBeLessThanOrEqual(0);
+    } finally {
+      await page.close();
+    }
+  },
+  60000,
+);
+
+chromeTest(
   'short landscape: the launch hero scrolls instead of clipping',
   async () => {
     // Start each input path fresh: tabbing after wheeling to the bottom
