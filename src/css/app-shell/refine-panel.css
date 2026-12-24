@@ -1,0 +1,195 @@
+/**
+ * The refine and proposal panel.
+ */
+/* Side panel content: Refine, AudioMatch, VisualSearch, Editor host */
+
+.stims-shell__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  padding: 0;
+  margin: -1px;
+}
+
+.stims-shell__refine-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.stims-shell__refine-input {
+  display: flex;
+  flex-direction: column;
+}
+
+.stims-shell__refine-textarea {
+  width: 100%;
+  border: 1px solid rgba(236, 236, 231, 0.15);
+  border-radius: var(--stims-radius-control);
+  padding: 12px 14px;
+  background: var(--stims-on-stage-panel);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color var(--transition-base);
+}
+
+.stims-shell__refine-textarea:focus {
+  border-color: var(--stims-ink);
+  outline: none;
+}
+
+.stims-shell__refine-textarea:focus-visible {
+  outline: 2px solid var(--stims-accent);
+  outline-offset: 1px;
+}
+
+.stims-shell__refine-textarea:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+.stims-shell__refine-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.stims-shell__refine-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border: 1px solid var(--stims-line);
+  border-radius: var(--stims-radius-control);
+  background: var(--stims-control-fill);
+  color: var(--stims-ink);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-base),
+    background var(--transition-base),
+    transform var(--transition-slow);
+}
+
+.stims-shell__refine-btn:hover:not(:disabled) {
+  border-color: var(--stims-line-strong);
+  background: var(--stims-control-fill-hover);
+  transform: translateY(-1px);
+}
+
+.stims-shell__refine-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.stims-shell__refine-btn:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+.stims-shell__refine-btn--secondary {
+  background: transparent;
+}
+
+/* A proposed restyle or AI edit, as the line diff the editor's own
+   proposals use (editor-panel.css), so a change reads the same wherever it
+   was asked for. */
+.stims-shell__refine-proposal {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid var(--stims-cool);
+  border-radius: var(--stims-radius-control);
+  background: var(--stims-panel-strong);
+}
+
+.stims-shell__refine-proposal-head {
+  margin: 0;
+  color: var(--stims-cool);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-bold);
+  font-stretch: var(--font-stretch-legend);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stims-shell__refine-diff {
+  max-height: 16rem;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.stims-shell__refine-diff-line {
+  display: block;
+  color: var(--stims-muted);
+}
+
+.stims-shell__refine-diff-line--add {
+  background: color-mix(in srgb, var(--stims-good) 14%, transparent);
+  color: var(--stims-good);
+}
+
+.stims-shell__refine-diff-line--del {
+  background: color-mix(in srgb, var(--stims-bad) 14%, transparent);
+  color: var(--stims-bad);
+}
+
+.stims-shell__refine-diff-line--gap {
+  opacity: 0.6;
+}
+
+.stims-shell__refine-response {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--stims-line-soft);
+  border-radius: var(--stims-radius-control);
+  background: var(--stims-control-fill);
+  color: var(--stims-muted);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-normal);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.stims-shell__refine-mutations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.stims-shell__refine-btn--chip {
+  flex: 0 1 auto;
+  padding: 4px 10px;
+  font-size: var(--text-xs-plus);
+}
+
+.stims-shell__refine-analysis {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--stims-line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--stims-control-fill);
+  color: var(--stims-ink);
+  font-size: var(--text-xs-plus);
+  line-height: var(--line-height-normal);
+}
+
+.stims-shell__refine-analysis-title {
+  margin-bottom: 4px;
+  font-weight: var(--font-weight-bold);
+  color: var(--stims-ink-strong);
+}
+
+.stims-shell__refine-analysis-tags {
+  margin-top: 6px;
+}

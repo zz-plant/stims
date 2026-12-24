@@ -1,0 +1,202 @@
+/**
+ * The page around the shell, the shell root, and its preview, overlay-free and room modes.
+ */
+:root {
+  /* All design tokens now live in tokens.css — only app-shell-specific values remain here. */
+  --stims-chrome-top: 22px;
+  --stims-chrome-height: 40px;
+  --stims-header-gap: 20px;
+  --stims-header-top: calc(
+    var(--stims-chrome-top) +
+    var(--stims-chrome-height) +
+    var(--stims-header-gap)
+  );
+}
+
+body[data-page="workspace"] {
+  margin: 0;
+  color: var(--stims-ink);
+  /* Flat stock. The visuals are the content, so the page ground recedes
+     instead of competing with washes of its own. */
+  background: #0a0a09;
+}
+
+html:has(body[data-page="workspace"]) {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* base.css reserves a stable scrollbar gutter document-wide. The home view
+   keeps it: the launch page scrolls past the fold, and the boot cover
+   reserves the same gutter (index.html), so the launch column does not move
+   when React mounts and the scrollbar appears. Live mode and the embed
+   preview drop it: there the stage is meant to fill the viewport or frame,
+   and an empty gutter is a strip of page ground down its right edge. */
+html:has(.stims-shell:is([data-mode="live"], [data-preview="true"])) {
+  scrollbar-gutter: auto;
+}
+
+/* Nothing sits under a room display's stage, so nothing scrolls it away. */
+html:has(.stims-shell[data-room="true"]) {
+  overflow: hidden;
+}
+
+body[data-page="workspace"] {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: visible;
+}
+
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+@scope (.stims-shell) {
+  /* The `hidden` attribute must beat any component's own `display` rule.
+     Without this, `.stims-shell__youtube { display: flex }` overrode the UA
+     stylesheet and the YouTube field — which AudioSourcePanel explicitly marks
+     `hidden` on mobile, because YouTube and tab capture are desktop-only —
+     stayed on screen as the largest element of the mobile landing page, right
+     above its own caption saying it needs a desktop browser. Any author rule
+     with a class selector wins over the UA `[hidden]` rule, so this needs the
+     `!important` the HTML spec recommends for exactly this case. */
+  [hidden] {
+    /* biome-ignore lint/complexity/noImportantStyles: the HTML spec prescribes !important here; see above */
+    display: none !important;
+  }
+
+  :scope {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(10px, 2vw + 6px, 24px);
+    position: relative;
+    isolation: isolate;
+  }
+
+  :scope[data-mode="live"] {
+    padding: 0;
+    background: #0a0a09;
+  }
+
+  /* Home is full-bleed for the same reason live is: the landing copy promises
+     "full-screen visuals", and a padded, bordered frame delivered a letterbox
+     instead — a band of visuals with the page ground around it. The shell's
+     own padding also made the workspace (100dvh - 40px) taller than the
+     content box it sat in (100dvh - 48px), so every desktop load overflowed
+     by 8px, raised a scrollbar, and shifted the "centered" frame off-centre by
+     the scrollbar's width. */
+  :scope[data-mode="home"] {
+    padding: 0;
+    background: #0a0a09;
+  }
+
+  :scope [id] {
+    scroll-margin-top: var(--stims-header-top);
+  }
+
+  :scope[data-preview="true"] {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0;
+    background: #0a0a09;
+  }
+
+  :scope[data-preview="true"] .stims-shell__workspace,
+  :scope[data-preview="true"] .stims-shell__stage-frame {
+    min-height: 100vh;
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  :scope[data-preview="true"] .stims-shell__stage-hero,
+  :scope[data-preview="true"] .stims-shell__toast {
+    display: none;
+  }
+
+  :scope[data-hide-overlays="true"] .stims-shell__stage-hero,
+  :scope[data-hide-overlays="true"] .stims-shell__toast,
+  :scope[data-hide-overlays="true"] .stims-shell__toast-stack,
+  :scope[data-hide-overlays="true"] .stims-shell__embed-brand,
+  :scope[data-hide-overlays="true"] .stims-shell__title-card,
+  :scope[data-hide-overlays="true"] .stims-shell__mobile-notice,
+  :scope[data-hide-overlays="true"] .stims-shell__rotate-hint,
+  :scope[data-hide-overlays="true"] .stims-shell__midi-hud,
+  :scope[data-hide-overlays="true"] .stims-shell__debug-hud {
+    display: none;
+  }
+
+  /* A room display (`?room=1`, core/room-mode.ts) is the picture alone,
+     edge to edge, with no pointer drawn over it. Nobody in the room is
+     meant to aim at anything. */
+  :scope[data-room="true"] {
+    cursor: none;
+  }
+
+  :scope[data-room="true"] * {
+    cursor: none;
+  }
+
+  /* The canvas steers the preset under a dragged pointer or finger. A room's
+     picture answers the sound only. A click still reaches the document,
+     which is what lets the browser start the audio. */
+  :scope[data-room="true"] canvas {
+    pointer-events: none;
+  }
+
+  .stims-shell__embed-brand {
+    position: fixed;
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    z-index: var(--z-embed-brand);
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-pill);
+    background: rgba(10, 10, 9, 0.76);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+  }
+
+  .stims-shell__embed-brand:hover,
+  .stims-shell__embed-brand:focus-visible {
+    border-color: var(--stims-on-stage-line-strong);
+    color: #fff;
+  }
+  :scope {
+    min-height: 100svh;
+  }
+  .stims-shell__meta-copy {
+    color: var(--stims-muted);
+  }
+  .stims-shell__text-button:hover {
+    transform: translateY(-2px);
+    border-color: var(--stims-line-strong);
+    background: var(--stims-control-fill-hover);
+  }
+  .stims-shell__text-button:active {
+    transform: translateY(0) scale(0.96);
+    transition-duration: 60ms;
+  }
+  .stims-shell__starter-card:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+    transform: none;
+  }
+  .stims-shell__text-button:focus-visible,
+  .stims-shell__starter-card:focus-visible,
+  .cta-button:focus-visible {
+    outline: 2px solid var(--stims-accent);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+}

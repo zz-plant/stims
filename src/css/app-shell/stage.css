@@ -1,0 +1,440 @@
+/**
+ * The workspace grid, inputs, starter cards and the stage frame.
+ */
+@scope (.stims-shell) {
+  .stims-shell__workspace {
+    min-height: calc(100vh - 40px);
+    min-height: calc(100dvh - 40px);
+    border: 1px solid var(--stims-line);
+    border-radius: var(--stims-radius-panel);
+    background: var(--stims-panel);
+    box-shadow: var(--stims-shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stims-shell__launch {
+    display: grid;
+    gap: 20px;
+  }
+
+  .stims-shell__launch {
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+    width: min(72rem, 100%);
+  }
+
+  /* The launch copy sits directly on the stage canvas, and the stage is a
+     dark surface whatever the visitor's OS theme says — attract mode paints
+     a MilkDrop frame behind this text, not the page background (html/body
+     are transparent here by design).
+
+     Without this the light theme wins and the hero renders its own ink over
+     that frame: measured #0f172a wordmark against an attract render at
+     luminance ~26/255, a contrast ratio of about 1.005:1. The page looked
+     blank to anyone whose system was in light mode, which is most visitors.
+
+     Pinned rather than made conditional on attract mode: the stage frame is
+     dark in every state this copy is shown over, including the paused and
+     retired ones, so a conditional would only add a way to get it wrong. */
+  .stims-shell__launch {
+    --stims-ink: var(--stims-on-stage-ink);
+    --stims-ink-strong: var(--stims-on-stage-ink-strong);
+    --stims-muted: var(--stims-on-stage-muted);
+    --stims-line: var(--stims-on-stage-line);
+    --stims-line-strong: var(--stims-on-stage-line-strong);
+    --stims-line-soft: var(--stims-on-stage-line-soft);
+    --stims-cool: var(--stims-on-stage-cool);
+    --stims-control-fill: var(--stims-on-stage-control-fill);
+    --stims-control-fill-hover: var(--stims-on-stage-control-fill-hover);
+    /* The surfaces those inks are written on, pinned for the same reason and
+       on the same terms. Anything inside the hero that paints a background
+       reaches one of these, so pinning them here covers the audio-source
+       cards, the YouTube field, the primary button and every skeleton without
+       each needing a light-theme rule of its own. */
+    --card-bg: var(--stims-on-stage-card);
+    --bg-color-secondary: var(--stims-on-stage-panel);
+    --panel-solid: var(--stims-on-stage-panel-strong);
+    --stims-panel: var(--stims-on-stage-panel);
+    --stims-panel-strong: var(--stims-on-stage-panel-strong);
+    /* The swatchbook's parts read these too: the card stock behind the cover
+       and the starter strips, and the spec grey. Dark-theme values, whatever
+       the visitor's theme. */
+    --bg-color: var(--stims-on-stage-panel);
+    --stims-ink-dim: #8f8e88;
+    --text-color: var(--stims-on-stage-ink);
+    --text-muted: var(--stims-on-stage-muted);
+    --stims-accent: var(--stims-on-stage-accent);
+    --stims-good: var(--stims-on-stage-good);
+    --stims-on-accent: var(--stims-on-stage-on-accent);
+    --stims-skeleton-fill: var(--stims-on-stage-skeleton-fill);
+    --stims-skeleton-sheen: var(--stims-on-stage-skeleton-sheen);
+    color: var(--stims-ink);
+  }
+
+  .stims-shell__workspace {
+    padding: 0;
+  }
+
+  :scope[data-sheet-open="true"] .stims-shell__workspace {
+    pointer-events: none;
+  }
+
+  /* Stage-anchored tools (the editor) keep the workspace interactive, so
+     the transport dock must not underlap the right-hand panel. The inset
+     matches the SidePanel desktop width — user-resizable via the seam, which
+     sets --stage-tool-width inline on the shell; the dock reads the inset via
+     a variable. Mobile renders the panel as a bottom sheet, so no inset. */
+  :scope[data-stage-tool-open="true"] {
+    --stage-tool-inset: 0px;
+  }
+
+  @media (min-width: 768px) {
+    :scope[data-stage-tool-open="true"] {
+      --stage-tool-inset: min(
+        var(--stage-tool-width, 560px),
+        calc(100vw - 32px)
+      );
+    }
+  }
+
+  .stims-shell__workspace[data-mode="home"] {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .stims-shell__workspace[data-mode="live"] {
+    min-height: 100vh;
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .stims-shell__workspace[data-mode="home"]::before {
+    display: none;
+  }
+
+  .stims-shell__stage-section {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-height: inherit;
+  }
+
+  .stims-shell__workspace[data-mode="home"] .stims-shell__stage-section {
+    gap: 0;
+  }
+
+  .stims-shell__input {
+    width: 100%;
+    border: 1px solid rgba(236, 236, 231, 0.15);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    background: var(--stims-on-stage-panel);
+    color: inherit;
+    font: inherit;
+    transition:
+      border-color var(--transition-base),
+      box-shadow var(--transition-base),
+      background var(--transition-base);
+  }
+
+  .stims-shell__input:focus {
+    border-color: var(--stims-ink);
+  }
+
+  .stims-shell__input:focus-visible {
+    outline: 2px solid var(--stims-accent);
+    outline-offset: 2px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  .stims-shell__input::placeholder {
+    color: rgba(246, 239, 228, 0.44);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--stims-cool);
+  }
+
+  .stims-shell__input[aria-invalid="true"] {
+    border-color: rgba(255, 123, 114, 0.5);
+    box-shadow:
+      inset 0 1px 0 var(--stims-white-05),
+      0 10px 22px rgba(0, 0, 0, 0.14),
+      0 0 0 1px rgba(255, 123, 114, 0.2);
+  }
+
+  .stims-shell__input:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+    background: var(--stims-white-02);
+  }
+
+  .stims-shell__preset-list .stims-shell__preset-art {
+    min-height: 180px;
+  }
+
+  .stims-shell__preset-art[data-preview-status="ready"]
+    .stims-shell__preset-preview-image {
+    opacity: 1;
+  }
+
+  .stims-shell__section-label {
+    margin: 0;
+  }
+
+  .stims-shell__starter-card {
+    display: grid;
+    gap: 7px;
+    width: 100%;
+    height: 100%;
+    padding: 11px 12px;
+    border: 1px solid rgba(236, 236, 231, 0.12);
+    border-radius: var(--radius-lg);
+    background: var(--stims-on-stage-panel);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    transition:
+      transform var(--transition-slow),
+      border-color var(--transition-base),
+      box-shadow var(--transition-base),
+      background-color var(--transition-base);
+  }
+
+  .stims-shell__starter-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--stims-ink);
+  }
+
+  .stims-shell__starter-card:active {
+    transform: translateY(0) scale(0.96);
+    transition-duration: 70ms;
+  }
+
+  .stims-shell__starter-card strong {
+    color: var(--stims-ink-strong);
+    font-size: 1rem;
+  }
+
+  .stims-shell__starter-label {
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-stretch: var(--font-stretch-legend);
+    color: color-mix(in srgb, var(--stims-cool) 62%, var(--stims-ink));
+  }
+
+  /* data-mode is always "home" or "live" and both set their own ground, so this
+     rule carries structure only — any border/background/shadow here would be
+     unreachable. */
+  .stims-shell__stage-frame {
+    position: relative;
+    min-height: calc(100vh - 40px);
+    min-height: calc(100dvh - 40px);
+    overflow: hidden;
+    background: #0a0a09;
+  }
+
+  .stims-shell__stage-frame[data-mode="home"] {
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* No scrim over the attract preview: the landing's copy sits on its own
+     opaque cover sheet and strips (shell/swatch.css), so the stage behind it
+     runs at full brightness everywhere the cover is not. */
+
+  /* ── Stage signal field ────────────────────────────────────────────
+     The landing page's floor, under the canvas. See SignalField.tsx for why
+     it exists and why it is painted here rather than over the render. */
+  .stims-shell__stage-field {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    /* The base lifted a step where the copy is not. A flat fill gave the
+       frame no depth at all: the old landing page measured a luminance range
+       of 1.0 across its entire right half, which is what a screenshot renders
+       as a dead rectangle. Neutral, like the card stock: the only colour on
+       this page should be the preset's. */
+    background:
+      radial-gradient(
+        128% 118% at 88% 96%,
+        #1c1c1a 0%,
+        #131312 42%,
+        transparent 74%
+      ),
+      #0a0a09;
+  }
+
+  /* The swatch graph's ruling, printed in spec grey. Two single-hue repeating
+     gradients, so this stays a ruled surface rather than a decorative wash. */
+  .stims-shell__stage-field-grid {
+    position: absolute;
+    inset: -1px;
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        rgba(236, 236, 231, 0.07) 0 1px,
+        transparent 1px 88px
+      ),
+      repeating-linear-gradient(
+        180deg,
+        rgba(236, 236, 231, 0.07) 0 1px,
+        transparent 1px 88px
+      );
+    /* Denser toward the lower right, which is the half of a 16:9 frame the
+       launch copy leaves empty — the field is the composition's counterweight,
+       not a uniform texture. */
+    -webkit-mask-image: radial-gradient(
+      132% 140% at 8% 10%,
+      transparent 6%,
+      #000 62%
+    );
+    mask-image: radial-gradient(132% 140% at 8% 10%, transparent 6%, #000 62%);
+  }
+
+  /* Every --row-* is set per row from FIELD_ROWS in SignalField.tsx. The
+     fallbacks are one plausible row, so the field still renders as a field if
+     the inline styles ever go missing rather than collapsing to nothing. */
+  .stims-shell__stage-field-row {
+    position: absolute;
+    top: var(--row-top, 50%);
+    left: 0;
+    width: 100%;
+    height: calc(var(--row-amp, 2.5) * 6vh);
+    overflow: hidden;
+    opacity: var(--row-weight, 0.45);
+  }
+
+  .stims-shell__stage-field-row svg {
+    display: block;
+    width: var(--row-span, 240%);
+    height: 100%;
+    scale: 1 var(--row-flip, 1);
+    animation: stims-launch-trace-drift var(--row-dur, 60s) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stims-shell__stage-field-row svg {
+      animation: none;
+    }
+  }
+
+  /* One column wide, the copy runs the full width of the frame, so there is no
+     "beside the text" for the field to occupy — every trace crosses a line of
+     body copy. Damped to a texture here rather than dropped: the point of the
+     field is that the landing page is never a blank rectangle, and that holds
+     most on the phones where attract mode is gated off entirely. */
+  @media (max-width: 900px) {
+    .stims-shell__stage-field {
+      opacity: 0.5;
+    }
+
+    /* Longer wavelength for a narrow frame. `span` is how wide the strip is
+       drawn, so a *bigger* span means fewer periods in view: the desktop
+       spread of 152-352% puts up to 2.7 periods across 375px, which reads as
+       noise rather than as signal. Set on the svg, not as --row-span, because
+       the per-row value is an inline style and would win. */
+    .stims-shell__stage-field-row svg {
+      width: 340%;
+    }
+  }
+
+  .stims-shell__stage-frame[data-mode="live"] {
+    min-height: 100vh;
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    background: #0a0a09;
+    box-shadow: none;
+  }
+
+  .stims-shell__stage-frame[data-mode="home"] .stims-shell__launch {
+    margin-top: 0;
+  }
+
+  .stims-shell__stage-frame[data-mode="live"] .stims-shell__launch {
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+  }
+
+  .stims-shell__stage-root {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-stage-root);
+  }
+
+  .stims-shell__stage-hero {
+    position: absolute;
+    inset: max(72px, 8vh) auto 26px 28px;
+    z-index: var(--z-stage-hero);
+    display: grid;
+    width: min(46rem, calc(100% - 84px));
+    align-items: start;
+    justify-items: start;
+    pointer-events: none;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scroll-padding: 12px;
+  }
+
+  .stims-shell__stage-frame[data-mode="home"] .stims-shell__stage-hero {
+    inset: clamp(84px, 12vh, 128px) 44px 44px;
+    width: auto;
+    /* Top-anchored at an offset that lands the column near the optical
+       centre (the padding-top in shell-launch.css), rather than centred by
+       the grid. Centring moved the whole column whenever it changed height:
+       opening the YouTube field re-centred everything above it, so the
+       heading the visitor was reading jumped up by half the field's height.
+       Anchored, the column only ever grows downward. */
+    align-content: start;
+    align-items: start;
+    justify-items: center;
+  }
+
+  .stims-shell__stage-hero > * {
+    pointer-events: auto;
+  }
+  @media (min-width: 1281px) {
+    /* No height cap here. A large display is exactly where "full-screen
+       visuals" should read as full-screen; the cap that used to live on this
+       rule pinned the stage to 680px, so a 1080p viewport spent its lower
+       third on empty page ground. */
+    .stims-shell__stage-frame[data-mode="home"] .stims-shell__stage-hero {
+      inset: 64px 44px 40px;
+    }
+  }
+  .stims-shell__stage-root > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+  }
+}

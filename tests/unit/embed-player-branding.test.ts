@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readAppShellCss } from '../app-shell-css.ts';
 
 describe('embedded player branding', () => {
   test('keeps a link back to Stims in the chromeless player', () => {
@@ -8,10 +9,7 @@ describe('embedded player branding', () => {
       join(import.meta.dir, '..', '..', 'src', 'js', 'frontend', 'App.tsx'),
       'utf8',
     );
-    const appShellCss = readFileSync(
-      join(import.meta.dir, '..', '..', 'src', 'css', 'app-shell.css'),
-      'utf8',
-    );
+    const appShellCss = readAppShellCss();
 
     expect(appSource).toContain('data-embed-brand-link');
     expect(appSource).toContain('Open Stims in a new tab');
@@ -35,10 +33,7 @@ describe('embedded player branding', () => {
       ),
       'utf8',
     );
-    const appShellCss = readFileSync(
-      join(import.meta.dir, '..', '..', 'src', 'css', 'app-shell.css'),
-      'utf8',
-    );
+    const appShellCss = readAppShellCss();
 
     expect(appSource).toContain('data-hide-overlays={hideOverlays');
     expect(appSource).toContain(

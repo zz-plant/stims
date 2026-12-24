@@ -1,0 +1,71 @@
+/**
+ * Type inside the credits dialog.
+ */
+/* ===== Credits Panel Typography ===== */
+.stims-credits-panel {
+  padding: 0;
+  max-width: 100%;
+}
+
+.stims-credits-section {
+  margin-bottom: 1.75rem;
+}
+
+.stims-credits-section-title {
+  font-family: var(--font-family-base);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-semibold);
+  margin: 0 0 0.75rem 0;
+  text-transform: uppercase;
+  font-stretch: var(--font-stretch-legend);
+  letter-spacing: 0.06em;
+  color: var(--stims-cool);
+  opacity: 0.9;
+}
+
+.stims-credits-body {
+  font-family: var(--font-family-base);
+  line-height: 1.65;
+  font-size: 0.875rem;
+  color: var(--stims-ink-muted);
+}
+
+.stims-credits-body p {
+  margin: 0 0 0.75rem 0;
+}
+
+.stims-credits-entry {
+  margin-bottom: 0.5rem;
+}
+
+.stims-credits-entry-name {
+  color: var(--stims-ink-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
+.stims-credits-entry-role {
+  color: var(--stims-ink-muted);
+}
+
+.stims-credits-entry-link,
+.stims-credits-link {
+  color: var(--stims-cool);
+  text-decoration: none;
+  transition:
+    color var(--transition-base),
+    text-shadow var(--transition-base);
+}
+
+.stims-credits-entry-link:hover,
+.stims-credits-link:hover {
+  color: var(--stims-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.stims-credits-disclaimer {
+  font-size: 0.8125rem;
+  opacity: 0.75;
+  margin-top: 0.65rem;
+  line-height: 1.55;
+}

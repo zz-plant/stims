@@ -1,0 +1,180 @@
+/**
+ * Active chips, the phone notices and the editable shortcut list.
+ */
+/* ===== UI/UX Fixes: Active Chips, Flex layout, badging, home details ===== */
+@scope (.stims-shell) {
+  .stims-shell__sheet-panel--browse {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .stims-shell__sheet-panel--browse .stims-shell__preset-list {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .stims-shell__clear-filters {
+    background: none;
+    border: none;
+    color: var(--stims-ink);
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 0.8125rem;
+    opacity: 0.8;
+  }
+
+  .stims-shell__clear-filters:hover {
+    opacity: 1;
+  }
+
+  /* Print styles for readable output */
+  @media print {
+    :scope {
+      background: white;
+      color: black;
+    }
+
+    .stims-shell__toast {
+      display: none;
+    }
+
+    .stims-shell__stage-frame {
+      border: 1px solid #ccc;
+      background: white;
+    }
+
+    .stims-shell__preset-art {
+      background: #f5f5f5;
+    }
+
+    a {
+      color: #0000ee;
+    }
+  }
+}
+
+.stims-shell__mobile-notice,
+.stims-shell__rotate-hint {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(
+    var(--mobile-control-offset, var(--mobile-bar-height, 86px)) +
+    env(safe-area-inset-bottom) +
+    12px
+  );
+  z-index: var(--z-toast);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--stims-line-soft);
+  border-radius: var(--radius-lg);
+  background: rgba(5, 7, 13, 0.97);
+  color: var(--stims-ink);
+  box-shadow: var(--stims-shadow);
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+@keyframes mobile-hint-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (width < 768px) and (pointer: coarse) {
+  .stims-shell__mobile-notice,
+  .stims-shell__rotate-hint {
+    display: flex;
+    animation: mobile-hint-enter 0.35s ease both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stims-shell__mobile-notice,
+    .stims-shell__rotate-hint {
+      animation-duration: 0.01ms;
+    }
+  }
+}
+@media (orientation: landscape) and (width < 900px) and (pointer: coarse) {
+  .stims-shell__rotate-hint {
+    display: none;
+  }
+
+  .stims-shell__mobile-notice {
+    left: 20vw;
+    right: 20vw;
+    bottom: 72px;
+  }
+}
+
+.stims-shell__shortcut-grid--editable {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* The card is the scroll region now (see .stims-shell__shortcut-card): with
+     a gesture section below this list, a nested scroller left the Close button
+     and the last gestures below the fold on laptop and phone heights, and two
+     scrollbars on one card is its own kind of lost. */
+  padding-right: 4px;
+}
+
+.stims-shell__shortcut-row {
+  display: grid;
+  grid-template-columns: minmax(96px, auto) 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.stims-shell__shortcut-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* A run of related bindings (the preset-tuning keys) opens with a heading
+   that spans the row above its first entry, so the list reads in sections
+   without a second grid. */
+.stims-shell__shortcut-row[data-group] {
+  margin-top: 12px;
+}
+
+.stims-shell__shortcut-row .stims-shell__shortcut-group {
+  grid-column: 1 / -1;
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-stretch: var(--font-stretch-legend);
+  color: var(--stims-ink-muted);
+}
+
+.stims-shell__shortcut-row form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.stims-shell__chip-list > .stims-shell__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+main.stims-shell[data-sheet-open="true"] .stims-shell__toast-stack,
+main.stims-shell[data-bottom-overlay="true"] .stims-shell__toast-stack {
+  top: calc(max(12px, env(safe-area-inset-top, 0px)) + 12px);
+  bottom: auto;
+}

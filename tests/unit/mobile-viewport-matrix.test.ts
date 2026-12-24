@@ -26,13 +26,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-
-function readAppShellCss(): string {
-  return readFileSync(
-    join(import.meta.dir, '..', '..', 'src', 'css', 'app-shell.css'),
-    'utf8',
-  );
-}
+import { readAppShellCss } from '../app-shell-css.ts';
 
 function readStageWatchHudCss(): string {
   return readFileSync(

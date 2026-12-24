@@ -193,7 +193,7 @@ tab stops rendering, and the black canvas reads as a shader failure. Use
 | Shared runtime | `src/js/core/` | Renderer, shell, audio, capabilities, MIDI/VJ hardware |
 | Preset system | `src/js/milkdrop/` | Presets, editor, catalog, VM, renderers |
 | Standalone packages | `packages/` | Compiler, EEL JIT, formatter, exporter, audio DSP, flash guard, gamepad focus, recording. See `packages/README.md` |
-| Stylesheets | `src/css/` | `tokens.css` (design tokens), `chrome.css` (controls), `app-shell.css` (shell), `*.module.css` (component) |
+| Stylesheets | `src/css/` | `tokens.css` (design tokens), `chrome.css` (controls), `app-shell.css` (shell, an ordered list of `app-shell/*.css`), `*.module.css` (component) |
 | Entry points | `index.html`, `milkdrop/index.html` | Shell loading, redirects |
 | Tests | `tests/` | All automated coverage |
 | Agent skills | `.agent/skills/` | Reusable playbooks |
