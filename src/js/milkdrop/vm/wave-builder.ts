@@ -478,7 +478,10 @@ export function buildCustomWaves({
       visualWave.spectrum = (frameLocals.spectrum ?? 0) >= 0.5;
       if ((hasPerPointColors || hasPerPointAlpha) && pointColors) {
         visualWave.colors = pointColors;
-        visualWave.perPointAlpha = hasPerPointAlpha;
+        // The points carry the wave's alpha whether or not the block wrote one.
+        // Taking it from the wave as well squared it, and a wave at 0.03 drew
+        // too faintly to leave a mark.
+        visualWave.perPointAlpha = true;
       } else {
         visualWave.colors = undefined;
         visualWave.perPointAlpha = false;
