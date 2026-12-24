@@ -1,51 +1,24 @@
 /**
- * Finds a Chromium for the lab's browser captures, including on a cloud
- * machine that can't download Playwright's own.
+ * Finds a Chromium for the lab's browser captures and says which one it was.
  *
- * The flash audit and the perceptual capture need a real browser with WebGL.
- * Playwright's Chromium is the first choice, but `playwright install` fetches
- * it from a CDN that sandboxed cloud machines often can't reach, while the
- * npm registry usually works. `@sparticuz/chromium` ships a headless
- * Chromium, with SwiftShader for software WebGL, inside its npm package, so
- * `bun run lab:cloud-browser` can fetch it through the registry into
- * .cache/cloud-browser/ and this helper picks it up.
- *
- * Order: STIMS_CHROMIUM_PATH if set, then Playwright's Chromium if it is
- * installed, then the cloud browser. The cloud browser renders in software,
- * so captures stay correct (the lab steps a fake clock, not wall time) but
- * run slower, and the results are those of SwiftShader, not a graphics card.
+ * Order: STIMS_CHROMIUM_PATH if set, then the browser Playwright resolves.
+ * That is Playwright's own build, or on a cloud machine that can't download it
+ * the one `bun run lab:cloud-browser` installed in its place. The cloud
+ * browser renders in software, so captures stay correct (the lab steps a fake
+ * clock, not wall time) but run slower, and the results are those of
+ * SwiftShader, not a graphics card.
  */
 
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { type Browser, chromium } from 'playwright';
-
-/** Where `lab:cloud-browser` installs the serverless Chromium package. */
-export const CLOUD_BROWSER_DIR = join(
-  import.meta.dir,
-  '..',
-  '.cache',
-  'cloud-browser',
-);
+import { resolveAgentChromiumArgs } from './browser-launch.ts';
+import { isCloudChromium } from './cloud-chromium.ts';
 
 export interface LabBrowser {
   browser: Browser;
   /** Which Chromium launched, for the record. */
   source: 'env' | 'playwright' | 'cloud';
   executablePath: string;
-}
-
-function cloudBrowserEntry(dir: string): string | null {
-  const entry = join(
-    dir,
-    'node_modules',
-    '@sparticuz',
-    'chromium',
-    'build',
-    'index.js',
-  );
-  return existsSync(entry) ? entry : null;
 }
 
 /** Launch the first Chromium available, in the order the module doc gives. */
@@ -66,30 +39,16 @@ export async function launchLabChromium(options: {
 
   const playwrightPath = chromium.executablePath();
   if (existsSync(playwrightPath)) {
+    const cloud = isCloudChromium(playwrightPath);
     return {
-      browser: await chromium.launch({ headless: options.headless }),
-      source: 'playwright',
+      browser: await chromium.launch(
+        cloud
+          ? // This build is headless only, and has no graphics card to find.
+            { headless: true, args: resolveAgentChromiumArgs() }
+          : { headless: options.headless },
+      ),
+      source: cloud ? 'cloud' : 'playwright',
       executablePath: playwrightPath,
-    };
-  }
-
-  const entry = cloudBrowserEntry(CLOUD_BROWSER_DIR);
-  if (entry) {
-    const mod = (await import(pathToFileURL(entry).href)) as {
-      default: { executablePath: () => Promise<string>; args: string[] };
-    };
-    // Unpacks the binary and its libraries on first use and points the
-    // process's library path at them, so it must run in this process.
-    const executablePath = await mod.default.executablePath();
-    return {
-      browser: await chromium.launch({
-        // This build is headless only; its own args select the shell mode.
-        headless: true,
-        executablePath,
-        args: mod.default.args,
-      }),
-      source: 'cloud',
-      executablePath,
     };
   }
 

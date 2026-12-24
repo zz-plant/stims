@@ -152,6 +152,8 @@ it before shader, capture or measurement work, and add what surprises you.
   correctness tools work but frame-time tools (`lab:profile`, `profile:frame`,
   `perf:*`, `bench:*`) time the CPU rasterizer and warn. Do not draw
   performance conclusions from them.
+- **No browser**: if `bun run doctor` finds no Chromium, run
+  `bun run lab:cloud-browser`. Without one, browser tests skip and still pass.
 
 ## The loop
 

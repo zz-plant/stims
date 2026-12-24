@@ -75,6 +75,7 @@ async function main() {
       '--port',
       String(PORT),
       '--strictPort',
+      '--bypass-lock',
     ],
   });
   const browser = await chromium.launch({ args: resolveAgentChromiumArgs() });

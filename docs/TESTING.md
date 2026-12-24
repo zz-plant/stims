@@ -26,7 +26,7 @@ Test files live under `tests/unit`, `tests/compat`, `tests/corpus`, or `tests/e2
 
 The runner uses parallel execution for ordinary files. `STIMS_TEST_SHARDS` controls parallelism; `1` disables it. Selected files and `test:changed` use the same worker pool, so each file gets its own globals and one leak cannot fail the files after it. Browser-backed files marked with `browserTest` run in separate serial passes, including browser files within the corpus category. E2E files are serial.
 
-Browser-backed tests need Playwright's Chromium: `bunx playwright install chromium`, or `bun run setup:browsers` in a container that ships one ([setup](../CONTRIBUTING.md#set-up)). Without it they skip, and a skipped browser test verifies nothing.
+Browser-backed tests need Playwright's Chromium: `bunx playwright install chromium`, `bun run setup:browsers` in a container that ships one, or `bun run lab:cloud-browser` where only the npm registry is reachable ([setup](../CONTRIBUTING.md#set-up)). Without it they skip, and a skipped browser test verifies nothing.
 
 `test:changed` covers uncommitted edits; add `--base origin/main` for work already committed on the branch (`verify` does). Both list any changed source file that no test reaches, because a passing run says nothing about it.
 
