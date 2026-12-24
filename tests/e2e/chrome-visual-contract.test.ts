@@ -457,6 +457,9 @@ chromeTest(
       await page.waitForSelector('.stims-shell__launch-resume-card', {
         timeout: 30000,
       });
+      await page.waitForSelector('.stims-shell__stage-root > canvas', {
+        timeout: 30000,
+      });
       const layout = await page.evaluate(() => {
         const box = (selector: string) => {
           const rect = document
@@ -466,7 +469,7 @@ chromeTest(
           return rect;
         };
         const sheet = box('.stims-shell__launch-center');
-        const stage = box('.stims-shell__stage-root');
+        const stage = box('.stims-shell__stage-root > canvas');
         const cta = box('.stims-shell__launch-cta');
         const footer = box('.stims-shell__launch-footer');
         return {
