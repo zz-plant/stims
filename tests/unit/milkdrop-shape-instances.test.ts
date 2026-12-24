@@ -25,3 +25,23 @@ test('every instance of a shape starts from the authored values', () => {
   // A variable of the shape's own still carries over from one to the next.
   expect(shapes.map((shape) => shape.rotation)).toEqual([1, 2, 3, 4]);
 });
+
+test('a shape with a negative size draws turned half way round', () => {
+  const vm = createMilkdropVM(
+    compileMilkdropPresetSource(
+      [
+        'shapecode_0_enabled=1',
+        'shapecode_0_rad=0.25',
+        'shapecode_0_ang=0.5',
+        'shape_0_per_frame1=rad = rad - 0.4 + 0.05*bass;',
+      ].join('\n'),
+      { id: 'negative-size-shape' },
+    ),
+  );
+  const [quiet] = vm.step(makeSignals({ bass: 1 })).shapes;
+  expect(quiet?.radius).toBeCloseTo(0.1);
+  expect(quiet?.rotation).toBeCloseTo(0.5 + Math.PI);
+  const [loud] = vm.step(makeSignals({ frame: 2, bass: 5 })).shapes;
+  expect(loud?.radius).toBeCloseTo(0.1);
+  expect(loud?.rotation).toBeCloseTo(0.5);
+});

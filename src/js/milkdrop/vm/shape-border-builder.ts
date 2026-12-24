@@ -35,6 +35,7 @@ export function shapeVisualFromLocals(
   signals: MilkdropRuntimeSignals,
 ): MilkdropShapeVisual {
   const aspect = signals.aspect ?? 1;
+  const rad = locals.rad ?? 0.15;
   return {
     key,
     x: milkdropToSceneX(locals.x ?? 0.5, aspect),
@@ -46,9 +47,13 @@ export function shapeVisualFromLocals(
     // (zylot's crosshair presets fade a rad=3.97 black square over the frame
     // and copy it back through rad 1.5-3.3 textured squares), and a cap of
     // 0.9 pulled the overlay's opaque rim on screen and shrank every copy.
-    radius: Math.max(locals.rad ?? 0.15, 0.002),
+    //
+    // A size below zero draws too: MilkDrop puts each corner on the far side
+    // of the centre, which is the same shape turned half way round. Presets
+    // get there with code like `rad = rad - 0.4 + 0.05*bass`.
+    radius: Math.max(Math.abs(rad), 0.002),
     sides: Math.max(3, Math.round(locals.sides ?? 6)),
-    rotation: locals.ang ?? 0,
+    rotation: (locals.ang ?? 0) + (rad < 0 ? Math.PI : 0),
     textured: isSwitchOn(locals.textured),
     textureZoom: Math.max(0.0001, Math.abs(locals.tex_zoom ?? 1)),
     textureAngle: locals.tex_ang ?? 0,
