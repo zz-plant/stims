@@ -68,7 +68,6 @@ export type MotionVectorDescriptorContext = {
 };
 
 export type WaveFrameBuffers = {
-  liveSamples: Float32Array;
   previousSamples: Float32Array;
   smoothedSamples: Float32Array;
   momentumSamples: Float32Array;

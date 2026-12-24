@@ -3,15 +3,15 @@
   "formatVersion": 1,
   "formatDoc": "https://github.com/zz-plant/stims/blob/main/docs/FLASH_RATINGS_FEED.md",
   "publisher": "https://toil.fyi",
-  "updated": "2026-12-24T13:16:09.411Z",
+  "updated": "2026-12-24T17:48:08.773Z",
   "absentMeans": "unknown",
   "coverage": {
     "catalogPresets": 1790,
     "rated": 125,
     "byRating": {
-      "high": 72,
-      "medium": 9,
-      "low": 2,
+      "high": 67,
+      "medium": 13,
+      "low": 3,
       "none": 42
     }
   },
@@ -64,10 +64,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 6,
-      "maxLuminanceDelta": 0.22546386718750003,
-      "meanLuminance": 0.13068746270699738,
-      "measuredAt": "2026-12-24T04:40:45.143Z"
+      "peakFlashesPerSecond": 10,
+      "maxLuminanceDelta": 0.35554199218750004,
+      "meanLuminance": 0.25100917492364594,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "86",
@@ -100,21 +100,6 @@
       "measuredAt": "2026-12-24T04:40:45.143Z"
     },
     {
-      "id": "adamfx-2-geiss-mash-up-sphere-xibit-graffiti-warp-me-tydye3",
-      "name": "AdamFX 2 Geiss - Mash-Up Sphere Xibit Graffiti Warp me Tydye3",
-      "matchKey": "adamfx 2 geiss - mash-up sphere xibit graffiti warp me tydye3",
-      "source": "butterchurn-presets",
-      "contentSha256": "06dae9bc254c9068ca760d186bde947a9ce5580d592b5ae24b11ee5062e0d3ee",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/adamfx-2-geiss-mash-up-sphere-xibit-graffiti-warp-me-tydye3.milk",
-      "rating": "high",
-      "label": "Frequent flashing",
-      "overWcagLimit": true,
-      "peakFlashesPerSecond": 6,
-      "maxLuminanceDelta": 0.15712890625,
-      "meanLuminance": 0.34634556980266706,
-      "measuredAt": "2026-12-24T05:36:41.626Z"
-    },
-    {
       "id": "aderrasi-contortion-escher-s-tunnel-mix",
       "name": "Aderrasi - Contortion (Escher′s Tunnel Mix)",
       "matchKey": "aderrasi - contortion (escher′s tunnel mix)",
@@ -124,10 +109,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 5,
-      "maxLuminanceDelta": 0.1599853515625,
-      "meanLuminance": 0.05027501426087625,
-      "measuredAt": "2026-12-24T05:23:31.834Z"
+      "peakFlashesPerSecond": 13,
+      "maxLuminanceDelta": 0.323681640625,
+      "meanLuminance": 0.09731609320289104,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "aderrasi-potion-of-spirits",
@@ -154,10 +139,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 5,
+      "peakFlashesPerSecond": 4,
       "maxLuminanceDelta": 0.17075195312500002,
-      "meanLuminance": 0.007506141641553939,
-      "measuredAt": "2026-12-24T05:05:21.634Z"
+      "meanLuminance": 0.007002535145571674,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "beta106i-inhuman-emotion-regret-mash0000-genetic-mutant-incubators-in-the-hands-of-toddlers",
@@ -169,10 +154,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 12,
-      "maxLuminanceDelta": 0.5111083984375,
-      "meanLuminance": 0.268788929864081,
-      "measuredAt": "2026-12-24T05:04:30.367Z"
+      "peakFlashesPerSecond": 6,
+      "maxLuminanceDelta": 0.3120361328125,
+      "meanLuminance": 0.12827903005473518,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "eo-s-phat-eater-v2",
@@ -201,8 +186,8 @@
       "overWcagLimit": true,
       "peakFlashesPerSecond": 8,
       "maxLuminanceDelta": 0.20261230468750002,
-      "meanLuminance": 0.052269492097969564,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.058807133663402095,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
     },
     {
       "id": "eos-phat-cat-scan-nirvana",
@@ -214,10 +199,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 6,
-      "maxLuminanceDelta": 0.465185546875,
-      "meanLuminance": 0.11624439081420515,
-      "measuredAt": "2026-12-24T04:30:55.580Z"
+      "peakFlashesPerSecond": 8,
+      "maxLuminanceDelta": 0.718310546875,
+      "meanLuminance": 0.3469633926379341,
+      "measuredAt": "2026-12-24T17:48:08.773Z"
     },
     {
       "id": "eos-phat-cubetrace-v2",
@@ -244,10 +229,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 12,
-      "maxLuminanceDelta": 0.24348144531250004,
-      "meanLuminance": 0.12417198418337519,
-      "measuredAt": "2026-12-24T05:18:31.779Z"
+      "peakFlashesPerSecond": 5,
+      "maxLuminanceDelta": 0.39707031249999997,
+      "meanLuminance": 0.16996798286593506,
+      "measuredAt": "2026-12-24T17:04:29.645Z"
     },
     {
       "id": "flexi-dawn-has-broken",
@@ -261,8 +246,8 @@
       "overWcagLimit": true,
       "peakFlashesPerSecond": 11,
       "maxLuminanceDelta": 0.176025390625,
-      "meanLuminance": 0.056616326770573905,
-      "measuredAt": "2026-12-24T11:14:03.917Z"
+      "meanLuminance": 0.05660638070772377,
+      "measuredAt": "2026-12-24T17:04:29.645Z"
     },
     {
       "id": "flexi-geiss-bipolar-vs-reaction-diffusion-mix",
@@ -280,21 +265,6 @@
       "measuredAt": "2026-12-24T05:36:41.626Z"
     },
     {
-      "id": "flexi-gold-plated-maelstrom-of-chaos-mirrorized",
-      "name": "Flexi - gold plated maelstrom of chaos [mirrorized]",
-      "matchKey": "flexi - gold plated maelstrom of chaos [mirrorized]",
-      "source": "butterchurn-presets",
-      "contentSha256": "70326814bc00442a9919e0664f20ceeab0f6c97604fec21e109f64ecdf28f7a8",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/flexi-gold-plated-maelstrom-of-chaos-mirrorized.milk",
-      "rating": "high",
-      "label": "Frequent flashing",
-      "overWcagLimit": true,
-      "peakFlashesPerSecond": 4,
-      "maxLuminanceDelta": 0.11516113281249998,
-      "meanLuminance": 0.15841461090223838,
-      "measuredAt": "2026-12-24T11:14:03.937Z"
-    },
-    {
       "id": "flexi-kaleidoscope-template-commented-composite-shader",
       "name": "Flexi - kaleidoscope template [commented composite shader]",
       "matchKey": "flexi - kaleidoscope template [commented composite shader]",
@@ -310,6 +280,21 @@
       "measuredAt": "2026-12-24T05:10:10.053Z"
     },
     {
+      "id": "geiss-casino",
+      "name": "Geiss - Casino",
+      "matchKey": "geiss - casino",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "c8ed47f24a37a119d7bff187a17f06f0cf575f8ad04d1fcef98128a6afd36102",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/geiss-casino.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 5,
+      "maxLuminanceDelta": 0.1046142578125,
+      "meanLuminance": 0.2218588059786985,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
+    },
+    {
       "id": "geiss-cosmic-dust-2",
       "name": "Geiss - Cosmic Dust 2",
       "matchKey": "geiss - cosmic dust 2",
@@ -319,10 +304,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 4,
-      "maxLuminanceDelta": 0.155810546875,
-      "meanLuminance": 0.23776023900438364,
-      "measuredAt": "2026-12-24T04:45:23.345Z"
+      "peakFlashesPerSecond": 10,
+      "maxLuminanceDelta": 0.16855468750000002,
+      "meanLuminance": 0.32552355937873806,
+      "measuredAt": "2026-12-24T17:04:29.574Z"
     },
     {
       "id": "geiss-desert-rose-2-alt",
@@ -334,25 +319,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 37,
-      "maxLuminanceDelta": 0.45573730468749996,
-      "meanLuminance": 0.1984642711735347,
-      "measuredAt": "2026-12-24T05:05:21.634Z"
-    },
-    {
-      "id": "geiss-diffuser-gold-mix",
-      "name": "Geiss - Diffuser (Gold Mix)",
-      "matchKey": "geiss - diffuser (gold mix)",
-      "source": "butterchurn-presets",
-      "contentSha256": "b026e70dbdcc637accb51bca549bf9c2949548a53722dc3c23572d69d9535083",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-diffuser-gold-mix.milk",
-      "rating": "high",
-      "label": "Frequent flashing",
-      "overWcagLimit": true,
-      "peakFlashesPerSecond": 4,
-      "maxLuminanceDelta": 0.12043457031249999,
-      "meanLuminance": 0.10381421098718586,
-      "measuredAt": "2026-12-24T05:23:31.834Z"
+      "peakFlashesPerSecond": 21,
+      "maxLuminanceDelta": 0.5394531250000001,
+      "meanLuminance": 0.24208727852068965,
+      "measuredAt": "2026-12-24T17:04:29.645Z"
     },
     {
       "id": "geiss-flexi-martin-disconnected",
@@ -379,10 +349,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 10,
-      "maxLuminanceDelta": 0.20832519531250002,
-      "meanLuminance": 0.35959069176232394,
-      "measuredAt": "2026-12-24T12:54:35.270Z"
+      "peakFlashesPerSecond": 8,
+      "maxLuminanceDelta": 0.20590820312500002,
+      "meanLuminance": 0.244998295690131,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "geiss-hyperion-lsb-mix",
@@ -394,10 +364,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 6,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.027860828357193442,
-      "measuredAt": "2026-12-24T05:10:10.053Z"
+      "peakFlashesPerSecond": 14,
+      "maxLuminanceDelta": 0.1920654296875,
+      "meanLuminance": 0.040830303340027616,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "geiss-motion-blur-2-reverse-jelly-v3",
@@ -410,9 +380,9 @@
       "label": "Frequent flashing",
       "overWcagLimit": true,
       "peakFlashesPerSecond": 4,
-      "maxLuminanceDelta": 0.239306640625,
-      "meanLuminance": 0.02680544278134704,
-      "measuredAt": "2026-12-24T13:16:09.411Z"
+      "maxLuminanceDelta": 0.18151855468750003,
+      "meanLuminance": 0.01750875047824889,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
     },
     {
       "id": "geiss-spiral-artifact",
@@ -424,10 +394,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 21,
-      "maxLuminanceDelta": 1,
-      "meanLuminance": 0.10025091798346328,
-      "measuredAt": "2026-12-24T04:45:23.345Z"
+      "peakFlashesPerSecond": 12,
+      "maxLuminanceDelta": 0.997802734375,
+      "meanLuminance": 0.10166279354280695,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "geiss-swirlie-1",
@@ -439,10 +409,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 11,
-      "maxLuminanceDelta": 0.3463134765625,
-      "meanLuminance": 0.1470447303074664,
-      "measuredAt": "2026-12-24T11:14:03.906Z"
+      "peakFlashesPerSecond": 13,
+      "maxLuminanceDelta": 0.1881103515625,
+      "meanLuminance": 0.10936738069578981,
+      "measuredAt": "2026-12-24T17:04:29.602Z"
     },
     {
       "id": "geiss-swirlie-2",
@@ -454,25 +424,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 11,
-      "maxLuminanceDelta": 0.26457519531250007,
-      "meanLuminance": 0.17240769228683567,
-      "measuredAt": "2026-12-24T11:14:03.917Z"
-    },
-    {
-      "id": "geiss-swirlie-4",
-      "name": "Geiss - Swirlie 4",
-      "matchKey": "geiss - swirlie 4",
-      "source": "butterchurn-presets",
-      "contentSha256": "390e7cf2c6aa4881cdc7658115aa73b4b57a9906358dde2531b02ea737bd5121",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-swirlie-4.milk",
-      "rating": "high",
-      "label": "Frequent flashing",
-      "overWcagLimit": true,
-      "peakFlashesPerSecond": 9,
-      "maxLuminanceDelta": 0.18701171875,
-      "meanLuminance": 0.33795692567220903,
-      "measuredAt": "2026-12-24T11:14:03.937Z"
+      "peakFlashesPerSecond": 4,
+      "maxLuminanceDelta": 0.17097167968750002,
+      "meanLuminance": 0.11685517553459723,
+      "measuredAt": "2026-12-24T17:04:29.645Z"
     },
     {
       "id": "geiss-virus-2",
@@ -484,10 +439,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 22,
-      "maxLuminanceDelta": 0.37663574218749996,
-      "meanLuminance": 0.39127010093692993,
-      "measuredAt": "2026-12-24T04:51:01.009Z"
+      "peakFlashesPerSecond": 10,
+      "maxLuminanceDelta": 0.5133056640625001,
+      "meanLuminance": 0.2589226606119649,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "goody-acid-angel-revisitation",
@@ -499,10 +454,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 20,
-      "maxLuminanceDelta": 0.39421386718749996,
-      "meanLuminance": 0.11002692176040468,
-      "measuredAt": "2026-12-24T05:10:10.053Z"
+      "peakFlashesPerSecond": 10,
+      "maxLuminanceDelta": 1,
+      "meanLuminance": 0.7943443220346333,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "hexcollie-flexi-orb-eo-s-n-danone-pineal-massage-5-minute-composite-quickshot",
@@ -576,8 +531,8 @@
       "overWcagLimit": true,
       "peakFlashesPerSecond": 6,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.005729084650316617,
-      "measuredAt": "2026-12-24T10:33:09.313Z"
+      "meanLuminance": 0.005783990661825308,
+      "measuredAt": "2026-12-24T17:04:29.574Z"
     },
     {
       "id": "luxxx-hurty-soul-i",
@@ -589,10 +544,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 27,
-      "maxLuminanceDelta": 0.21931152343750002,
-      "meanLuminance": 0.17970688073147545,
-      "measuredAt": "2026-12-24T05:42:29.097Z"
+      "peakFlashesPerSecond": 7,
+      "maxLuminanceDelta": 0.47770996093750007,
+      "meanLuminance": 0.12250969748991639,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "luxxx-makes-me-cry-five-makes-me-cry-so-lick-my-tears-and-get-real-high",
@@ -635,9 +590,9 @@
       "label": "Frequent flashing",
       "overWcagLimit": true,
       "peakFlashesPerSecond": 5,
-      "maxLuminanceDelta": 0.9151855468749999,
-      "meanLuminance": 0.01827633829748304,
-      "measuredAt": "2026-12-24T11:52:39.184Z"
+      "maxLuminanceDelta": 0.9132080078124999,
+      "meanLuminance": 0.04283678165387454,
+      "measuredAt": "2026-12-24T17:04:29.574Z"
     },
     {
       "id": "mig-171-version2",
@@ -650,9 +605,9 @@
       "label": "Frequent flashing",
       "overWcagLimit": true,
       "peakFlashesPerSecond": 5,
-      "maxLuminanceDelta": 0.9099121093749998,
-      "meanLuminance": 0.015302359712000198,
-      "measuredAt": "2026-12-24T11:52:39.135Z"
+      "maxLuminanceDelta": 0.9079345703124999,
+      "meanLuminance": 0.030659054281020146,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "orb-crysal-storm",
@@ -741,8 +696,8 @@
       "overWcagLimit": true,
       "peakFlashesPerSecond": 5,
       "maxLuminanceDelta": 0.34697265625000007,
-      "meanLuminance": 0.6019786756026965,
-      "measuredAt": "2026-12-24T12:54:35.270Z"
+      "meanLuminance": 0.6203826064206271,
+      "measuredAt": "2026-12-24T17:04:29.602Z"
     },
     {
       "id": "phat-eo-s-data-swimmer",
@@ -754,25 +709,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 12,
-      "maxLuminanceDelta": 0.436181640625,
-      "meanLuminance": 0.5088908546162847,
-      "measuredAt": "2026-12-24T04:57:06.804Z"
-    },
-    {
-      "id": "rovastar-and-idiot24-7-abstract-psychaos",
-      "name": "Rovastar & idiot24-7 - Abstract Psychaos",
-      "matchKey": "rovastar & idiot24-7 - abstract psychaos",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "98520b1d0d00f36b88516f3bbd896110c727efccf92043063c9ed59a43f79d41",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/rovastar-and-idiot24-7-abstract-psychaos.milk",
-      "rating": "high",
-      "label": "Frequent flashing",
-      "overWcagLimit": true,
-      "peakFlashesPerSecond": 6,
-      "maxLuminanceDelta": 0.5238525390625001,
-      "meanLuminance": 0.31117490390161795,
-      "measuredAt": "2026-12-24T04:37:47.177Z"
+      "peakFlashesPerSecond": 8,
+      "maxLuminanceDelta": 0.369384765625,
+      "meanLuminance": 0.5487534485682523,
+      "measuredAt": "2026-12-24T17:04:29.645Z"
     },
     {
       "id": "rovastar-dark-ritual-star-of-destiny-denied-mix",
@@ -784,10 +724,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 6,
-      "maxLuminanceDelta": 0.7407226562499999,
-      "meanLuminance": 0.06332674060286583,
-      "measuredAt": "2026-12-24T05:42:29.097Z"
+      "peakFlashesPerSecond": 4,
+      "maxLuminanceDelta": 0.6976562500000001,
+      "meanLuminance": 0.11246953006394964,
+      "measuredAt": "2026-12-24T17:04:29.574Z"
     },
     {
       "id": "rovastar-harlequins-liquid-dragon",
@@ -815,9 +755,9 @@
       "label": "Frequent flashing",
       "overWcagLimit": true,
       "peakFlashesPerSecond": 4,
-      "maxLuminanceDelta": 0.3318115234375,
-      "meanLuminance": 0.015893039850495266,
-      "measuredAt": "2026-12-24T11:52:39.184Z"
+      "maxLuminanceDelta": 0.331591796875,
+      "meanLuminance": 0.028813335760861297,
+      "measuredAt": "2026-12-24T17:04:29.645Z"
     },
     {
       "id": "rovastar-loadus-geiss-fractaldrop-spinning-mix",
@@ -845,9 +785,9 @@
       "label": "Frequent flashing",
       "overWcagLimit": true,
       "peakFlashesPerSecond": 4,
-      "maxLuminanceDelta": 0.473095703125,
-      "meanLuminance": 0.0415416533142054,
-      "measuredAt": "2026-12-24T10:33:09.313Z"
+      "maxLuminanceDelta": 0.47331542968749996,
+      "meanLuminance": 0.041258416948253426,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "rovastar-parallel-universe",
@@ -860,9 +800,9 @@
       "label": "Frequent flashing",
       "overWcagLimit": true,
       "peakFlashesPerSecond": 4,
-      "maxLuminanceDelta": 0.1199951171875,
-      "meanLuminance": 0.11867731210623897,
-      "measuredAt": "2026-12-24T13:16:09.334Z"
+      "maxLuminanceDelta": 0.11955566406250001,
+      "meanLuminance": 0.1663156471971104,
+      "measuredAt": "2026-12-24T17:48:08.773Z"
     },
     {
       "id": "rovastar-voov-s-naked-movement-pincushion-mix",
@@ -876,8 +816,8 @@
       "overWcagLimit": true,
       "peakFlashesPerSecond": 4,
       "maxLuminanceDelta": 0.1714111328125,
-      "meanLuminance": 0.19025888435088886,
-      "measuredAt": "2026-12-24T11:52:39.135Z"
+      "meanLuminance": 0.167031155258544,
+      "measuredAt": "2026-12-24T17:04:29.645Z"
     },
     {
       "id": "royal-mashup-169",
@@ -904,10 +844,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 28,
-      "maxLuminanceDelta": 0.34147949218750007,
-      "meanLuminance": 0.5831362709122327,
-      "measuredAt": "2026-12-24T04:55:02.925Z"
+      "peakFlashesPerSecond": 12,
+      "maxLuminanceDelta": 0.45441894531250004,
+      "meanLuminance": 0.43491683308245344,
+      "measuredAt": "2026-12-24T17:04:29.645Z"
     },
     {
       "id": "stahlregen-geiss-phat-studiomusic-rovastar-cataracts-jelly-v2",
@@ -919,10 +859,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 9,
-      "maxLuminanceDelta": 0.867724609375,
-      "meanLuminance": 0.15247512557923457,
-      "measuredAt": "2026-12-24T11:52:39.135Z"
+      "peakFlashesPerSecond": 10,
+      "maxLuminanceDelta": 0.8960693359374999,
+      "meanLuminance": 0.14454782873434552,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "stahlregen-old-school-baby-spiral-ornament",
@@ -934,10 +874,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 10,
-      "maxLuminanceDelta": 0.23095703125000003,
-      "meanLuminance": 0.04147562116159944,
-      "measuredAt": "2026-12-24T12:54:35.271Z"
+      "peakFlashesPerSecond": 8,
+      "maxLuminanceDelta": 0.40541992187500003,
+      "meanLuminance": 0.10922911163270801,
+      "measuredAt": "2026-12-24T17:04:29.574Z"
     },
     {
       "id": "suksma-vector-exp-1-couldn-t-not",
@@ -949,10 +889,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 6,
-      "maxLuminanceDelta": 0.21030273437500002,
-      "meanLuminance": 0.12472583272037721,
-      "measuredAt": "2026-12-24T11:14:03.906Z"
+      "peakFlashesPerSecond": 5,
+      "maxLuminanceDelta": 0.21315917968750003,
+      "meanLuminance": 0.12874768833886813,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "tag-cradle-of-life-remix-of-yin-315",
@@ -970,21 +910,6 @@
       "measuredAt": "2026-12-24T11:52:39.135Z"
     },
     {
-      "id": "unchained-beat-demo-demonology-mix",
-      "name": "Unchained - Beat Demo (Demonology Mix)",
-      "matchKey": "unchained - beat demo (demonology mix)",
-      "source": "butterchurn-presets",
-      "contentSha256": "4a4b45d36480a3cb86bb0a6c7c3c49def0d21b0f057c9d93ecd36c0f4de3ce42",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/unchained-beat-demo-demonology-mix.milk",
-      "rating": "high",
-      "label": "Frequent flashing",
-      "overWcagLimit": true,
-      "peakFlashesPerSecond": 5,
-      "maxLuminanceDelta": 0.2810546875,
-      "meanLuminance": 0.12527021081825102,
-      "measuredAt": "2026-12-24T12:54:35.271Z"
-    },
-    {
       "id": "unchained-cranked-on-failure",
       "name": "Unchained - Cranked On Failure",
       "matchKey": "unchained - cranked on failure",
@@ -994,10 +919,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 4,
+      "peakFlashesPerSecond": 5,
       "maxLuminanceDelta": 0.5141845703125001,
-      "meanLuminance": 0.2178454441892458,
-      "measuredAt": "2026-12-24T05:18:31.779Z"
+      "meanLuminance": 0.23006801116064252,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "unchained-scientific-shapes-2",
@@ -1009,10 +934,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 5,
-      "maxLuminanceDelta": 0.42783203125,
-      "meanLuminance": 0.0732727665912765,
-      "measuredAt": "2026-12-24T05:00:30.923Z"
+      "peakFlashesPerSecond": 13,
+      "maxLuminanceDelta": 0.5677978515625001,
+      "meanLuminance": 0.2478640682846766,
+      "measuredAt": "2026-12-24T17:04:29.645Z"
     },
     {
       "id": "unchained-spinal-mixdown-2",
@@ -1024,10 +949,10 @@
       "rating": "high",
       "label": "Frequent flashing",
       "overWcagLimit": true,
-      "peakFlashesPerSecond": 4,
-      "maxLuminanceDelta": 0.33642578125,
-      "meanLuminance": 0.17116063646459356,
-      "measuredAt": "2026-12-24T05:18:31.779Z"
+      "peakFlashesPerSecond": 5,
+      "maxLuminanceDelta": 0.31533203125,
+      "meanLuminance": 0.21297445381952126,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
     },
     {
       "id": "vovan-geiss-bass-with-flover-feedback-mix",
@@ -1040,9 +965,9 @@
       "label": "Frequent flashing",
       "overWcagLimit": true,
       "peakFlashesPerSecond": 11,
-      "maxLuminanceDelta": 0.27753906250000004,
-      "meanLuminance": 0.32152077727896833,
-      "measuredAt": "2026-12-24T11:14:03.937Z"
+      "maxLuminanceDelta": 0.27424316406250004,
+      "meanLuminance": 0.22059957135740493,
+      "measuredAt": "2026-12-24T17:04:29.619Z"
     },
     {
       "id": "vovan-geiss-bass-with-flover-feedback-mix-2",
@@ -1070,9 +995,9 @@
       "label": "Frequent flashing",
       "overWcagLimit": true,
       "peakFlashesPerSecond": 11,
-      "maxLuminanceDelta": 0.276220703125,
-      "meanLuminance": 0.31780277174531996,
-      "measuredAt": "2026-12-24T11:14:03.906Z"
+      "maxLuminanceDelta": 0.274462890625,
+      "meanLuminance": 0.21329396065946532,
+      "measuredAt": "2026-12-24T17:04:29.645Z"
     },
     {
       "id": "vovan-geiss-bass-with-flover-feedback-mix-3",
@@ -1085,9 +1010,9 @@
       "label": "Frequent flashing",
       "overWcagLimit": true,
       "peakFlashesPerSecond": 12,
-      "maxLuminanceDelta": 0.15888671875,
-      "meanLuminance": 0.11276212204771976,
-      "measuredAt": "2026-12-24T11:14:03.906Z"
+      "maxLuminanceDelta": 0.160205078125,
+      "meanLuminance": 0.11287934261001889,
+      "measuredAt": "2026-12-24T17:04:29.574Z"
     },
     {
       "id": "vovan-geiss-bass-with-flover-feedback-mix-orig",
@@ -1116,8 +1041,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 2,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.05199245655579297,
-      "measuredAt": "2026-12-24T13:16:09.334Z"
+      "meanLuminance": 0.08165508951619885,
+      "measuredAt": "2026-12-24T17:48:08.750Z"
     },
     {
       "id": "414-bowel-rebranding-pr-whore-skinned-to-the-teeth-shader-serial-killer",
@@ -1146,23 +1071,53 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 2,
       "maxLuminanceDelta": 0.173388671875,
-      "meanLuminance": 0.086776579310722,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.08116272936050081,
+      "measuredAt": "2026-12-24T17:48:08.750Z"
     },
     {
-      "id": "geiss-beat-dots-2",
-      "name": "Geiss - Beat Dots 2",
-      "matchKey": "geiss - beat dots 2",
+      "id": "flexi-gold-plated-maelstrom-of-chaos-mirrorized",
+      "name": "Flexi - gold plated maelstrom of chaos [mirrorized]",
+      "matchKey": "flexi - gold plated maelstrom of chaos [mirrorized]",
       "source": "butterchurn-presets",
-      "contentSha256": "3b0dd0c5baa650a726def70095dc0195fcd3be622a346d15003fe2778886f94b",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-beat-dots-2.milk",
+      "contentSha256": "70326814bc00442a9919e0664f20ceeab0f6c97604fec21e109f64ecdf28f7a8",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/flexi-gold-plated-maelstrom-of-chaos-mirrorized.milk",
       "rating": "medium",
       "label": "Some flashing",
       "overWcagLimit": false,
       "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0.16855468750000002,
-      "meanLuminance": 0.1373610578917922,
-      "measuredAt": "2026-12-24T13:16:09.334Z"
+      "maxLuminanceDelta": 0.12636718749999998,
+      "meanLuminance": 0.17954115437427645,
+      "measuredAt": "2026-12-24T17:48:08.750Z"
+    },
+    {
+      "id": "geiss-diffuser-gold-mix",
+      "name": "Geiss - Diffuser (Gold Mix)",
+      "matchKey": "geiss - diffuser (gold mix)",
+      "source": "butterchurn-presets",
+      "contentSha256": "b026e70dbdcc637accb51bca549bf9c2949548a53722dc3c23572d69d9535083",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-diffuser-gold-mix.milk",
+      "rating": "medium",
+      "label": "Some flashing",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 3,
+      "maxLuminanceDelta": 0.1696533203125,
+      "meanLuminance": 0.17912231154263453,
+      "measuredAt": "2026-12-24T17:48:08.750Z"
+    },
+    {
+      "id": "geiss-rose-3",
+      "name": "Geiss - Rose 3",
+      "matchKey": "geiss - rose 3",
+      "source": "butterchurn-presets",
+      "contentSha256": "57f3ce320612ee0ac0c98b806cc8f545c924d9b98d8e8f2a8111b55979f7a1f2",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-rose-3.milk",
+      "rating": "medium",
+      "label": "Some flashing",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 2,
+      "maxLuminanceDelta": 0.1015380859375,
+      "meanLuminance": 0.26045424744687595,
+      "measuredAt": "2026-12-24T17:48:08.773Z"
     },
     {
       "id": "orb-cloud-scope",
@@ -1195,6 +1150,21 @@
       "measuredAt": "2026-12-24T13:16:09.411Z"
     },
     {
+      "id": "rovastar-and-idiot24-7-abstract-psychaos",
+      "name": "Rovastar & idiot24-7 - Abstract Psychaos",
+      "matchKey": "rovastar & idiot24-7 - abstract psychaos",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "98520b1d0d00f36b88516f3bbd896110c727efccf92043063c9ed59a43f79d41",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/rovastar-and-idiot24-7-abstract-psychaos.milk",
+      "rating": "medium",
+      "label": "Some flashing",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 2,
+      "maxLuminanceDelta": 0.39487304687499997,
+      "meanLuminance": 0.5966690745663317,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
+    },
+    {
       "id": "shifter-glassworms-flare",
       "name": "Shifter - Glassworms Flare",
       "matchKey": "shifter - glassworms flare",
@@ -1221,8 +1191,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 2,
       "maxLuminanceDelta": 0.12724609374999998,
-      "meanLuminance": 0.7330204268925216,
-      "measuredAt": "2026-12-24T13:16:09.334Z"
+      "meanLuminance": 0.7246409628000827,
+      "measuredAt": "2026-12-24T17:48:08.750Z"
     },
     {
       "id": "techno-sandstorm-psychodelic-highway",
@@ -1235,9 +1205,39 @@
       "label": "Some flashing",
       "overWcagLimit": false,
       "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0.1235107421875,
-      "meanLuminance": 0.12204759622902525,
-      "measuredAt": "2026-12-24T13:16:09.411Z"
+      "maxLuminanceDelta": 0.11098632812499999,
+      "meanLuminance": 0.10534278592729768,
+      "measuredAt": "2026-12-24T17:48:08.773Z"
+    },
+    {
+      "id": "unchained-beat-demo-demonology-mix",
+      "name": "Unchained - Beat Demo (Demonology Mix)",
+      "matchKey": "unchained - beat demo (demonology mix)",
+      "source": "butterchurn-presets",
+      "contentSha256": "4a4b45d36480a3cb86bb0a6c7c3c49def0d21b0f057c9d93ecd36c0f4de3ce42",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/unchained-beat-demo-demonology-mix.milk",
+      "rating": "medium",
+      "label": "Some flashing",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 2,
+      "maxLuminanceDelta": 0.3441162109375,
+      "meanLuminance": 0.09064223662365412,
+      "measuredAt": "2026-12-24T17:48:08.750Z"
+    },
+    {
+      "id": "adamfx-2-geiss-mash-up-sphere-xibit-graffiti-warp-me-tydye3",
+      "name": "AdamFX 2 Geiss - Mash-Up Sphere Xibit Graffiti Warp me Tydye3",
+      "matchKey": "adamfx 2 geiss - mash-up sphere xibit graffiti warp me tydye3",
+      "source": "butterchurn-presets",
+      "contentSha256": "06dae9bc254c9068ca760d186bde947a9ce5580d592b5ae24b11ee5062e0d3ee",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/adamfx-2-geiss-mash-up-sphere-xibit-graffiti-warp-me-tydye3.milk",
+      "rating": "low",
+      "label": "Occasional flashing",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 1,
+      "maxLuminanceDelta": 0.1999755859375,
+      "meanLuminance": 0.2854202315873904,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
     },
     {
       "id": "amandio-c-new-life-a",
@@ -1266,8 +1266,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 1,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.07434191577594004,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.07652309462629472,
+      "measuredAt": "2026-12-24T17:48:08.750Z"
     },
     {
       "id": "124",
@@ -1281,8 +1281,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.011321871152570141,
-      "measuredAt": "2026-12-24T13:16:09.411Z"
+      "meanLuminance": 0.01119601043084891,
+      "measuredAt": "2026-12-24T17:48:08.773Z"
     },
     {
       "id": "36",
@@ -1446,8 +1446,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.6301438723272376,
-      "measuredAt": "2026-12-24T13:16:09.411Z"
+      "meanLuminance": 0.6335486040354842,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
     },
     {
       "id": "flexi-amandio-c-organic12-3d-2",
@@ -1476,8 +1476,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.08364255225257275,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.0973079400157173,
+      "measuredAt": "2026-12-24T17:48:08.773Z"
     },
     {
       "id": "fvese-butterfly",
@@ -1491,8 +1491,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.0863074772188964,
-      "measuredAt": "2026-12-24T13:16:09.411Z"
+      "meanLuminance": 0.08698430036081997,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "geiss-artifact-15-emboss",
@@ -1506,8 +1506,23 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.16458045968847834,
-      "measuredAt": "2026-12-24T13:16:09.411Z"
+      "meanLuminance": 0.16269394791782676,
+      "measuredAt": "2026-12-24T17:04:29.602Z"
+    },
+    {
+      "id": "geiss-beat-dots-2",
+      "name": "Geiss - Beat Dots 2",
+      "matchKey": "geiss - beat dots 2",
+      "source": "butterchurn-presets",
+      "contentSha256": "3b0dd0c5baa650a726def70095dc0195fcd3be622a346d15003fe2778886f94b",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-beat-dots-2.milk",
+      "rating": "none",
+      "label": "No flashing measured",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 0,
+      "maxLuminanceDelta": 0,
+      "meanLuminance": 0.12281267804745029,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
     },
     {
       "id": "geiss-bipolar-x",
@@ -1521,23 +1536,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.07705551234675867,
-      "measuredAt": "2026-12-24T13:16:09.334Z"
-    },
-    {
-      "id": "geiss-casino",
-      "name": "Geiss - Casino",
-      "matchKey": "geiss - casino",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "c8ed47f24a37a119d7bff187a17f06f0cf575f8ad04d1fcef98128a6afd36102",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/geiss-casino.milk",
-      "rating": "none",
-      "label": "No flashing measured",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 0,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.22238022628790868,
-      "measuredAt": "2026-12-24T13:16:09.411Z"
+      "meanLuminance": 0.09636833423577851,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "geiss-confetti-kaleidoscope-mix-color-saturation-boosted",
@@ -1551,23 +1551,23 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.13358381502130867,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.12738085619740208,
+      "measuredAt": "2026-12-24T17:48:08.773Z"
     },
     {
-      "id": "geiss-rose-3",
-      "name": "Geiss - Rose 3",
-      "matchKey": "geiss - rose 3",
+      "id": "geiss-swirlie-4",
+      "name": "Geiss - Swirlie 4",
+      "matchKey": "geiss - swirlie 4",
       "source": "butterchurn-presets",
-      "contentSha256": "57f3ce320612ee0ac0c98b806cc8f545c924d9b98d8e8f2a8111b55979f7a1f2",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-rose-3.milk",
+      "contentSha256": "390e7cf2c6aa4881cdc7658115aa73b4b57a9906358dde2531b02ea737bd5121",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/geiss-swirlie-4.milk",
       "rating": "none",
       "label": "No flashing measured",
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.20428862637787226,
-      "measuredAt": "2026-12-24T13:16:09.334Z"
+      "meanLuminance": 0.306992388028636,
+      "measuredAt": "2026-12-24T17:48:08.750Z"
     },
     {
       "id": "krash-rovastar-the-devil-is-in-the-details",
@@ -1581,8 +1581,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.10181205990836496,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.11024326654431488,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
     },
     {
       "id": "martin-neon-space-ps3",
@@ -1611,8 +1611,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.10793684231248267,
-      "measuredAt": "2026-12-24T13:16:09.334Z"
+      "meanLuminance": 0.10979125986109181,
+      "measuredAt": "2026-12-24T17:04:29.602Z"
     },
     {
       "id": "mstress-acoustic-nerve-impulses",
@@ -1656,8 +1656,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.08308545574886794,
-      "measuredAt": "2026-12-24T13:16:09.334Z"
+      "meanLuminance": 0.08149859518297922,
+      "measuredAt": "2026-12-24T17:48:08.750Z"
     },
     {
       "id": "phat-zylot-eos-trippy-rotation",
@@ -1671,8 +1671,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.0476916189497201,
-      "measuredAt": "2026-12-24T13:16:09.411Z"
+      "meanLuminance": 0.049752239458573905,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "rovastar-destiny-star-starbrust-mix",
@@ -1686,8 +1686,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.023843160637099195,
-      "measuredAt": "2026-12-24T13:16:09.411Z"
+      "meanLuminance": 0.02648080790240896,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
     },
     {
       "id": "rovastar-geiss-hyperspace-kaleidoscope",
@@ -1701,8 +1701,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.009195028235128924,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.011927541099204748,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "rovastar-mosaics-of-ages",
@@ -1731,8 +1731,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.17632458592641992,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.23905113811474954,
+      "measuredAt": "2026-12-24T17:48:08.773Z"
     },
     {
       "id": "rovastar-torrid-tales",
@@ -1746,8 +1746,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.3441522756342188,
-      "measuredAt": "2026-12-24T13:16:09.334Z"
+      "meanLuminance": 0.3441027574032942,
+      "measuredAt": "2026-12-24T17:48:08.773Z"
     },
     {
       "id": "rovastar-voov-s-movement-after-dark-mix-painterly",
@@ -1761,8 +1761,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.0544144859739518,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.048025918381891256,
+      "measuredAt": "2026-12-24T17:48:08.750Z"
     },
     {
       "id": "royal-mashup-307",
@@ -1776,8 +1776,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.05035590442519768,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.050329331236606656,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
     },
     {
       "id": "shifter-curlique",
@@ -1791,8 +1791,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.16784956367872889,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.00688528796161228,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "shifter-eo-s-phat-fractical-dancer-shattered-mind",
@@ -1851,8 +1851,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.024996848147956545,
-      "measuredAt": "2026-12-24T13:16:09.334Z"
+      "meanLuminance": 0.024933542868119957,
+      "measuredAt": "2026-12-24T17:48:08.212Z"
     },
     {
       "id": "stahlregen-geiss-tiger-no-5-seizure-inducing-confetti-kaleidoscope-rmx-2",
@@ -1866,8 +1866,8 @@
       "overWcagLimit": false,
       "peakFlashesPerSecond": 0,
       "maxLuminanceDelta": 0,
-      "meanLuminance": 0.002002240130602363,
-      "measuredAt": "2026-12-24T13:16:09.382Z"
+      "meanLuminance": 0.0029220485783088748,
+      "measuredAt": "2026-12-24T17:48:08.586Z"
     },
     {
       "id": "zylot-crosshair-dimension-light-of-ages",

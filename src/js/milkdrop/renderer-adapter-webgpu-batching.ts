@@ -685,7 +685,7 @@ function buildProceduralWavePoint(
   sampleValue: number,
   _velocity: number,
 ) {
-  // sampleValue is in [-1, 1] (from sampleByteData: ((data[i] - 128) / 128)).
+  // sampleValue is in [-1, 1] (see vm/main-wave-samples.ts).
   // Do NOT recenter with sampleValue - 0.5.
   let x = 0;
   let y = 0;

@@ -102,7 +102,11 @@ wave_y=0.8
     );
 
     const positions = createMilkdropVM(preset).step(
-      makeSignals({ aspect: WIDE }),
+      // silence, so the circle is a plain circle
+      {
+        ...makeSignals({ aspect: WIDE }),
+        waveformData: new Uint8Array(64).fill(128),
+      },
     ).mainWave.positions;
     let sumX = 0;
     let sumY = 0;

@@ -924,7 +924,6 @@ wave_mystery=0.55
 
   test('double-buffers main-wave samples and retains resized frame buffers', () => {
     const buffers: WaveFrameBuffers = {
-      liveSamples: new Float32Array(0),
       previousSamples: new Float32Array(0),
       smoothedSamples: new Float32Array(0),
       momentumSamples: new Float32Array(0),
@@ -946,7 +945,6 @@ wave_mystery=0.55
       });
 
     const first = build(1, 1, new Float32Array(0), new Float32Array(0));
-    const firstLive = buffers.liveSamples;
     const firstMomentum = first.nextMomentum;
     expect(buffers.smoothedSamples).toBe(first.nextSamples);
     expect(buffers.momentumSamples).toBe(firstMomentum);
@@ -954,7 +952,6 @@ wave_mystery=0.55
     const second = build(2, 1, first.nextSamples, firstMomentum);
     expect(second.nextSamples).not.toBe(first.nextSamples);
     expect(buffers.previousSamples).toBe(first.nextSamples);
-    expect(buffers.liveSamples).toBe(firstLive);
     expect(second.nextMomentum).toBe(firstMomentum);
 
     const third = build(3, 1, second.nextSamples, second.nextMomentum);
@@ -963,7 +960,6 @@ wave_mystery=0.55
     const resized = build(4, 0.5, third.nextSamples, third.nextMomentum);
     expect(resized.nextSamples).not.toBe(third.nextSamples);
     expect(resized.nextSamples.length).not.toBe(third.nextSamples.length);
-    expect(buffers.liveSamples).not.toBe(firstLive);
     expect(buffers.smoothedSamples).toBe(resized.nextSamples);
     expect(buffers.momentumSamples).toBe(resized.nextMomentum);
   });
