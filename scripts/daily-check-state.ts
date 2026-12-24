@@ -90,6 +90,8 @@ export interface DailyState {
   cannotDrawDays: string[];
   /** The Stims version the open problems were last retested on. */
   retestedOn: string;
+  /** Queued presets already tested on this version, so each gets one turn. */
+  queueTested: { commit: string; ids: string[] };
   /** Why the last scheduled start did nothing, or null after a run. */
   lastSkip: { at: string; reason: string } | null;
   lastRun: { at: string; summary: string } | null;
@@ -110,6 +112,7 @@ export function emptyState(): DailyState {
     smoothnessFrom: '',
     cannotDrawDays: [],
     retestedOn: '',
+    queueTested: { commit: '', ids: [] },
     lastSkip: null,
     lastRun: null,
   };
@@ -145,14 +148,15 @@ const MAX_RETESTS = 6;
 
 /**
  * The presets to test, most useful first: suspects from an earlier day, then
- * known problems when the approved version is new, then the rest of the
- * catalog in order. Starts the next cycle when this one is complete.
+ * known problems when the approved version is new, then the ones queued in
+ * that version (daily-check-queue.ts), then the rest of the catalog in order. Starts the next cycle when this one is complete.
  */
 export function planBatch(
   state: DailyState,
   catalog: readonly string[],
   day: string,
   commit: string,
+  queue: readonly string[] = [],
 ): string[] {
   const known = new Set(catalog);
   const presetOf = (key: string) => key.slice(key.indexOf(':') + 1);
@@ -166,9 +170,17 @@ export function planBatch(
       }
     }
   }
-  const first = [...new Set(retest)]
+  const queueTested =
+    state.queueTested.commit === commit ? state.queueTested.ids : [];
+  const retests = [...new Set(retest)]
     .filter((id) => known.has(id))
     .slice(0, MAX_RETESTS);
+  const first = [
+    ...new Set([
+      ...retests,
+      ...queue.filter((id) => known.has(id) && !queueTested.includes(id)),
+    ]),
+  ];
   let tested = new Set(state.tested);
   if (catalog.every((id) => tested.has(id))) {
     state.cycle += 1;
@@ -252,6 +264,18 @@ export function recordPreset(
     if (!state.drew.includes(result.id)) state.drew.push(result.id);
   }
   if (!state.tested.includes(result.id)) state.tested.push(result.id);
+}
+
+/** Notes that a queued preset has had its turn on this version. */
+export function recordQueued(
+  state: DailyState,
+  id: string,
+  commit: string,
+): void {
+  if (state.queueTested.commit !== commit) {
+    state.queueTested = { commit, ids: [] };
+  }
+  if (!state.queueTested.ids.includes(id)) state.queueTested.ids.push(id);
 }
 
 /**

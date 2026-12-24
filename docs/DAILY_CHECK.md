@@ -22,6 +22,7 @@ Run these in a Stims checkout on the Mac.
 | Do a check now | `bun run daily-check run` |
 | Test some presets, recording nothing | `bun run daily-check run --ids=a,b` |
 | See what it has found | `bun run daily-check status` |
+| Have a preset tested first | `bun run daily-check queue <id> --why="…"`, then commit the file ([below](#asking-it-to-look-at-a-preset)) |
 | Move it to a newer Stims | `git pull`, then `bun run daily-check approve` |
 
 `on` needs [Bun](https://bun.sh) and Google Chrome. To open issues it also needs the `gh` tool, signed in; without it, findings stay in `status`.
@@ -38,6 +39,18 @@ Run these in a Stims checkout on the Mac.
 Library updates [merge by themselves](./AUTO_MERGE.md), so the newest `main` can hold code nobody has looked at. `approve` copies the commit you are on, installs the packages its lockfile names without running their install scripts, builds the site, and checks that it draws. Only then does the daily job switch to it. Nothing else changes the version, and the job never downloads code.
 
 So a slower or broken release shows up the day after you approve it, not the day after it ships.
+
+## Asking it to look at a preset
+
+An agent in the cloud has no graphics card. When a change could draw differently on a real one, queue the presets that show it, in the same pull request:
+
+```bash
+bun run daily-check queue geiss-casino --why="blur target order changed"
+```
+
+This adds them to [`scripts/daily-check-queue.json`](../scripts/daily-check-queue.json). Once the owner approves a version that has the file, the next check tests those presets right after its own retests, once per version, inside the same five minutes. The queue holds ten. It changes no schedule and approves nothing.
+
+A failure is reported the usual way, after it repeats on another day. A pass shows only in `status` on the Mac. Take an entry out in your next change once it has been answered.
 
 ## When it runs
 
