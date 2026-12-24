@@ -7,7 +7,10 @@ import { resolveSemanticRoute } from '../../functions/discover-slugs.ts';
 import { saveLastSession } from '../../src/js/core/state/last-session-store.ts';
 import { AudioSourcePanel } from '../../src/js/frontend/AudioSourcePanel.tsx';
 import { createEmptyEngineSnapshot } from '../../src/js/frontend/engine/engine-snapshot.ts';
-import { NewHomePage } from '../../src/js/frontend/NewHomePage.tsx';
+import {
+  NewHomePage,
+  STARTER_SHOWCASE_PRESETS,
+} from '../../src/js/frontend/NewHomePage.tsx';
 import { readAppShellCss } from '../app-shell-css.ts';
 import {
   makePresetEntry,
@@ -38,6 +41,24 @@ function renderReturningVisitor(source: 'microphone' | 'demo') {
 }
 
 describe('workspace first-fold launch hierarchy', () => {
+  test('no starter card opens a preset rated over the flash limit', () => {
+    const catalog = JSON.parse(
+      readFileSync(
+        join(import.meta.dir, '../../public/milkdrop-presets/catalog.json'),
+        'utf8',
+      ),
+    ) as {
+      presets: { id: string; sensoryProfile?: { flashRiskLevel?: string } }[];
+    };
+    for (const { id } of STARTER_SHOWCASE_PRESETS) {
+      const risk = catalog.presets.find((preset) => preset.id === id)
+        ?.sensoryProfile?.flashRiskLevel;
+      // Unrated is not the same as safe, so a starter needs a rating.
+      expect({ id, rated: risk !== undefined }).toEqual({ id, rated: true });
+      expect({ id, over: risk === 'high' }).toEqual({ id, over: false });
+    }
+  });
+
   test('the launch page renders real audio choices without demo generation', () => {
     // Renders the real NewHomePage (which mounts AudioSourcePanel) through the
     // workspace harness instead of grepping component source. The first fold
@@ -486,8 +507,8 @@ describe('workspace first-fold launch hierarchy', () => {
       }),
       makePresetEntry({ id: 'geiss-casino', title: 'Geiss - Casino' }),
       makePresetEntry({
-        id: 'aderrasi-potion-of-spirits',
-        title: 'Aderrasi - Potion of Spirits',
+        id: 'eos-starburst-05-phasing',
+        title: 'Eo.S. - Starburst 05 Phasing',
       }),
     ];
     const rendered = renderWorkspace(<NewHomePage />, {

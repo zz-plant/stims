@@ -843,14 +843,16 @@ function AudioSources({ resume }: { resume: ResumeState }) {
   );
 }
 
-const STARTER_SHOWCASE_PRESETS: readonly {
+// The first presets a new visitor is offered, so none may be rated over the
+// flash limit (workspace-first-fold-actions.test.tsx checks the catalog).
+export const STARTER_SHOWCASE_PRESETS: readonly {
   id: string;
   vibe: string;
 }[] = [
   { id: 'shifter-curlique', vibe: 'Cosmic swirl' },
   { id: 'eos-glowsticks-v2-03-music', vibe: 'Neon trails' },
   { id: 'geiss-casino', vibe: 'Psychedelic pulse' },
-  { id: 'aderrasi-potion-of-spirits', vibe: 'Fractal geometry' },
+  { id: 'eos-starburst-05-phasing', vibe: 'Streaking light' },
 ];
 
 function LaunchStarterShowcase({
