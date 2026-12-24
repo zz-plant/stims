@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 132 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 133 changes in progress.
 
 ## Highlights
 
@@ -189,6 +189,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 - `window.stims.agent` exists as soon as the app script runs. It was installed after the first paint, so a `ready()` call made once `#stims-main` appeared resolved at once and read the boot preset while a deep link was still loading; this was the intermittent `e2e-engine-mount` failure (#1582).
 - The package publish workflow's typecheck and build steps ran nothing, because under Bun 1.4.3 `bun --cwd <dir> run <script>` prints usage and exits 0; the workflow and each package README use `bun --cwd=<dir>`. Each package's README examples pass in a fresh npm project on Node 22 and 24 (#1576).
 - Three test flakes: the dock-menu click raced the bar's 3 s auto-hide, the flash-risk corpus test held port 5199 fixed, and the decision-workflows LFO wait was 10 s on software rasterizers (now 30 s) (#1568, `6cb60a736`).
+- A copied link keeps your edit. Changing a number, moving a Tune slider or pressing **Add a slow spin** gave a link that opened the preset without the change, on nearly every preset, and so did a link copied after coming back to a preset with saved edits.
 - Inside Instagram, TikTok and similar apps, the start page's note about the microphone was light text on a light card, and its button was invisible too. Both can be read, the button says what it does (**Open in Chrome** on Android, **Copy link** on iPhone), it confirms a copied link, and opening in Chrome keeps the edit a shared link carries.
 - After a phone call or Siri interrupts the sound on an iPhone or iPad, a tap brings it back. The editor's first-visit tip no longer disappears after six seconds and moves the buttons under it.
 

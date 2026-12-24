@@ -306,7 +306,9 @@ export function createMilkdropPresetNavigationController({
       };
 
       trace.step('compile');
-      const nextState = await session.loadPreset(resolvedSource);
+      const nextState = await session.loadPreset(resolvedSource, {
+        savedEdits: draft !== null,
+      });
       if (requestRevision !== currentLoadRequestRevision) {
         trace.done('superseded');
         return;
