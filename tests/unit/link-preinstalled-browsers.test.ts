@@ -4,6 +4,11 @@ import { existsSync, readdirSync, readlinkSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import {
+  CLOUD_CHROMIUM_BINARY,
+  cloudChromiumDir,
+  isCloudChromium,
+} from '../../scripts/cloud-chromium.ts';
 
 const isLinux = process.platform === 'linux';
 const linuxOnlyTest = isLinux ? test : test.skip;
@@ -154,6 +159,56 @@ linuxOnlyTest('refuses to replace a real Playwright install', async () => {
     expect(result.stderr).toContain(
       'refusing to replace a real Playwright install',
     );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+linuxOnlyTest('links the cloud browser when nothing shipped', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'stims-pw-cloud-'));
+  try {
+    const cloud = cloudChromiumDir(root);
+    await mkdir(cloud, { recursive: true });
+    await writeFile(path.join(cloud, CLOUD_CHROMIUM_BINARY), '');
+    await writeFile(path.join(cloud, 'libEGL.so'), '');
+
+    const result = run(root);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('the cloud browser');
+
+    for (const [prefix, inner, binary] of [
+      ['chromium', 'chrome-linux64', 'chrome'],
+      [
+        'chromium_headless_shell',
+        'chrome-headless-shell-linux64',
+        'chrome-headless-shell',
+      ],
+    ] as const) {
+      const [revision] = pinnedRevisionDirs(root, prefix);
+      const dir = path.join(root, revision as string, inner);
+      expect(isCloudChromium(path.join(dir, binary))).toBe(true);
+      // ANGLE loads its libraries from the directory it was started in.
+      expect(existsSync(path.join(dir, 'libEGL.so'))).toBe(true);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+linuxOnlyTest('prefers a shipped build over the cloud browser', async () => {
+  const root = await createShippedBrowsersRoot();
+  try {
+    const cloud = cloudChromiumDir(root);
+    await mkdir(cloud, { recursive: true });
+    await writeFile(path.join(cloud, CLOUD_CHROMIUM_BINARY), '');
+
+    expect(run(root).stdout).toContain('shipped revision 1');
+    const [revision] = pinnedRevisionDirs(root, 'chromium');
+    expect(
+      isCloudChromium(
+        path.join(root, revision as string, 'chrome-linux64', 'chrome'),
+      ),
+    ).toBe(false);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

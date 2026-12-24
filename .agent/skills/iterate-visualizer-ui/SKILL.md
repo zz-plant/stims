@@ -126,6 +126,19 @@ Captures all registered components at all breakpoints using Playwright and repor
 
 Requires the UI harness server to be running on `http://localhost:5174`.
 
+## Before and after pictures of whole pages
+
+```bash
+bun run ui:compare                         # the start page
+bun run ui:compare -- "/?tool=settings"    # any page, by its path
+```
+
+Opens each page on a phone and a desktop screen, in the code the branch started
+from and in this checkout, and saves the two side by side in
+`./screenshots/ui-compare/` with the share of pixels that changed. It needs no
+server or baseline. Pages load with reduced motion, so the moving preset is not
+in the picture.
+
 ## Troubleshooting
 
 | Problem                  | Solution                                                                 |

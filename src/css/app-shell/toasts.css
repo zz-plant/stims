@@ -1,0 +1,93 @@
+/**
+ * Sheet callouts and toasts, and where a toast moves when a sheet opens.
+ */
+@scope (.stims-shell) {
+  .stims-shell__sheet-callout {
+    padding: 16px 18px;
+    border: 1px solid var(--stims-line);
+    border-radius: var(--stims-radius-card);
+    background: var(--stims-control-fill);
+  }
+
+  .stims-shell__sheet-callout h3 {
+    margin: 0;
+    font-family: var(--font-family-base);
+    font-size: 1.25rem;
+  }
+
+  .stims-shell__toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: var(--z-toast-floating);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    max-width: min(440px, calc(100vw - 48px));
+    padding: 14px 16px;
+    border: 1px solid var(--stims-line);
+    border-radius: var(--stims-radius-card);
+    background: var(--stims-on-stage-panel);
+    box-shadow: var(--shadow-strong);
+    pointer-events: none;
+  }
+
+  .stims-shell__toast > span {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  /* While the stage is live the dock owns the bottom edge, and at laptop
+     widths its right end reaches under a bottom-right toast: "Paused. Press
+     Space to resume." painted over the pause button that had just been
+     pressed. Sit above the dock's band instead. */
+  :scope[data-mode="live"] .stims-shell__toast {
+    bottom: calc(24px + 60px);
+  }
+
+  .stims-shell__toast-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stims-shell__toast-icon {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+  }
+
+  .stims-shell__toast[data-tone="warn"] {
+    border-color: var(--stims-line-strong);
+    color: var(--stims-ink-strong);
+  }
+
+  .stims-shell__toast[data-tone="error"] {
+    border-color: color-mix(in srgb, var(--stims-bad) 50%, transparent);
+    color: var(--stims-ink-strong);
+  }
+
+  /* A sheet no longer hides toasts; it moves them.
+
+     Hiding was the old policy and it failed in both directions. The status
+     toast has an entry animation, and an animation outranks a plain
+     declaration in the cascade, so it faded in over the sheet anyway — landing
+     on top of the sheet's own header. The ambient stack has no such animation,
+     so the rule did apply to it, and an audio match found while browsing was
+     invisible while its dismiss timer ran out.
+
+     Both now sit above the modal layer and dodge upward, because the messages
+     that matter most are raised from inside these panels: a failed preset
+     import is reported from the Browse sheet. */
+  /* `[data-tone]` is on every toast and buys this rule the specificity to
+     beat `:scope[data-mode="live"] .stims-shell__toast`, which sets `bottom`
+     again further down the sheet. Losing that leaves both `top` and `bottom`
+     set on a fixed, auto-height element, and the toast stretches down most of
+     the viewport instead of sitting compactly at the top. */
+  :scope[data-sheet-open="true"] .stims-shell__toast[data-tone],
+  :scope[data-bottom-overlay="true"] .stims-shell__toast[data-tone] {
+    top: calc(max(12px, env(safe-area-inset-top, 0px)) + 12px);
+    bottom: auto;
+  }
+}

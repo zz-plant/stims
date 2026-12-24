@@ -2549,6 +2549,10 @@ class SharedMilkdropFeedbackManager
         this.profile.feedbackSoftness > MILKDROP_FEEDBACK_SOFTNESS_THRESHOLD
       ) {
         this.renderBlurPasses(renderer);
+        // The blur passes leave their last buffer bound. Anything that reads
+        // the frame back afterwards (`gl.readPixels`) reads what is bound, so
+        // the frame has to end on the screen.
+        renderer.setRenderTarget(null);
       }
     }
 

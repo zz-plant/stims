@@ -5,15 +5,13 @@ import { createRef } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { StimsStageFrame } from '../../src/js/frontend/StimsStageFrame.tsx';
+import { readAppShellCss } from '../app-shell-css.ts';
 
 const frontendSource = (fileName: string) =>
   readFileSync(
     join(import.meta.dir, '..', '..', 'src', 'js', 'frontend', fileName),
     'utf8',
   );
-
-const cssSource = (relativePath: string) =>
-  readFileSync(join(import.meta.dir, '..', '..', relativePath), 'utf8');
 
 function renderStage(liveMode: boolean) {
   const host = document.createElement('div');
@@ -72,7 +70,7 @@ describe('launch shell skip-to-visualizer flow', () => {
     mounted = renderStage(true);
     expect(frame()?.getAttribute('data-mode')).toBe('live');
 
-    const shellCss = cssSource('src/css/app-shell.css');
+    const shellCss = readAppShellCss();
     expect(shellCss).toContain(
       '.stims-shell__stage-frame[data-mode="live"] .stims-shell__launch',
     );

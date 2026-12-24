@@ -8,6 +8,17 @@ export interface RateLimiter {
   limit(options: { key: string }): Promise<{ success: boolean }>;
 }
 
+// Sent with every Workers AI call, so its cost shows under Stims in the
+// account's shared AI Gateway and a spending limit can be set for it. The
+// gateway keeps no log of the text: it is what visitors typed.
+export const AI_CALL = {
+  gateway: {
+    id: 'default',
+    metadata: { project: 'stims' },
+    collectLog: false,
+  },
+};
+
 // Models the client may request by name. Anything else falls back to the
 // server-side default so arbitrary Workers AI models can't be run on our
 // account from the open API.

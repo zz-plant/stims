@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { useWorkspaceRouteState } from '../../src/js/frontend/workspace-hooks.ts';
+import { readAppShellCss } from '../app-shell-css.ts';
 
 describe('Workspace shell route sync regression', () => {
   let host: HTMLElement | null = null;
@@ -101,10 +102,7 @@ describe('Workspace shell route sync regression', () => {
       join(import.meta.dir, '..', '..', 'src', 'js', 'frontend', 'App.tsx'),
       'utf8',
     );
-    const cssSource = readFileSync(
-      join(import.meta.dir, '..', '..', 'src', 'css', 'app-shell.css'),
-      'utf8',
-    );
+    const cssSource = readAppShellCss();
 
     expect(appSource).toMatch(
       /data-has-toast=\{(?:ui|w)\.toast && !(?:ui|w)\.toast\.quiet \? 'true' : undefined\}/u,

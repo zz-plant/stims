@@ -72,15 +72,17 @@
   // D1 cosine scan when this binding is absent.
   "vectorize": [{ "binding": "VECTOR_INDEX", "index_name": "stims-presets" }],
   // Per-IP limiter for the Workers AI endpoints (GA ratelimit binding).
+  // Cloudflare counts by namespace_id across the whole account, so these numbers
+  // must be Stims' own.
   "ratelimits": [
     {
       "name": "VIDEO_UPLOAD_LIMITER",
-      "namespace_id": "1002",
+      "namespace_id": "5202",
       "simple": { "limit": 3, "period": 60 }
     },
     {
       "name": "AI_RATE_LIMITER",
-      "namespace_id": "1001",
+      "namespace_id": "5201",
       "simple": { "limit": 20, "period": 60 }
     }
   ],

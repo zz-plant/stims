@@ -40,6 +40,10 @@ const ALLOWED: Record<string, string> = {
     'PINNABLE_BY_TARGET is a lookup index over the fixed PINNABLE_FIELDS literal, built once at module load — it is a table, not a cache.',
   'src/js/frontend/PerformSurface.tsx':
     'The only container is a Set derived inside a render/poll callback to de-duplicate the current modulator targets; it is rebuilt from scratch each time and never accumulates.',
+  'src/js/milkdrop/feedback-manager-webgpu-composite-nodes.ts':
+    'Copy of one shader env, built once per node graph and dropped with it.',
+  'src/js/milkdrop/feedback-manager-webgpu-shader-expressions.ts':
+    'RENDER_TARGET_SHADER_SOURCES is a fixed list of names, never added to.',
   'src/js/milkdrop/warp-sample-transform.ts':
     'WARP_TRANSFORM_TARGETS is a five-element literal of MilkDrop variable names (cx/cy/sx/sy/zoomexp) fixed at module load — a lookup table for the per-pixel gate, not a cache.',
   'src/js/milkdrop/preset-knobs.ts':
@@ -52,6 +56,8 @@ const ALLOWED: Record<string, string> = {
     'AUDIO/CLOCK/POINTER are fixed name literals built at module load; every other Map/Set is a per-call dependency set inside analyzePresetDataflow, bounded by the variables and inputs of the one preset being analysed and discarded on return.',
   'packages/milkdrop-toolchain/src/perceptual-channels.ts':
     'NOT_A_CONTROL is a fixed literal and CONTROL_CHANNELS is built once from the fixed CLAIMS table at module load; the Sets in writtenControls, channelProfile and couplingTokens are per-call, bounded by one preset’s controls and the four channels, and discarded on return.',
+  'src/js/milkdrop/overlay/editor-pane-tune.ts':
+    'Both Sets are per call and discarded on return: the audio signals that reach one control, and the fields of the one custom wave or shape shown.',
   'src/js/milkdrop/overlay/editor-pane-outline.ts':
     'Every Set is per repaint over one preset: the parts already tagged or given Solo/Mute, and one part’s signal names. Each is rebuilt from the buffer on every paint and discarded, so it is bounded by the outline it describes; expandedShaderStages holds at most the two shader stages.',
   'packages/milkdrop-toolchain/src/compiler/shader-analysis-glsl.ts':

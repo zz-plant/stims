@@ -107,6 +107,7 @@ Reach for these before inventing a measurement; each one already exists.
 | No browser download on this machine? | `lab:cloud-browser` |
 | How does a real device's graphics card measure a scene? | the `/selfcheck/` page |
 | Screenshot-diff the workspace UI | `ui:diff` |
+| Phone and desktop pictures of a change, before and after | `ui:compare` |
 | Give a GPU-less session a real live URL | `preview:deploy` |
 
 ## Docs-only updates

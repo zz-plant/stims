@@ -8,6 +8,7 @@ import { saveLastSession } from '../../src/js/core/state/last-session-store.ts';
 import { AudioSourcePanel } from '../../src/js/frontend/AudioSourcePanel.tsx';
 import { createEmptyEngineSnapshot } from '../../src/js/frontend/engine/engine-snapshot.ts';
 import { NewHomePage } from '../../src/js/frontend/NewHomePage.tsx';
+import { readAppShellCss } from '../app-shell-css.ts';
 import {
   makePresetEntry,
   makeUiValue,
@@ -380,10 +381,7 @@ describe('workspace first-fold launch hierarchy', () => {
 
   test('the resume launch CSS still styles what the page renders', () => {
     const rendered = renderReturningVisitor('microphone');
-    const appShellCss = readFileSync(
-      join(import.meta.dir, '..', '..', 'src', 'css', 'app-shell.css'),
-      'utf8',
-    );
+    const appShellCss = readAppShellCss();
     try {
       for (const className of [
         'stims-shell__launch-resume-card',
@@ -409,10 +407,7 @@ describe('workspace first-fold launch hierarchy', () => {
     // read because this suite computes no styles. Deriving the selectors from
     // the live DOM is what keeps the two from drifting apart silently.
     const rendered = renderWorkspace(<NewHomePage />);
-    const appShellCss = readFileSync(
-      join(import.meta.dir, '..', '..', 'src', 'css', 'app-shell.css'),
-      'utf8',
-    );
+    const appShellCss = readAppShellCss();
     try {
       for (const className of [
         'stims-shell__launch-center',

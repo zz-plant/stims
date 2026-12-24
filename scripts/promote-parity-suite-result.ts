@@ -104,6 +104,24 @@ function loadSuitePresetReport({
   };
 }
 
+/**
+ * Whether a report was measured against this reference: the same files, by
+ * content. The report holds absolute paths from the checkout that ran the
+ * suite, often another worktree or machine, so only the file names count.
+ */
+export function isSameReference(
+  reported: SuiteReferenceIdentity | undefined,
+  current: SuiteReferenceIdentity,
+): boolean {
+  return (
+    reported !== undefined &&
+    reported.imageSha256 === current.imageSha256 &&
+    reported.metadataSha256 === current.metadataSha256 &&
+    path.basename(reported.imagePath) === path.basename(current.imagePath) &&
+    path.basename(reported.metadataPath) === path.basename(current.metadataPath)
+  );
+}
+
 export function fidelityClassFromSuiteReport(
   report: SuitePresetReport,
 ): MilkdropFidelityClass {
@@ -186,13 +204,7 @@ export function promoteParitySuiteResult(
     metadataSha256: currentReference.metadataSha256,
   };
   const reportReference = report.projectmReference;
-  if (
-    !reportReference ||
-    Object.entries(expectedReference).some(
-      ([key, value]) =>
-        reportReference[key as keyof SuiteReferenceIdentity] !== value,
-    )
-  ) {
+  if (!isSameReference(reportReference, expectedReference)) {
     throw new Error(
       `Suite report for preset "${options.presetId}" does not match the current native projectM reference identity. Re-run the parity diff suite before promotion.`,
     );

@@ -1,4 +1,4 @@
-import { enforceAiRateLimit, type RateLimiter } from './_ai-guard.ts';
+import { AI_CALL, enforceAiRateLimit, type RateLimiter } from './_ai-guard.ts';
 import { json, methodGuard } from './_http.ts';
 
 interface Env {
@@ -6,6 +6,7 @@ interface Env {
     run: (
       model: string,
       opts: { messages: Array<{ role: string; content: string }> },
+      options?: typeof AI_CALL,
     ) => Promise<{ response: string }>;
   };
   DB: unknown;
@@ -40,19 +41,23 @@ export async function onRequest(context: { request: Request; env: Env }) {
           i === 0
             ? ''
             : `\nVariation seed: ${i + 1}/${n}. Make this noticeably different from the base style while keeping the same mood.`;
-        return env.AI.run('@cf/qwen/qwen2.5-coder-32b-instruct', {
-          messages: [
-            {
-              role: 'system',
-              content:
-                'Generate a complete [preset00] section for a MilkDrop visualizer preset. Output ONLY the .milk format with key=value pairs.\n\nRules:\n1. Set wave_mode (1-7) for visible output\n2. Use audio registers: bass, mid, treb, bass_att, mid_att, treb_att\n3. Set decay (0.94-0.99) for motion trails\n4. Set zoom, warp, rot for camera movement\n5. Include at least 2 per_frame equations\n6. No markdown, no explanations \u2014 just the [preset00] section',
-            },
-            {
-              role: 'user',
-              content: `Create a MilkDrop preset: ${description}${variationSeed}`,
-            },
-          ],
-        });
+        return env.AI.run(
+          '@cf/qwen/qwen2.5-coder-32b-instruct',
+          {
+            messages: [
+              {
+                role: 'system',
+                content:
+                  'Generate a complete [preset00] section for a MilkDrop visualizer preset. Output ONLY the .milk format with key=value pairs.\n\nRules:\n1. Set wave_mode (1-7) for visible output\n2. Use audio registers: bass, mid, treb, bass_att, mid_att, treb_att\n3. Set decay (0.94-0.99) for motion trails\n4. Set zoom, warp, rot for camera movement\n5. Include at least 2 per_frame equations\n6. No markdown, no explanations \u2014 just the [preset00] section',
+              },
+              {
+                role: 'user',
+                content: `Create a MilkDrop preset: ${description}${variationSeed}`,
+              },
+            ],
+          },
+          AI_CALL,
+        );
       });
 
       const responses = await Promise.all(promises);

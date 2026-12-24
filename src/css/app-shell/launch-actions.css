@@ -1,0 +1,197 @@
+/**
+ * The start page's buttons, status line and footer.
+ */
+@scope (.stims-shell) {
+  /* What the demo is, said under the button that starts it. */
+  .stims-shell__launch-note {
+    margin: 2px 0 0;
+    max-width: 34rem;
+    color: var(--stims-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  /* While Reduce flashing dims the stage. Drawn on the stage's own dark
+     surface whatever the theme, beside the canvas rather than inside it so
+     the filter that dims the picture does not dim the notice too. */
+  .stims-shell__launch-actions-minimal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    /* A ranked row of tabs, not a segmented control: a 10px joint keeps
+       them separate objects on mobile, where each goes full width, and lets
+       Start, Browse and Edit share one row on the cover at desktop widths. */
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .stims-shell__launch-status {
+    width: 100%;
+    margin: 0;
+    color: var(--stims-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .stims-shell__launch-status-action {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--stims-ink-strong);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .stims-shell__launch-status-action:focus-visible {
+    outline: 2px solid var(--stims-accent);
+    outline-offset: 2px;
+    border-radius: var(--stims-radius-control);
+  }
+
+  /* One column on a phone, and it must not wrap: `flex-basis` runs along
+     the column here, so the demo link's 100% basis (its own row in the
+     desktop layout) made it as tall as the stack and wrapped it into a
+     second column past the card's right edge, clipped to "Try s", with
+     the stack holding an empty band where it should have been. */
+  @media (max-width: 480px) {
+    .stims-shell__launch-actions-minimal {
+      width: 100%;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+    }
+  }
+
+  .stims-shell__launch-cta,
+  .stims-shell__launch-secondary {
+    padding: 12px 16px;
+    border-radius: var(--stims-radius-control);
+    font-family: var(--font-family-base);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-bold);
+    font-stretch: var(--font-stretch-compact);
+    letter-spacing: 0.01em;
+    line-height: 1;
+    cursor: pointer;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--transition-base),
+      border-color var(--transition-base),
+      transform var(--transition-base);
+  }
+
+  @media (max-width: 480px) {
+    .stims-shell__launch-cta,
+    .stims-shell__launch-secondary {
+      width: 100%;
+      text-align: center;
+    }
+  }
+
+  /* The one white page tab in view: the brightest thing the chrome prints,
+     so it is the only primary action on the cover. */
+  .stims-shell__launch-cta {
+    border: 1px solid transparent;
+    background: var(--stims-on-stage-ink-strong);
+    color: var(--stims-on-stage-panel);
+  }
+
+  .stims-shell__launch-cta:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  .stims-shell__launch-cta:disabled,
+  .stims-shell__launch-cta[aria-disabled="true"] {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+  }
+
+  /* The launch CTA takes focus on its own once the engine is ready (see
+     Actions in NewHomePage.tsx), so its ring is in every screenshot of the
+     landing page. It is the app's amber focus outline, set 3px off the white
+     tab so it reads as an indicator, not as part of the button. */
+  .stims-shell__launch-cta:focus-visible {
+    outline: 2px solid var(--stims-accent);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+
+  /* Until the visitor presses a key, focus the page placed itself shows no
+     ring (see Actions in NewHomePage.tsx). The first keystroke clears the
+     attribute and the ring above returns. */
+  .stims-shell__launch-cta[data-quiet-focus="true"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .stims-shell__launch-secondary {
+    border: 1px solid var(--stims-line-strong);
+    background: transparent;
+    color: var(--stims-ink-strong);
+  }
+
+  .stims-shell__launch-secondary:hover {
+    border-color: var(--stims-ink);
+    background: var(--stims-control-fill);
+  }
+
+  /* Printed on its own strip: copy laid straight on the stage fails
+     contrast the moment a bright preset runs behind it. */
+  .stims-shell__launch-footer {
+    width: 100%;
+    margin-top: 18px;
+    padding: 10px 14px;
+    border-radius: var(--radius-lg);
+    background: var(--stims-on-stage-panel);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  .stims-shell__launch-meta {
+    margin: 0;
+    font-size: var(--text-xs-plus);
+    line-height: 1.4;
+  }
+
+  .stims-shell__launch-meta-note {
+    color: var(--stims-muted);
+  }
+
+  .stims-shell__launch-meta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--stims-muted);
+    text-decoration: none;
+    transition: color var(--transition-base);
+  }
+
+  .stims-shell__launch-meta-link + .stims-shell__launch-meta-link {
+    margin-left: 16px;
+  }
+
+  .stims-shell__launch-meta-link:hover {
+    color: var(--stims-ink-strong);
+  }
+
+  .stims-shell__launch-meta-link:focus-visible {
+    outline: 2px solid var(--stims-accent);
+    outline-offset: 3px;
+  }
+
+  .stims-shell__launch-meta-icon svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+  }
+}

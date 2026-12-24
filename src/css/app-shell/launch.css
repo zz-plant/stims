@@ -1,0 +1,232 @@
+/**
+ * The start page: cover, nameplate, title, resume card and sources row.
+ */
+@scope (.stims-shell) {
+  /* Spacing is the hierarchy in a single column, and a uniform gap says every
+     block is equally important. Measured on the old landing page: five blocks
+     at 18px apart, and four of them (tagline, explainer, disclosure, repo
+     link) within 3px of each other in type size — nothing told the eye what to
+     read second. The gap here is the tight one, and the rules below open up
+     the joints that actually separate groups. */
+  .stims-shell__launch-center {
+    display: grid;
+    justify-items: start;
+    /* This column sits in a stage panel taller than its content, and
+       `align-content` defaults to stretch, so every auto row silently
+       absorbed an equal share of the leftover height — about 40px onto each
+       of seven rows on the first-visit page, pushing a two-button decision
+       to the bottom of a phone screen. That whitespace was leftover height
+       being redistributed, not spacing anyone chose, so the gap below is
+       the only spacing here and it means what it says. */
+    align-content: start;
+    gap: 10px;
+    width: min(52rem, 100%);
+  }
+
+  /* The swatchbook's cover: one opaque sheet of black card, riveted at its
+     top-left corner, holding the promise and the way in. The rivet hole is
+     punched through to the stage (shell/swatch.css). Everything after the
+     cover sits on the stage as its own strip or tab, so the preset behind
+     the page keeps the right of the frame. */
+  .stims-shell__launch-cover {
+    --rivet-x: 20px;
+    --rivet-y: 20px;
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    width: min(34rem, 100%);
+    padding: 36px clamp(20px, 3vw, 32px) 24px;
+  }
+
+  /* The wordmark is printed on the cover like a maker's name: heavy and at
+     the narrow end of the width axis, the same axis the legends and the
+     title card use. Nameplate-sized, not display-sized: at 6.5rem it was the
+     loudest thing on the page and said nothing to anyone who had not heard
+     of Stims.
+     index.html's boot cover repeats these metrics so the hand-off from the
+     cover to this page does not jump. */
+  .stims-shell__launch-nameplate {
+    /* Anchors the cuttlefish that follows the word, out of the text flow. */
+    position: relative;
+    margin: 0 0 10px;
+    font-family: var(--stims-display);
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-heavy);
+    font-stretch: 75%;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--stims-ink-strong);
+  }
+
+  /* The promise. Condensed less than the nameplate so a sentence still reads
+     as a sentence, and balanced so a two-line headline never leaves one word
+     on its own line. */
+  .stims-shell__launch-title {
+    margin: 0;
+    max-width: 14ch;
+    font-family: var(--stims-display);
+    font-size: clamp(2.25rem, 4vw, 3.5rem);
+    font-weight: var(--font-weight-display);
+    font-stretch: 78%;
+    line-height: 0.96;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--stims-ink-strong);
+  }
+
+  /* The cover's transmission graph, under the promise: the three bands of
+     whatever is playing, lit where the preset behind the page reads them. */
+  .stims-shell__launch-graph {
+    --graph-height: 22px;
+    max-width: 22rem;
+    margin: 6px 0 4px;
+  }
+
+  .stims-shell__launch-tagline {
+    margin: 0;
+    max-width: 30rem;
+    color: var(--stims-ink);
+    font-size: var(--text-lg);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  /* The stage field's rows drift one 150-unit period (-25% of the doubled
+     600-unit strip) and loop seamlessly. */
+  @keyframes stims-launch-trace-drift {
+    to {
+      transform: translateX(-25%);
+    }
+  }
+
+  .stims-shell__launch-resume-art {
+    width: min(16rem, 100%);
+  }
+
+  /* Returning visitor. The decision is small (this preset, or something
+     else) and the preset is running in the window beside this card, so the
+     card is its name, its number and maker, and the way in. */
+  .stims-shell__launch-title--lead {
+    max-width: none;
+    font-family: inherit;
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-semibold);
+    font-stretch: var(--font-stretch-compact);
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    color: var(--stims-muted);
+  }
+
+  .stims-shell__launch-resume-card {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+  }
+
+  /* Condensed to fit before it wraps, and held to three lines: some names
+     in the catalog run past sixty characters. */
+  .stims-shell__launch-resume-card-title {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    color: var(--stims-ink-strong);
+    font-family: var(--stims-display);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: var(--font-weight-display);
+    font-stretch: 78%;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .stims-shell__launch-resume-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    margin: 0;
+    color: var(--stims-muted);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .stims-shell__launch-resume-card-meta .stims-swatch-number {
+    color: var(--stims-ink);
+    font-size: var(--text-base);
+  }
+
+  /* Demo audio under Resume: an escape hatch for someone without their usual
+     source to hand, sized like one. Its own row, under the button pair. */
+  .stims-shell__launch-demo-link {
+    flex-basis: 100%;
+    align-self: flex-start;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--stims-muted);
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-color: var(--stims-line-strong);
+    text-underline-offset: 3px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--transition-fast);
+  }
+
+  .stims-shell__launch-demo-link:hover:not(:disabled):not(
+    [aria-disabled="true"]
+  ) {
+    color: var(--stims-ink-strong);
+  }
+
+  /* `aria-disabled` matches too: the busy "Starting…" state keeps the button
+     focusable on purpose (so the press the user just made is still
+     announced), and must still read as unavailable. */
+  .stims-shell__launch-demo-link:disabled,
+  .stims-shell__launch-demo-link[aria-disabled="true"] {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+  }
+
+  .stims-shell__launch-demo-link:focus-visible {
+    outline: 2px solid var(--stims-accent);
+    outline-offset: 3px;
+    border-radius: var(--stims-radius-control);
+  }
+
+  /* An underlined line of text is about 32px tall; on a touch screen it
+     grows to the 44px target without changing how it looks. */
+  @media (pointer: coarse) {
+    .stims-shell__launch-demo-link {
+      min-height: var(--touch-target-min);
+    }
+  }
+
+  /* The other sources, as chips under the buttons — no disclosure. The gap
+     above is a group joint: these are alternatives, not part of the pair. */
+  .stims-shell__launch-sources-inline {
+    width: 100%;
+    margin-top: 18px;
+  }
+
+  /* The sources legend sits on the stage like everything else here, so it
+     takes the dark theme's legend colour in both themes. Without this the
+     light theme's legend rule (shell-theme.css) won, and the same landing
+     page printed its source labels in two different inks depending on the
+     OS setting. Three classes deep to outrank that html.light rule. */
+  .stims-shell__launch .stims-shell__source-heading .stims-shell__section-label,
+  .stims-shell__launch-showcase > .stims-shell__section-label {
+    justify-self: start;
+    width: fit-content;
+    padding: 6px 10px 5px;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    background: var(--stims-on-stage-panel);
+    color: var(--stims-on-stage-ink);
+  }
+}

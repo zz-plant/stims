@@ -2,12 +2,12 @@
   "version": 1,
   "presetId": "eos-phat-cubetrace-v2",
   "title": "Eo.S. + Phat - Cubetrace v2",
-  "stimsArtifactId": "stims-capture--milkdrop--preset--eos-phat-cubetrace-v2--20260901223503",
-  "projectmImagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/eos-phat-cubetrace-v2.png",
+  "stimsArtifactId": "stims-capture--milkdrop--preset--eos-phat-cubetrace-v2--20261222055237",
+  "projectmImagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/eos-phat-cubetrace-v2.png",
   "projectmReference": {
-    "imagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/eos-phat-cubetrace-v2.png",
+    "imagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/eos-phat-cubetrace-v2.png",
     "imageSha256": "9eb87f36739f6ae43eff067d2806993f591bd74f95a208bf54fdfaaf97a2cfe9",
-    "metadataPath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/eos-phat-cubetrace-v2.meta.json",
+    "metadataPath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/eos-phat-cubetrace-v2.meta.json",
     "metadataSha256": "10db961cd36a7d222d6cd1bbf57da48e85cb9ee185cdb441e02287b43791723c"
   },
   "requiredBackend": "webgpu",
@@ -25,28 +25,28 @@
     "width": 1280,
     "height": 720,
     "totalPixels": 921600,
-    "mismatchedPixels": 242224,
-    "mismatchRatio": 0.2628298611111111,
+    "mismatchedPixels": 774083,
+    "mismatchRatio": 0.8399338107638888,
     "maxChannelDelta": 255,
-    "meanAbsoluteError": 0.07532122736247276,
-    "rmse": 0.18098673068810642,
+    "meanAbsoluteError": 0.20773131269290124,
+    "rmse": 0.311022776501291,
     "exactMatch": false,
     "threshold": 32
   },
   "noise": {
     "noiseBand": {
-      "min": 0.19468641493055555,
-      "max": 0.34320529513888887,
-      "width": 0.14851888020833331,
+      "min": 0.4380013020833333,
+      "max": 0.8462228732638889,
+      "width": 0.4082215711805556,
       "repeats": 7,
       "backend": "webgpu",
-      "measuredAt": "2026-09-01T21:51:13.427Z",
+      "measuredAt": "2026-12-22T05:55:45.131Z",
       "contended": false
     },
     "baselineMismatchRatio": 0.2628298611111111,
-    "mismatchDelta": 0,
-    "noiseResolution": 0.1509027763727424,
-    "changeVerdict": "no-measurable-change"
+    "mismatchDelta": 0.5771039496527777,
+    "noiseResolution": 0.424658273283441,
+    "changeVerdict": "regressed"
   },
   "status": "fail",
   "referenceSignal": "weak"

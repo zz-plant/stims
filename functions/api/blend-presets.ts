@@ -1,4 +1,4 @@
-import { enforceAiRateLimit, type RateLimiter } from './_ai-guard.ts';
+import { AI_CALL, enforceAiRateLimit, type RateLimiter } from './_ai-guard.ts';
 import { json, methodGuard } from './_http.ts';
 
 interface Env {
@@ -6,6 +6,7 @@ interface Env {
     run: (
       model: string,
       opts: { messages: Array<{ role: string; content: string }> },
+      options?: typeof AI_CALL,
     ) => Promise<{ response: string }>;
   };
   AI_RATE_LIMITER?: RateLimiter;
@@ -36,11 +37,13 @@ export async function onRequest(context: { request: Request; env: Env }) {
       'blend the wave patterns and motion from preset A with the color scheme and atmosphere of preset B';
 
     if (env.AI) {
-      const result = await env.AI.run('@cf/qwen/qwen2.5-coder-32b-instruct', {
-        messages: [
-          {
-            role: 'system',
-            content: `You are a MilkDrop preset blender. Given two presets and an instruction, create a single unified preset.
+      const result = await env.AI.run(
+        '@cf/qwen/qwen2.5-coder-32b-instruct',
+        {
+          messages: [
+            {
+              role: 'system',
+              content: `You are a MilkDrop preset blender. Given two presets and an instruction, create a single unified preset.
 
 Rules:
 1. Return ONLY the complete [preset00] section
@@ -48,19 +51,21 @@ Rules:
 3. Keep the combined preset coherent \u2014 don't just concatenate
 4. The result should feel like a single creative vision, not two pasted together
 5. No markdown, no explanations`,
-          },
-          {
-            role: 'user',
-            content: `Preset A (wave/motion source):
+            },
+            {
+              role: 'user',
+              content: `Preset A (wave/motion source):
 ${sourceA}
 
 Preset B (color/atmosphere source):
 ${sourceB}
 
 Instruction: ${defaultInstruction}`,
-          },
-        ],
-      });
+            },
+          ],
+        },
+        AI_CALL,
+      );
 
       return json({ milkSource: cleanSource(result.response) });
     }

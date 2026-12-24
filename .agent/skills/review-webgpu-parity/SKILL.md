@@ -17,6 +17,9 @@ Use this skill when reviewing or authoring changes to `src/js/milkdrop/feedback-
 ### 1. Both backends must be exercised
 
 - [ ] `bun run test:compat` passes
+- [ ] A fix made on one backend has a test on the other, or the pull request
+      says what is untested there and what a visitor on it would see. #1913
+      moved the breathing swell on WebGL and left WebGPU without it.
 - [ ] If the change touches shader generation or feedback sampling, run the parity reference suite:
 
   ```bash
@@ -146,7 +149,7 @@ blend-order changes.
 - Unconditional `if (isWebGPU)` branches that duplicate logic without a shared helper
 - New `innerHTML` or string-built shader code without a corresponding test fixture
 - Changes to `feedback-manager-shared.ts` (WebGL) with no matching change in the
-  WebGPU composite (`feedback-manager-webgpu-tsl.ts`, `-composite.ts`), or an
+  WebGPU composite (`feedback-manager-webgpu-composite-nodes.ts`, `-composite.ts`), or an
   explanation of why the backends legitimately differ
 - Shared GLSL/TSL helpers added to one shader's template but not the others
   that call them — this is the WebGL-black-screen failure mode from §5

@@ -514,7 +514,7 @@ export function createCompositeUniforms(
     // executed shader body reads without ever assigning. WebGL declares each
     // as `uniform float` and drives it from the VM's frame state; here the
     // executor binds one uniform node per name on first read (see
-    // getShaderEnvValue in feedback-manager-webgpu-tsl.ts) and the manager
+    // getShaderEnvValue in feedback-manager-webgpu-shader-env.ts) and the manager
     // writes the values every frame next to the q/t banks. Cleared when the
     // composite graph is rebuilt for a new preset.
     perFrameVariables: new Map<string, ReturnType<typeof uniform>>(),

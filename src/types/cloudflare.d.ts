@@ -116,6 +116,13 @@ declare namespace Cloudflare {
           json_schema?: Record<string, unknown>;
         };
       },
+      options?: {
+        gateway?: {
+          id: string;
+          metadata?: Record<string, string>;
+          collectLog?: boolean;
+        };
+      },
     ): Promise<{
       response?: string;
       data?: number[][];

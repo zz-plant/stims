@@ -10,7 +10,8 @@ progressive-disclosure order: open the next one only when the task needs it.
 3. [`tooling-and-quality.md`](./tooling-and-quality.md) before code edits.
 4. [`custom-capabilities.md`](./custom-capabilities.md) when the task may match a repo-local skill.
 5. [`browser-automation.md`](./browser-automation.md) and [`visual-testing.md`](./visual-testing.md) before browser QA.
-6. [`src-map.md`](./src-map.md) when triaging an unfamiliar area.
+6. [`known-traps.md`](./known-traps.md) before shader, capture or measurement work.
+7. [`src-map.md`](./src-map.md) when triaging an unfamiliar area.
 
 For product priorities read [`../ROADMAP.md`](../ROADMAP.md); for which visitor moment a change serves, [`../PRODUCT_MOMENTS.md`](../PRODUCT_MOMENTS.md). Current certification inventories live in the manifests under `src/data/milkdrop-parity/`; the [May evidence ledger](../evidence/RELEASE_EVIDENCE_LEDGER_2026-05.md) is a historical snapshot.
 
@@ -23,6 +24,7 @@ For product priorities read [`../ROADMAP.md`](../ROADMAP.md); for which visitor 
 | [`custom-capabilities.md`](./custom-capabilities.md) | The skill index and how to change a skill                                                                |
 | [`browser-automation.md`](./browser-automation.md)   | `__stims_agent`, `bun run ctl`, and every URL flag (`?agent=true`, `?mockAudio=demo`, …)                 |
 | [`visual-testing.md`](./visual-testing.md)           | Browser QA by change type, measured preset labs, GPU-less environments                                   |
+| [`known-traps.md`](./known-traps.md)                 | Behaviour that has surprised agents: untranslated shaders, misleading pictures, tools that rewrite files |
 | [`src-map.md`](./src-map.md)                         | Where code lives, which tests cover it, which guards scan it                                             |
 
 Documentation changes follow [`../DOCS_MAINTENANCE.md`](../DOCS_MAINTENANCE.md); [`../README.md`](../README.md) is the canonical docs index.

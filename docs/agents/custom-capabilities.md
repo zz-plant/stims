@@ -2,8 +2,8 @@
 
 The repo's reusable playbooks live in `.agent/skills/<name>/SKILL.md`, and this
 page is their one index. They are plain Markdown that an agent opens when a task
-matches; no tool loads them automatically or exposes them as slash commands.
-Claude Code auto-loads only `.claude/skills/`, which holds the
+matches. Claude Code loads them by itself, through a link per playbook in
+`.claude/skills/`, beside its own
 [`steward`](../../.claude/skills/steward/SKILL.md) PR skill. MCP clients reach the
 same skills through `list_agent_capabilities` and `read_agent_capability`
 ([MCP server](../MCP_SERVER.md)).
@@ -69,10 +69,11 @@ is usually a bad candidate for delegation.
 When a skill is added, removed, or renamed, or its discovery contract changes,
 update in the same change:
 - this table,
+- its link: `ln -s ../../.agent/skills/<name> .claude/skills/<name>`,
 - the import, `markdownSources` entry and `agentCapabilities` record in
   `scripts/mcp-shared.ts`,
 - [`../DOCS_MAINTENANCE.md`](../DOCS_MAINTENANCE.md) if the maintenance contract changed.
 
-`bun run check:skill-index` fails when a skill is missing from this table or
-from the MCP surface, and `bun run test tests/unit/mcp-server.test.ts` reads
+`bun run check:skill-index` fails when a skill is missing from this table, from
+`.claude/skills/` or from the MCP surface, and `bun run test tests/unit/mcp-server.test.ts` reads
 every listed skill back through MCP. Wording-only edits need neither.

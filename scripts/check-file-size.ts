@@ -39,14 +39,7 @@ type Exceedance = {
  * added line fails the gate. Remove an entry when its file is split below
  * DEFAULT_LIMIT — not by raising the limit when the file grows.
  */
-const KNOWN_EXCEEDANCES: Exceedance[] = [
-  {
-    path: 'src/css/app-shell.css',
-    limit: 4480,
-    reason:
-      'the pre-CSS-modules global stylesheet; surfaces are migrating to per-surface files under src/css/shell/ and colocated *.module.css',
-  },
-];
+const KNOWN_EXCEEDANCES: Exceedance[] = [];
 
 function exceedanceFor(path: string): Exceedance | undefined {
   return KNOWN_EXCEEDANCES.find((entry) => entry.path === path);

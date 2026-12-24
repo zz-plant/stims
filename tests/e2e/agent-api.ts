@@ -164,7 +164,9 @@ const POLL_INTERVAL_MS = 100;
 export async function waitForAgentState(
   page: Page,
   predicate: (state: AgentStateSnapshot) => boolean,
-  timeoutMs = 5000,
+  // Generous because it only costs time on a failure, and a page drawn in
+  // software can take over five seconds to load the catalog.
+  timeoutMs = 20_000,
 ): Promise<AgentStateSnapshot> {
   const deadline = Date.now() + timeoutMs;
   // The agent global installs at App mount, which can lag page navigation.

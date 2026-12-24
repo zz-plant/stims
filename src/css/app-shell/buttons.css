@@ -1,0 +1,89 @@
+/**
+ * `.cta-button`, the one button definition.
+ */
+@scope (.stims-shell) {
+  /* The one definition of the button. index.css used to stack ten more on
+     top of this (lime primary, four radii, mono uppercase), and since it
+     loads deferred, a dialog's buttons painted in the text face and then
+     jumped to mono caps once it arrived. Same face and case as the launch CTA. */
+  .cta-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: var(--touch-target-min);
+    max-width: 100%;
+    min-height: 46px;
+    border-radius: var(--stims-radius-control);
+    padding: 0.8rem 1.1rem;
+    color: var(--stims-ink-strong);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-bold);
+    font-stretch: var(--font-stretch-compact);
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
+    overflow: hidden;
+    border: 1px solid var(--stims-line-strong);
+    background: transparent;
+    transition:
+      transform var(--motion-enter),
+      border-color var(--transition-fast),
+      background var(--transition-fast);
+  }
+
+  /* The product's one primary action, painted like the launch CTA: the white
+     page tab, the brightest thing the chrome prints. In the light theme the
+     ink flips, so it is the black tab there. */
+  .cta-button.primary {
+    background: var(--stims-ink-strong);
+    border-color: transparent;
+    color: var(--bg-color);
+  }
+
+  .cta-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--stims-ink);
+  }
+
+  .cta-button:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .cta-button.primary:hover:not(:disabled) {
+    border-color: transparent;
+  }
+
+  .cta-button.ghost {
+    min-height: 40px;
+    padding: 0.6rem 0.9rem;
+    border-color: var(--stims-line);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--stims-muted);
+  }
+
+  .cta-button.ghost:not(:disabled):hover {
+    color: var(--stims-ink-strong);
+    background: var(--stims-control-fill);
+    border-color: var(--stims-line-strong);
+  }
+
+  /* Ghost buttons (dialog close, Manage sets rows) were 40px tall, under the
+     44px touch target; a mouse keeps the denser 40. */
+  @media (pointer: coarse) {
+    .cta-button.ghost {
+      min-height: var(--touch-target-min);
+    }
+  }
+
+  .cta-button:disabled,
+  .cta-button[disabled] {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+}

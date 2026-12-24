@@ -1,0 +1,251 @@
+/**
+ * The toast anchor, the MIDI HUD and the debug HUD (`?debug=hud`).
+ */
+/* One anchor for the bottom-centre notifications.
+   The audio-match toast and the contextual hint used to each position
+   themselves fixed at bottom-centre, 22px apart — close enough that the
+   ~44px hint overlapped the match toast, and since the hint carried the
+   higher z-index, a passive tip covered the one toast you can actually
+   click. Stacking them in a shared column means they can't collide at all,
+   and the ordering is explicit: the actionable toast sits lowest, nearest
+   the controls. Only the children take the pointer; the column itself must
+   not swallow clicks aimed at the stage behind it. */
+.stims-shell__toast-stack {
+  position: fixed;
+  bottom: calc(
+    var(--mobile-bar-height, 86px) +
+    env(safe-area-inset-bottom, 0px) +
+    8px
+  );
+  /* Inset from both edges and centred by align-items, not left:50% plus a
+     -50% translate: a fixed box at left:50% with auto width can only grow
+     to the right half of the viewport, so on a 390px phone every toast in
+     here was shrink-wrapped into 195px and wrapped one word per line. */
+  left: 16px;
+  right: 16px;
+  /* The same layer as the status toast. At --z-toast this column sat below
+     --z-modal-backdrop, so an audio match found while a panel was open
+     rendered behind it and ran its dismiss timer out unseen. */
+  z-index: var(--z-toast-floating);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.stims-shell__toast-stack > * {
+  pointer-events: auto;
+}
+
+/* ── MIDI performance HUD ─────────────────────────────────────────
+   Glanceable while performing — the one thing the Settings dots and
+   editor gutter can't be, since both live behind a closed panel. */
+.stims-shell__midi-hud {
+  position: fixed;
+  top: var(--stims-chrome-top, 22px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-nav);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: min(90vw, 560px);
+  pointer-events: none;
+  animation: fade-in 0.3s ease;
+}
+
+.stims-shell__midi-hud-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--stims-white-12);
+  border-radius: var(--radius-pill);
+  background: rgba(10, 10, 9, 0.86);
+  font-size: 0.6875rem;
+  pointer-events: auto;
+}
+
+.stims-shell__midi-hud-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.stims-shell__midi-hud-dot--live {
+  background: var(--stims-accent);
+}
+
+.stims-shell__midi-hud-dot--shadowed {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.stims-shell__midi-hud-label {
+  color: var(--stims-ink-dim);
+  text-transform: uppercase;
+  font-stretch: var(--font-stretch-legend);
+  letter-spacing: 0.04em;
+  font-size: 0.6875rem;
+}
+
+.stims-shell__midi-hud-value {
+  color: var(--stims-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stims-shell__midi-hud {
+    animation-duration: 0.01ms;
+  }
+}
+
+/* Debug HUD (`?debug=hud`). Opaque panel, not a glass sheet: it overlays a
+   preset that is by definition moving and bright, and a translucent surface
+   makes the numbers unreadable exactly when the visuals are busiest. */
+.stims-shell__debug-hud {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: var(--z-nav);
+  width: 260px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 12px;
+  border: 1px solid var(--stims-white-12);
+  border-radius: var(--radius-md, 10px);
+  background: var(--stims-panel-strong);
+  color: var(--stims-ink);
+  font-family: var(--font-family-mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  pointer-events: auto;
+}
+
+.stims-shell__debug-hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--stims-white-08);
+}
+
+.stims-shell__debug-hud-title {
+  color: var(--stims-cool);
+  text-transform: uppercase;
+  font-stretch: var(--font-stretch-legend);
+  letter-spacing: 0.06em;
+  font-weight: var(--font-weight-semibold);
+}
+
+.stims-shell__debug-hud-close {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--stims-ink-dim);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+
+.stims-shell__debug-hud-close:hover,
+.stims-shell__debug-hud-close:focus-visible {
+  color: var(--stims-ink);
+}
+
+.stims-shell__debug-hud-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5.5rem) minmax(0, 1fr);
+  gap: 2px 8px;
+  margin: 0;
+}
+
+.stims-shell__debug-hud-grid dt {
+  color: var(--stims-ink-dim);
+}
+
+.stims-shell__debug-hud-grid dd {
+  margin: 0;
+  color: var(--stims-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.stims-shell__debug-hud-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stims-shell__debug-hud-section {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--stims-white-08);
+}
+
+.stims-shell__debug-hud-heading {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 6px;
+  color: var(--stims-ink-muted);
+  text-transform: uppercase;
+  font-stretch: var(--font-stretch-legend);
+  letter-spacing: 0.06em;
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.stims-shell__debug-hud-note {
+  color: var(--stims-ink-dim);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: var(--font-weight-normal);
+}
+
+.stims-shell__debug-hud-empty {
+  margin: 0;
+  color: var(--stims-ink-dim);
+}
+
+.stims-shell__debug-hud-warn {
+  color: var(--stims-accent);
+}
+
+/* Uniforms pack into two columns; each name/value pair is its own grid item
+   so a long value cannot drag its neighbour's label out of alignment. */
+.stims-shell__debug-hud-grid--uniforms {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 10px;
+}
+
+.stims-shell__debug-hud-uniform {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.stims-shell__debug-hud-meter {
+  display: inline-block;
+  width: 70px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--stims-white-08);
+  vertical-align: middle;
+}
+
+.stims-shell__debug-hud-meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--stims-cool);
+}
+
+.stims-shell__debug-hud-meter-value {
+  margin-left: 6px;
+  color: var(--stims-ink-muted);
+}

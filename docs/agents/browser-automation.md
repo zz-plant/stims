@@ -73,6 +73,10 @@ read-immediately-after-write.
     non-finite value, and `edit-source` when a newer edit or preset load
     superseded it.
 
+  Panels need only `engineState === 'ready'`, not audio, a moving picture or
+  even WebGL: `run('open-settings')` opens Settings from the start page, and so
+  does loading `/?tool=settings&agent=true`.
+
   `ok: true` means the action was applied, not that it had the effect you
   hoped for: `settled` only says a state commit followed. So an `ok: true`
   result carries `events`: the typed events recorded while it settled, i.e.

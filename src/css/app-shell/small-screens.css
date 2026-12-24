@@ -1,0 +1,280 @@
+/**
+ * Width, height and contrast overrides. Most of these win by
+ * order, so keep the file after the ones listed above it in app-shell.css.
+ */
+@scope (.stims-shell) {
+  /* Collapse launch hero to single column at tablet widths */
+  @media (max-width: 1280px) {
+    .stims-shell__launch {
+      grid-template-columns: 1fr;
+    }
+
+    .stims-shell__stage-hero {
+      width: min(46rem, calc(100% - 64px));
+    }
+  }
+  @media (max-width: 1120px) {
+    :root {
+      --stims-chrome-top: 22px;
+      --stims-chrome-height: 72px;
+      --stims-header-gap: 44px;
+    }
+
+    .stims-shell__stage-frame {
+      min-height: calc(100vh - 40px);
+      min-height: calc(100dvh - 40px);
+    }
+
+    .stims-shell__stage-frame[data-mode="home"] {
+      min-height: calc(100vh - 40px);
+      min-height: calc(100dvh - 40px);
+    }
+
+    .stims-shell__stage-hero {
+      width: min(46rem, calc(100% - 64px));
+    }
+  }
+  @media (max-height: 720px) {
+    :scope {
+      padding-block: 14px;
+    }
+
+    .stims-shell__stage-frame,
+    .stims-shell__stage-frame[data-mode="home"] {
+      min-height: calc(100vh - 28px);
+      min-height: calc(100dvh - 28px);
+    }
+
+    .stims-shell__stage-hero {
+      inset: 106px 18px 16px;
+      width: auto;
+      align-content: start;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-bottom: 8px;
+      scrollbar-width: thin;
+    }
+  }
+  @media (max-height: 480px) {
+    .stims-shell__stage-frame,
+    .stims-shell__stage-frame[data-mode="home"] {
+      min-height: calc(100vh - 20px);
+      min-height: calc(100dvh - 20px);
+    }
+
+    .stims-shell__stage-hero {
+      inset: 76px 12px 12px;
+    }
+  }
+  @media (max-width: 720px) {
+    :root {
+      --stims-chrome-top: 10px;
+      --stims-chrome-height: 58px;
+      --stims-header-gap: 44px;
+    }
+
+    :scope[data-mode="live"] {
+      --mobile-bar-height: calc(86px + env(safe-area-inset-bottom, 0px));
+      --mobile-control-offset: var(--mobile-bar-height);
+    }
+
+    .stims-shell[data-has-toast="true"] {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    .stims-shell__workspace {
+      padding: 12px;
+      border-radius: var(--radius-lg);
+    }
+
+    .stims-shell__workspace[data-mode="home"] {
+      padding: 0;
+    }
+
+    .stims-shell__workspace[data-mode="live"] {
+      padding: 0;
+      border-radius: 0;
+    }
+
+    .stims-shell__meta-copy,
+    .stims-shell__field-label {
+      font-size: 0.8125rem;
+    }
+    .stims-shell__sheet-panel,
+    .stims-shell__sheet-callout {
+      gap: 10px;
+    }
+
+    .stims-shell__source-grid,
+    .stims-shell__youtube-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .stims-shell__text-button {
+      padding: 8px 10px;
+    }
+
+    .stims-shell__youtube-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .stims-shell__youtube-row > :first-child {
+      grid-column: 1 / -1;
+    }
+
+    .stims-shell__stage-frame[data-mode="live"] {
+      min-height: 100vh;
+      min-height: 100dvh;
+      border-radius: 0;
+    }
+
+    .stims-shell__stage-frame[data-mode="home"] {
+      /* Fill the stage-section flex column instead of hugging content,
+         so the frame reaches the bottom of small screens. */
+      min-height: auto;
+      flex: 1 1 auto;
+      overflow: visible;
+      border-radius: var(--radius-lg);
+    }
+
+    .stims-shell__stage-frame[data-mode="home"] .stims-shell__launch {
+      margin-top: 0;
+      padding-bottom: max(34px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .stims-shell__stage-frame[data-mode="home"] .stims-shell__stage-hero {
+      padding-top: calc(var(--stims-header-top) + 12px);
+      padding-bottom: 24px;
+    }
+    @supports (min-height: max(88svh, 640px)) {
+      .stims-shell__stage-frame[data-mode="home"] {
+        min-height: auto;
+      }
+    }
+
+    .stims-shell__stage-hero {
+      inset: 112px 10px 18px;
+      width: auto;
+      align-content: start;
+    }
+
+    .stims-shell__stage-frame[data-mode="home"] .stims-shell__stage-hero {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      align-content: stretch;
+      align-items: stretch;
+      justify-items: stretch;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 112px 10px max(34px, env(safe-area-inset-bottom, 0px));
+      scrollbar-width: thin;
+    }
+
+    .stims-shell__stage-frame[data-mode="home"] .stims-shell__stage-hero > * {
+      width: 100%;
+      max-width: none;
+    }
+
+    .stims-shell__preset-list {
+      min-height: 0;
+      max-height: max(34vh, 240px);
+      max-height: max(34dvh, 240px);
+    }
+
+    .stims-shell__sheet-panel--browse[data-filter-active="true"]
+      .stims-shell__preset-list {
+      gap: 8px;
+      max-height: none;
+    }
+
+    .stims-shell__sheet-panel--browse[data-filter-active="true"]
+      .stims-shell__preset-art {
+      min-height: 64px;
+      border-radius: var(--radius-lg);
+    }
+
+    .stims-shell__sheet-panel--browse[data-filter-active="true"]
+      .stims-shell__meta-copy {
+      display: none;
+    }
+
+    .stims-shell__toast {
+      right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      left: 10px;
+      max-width: none;
+      align-items: flex-start;
+      padding: 12px;
+    }
+
+    :scope[data-mode="live"] .stims-shell__toast {
+      bottom: calc(
+        var(--mobile-control-offset, var(--mobile-bar-height, 86px)) +
+        6px +
+        env(safe-area-inset-bottom)
+      );
+    }
+
+    /* The status toast and the notice stack share this anchor on a phone,
+       and both fire at the same moment on arrival ("Loaded …" under "Tap
+       anywhere to turn the sound on"). While a status toast is up, the
+       stack moves above it; 72px clears a two-line toast at this padding. */
+    :scope[data-mode="live"][data-has-toast="true"] .stims-shell__toast-stack {
+      bottom: calc(
+        var(--mobile-control-offset, var(--mobile-bar-height, 86px)) +
+        6px +
+        72px +
+        env(safe-area-inset-bottom)
+      );
+      transition: bottom 0.2s ease;
+    }
+  }
+  @media (max-width: 420px) {
+    :scope[data-mode="live"] {
+      --mobile-bar-height: calc(64px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  /* High contrast mode support — applies at every viewport width, not
+     just mobile: the outline is the only non-color cue selected chips,
+     preset rows, and radio options get in this mode. */
+  @media (prefers-contrast: more) {
+    :scope {
+      --stims-ink: #ffffff;
+      --stims-ink-strong: #ffffff;
+      --stims-muted: #e0e0e0;
+      --stims-line: #ffffff;
+      --stims-line-strong: #ffffff;
+      --stims-line-soft: #cccccc;
+      --stims-accent: #ffcc00;
+      --stims-cool: #00ccff;
+      --stims-good: #00ff00;
+      --stims-warn: #ffff00;
+      --stims-bad: #ff0000;
+      background: black;
+    }
+
+    .stims-shell__starter-card,
+    .ctl-chip,
+    .ctl-btn,
+    .ctl-preset {
+      border: 2px solid currentColor;
+    }
+
+    .ctl-chip[aria-pressed="true"],
+    .ctl-preset[data-active="true"],
+    .ctl-option:has(.ctl-option__input:checked) {
+      outline: 2px solid var(--stims-accent);
+      outline-offset: 2px;
+    }
+  }
+  @media (max-width: 480px) {
+    .stims-shell__stage-frame[data-mode="home"] .stims-shell__stage-hero {
+      padding-bottom: 92px;
+    }
+
+    .stims-shell__preset-art {
+      min-height: 126px;
+    }
+  }
+}
