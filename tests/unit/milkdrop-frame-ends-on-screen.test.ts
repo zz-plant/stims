@@ -35,9 +35,9 @@ test('a frame with blur passes ends with the screen bound', () => {
       new Scene(),
       new Camera(),
     );
-    // The blur did run, and after the screen was drawn.
-    expect(drawnInto.at(-1)).toBe(manager.blurTargets.at(-1));
-    expect(drawnInto).toContain(null);
+    // The blur did run, and the screen was drawn after it.
+    expect(drawnInto).toContain(manager.blurTargets.at(-1));
+    expect(drawnInto.at(-1)).toBe(null);
     expect(bound).toBe(null);
   } finally {
     manager.dispose();
