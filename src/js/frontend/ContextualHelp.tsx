@@ -27,6 +27,8 @@ type HelpHintDef = {
   message: string | (() => string);
   autoHideMs: number;
   anchor: HelpHintAnchor;
+  /** Leaves the hint unseen, to show another time, while this says no. */
+  when?: () => boolean;
 };
 
 const HINTS: HelpHintDef[] = [
@@ -65,8 +67,9 @@ const HINTS: HelpHintDef[] = [
       isMobileDevice()
         ? 'Tap a card to play it. Keep tapping to compare.'
         : 'Click a card to play it. Keep clicking to compare.',
-    // It sits in the flow above the cards, so leaving while someone compares
-    // them would shift the card under the next click. It goes when Browse does.
+    // Panel hints sit in the flow above what they describe, so one that left
+    // on a timer moved the card or button under the next click. They go when
+    // their panel does.
     autoHideMs: Number.POSITIVE_INFINITY,
     anchor: 'panel',
   },
@@ -89,7 +92,9 @@ const HINTS: HelpHintDef[] = [
     // The Esc half is not trivia: Tab indents inside the code, so it is the
     // one place in the app Tab does not walk you out of, and nothing said so.
     message: 'Edits run live. Tab indents the code, so press Esc to step out.',
-    autoHideMs: 6000,
+    // A phone has neither key, and there the hint only takes room from the code.
+    when: () => !isMobileDevice(),
+    autoHideMs: Number.POSITIVE_INFINITY,
     anchor: 'panel',
   },
 ];
@@ -127,6 +132,7 @@ export function useHelpHints(panelOpen = false) {
 
       const hint = HINTS.find((h) => h.id === id);
       if (!hint || (panelOpen && hint.anchor === 'stage')) return;
+      if (hint.when && !hint.when()) return;
 
       markHintSeen(id);
       setVisibleHint({

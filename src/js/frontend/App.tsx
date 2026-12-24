@@ -995,26 +995,19 @@ function StimsWorkspaceAppShell() {
   );
 
   useEffect(() => {
-    // Except Browse's, which stays put while cards are being compared.
-    if (
-      ui.toast &&
-      !ui.toast.quiet &&
-      visibleHint &&
-      visibleHint.id !== 'browse-open'
-    ) {
+    // Except a panel's, which stays put while the panel is in use.
+    if (ui.toast && !ui.toast.quiet && visibleHint?.anchor === 'stage') {
       dismissHint();
     }
   }, [ui.toast, visibleHint, dismissHint]);
 
-  // The Browse hint stays for the visit: it sits in the flow above the cards,
-  // so leaving mid-comparison would move the one under the next click. Keyed to
-  // the panel closing, not to the preset changing, which the engine can also do
-  // on its own (idle autoplay on arrival) while nothing has been tapped.
+  // A panel's hint stays for the visit: it sits in the flow above the cards or
+  // the code, so leaving mid-use would move what is under the next click. Keyed
+  // to the panel closing, not to the preset changing, which the engine can also
+  // do on its own (idle autoplay on arrival) while nothing has been tapped.
   useEffect(() => {
-    if (
-      ui.routeState.panel !== 'browse' &&
-      visibleHintRef.current?.id === 'browse-open'
-    ) {
+    const hint = visibleHintRef.current;
+    if (hint?.anchor === 'panel' && hint.id !== `${ui.routeState.panel}-open`) {
       dismissHint();
     }
   }, [ui.routeState.panel, dismissHint]);

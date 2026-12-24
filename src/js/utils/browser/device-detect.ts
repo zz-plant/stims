@@ -305,24 +305,41 @@ export function isInAppBrowser(): boolean {
   return cachedIsInAppBrowser;
 }
 
-export function openExternalBrowserIntent(): boolean {
-  if (typeof window === 'undefined') return false;
+/**
+ * The Android intent link that opens the page `href` names in Chrome.
+ * Android reads the intent from the last `#`, so the page's own hash stays in
+ * front of it: that hash is where a shared link keeps its edit.
+ */
+export function androidBrowserIntentUrl(href: string): string {
+  return `${href.replace(/^https?:/u, 'intent:')}#Intent;scheme=https;package=com.android.chrome;end`;
+}
 
-  const userAgent = navigator.userAgent ?? '';
-  const isAndroid = /android/i.test(userAgent);
+/** Only Android lets a page open the device's browser from inside an app. */
+export function canOpenExternalBrowser(): boolean {
+  return (
+    typeof navigator !== 'undefined' &&
+    /android/i.test(navigator.userAgent ?? '')
+  );
+}
 
-  if (isAndroid) {
-    const intentUrl = `intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`;
-    window.location.href = intentUrl;
-    return true;
+/**
+ * Hands the page from an in-app browser to the device's own: opens it on
+ * Android, and elsewhere copies the link. The caller has to say what
+ * happened, since a copied link shows nothing by itself.
+ */
+export async function openExternalBrowser(): Promise<
+  'opened' | 'copied' | 'failed'
+> {
+  if (typeof window === 'undefined') return 'failed';
+  if (canOpenExternalBrowser()) {
+    window.location.href = androidBrowserIntentUrl(window.location.href);
+    return 'opened';
   }
-
   try {
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard.writeText(window.location.href);
-    }
+    await navigator.clipboard.writeText(window.location.href);
+    return 'copied';
   } catch {
-    // ignore clipboard failure
+    // No clipboard in this app's browser, or it refused.
+    return 'failed';
   }
-  return false;
 }

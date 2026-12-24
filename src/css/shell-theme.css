@@ -284,6 +284,7 @@ html.light [data-contrast="high"] .stims-shell,
  */
 html.light .stims-shell__launch .stims-shell__source-card,
 html.light .stims-shell__launch .stims-shell__youtube-primary,
+html.light .stims-shell__launch .stims-shell__sheet-callout,
 html.light .stims-shell__launch .stims-shell__starter-card {
   border-color: var(--stims-line);
   background: var(--card-bg);

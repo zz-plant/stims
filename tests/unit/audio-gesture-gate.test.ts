@@ -116,6 +116,28 @@ describe('audio gesture gate wiring', () => {
     expect(isAudioAwaitingGesture()).toBe(false);
   });
 
+  test('a tap resumes sound that a phone call interrupted', () => {
+    // iPhone and iPad put the context in 'interrupted', not 'suspended'.
+    let resumes = 0;
+    const context = {
+      state: 'interrupted',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      resume: async () => {
+        resumes += 1;
+      },
+    } as unknown as AudioContext;
+
+    registerAudioContext(context);
+    try {
+      expect(isAudioAwaitingGesture()).toBe(true);
+      document.dispatchEvent(new Event('pointerdown'));
+      expect(resumes).toBe(1);
+    } finally {
+      unregisterAudioContext(context);
+    }
+  });
+
   test('a running context still counts as gated before the first interaction', () => {
     // Measured in Chrome 2026-09-08 on the `?audio=demo` arrival: both
     // contexts report `state: 'running'` with `currentTime` advancing, and
