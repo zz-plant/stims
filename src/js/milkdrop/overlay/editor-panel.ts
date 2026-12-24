@@ -598,6 +598,13 @@ export class EditorPanel {
       menu.hidden = true;
       menuButton.setAttribute('aria-expanded', 'false');
     };
+    // Picking an item hides the row that holds focus, and the browser then
+    // drops focus on the page. The button takes it first, before the action
+    // runs, so one that moves focus itself (Jump to variable) still wins.
+    const closeMenuToButton = () => {
+      closeMenu();
+      menuButton.focus();
+    };
     const menuItem = (
       label: string,
       onClick: () => void,
@@ -613,7 +620,7 @@ export class EditorPanel {
       item.textContent = label;
       if (tone) item.dataset.tone = tone;
       item.addEventListener('click', () => {
-        closeMenu();
+        closeMenuToButton();
         onClick();
       });
       return item;
@@ -621,6 +628,12 @@ export class EditorPanel {
     // ArrowUp/ArrowDown/Home/End roving focus inside the open menu; the
     // handled keys are consumed so nothing upstream scrolls or navigates.
     menu.addEventListener('keydown', (event) => {
+      // Tab leaves the menu, as in the stage's menus. Not consumed: from the
+      // button, the browser's own Tab carries on to the next control.
+      if (event.key === 'Tab') {
+        closeMenuToButton();
+        return;
+      }
       const items = visibleMenuItems();
       if (items.length === 0) return;
       const index = items.indexOf(document.activeElement as HTMLButtonElement);
@@ -666,7 +679,7 @@ export class EditorPanel {
     attachTwoStepConfirm(this.deleteButton, {
       confirmLabel: 'Delete for good',
       onConfirm: () => {
-        closeMenu();
+        closeMenuToButton();
         this.callbacks.onDeletePreset();
       },
     });
@@ -1066,15 +1079,35 @@ export class EditorPanel {
     input.className = 'stims-editor__jump-input';
     input.placeholder = 'Jump to variable…';
     input.setAttribute('aria-label', 'Jump to variable');
+    // Focus stays in the input while the arrows move the highlight, so the
+    // input has to name the highlighted row (see showActive). Without that a
+    // screen reader said nothing as the arrows moved.
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-expanded', 'true');
     const list = document.createElement('ul');
+    list.id = 'stims-editor-jump-list';
     list.className = 'stims-editor__jump-list';
     list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Variables this preset assigns');
+    input.setAttribute('aria-controls', list.id);
     popover.append(input, list);
     this.stage.appendChild(popover);
     this.variableJumpEl = popover;
     this.variableJumpInput = input;
 
     const variables = scanAssignedVariables(this.editor.state.doc.toString());
+    const optionId = (index: number) => `stims-editor-jump-option-${index}`;
+    const showActive = () => {
+      const active = this.variableJumpActive;
+      [...list.children].forEach((child, index) => {
+        (child as HTMLElement).dataset.active = String(index === active);
+        child.setAttribute('aria-selected', String(index === active));
+      });
+      input.setAttribute('aria-activedescendant', optionId(active));
+      // Ten rows are taller than the list, so the last ones start below it.
+      list.children[active]?.scrollIntoView({ block: 'nearest' });
+    };
     const render = () => {
       this.variableJumpMatches = filterVariables(variables, input.value).slice(
         0,
@@ -1083,21 +1116,24 @@ export class EditorPanel {
       this.variableJumpActive = 0;
       list.replaceChildren();
       if (this.variableJumpMatches.length === 0) {
+        // An option, though a disabled one, so that it is read out like any
+        // other highlighted row.
         const empty = document.createElement('li');
+        empty.id = optionId(0);
         empty.className = 'stims-editor__jump-empty';
+        empty.setAttribute('role', 'option');
+        empty.setAttribute('aria-selected', 'false');
+        empty.setAttribute('aria-disabled', 'true');
         empty.textContent = 'No assignments match';
         list.appendChild(empty);
+        input.setAttribute('aria-activedescendant', empty.id);
         return;
       }
       this.variableJumpMatches.forEach((variable, index) => {
         const item = document.createElement('li');
+        item.id = optionId(index);
         item.className = 'stims-editor__jump-item';
         item.setAttribute('role', 'option');
-        item.setAttribute(
-          'aria-selected',
-          String(index === this.variableJumpActive),
-        );
-        item.dataset.active = String(index === this.variableJumpActive);
         const name = document.createElement('span');
         name.textContent = variable.name;
         const count = document.createElement('span');
@@ -1116,17 +1152,14 @@ export class EditorPanel {
         });
         list.appendChild(item);
       });
+      showActive();
     };
 
     const setActive = (index: number) => {
       const max = this.variableJumpMatches.length;
       if (max === 0) return;
       this.variableJumpActive = ((index % max) + max) % max;
-      [...list.children].forEach((child, i) => {
-        const active = i === this.variableJumpActive;
-        (child as HTMLElement).dataset.active = String(active);
-        child.setAttribute('aria-selected', String(active));
-      });
+      showActive();
     };
 
     input.addEventListener('input', render);
