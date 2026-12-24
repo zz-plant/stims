@@ -188,12 +188,11 @@ export const IGNORED_FIELD_SPELLINGS: readonly string[] = [
   'nechowrap_y',
   'nwrapmode_x',
   'nwrapmode_y',
+  'tex_capture',
 ];
 
 /** Spellings of custom-shape fields that differ from Stims' suffix. */
-export const SHAPE_FIELD_ALIASES: Readonly<Record<string, string>> = {
-  tex_capture: 'textured',
-};
+export const SHAPE_FIELD_ALIASES: Readonly<Record<string, string>> = {};
 
 const normalise = (spelling: string) =>
   spelling
