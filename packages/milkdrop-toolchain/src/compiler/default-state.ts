@@ -26,7 +26,7 @@ function createDefaultShapeSlot(index: number): Record<string, number> {
     [`shape_${index}_r2`]: 0,
     [`shape_${index}_g2`]: 1,
     [`shape_${index}_b2`]: 0,
-    [`shape_${index}_border_a`]: 0,
+    [`shape_${index}_border_a`]: 0.1,
     [`shape_${index}_border_r`]: 1,
     [`shape_${index}_border_g`]: 1,
     [`shape_${index}_border_b`]: 1,

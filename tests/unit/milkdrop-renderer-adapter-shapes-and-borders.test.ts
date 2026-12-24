@@ -3,6 +3,7 @@ import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts'
 import type { Vector2 } from 'three';
 import {
   AdditiveBlending,
+  Group,
   type Mesh,
   MeshBasicMaterial,
   OrthographicCamera,
@@ -12,6 +13,8 @@ import {
 } from 'three';
 import { createMilkdropRendererAdapterCore } from '../../src/js/milkdrop/renderer-adapter.ts';
 import { createMilkdropRendererAdapter } from '../../src/js/milkdrop/renderer-adapter-factory.ts';
+import { createShapeBatchingLayer } from '../../src/js/milkdrop/renderer-adapter-webgpu-batching.ts';
+import { createNativeWebGpuShapeBatchMaterialFactory } from '../../src/js/milkdrop/renderer-backends/webgpu-batching-materials.ts';
 import type { MilkdropFeedbackManager } from '../../src/js/milkdrop/types.ts';
 import { createMilkdropVM } from '../../src/js/milkdrop/vm.ts';
 import {
@@ -272,7 +275,7 @@ shapecode_1_sides=6
     expect(populatedOutlineMeshes.length).toBeGreaterThan(0);
   });
 
-  test('uses a single thicker WebGPU shape ring across different radii', async () => {
+  test('keeps a thick shape outline equally wide at different radii', async () => {
     const preset = compileMilkdropPresetSource(
       `
 title=Stable Outline Thickness
@@ -328,11 +331,76 @@ shapecode_1_thickoutline=1
 
     expect(frameState.shapes).toHaveLength(2);
     expect(outlineScales).toHaveLength(2);
-    expect(outlineScales[0]?.[0]).toBeCloseTo(1.0024, 3);
-    expect(outlineScales[0]?.[1]).toBe(1);
-    expect(outlineScales[1]?.[0]).toBeCloseTo(1.0049, 3);
-    expect(outlineScales[1]?.[1]).toBe(1);
+    const radii = [0.4, 0.2];
+    const widths = outlineScales.map(
+      ([outer = 0, inner = 0], index) =>
+        (outer - inner) * (radii[index] as number) * Math.cos(Math.PI / 6),
+    );
+    expect(widths[0]).toBeCloseTo(0.005, 5);
+    expect(widths[1]).toBeCloseTo(0.005, 5);
   });
+
+  test('a shape that leaves its border alpha out has a faint outline', () => {
+    const preset = compileMilkdropPresetSource('shapecode_0_enabled=1', {
+      id: 'omitted-border-alpha',
+    });
+    const { shapes } = createMilkdropVM(preset).step(makeSignals());
+    expect(shapes[0]?.borderColor.a).toBeCloseTo(0.1, 6);
+  });
+
+  // WebGL and native WebGPU share the ring's scales and differ only in the
+  // material that reads them, so both are asked for the same width.
+  for (const [backend, createLayer] of [
+    ['WebGL', () => createShapeBatchingLayer()],
+    [
+      'WebGPU',
+      () =>
+        createShapeBatchingLayer(createNativeWebGpuShapeBatchMaterialFactory()),
+    ],
+  ] as const) {
+    test(`draws an outline that is not thick, one pixel wide, on ${backend}`, () => {
+      const root = new Group();
+      const layer = createLayer();
+      layer.attach(root);
+      const shape = {
+        key: 'shape_1',
+        x: 0,
+        y: 0,
+        radius: 0.8,
+        sides: 4,
+        rotation: 0,
+        textured: false,
+        textureZoom: 1,
+        textureAngle: 0,
+        color: { r: 0, g: 0, b: 0, a: 0 },
+        borderColor: { r: 1, g: 1, b: 1, a: 0.4 },
+        additive: false,
+      };
+      const measure = (thickOutline: boolean, unitsPerPixel: number) => {
+        layer.setUnitsPerPixel?.(unitsPerPixel);
+        layer.renderShapeGroup?.(
+          'shapes',
+          root,
+          [{ ...shape, thickOutline }],
+          1,
+        );
+        const ring = flattenRenderTree(root as unknown as RenderTreeNode).find(
+          (child) =>
+            child.geometry?.getAttribute?.('instanceScales') !== undefined,
+        );
+        const [outer = 0, inner = 0] =
+          getFloat32AttributeArray(ring as RenderTreeNode, 'instanceScales') ??
+          [];
+        // The scales move the corners; along a side the ring is narrower.
+        return (outer - inner) * shape.radius * Math.cos(Math.PI / 4);
+      };
+
+      expect(measure(false, 0.01)).toBeCloseTo(0.01, 5);
+      expect(measure(true, 0.01)).toBeCloseTo(0.02, 5);
+      expect(measure(false, 0.001)).toBeCloseTo(0.0025, 5);
+      layer.dispose();
+    });
+  }
 
   test('renders a single WebGPU thick-outline ring layer', async () => {
     const preset = compileMilkdropPresetSource(
