@@ -36,7 +36,7 @@ Most of the blank presets had two or three of these faults at once.
 
 Sixteen of 19 brought-back presets that were tried on WebGPU, in a software renderer, draw there as well. `eo-s-phat-eater-v2` is blank there, and `orb-inferno` and `luxxx-growing-alien-organs-i` gave no picture within 90 seconds. None has been looked at on a real graphics card.
 
-In a sample of 44 presets that already worked, 23 moved closer to Butterchurn's picture, 9 moved further from it and none went blank. The 9 are the same picture, mostly brighter: main waves in modes 2, 3 and 5 were already too bright, and thick lines (#1945) and full-width outlines (#1938) make that easier to see.
+In a sample of 44 presets that already worked, 23 moved closer to Butterchurn's picture, 9 moved further from it and none went blank. The 9 are the same picture, mostly brighter: main waves in modes 2, 3 and 5 were too bright at the time ([fixed since](#main-waves)), and thick lines (#1945) and full-width outlines (#1938) make that easier to see.
 
 ### Still blank (25)
 
@@ -50,7 +50,9 @@ Tracing why some presets flash more after those fixes turned up an older fault. 
 
 With the test song, `geiss-swirlie-1`, `geiss-swirlie-2`, `aderrasi-ghast-quarter-past-ghast-mix`, `aderrasi-ghast-entity` and `mig-056` flash at most once a second, as in Butterchurn; three of them went as high as 9 to 11 before. Nine others that went over the limit after the fixes go over it in Butterchurn too, so they are drawn right and need a rating, not a fix. 905 presets draw a main wave. In 48 of those picked at random, 7 moved closer to Butterchurn's picture, 1 moved further from it (`geiss-planar-travel`, whose lines are now the right shape in the wrong tint) and none went blank.
 
-Known differences from MilkDrop that are left, and may explain some of the 14: main waves in modes 2, 3 and 5 are several times too bright, the blur textures ignore a preset's own range (`b1n` to `b3x`), and the noise textures are gray where MilkDrop's are colored.
+Three of the eight wave modes were also drawn too bright. MilkDrop draws modes 2, 3 and 5 as clouds of overlapping lines or dots, at a tenth to a third of the preset's opacity, and Stims drew them at nearly all of it. Waves that follow the volume (`bModWaveAlphaByVolume`) had the opposite fault: Stims stopped at the opacity in the file, where MilkDrop goes on past it when the music is loud. In 61 presets with modes 2, 3 and 5, picked at random, 11 moved closer to Butterchurn's picture, 3 moved further from it and none went blank.
+
+Known differences from MilkDrop that are left, and may explain some of the 14: the blur textures ignore a preset's own range (`b1n` to `b3x`), and the noise textures are gray where MilkDrop's are colored.
 
 ## Most of the failures are ours
 

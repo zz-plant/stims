@@ -366,8 +366,7 @@ describe('milkdrop vm frame generation', () => {
     signals.waveformData = new Uint8Array(64).fill(128);
     signals.waveformDataL = new Uint8Array(64).fill(128);
     signals.waveformDataR = new Uint8Array(64).fill(255);
-    signals.treble = 0.6;
-    signals.trebleAtt = 0.3;
+    signals.treble = 1.5;
 
     const build = (mode: number) =>
       buildMainWaveFrame({
@@ -392,9 +391,39 @@ describe('milkdrop vm frame generation', () => {
     const mode3 = build(3);
 
     expect(Array.from(mode3.visual.positions)).toEqual(mode2Positions);
-    // treble/trebleAtt = 2 (clamped), so alpha = 0.4 * 1.3 * 4, clamped to 1.
-    expect(mode2Alpha).toBeCloseTo(0.4, 5);
-    expect(mode3.visual.alpha).toBeCloseTo(1, 5);
+    expect(mode2Alpha).toBeCloseTo(0.4 * 0.11, 5);
+    expect(mode3.visual.alpha).toBeCloseTo(0.4 * 0.22 * 1.3 * 1.5 ** 2, 5);
+  });
+
+  test('main wave opacity follows the volume past 1, then clamps', () => {
+    const alphaAt = (wave_mode: number, vol: number, more = {}) =>
+      buildMainWaveFrame({
+        state: {
+          wave_mode,
+          wave_a: 1,
+          bmodwavealphabyvolume: 1,
+          modwavealphastart: 0.5,
+          modwavealphaend: 1,
+          ...more,
+        },
+        signals: { ...defaultSignalEnv(), vol },
+        detailScale: 1,
+        previousSamples: new Float32Array(64),
+        previousMomentum: new Float32Array(64),
+        useProcedural: false,
+      }).visual.alpha;
+
+    // alpha *= (vol - start) / (end - start), then clamp to [0, 1]
+    expect(alphaAt(5, 0.75)).toBeCloseTo(0.11 * 0.5, 5);
+    expect(alphaAt(5, 1.5)).toBeCloseTo(0.11 * 2, 5);
+    expect(alphaAt(0, 1.5)).toBe(1);
+    expect(alphaAt(0, 0.4)).toBe(0);
+    // equal ends divide by zero there: full strength above them, none below
+    const gate = { modwavealphastart: 1, modwavealphaend: 1 };
+    expect(alphaAt(0, 1.1, { ...gate, wave_a: 0.009 })).toBe(1);
+    expect(alphaAt(0, 0.9, { ...gate, wave_a: 0.009 })).toBe(0);
+    // too faint to be drawn at all
+    expect(alphaAt(0, 1.1, { ...gate, wave_a: 0.001 })).toBe(0);
   });
 
   test('additive main wave alpha clamps to 1, as in MilkDrop and Butterchurn', () => {

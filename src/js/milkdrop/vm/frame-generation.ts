@@ -30,6 +30,14 @@ import {
 } from './shared';
 
 const TWO_PI = Math.PI * 2;
+/**
+ * Modes 2, 3 and 5 draw 512 points over the same small patch, so MilkDrop cuts
+ * their opacity. Its factors step with the width of the picture (0.09, 0.11 or
+ * 0.13; 0.15, 0.22 or 0.33 in mode 3). These are the ones for 1024 to 2047
+ * pixels, so a preset looks the same on every screen.
+ */
+const DENSE_WAVE_ALPHA = 0.11;
+const TREBLE_WAVE_ALPHA = 0.22 * 1.3;
 /** Depth the main wave draws at (before its per-point momentum nudge). */
 const MAIN_WAVE_Z = 0.22;
 
@@ -787,28 +795,23 @@ export function buildMainWaveFrame({
   let alpha = state.wave_a ?? 0.9;
   if (mode === 1) {
     alpha *= 1.25;
+  } else if (mode === 2 || mode === 5) {
+    alpha *= DENSE_WAVE_ALPHA;
   } else if (mode === 3) {
-    // MilkDrop scales mode-3 alpha by treb_imm^2, where treb hovers
-    // around 1 (instantaneous energy over its running average). Our
-    // treble/trebleAtt pair is the closest analog of that ratio.
-    const trebleRatio =
-      signals.trebleAtt > 0.001
-        ? clamp(signals.treble / signals.trebleAtt, 0, 2)
-        : 1;
-    alpha *= 1.3 * trebleRatio * trebleRatio;
+    // The one mode whose opacity follows the treble, squared.
+    alpha *= TREBLE_WAVE_ALPHA * signals.treble * signals.treble;
   }
   if (alphaByVolume) {
-    if (Math.abs(modWaveAlphaEnd - modWaveAlphaStart) < 0.0001) {
-      alpha *= signals.vol >= modWaveAlphaEnd ? 1 : 0;
-    } else {
-      alpha *= clamp(
-        (signals.vol - modWaveAlphaStart) /
-          (modWaveAlphaEnd - modWaveAlphaStart),
-        0,
-        1,
-      );
-    }
+    // The ratio isn't held to 1: a loud passage takes a faint wave past its
+    // own opacity, and the clamp below is the only limit. Equal ends make a
+    // gate, where any volume over them draws the wave at full strength.
+    const over = signals.vol - modWaveAlphaStart;
+    const span = modWaveAlphaEnd - modWaveAlphaStart;
+    alpha =
+      span === 0 ? (over > 0 && alpha > 0 ? 1 : 0) : (alpha * over) / span;
   }
+  // Butterchurn skips a main wave stored at 0.001 or less, however loud it is.
+  if ((state.wave_a ?? 0.9) <= 0.001) alpha = 0;
   // MilkDrop clamps the main wave's alpha to [0, 1] after its mode and volume
   // scaling, additive or not, and Butterchurn 2.6.7 does the same in every
   // wave mode. Additive waves used to keep up to 2 here, so a Geiss preset at
