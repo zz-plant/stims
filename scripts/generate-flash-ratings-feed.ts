@@ -179,7 +179,7 @@ const CAVEATS = [
   'A preset absent from this feed has not been measured. Treat it as unknown, not as calm.',
   "Ratings describe Stims' render, which has not been certified against MilkDrop's for most presets. Another player's render of the same preset can differ.",
   'Every rating used a synthetic audio signal, not real music. Music with stronger transients can make a preset flash more.',
-  'The stored measurements do not record which GPU rendered them. Ratings dated 2026-08-20 predate clean-state captures and are less reliable than later ones.',
+  'A rating describes how Stims drew the preset on its measuredAt date. Copies of this feed from before 2026-12-24 rate several flashing presets as none, because the audit was reading the wrong buffer.',
 ];
 
 /** Build the feed from the catalog and a reader for each preset's source. */

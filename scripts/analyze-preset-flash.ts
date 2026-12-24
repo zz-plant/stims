@@ -109,6 +109,7 @@
 
 import { writeFileSync } from 'node:fs';
 import { analyzeFlashEvents, type FlashAnalysis } from 'flash-guard';
+import { UI_PREFS_KEY } from '../src/js/milkdrop/runtime/persistence.ts';
 import { ensureDevServer } from './dev-server.ts';
 import { launchLabChromium, READ_WEBGL_RENDERER } from './lab-browser.ts';
 
@@ -129,7 +130,7 @@ const DEFAULT_WARMUP_SECONDS = 1.5;
 // power saving caps the stage at 30 (core/power-state.ts). Per-frame motion
 // (zoom, rot, the warp mesh) is the same at either rate, but anything driven
 // by `time` moves twice as far per frame at 30, so a preset can be calm at
-// 60 and flash at 30 (orb-radiation: 2/s and 8/s); catalog:merge-flash
+// 60 and flash at 30 (geiss-beat-dots-2: 0/s and 3/s); catalog:merge-flash
 // keeps the worse of the two. A README clip is neither rate: it captures
 // every second 60 Hz step, which doubles the per-frame motion as well. That
 // is how geiss-casino reads 17/s as a clip and 0/s at both rates here.
@@ -143,6 +144,8 @@ const SAMPLE_STRIDE = 3;
 const DEFAULT_VIEWPORT = { width: 960, height: 540 };
 const BOOT_TIMEOUT_MS = 45000;
 const SWAP_TIMEOUT_MS = 90000;
+/** Real time between loading a preset and measuring it. */
+const SETTLE_MS = 800;
 
 // Each preset compiles shaders and allocates feedback targets; hundreds of
 // swaps in one context eventually exhausts GPU resources and kills the
@@ -370,6 +373,11 @@ async function main() {
   const launched = await launchLabChromium({ headless: args.headless });
   const { browser } = launched;
   const ctx = await browser.newContext({ viewport: args.viewport });
+  // Cut between presets. The default blend lasts 2.5 s and the warm-up 1.5,
+  // so the first second of a capture still held the preset before it.
+  await ctx.addInitScript((key) => {
+    localStorage.setItem(key, JSON.stringify({ transitionMode: 'cut' }));
+  }, UI_PREFS_KEY);
   // Which browser and WebGL renderer measured these frames: a SwiftShader
   // run on a cloud machine is not a graphics card, and the file says so.
   const browserInfo = {
@@ -468,6 +476,16 @@ async function main() {
           },
           { timeout: args.swapTimeoutMs },
         );
+
+        // Shaders and textures finish loading after the preset is active, and
+        // some only once a frame has asked for them. Without the wait the
+        // start of a capture is missing them.
+        await page.evaluate(async (settleMs) => {
+          for (let i = 0; i < 4; i += 1) {
+            window.__STIMS_AGENT_RENDER_FRAMES__?.({ frames: 1 });
+            await new Promise((resolve) => setTimeout(resolve, settleMs / 4));
+          }
+        }, SETTLE_MS);
 
         const attempts: Array<{
           cap: CapturedFrames;
@@ -683,6 +701,12 @@ async function main() {
 
               for (let f = 0; f < frames; f += 1) {
                 step({ frames: 1, deltaMs, beatPulse });
+                // readPixels reads whatever buffer is bound. From August to
+                // December 2026 that was a blur buffer on every preset that
+                // samples blur, and presets that flash were rated calm.
+                if (gl.getParameter(gl.FRAMEBUFFER_BINDING)) {
+                  return { error: 'frame did not end on the screen' };
+                }
                 gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
 
                 let lumSum = 0;

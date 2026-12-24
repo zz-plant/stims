@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import {
   combineMeasurements,
   toMeasurement,
+  unusablePresets,
 } from '../../scripts/merge-flash-audit.ts';
 import { classifyFlashRisk } from '../../src/js/core/sensory-profile.ts';
 
@@ -115,6 +116,36 @@ describe('the pre-red-channel report is refused wholesale', () => {
     const succeeded = reports.filter((r) => !r.error);
     expect(succeeded.length).toBeGreaterThan(0);
     expect(reports.every((r) => toMeasurement(r) === null)).toBe(true);
+  });
+});
+
+describe('unusablePresets', () => {
+  const row = (presetId: string, over: object = {}) => ({
+    presetId,
+    peakFlashesPerSecond: 0,
+    peakRedFlashesPerSecond: 0,
+    meanLuminance: 0.2,
+    luminanceVolatility: 0.01,
+    ...over,
+  });
+  const black = { meanLuminance: 0, luminanceVolatility: 0 };
+
+  test('names only presets that gave no picture at any rate', () => {
+    expect([
+      ...unusablePresets([
+        row('judged'),
+        row('black', black),
+        row('black', black),
+        row('black-at-one-rate', black),
+        row('black-at-one-rate'),
+      ]),
+    ]).toEqual(['black']);
+  });
+
+  test('a run that failed does not cost a preset its rating', () => {
+    expect(unusablePresets([row('crashed', { error: 'timeout' })]).size).toBe(
+      0,
+    );
   });
 });
 

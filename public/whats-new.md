@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 126 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 127 changes in progress.
 
 ## Highlights
 
@@ -149,6 +149,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 
 #### Fixed
 
+- Every flash rating was measured again. The test had been reading a blur buffer on some presets, and Stims has changed how it draws others since they were rated. 13 presets rated as not flashing do flash, more than three times a second. 35 of the 100 rated presets are now over the limit, and Reduce flashing and stream mode skip them. Six presets that stay black in the test no longer have a rating. The flash ratings feed carries the new numbers.
 - The What's new page shows bold words, code and links in its entries as formatting, instead of the raw asterisks, backticks and brackets.
 - Horizontal motion (`dx`) ran backwards on WebGPU for every preset, and on WebGL for per-frame `dx`. It now moves the picture the way MilkDrop does (#1717).
 - Additive waves could draw up to twice as bright as MilkDrop allows, which made some Geiss and Swirlie presets flash more than three times a second. Wave brightness is now capped as in MilkDrop and Butterchurn, and Swirlie 1 measures 0–2 flashes a second (#1844).
