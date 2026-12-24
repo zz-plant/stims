@@ -250,11 +250,20 @@ export function buildShapes({
     };
 
     const shadowedSignals = customElementShadowedSignals(shape.programs);
-    for (let instance = 0; instance < instanceCount; instance += 1) {
-      if (baseFields) {
-        Object.assign(locals, baseFields);
+    // What each instance reloads, as key and value lists: `Object.assign` once
+    // per instance was two thirds of the frame on presets with 1,024 of them.
+    const reloadKeys: string[] = [];
+    const reloadValues: number[] = [];
+    for (const source of [baseFields, baseTLocals]) {
+      for (const key in source) {
+        reloadKeys.push(key);
+        reloadValues.push((source as MutableState)[key] as number);
       }
-      Object.assign(locals, baseTLocals);
+    }
+    for (let instance = 0; instance < instanceCount; instance += 1) {
+      for (let slot = 0; slot < reloadKeys.length; slot += 1) {
+        locals[reloadKeys[slot] as string] = reloadValues[slot] as number;
+      }
       reloadCustomElementSignals(env, shadowedSignals);
       locals.instance = instance;
       locals.num_inst = instanceCount;
