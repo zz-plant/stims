@@ -4,7 +4,7 @@
  * It refuses what costs a round trip later: a second pull request for a
  * branch that already has one, a title or description CI would reject, and
  * uncommitted work that would be left out. It also names the open pull
- * requests that edit the same files, since whichever merges second conflicts.
+ * requests that edit the same files, since the second to merge may conflict.
  *
  * Draft is the default because a small `fix` merges itself once its checks
  * pass (docs/AUTO_MERGE.md). `--ready` opens it for merging, for work the
@@ -121,7 +121,7 @@ function main(argv: string[]): number {
   const files = lines(git('diff', '--name-only', 'origin/main...HEAD').out);
   for (const { pull, shared } of overlapping(open.pulls, files, branch)) {
     console.warn(
-      `⚠ #${pull.number} (${pull.title}) also edits ${shared.join(', ')}. Say so in the description: whichever merges second will conflict.`,
+      `⚠ #${pull.number} (${pull.title}) also edits ${shared.join(', ')}. The second to merge may conflict: say so in the description.`,
     );
   }
 

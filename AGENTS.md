@@ -130,7 +130,7 @@ bun run where <symbol>                 # where it is declared, what uses it, whi
   which returns runner setup noise and can miss the step output.
 - **Overlapping PRs**: `agent:start` lists the open pull requests with the
   files they touch. If one edits a file you need, base your branch on it or
-  say in both that they conflict.
+  say in both that they overlap.
 - **PR workflow**: read [the steward skill](.claude/skills/steward/SKILL.md)
   for CI's shapes, bot-comment noise, and squash-merge conventions. Scaffold
   and check the body with `bun run pr:body`, writing the body file outside the

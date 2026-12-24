@@ -2,7 +2,7 @@
  * Reads the repository's open pull requests, and the files each one touches,
  * through `gh api`, for `agent:start` and `pr:open`.
  *
- * Two pull requests that edit the same file conflict when the second merges,
+ * Two pull requests that edit the same lines conflict when the second merges,
  * and nobody sees it coming because each session only knows its own branch.
  *
  * REST only: `gh pr` needs GraphQL, which some agent sandboxes refuse.
