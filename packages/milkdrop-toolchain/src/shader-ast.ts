@@ -833,7 +833,8 @@ function toScalarMilkdropExpression(
       }
       return {
         type: 'call',
-        name,
+        // A shader's mod() is the float remainder; an equation's is not.
+        name: name === 'mod' ? 'fmod' : name,
         args,
       };
     }

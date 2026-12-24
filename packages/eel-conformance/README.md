@@ -113,7 +113,7 @@ Sections, in file order: arithmetic operators and precedence; bitwise and logica
 Rules that most often catch a new implementation:
 
 - **Division by zero is 0**, but the guard is _exact zero_: `1 / 0.0000001` divides normally and yields ten million. A tolerance guard here silently zeroes results real presets depend on.
-- **`%` truncates both operands to integers first.** The float remainder `mod()` / `fmod()` is an extension; ns-eel2 has neither.
+- **`%` truncates both operands to integers first.** `mod()` is the same operation spelled as a function, which is how Butterchurn's converter writes `%`; `fmod()` keeps the fraction. Both are extensions; ns-eel2 has neither.
 - **Truthiness is `|v| > 1e-5`**, not `v != 0`, for `if`, `&&`, `||`, `!`, `bnot` and the `while` condition. A `while` condition that decays to `1e-6` exits; ns-eel2's loop stub compares `|cond|` against the same close factor every other boolean context uses. The source treats exactly `1e-5` as true (`>=`); no case pins that one value, and Stims uses `>`.
 - **`==` uses the close factor, exactly like `equal()`**, so `(0.1 + 0.2) == 0.3` is 1 and `!=` is its negation. Exact comparison is modern EEL2's separate `===`, which MilkDrop 2 does not have.
 - **`int()` is `floor()`**: ns-eel2 rewrites the name, so `int(-3.7)` is -4. `%` and the bitwise operators still truncate toward zero.
