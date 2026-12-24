@@ -889,6 +889,8 @@ Checks per `.agent/skills/<dir>/SKILL.md`:
   3. the skill is listed in the capability index
   4. the skill is served over MCP (`scripts/mcp-shared.ts`), so clients
      reaching the repo that way see the same skill set as a CLI agent
+  5. the skill is linked from `.claude/skills/`, the only place Claude Code
+     loads skills from
 
 `guard-agent-work` states requirement 4 as a manual checklist item, which is
 exactly as reliable as it sounds: the skill added alongside this guard was
