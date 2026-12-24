@@ -1,4 +1,5 @@
 import {
+  AI_CALL,
   allowedModelOrNull,
   enforceAiRateLimit,
   generatedText,
@@ -44,9 +45,13 @@ export async function onRequest(context: { request: Request; env: Env }) {
       const explainPrompt = `Explain this MilkDrop preset in 2-3 sentences, focusing on visual look, audio reactivity, and notable features. Preset source:\n${currentSource}`;
 
       if (env.AI) {
-        const result = await env.AI.run(EXPLAIN_MODEL, {
-          messages: [{ role: 'user', content: explainPrompt }],
-        });
+        const result = await env.AI.run(
+          EXPLAIN_MODEL,
+          {
+            messages: [{ role: 'user', content: explainPrompt }],
+          },
+          AI_CALL,
+        );
         return new Response(
           JSON.stringify({
             explanation: generatedText(result) ?? '',
@@ -85,12 +90,16 @@ Return the complete modified preset. Keep all unchanged fields identical.`;
     let milkSource = '';
 
     if (env.AI) {
-      const result = await env.AI.run(selectedModel, {
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-      });
+      const result = await env.AI.run(
+        selectedModel,
+        {
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+        },
+        AI_CALL,
+      );
       const rawResponse = generatedText(result);
       if (!rawResponse) {
         return new Response(
