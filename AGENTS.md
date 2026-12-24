@@ -144,7 +144,7 @@ bun run where <symbol>                 # where it is declared, what uses it, whi
 | --- | --- | --- |
 | Dev server + typecheck + fast-test watchers | `bun run dev:agent` | — |
 | Fast syntax/lint/type check | `bun run check:quick` | about 30 s |
-| Guards and tests the diff can break | `bun run verify --changed` | < 1 min |
+| Guards and tests the diff can break | `bun run verify --changed` | 1–3 min |
 | Full quality gate | `bun run check` | 2–5 min |
 | One test file / affected tests | `bun run test <file>` / `bun run test:changed` | varies |
 | Diagnose a broken environment | `bun run doctor` | < 30 s |

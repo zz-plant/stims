@@ -4,6 +4,8 @@
  *
  * `--profile <name>` selects a profile (default `fast`), `--changed` runs only
  * tests affected by uncommitted changes, and `--watch` re-runs on edit.
+ * `--base <ref>` widens `--changed` to everything since the merge base with
+ * that ref, for work that is already committed.
  * `--no-bail` (or STIMS_NO_BAIL=1) keeps running past the first failing file so
  * one run reports every failure instead of stopping at the first.
  * `--timeout <ms>` sets bun's default per-test timeout for every pass (tests
@@ -14,6 +16,7 @@
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { describeUntested, findUntestedChanges } from './untested-changes.ts';
 
 const TEST_DIR = path.resolve('tests');
 // React component tests are `.test.tsx`. Matching only ts/js silently
@@ -176,6 +179,7 @@ type ParsedArgs = {
   profile: string;
   watch: boolean;
   changed: boolean;
+  base?: string;
   explicitFiles: string[];
 };
 
@@ -183,6 +187,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
   let profile: string | undefined;
   let watch = false;
   let changed = false;
+  let base: string | undefined;
   const explicitFiles: string[] = [];
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -207,6 +212,14 @@ export function parseArgs(argv: string[]): ParsedArgs {
       continue;
     }
 
+    if (arg === '--base') {
+      base = argv[index + 1];
+      if (!base) throw new Error('--base needs a branch or commit.');
+      changed = true;
+      index += 1;
+      continue;
+    }
+
     if (arg === '--profile') {
       profile = argv[index + 1] ?? profile;
       index += 1;
@@ -225,6 +238,7 @@ export function parseArgs(argv: string[]): ParsedArgs {
     profile: profile ?? 'fast',
     watch,
     changed,
+    ...(base ? { base } : {}),
     explicitFiles,
   };
 }
@@ -252,7 +266,8 @@ function buildBunTestCmd({
 }: {
   files: string[];
   watch: boolean;
-  changed?: boolean;
+  /** `true` for uncommitted changes, or the commit to compare against. */
+  changed?: boolean | string;
   parallel?: number | true;
   maxConcurrency?: number;
   bail?: boolean;
@@ -268,7 +283,11 @@ function buildBunTestCmd({
     '--preload=./tests/setup.ts',
     ...(COST_DIR ? [`--preload=${COST_RECORDER}`] : []),
     ...(watch ? ['--watch'] : []),
-    ...(changed ? ['--changed'] : []),
+    ...(typeof changed === 'string'
+      ? [`--changed=${changed}`]
+      : changed
+        ? ['--changed']
+        : []),
     ...(bailEnabled ? ['--bail'] : []),
     ...(parallel === true
       ? ['--parallel']
@@ -292,7 +311,7 @@ function buildBunTestCmd({
 async function runBunTest(options: {
   files: string[];
   watch: boolean;
-  changed?: boolean;
+  changed?: boolean | string;
   parallel?: number | true;
   maxConcurrency?: number;
 }) {
@@ -321,6 +340,16 @@ function resolveParallelism(): number | true {
   const requested = Number.parseInt(process.env.STIMS_TEST_SHARDS ?? '', 10);
   if (Number.isFinite(requested) && requested > 0) return requested;
   return true;
+}
+
+/**
+ * The worker pool for a hand-picked or `--changed` set of files, which gives
+ * each file its own globals, as the profiles do. Watch mode can only drive one
+ * process, and STIMS_TEST_SHARDS=1 still means a single process everywhere.
+ */
+function isolatedParallelism(watch: boolean): number | true | undefined {
+  const parallel = resolveParallelism();
+  return watch || parallel === 1 ? undefined : parallel;
 }
 
 /**
@@ -418,11 +447,11 @@ async function runSerialCategory(files: string[]): Promise<number> {
 }
 
 /**
- * Files changed in the working tree (modified + untracked), relative to the
- * repository root. Used by `--changed` to distinguish "nothing changed" from
- * "changed, but no test depends on it".
+ * Files changed in the working tree (modified + untracked), and since `base`
+ * when given, relative to the repository root. Used by `--changed` to
+ * distinguish "nothing changed" from "changed, but no test depends on it".
  */
-export async function listChangedFiles(): Promise<string[]> {
+export async function listChangedFiles(base?: string): Promise<string[]> {
   const run = async (cmd: string[]): Promise<string> => {
     try {
       const proc = Bun.spawn({
@@ -437,7 +466,7 @@ export async function listChangedFiles(): Promise<string[]> {
     }
   };
 
-  const tracked = await run(['git', 'diff', '--name-only', 'HEAD']);
+  const tracked = await run(['git', 'diff', '--name-only', base ?? 'HEAD']);
   const untracked = await run([
     'git',
     'ls-files',
@@ -445,7 +474,7 @@ export async function listChangedFiles(): Promise<string[]> {
     '--exclude-standard',
   ]);
 
-  const files = [...tracked.split('\\n'), ...untracked.split('\\n')]
+  const files = [...tracked.split('\n'), ...untracked.split('\n')]
     .map((line) => line.trim())
     .filter(Boolean);
 
@@ -456,13 +485,29 @@ export const getChangedFiles = listChangedFiles;
 export const changedFiles = listChangedFiles;
 export const getGitChangedFiles = listChangedFiles;
 
+async function mergeBase(ref: string): Promise<string> {
+  const proc = Bun.spawnSync(['git', 'merge-base', 'HEAD', ref]);
+  if (proc.exitCode !== 0) {
+    throw new Error(`--base ${ref}: ${proc.stderr.toString().trim()}`);
+  }
+  return proc.stdout.toString().trim();
+}
+
 async function main() {
-  const { profile, watch, changed, explicitFiles } = parseArgs(
+  const { profile, watch, changed, base, explicitFiles } = parseArgs(
     process.argv.slice(2),
   );
+  const changedSince = base ? await mergeBase(base) : undefined;
 
   if (explicitFiles.length > 0) {
-    process.exit(await runBunTest({ files: explicitFiles, watch, changed }));
+    process.exit(
+      await runBunTest({
+        files: explicitFiles,
+        watch,
+        changed: changedSince ?? changed,
+        parallel: isolatedParallelism(watch),
+      }),
+    );
   }
 
   await assertNoUncategorizedTests();
@@ -481,11 +526,11 @@ async function main() {
 
   // `--changed` hands the profile's file list to a single `bun test --changed`
   // pass, which builds the import graph and keeps only files transitively
-  // affected by uncommitted git changes. Sharding is skipped: the affected
-  // subset is expected to be small, and pre-splitting the list would defeat
-  // bun's own filtering.
+  // affected by uncommitted git changes. The pass still uses bun's worker
+  // pool: a change to a shared module selects hundreds of files, and in one
+  // process a single leak or timeout then failed every file after it.
   if (changed) {
-    const changedFiles = await listChangedFiles();
+    const changedFiles = await listChangedFiles(changedSince);
     if (changedFiles.length === 0) {
       console.log('--changed: no changed files, nothing to run');
       process.exit(0);
@@ -494,38 +539,16 @@ async function main() {
     const categories = resolveProfileCategories(profile);
     const files = (await Promise.all(categories.map(listCategoryFiles))).flat();
 
-    // Capture bun's output so we can tell "no test files are affected" (a
-    // change exists but nothing depends on it) apart from "no changed files"
-    // (nothing changed at all). In the former case, name the changed files
-    // and say how to run one explicitly instead of silently reporting success.
-    const proc = Bun.spawn({
-      cmd: buildBunTestCmd({ files, watch, changed }),
-      cwd: process.cwd(),
-      env: COST_ENV,
-      stdin: 'inherit',
-      stdout: 'pipe',
-      stderr: 'pipe',
+    const exitCode = await runBunTest({
+      files,
+      watch,
+      changed: changedSince ?? true,
+      parallel: isolatedParallelism(watch),
     });
-    const [exitCode, stdout, stderr] = await Promise.all([
-      proc.exited,
-      new Response(proc.stdout).text(),
-      new Response(proc.stderr).text(),
-    ]);
-    if (stdout.trim()) process.stdout.write(stdout);
-    if (stderr.trim()) process.stderr.write(stderr);
-    if (/no test files are affected|nothing to run/i.test(stdout + stderr)) {
-      console.log('');
-      console.log('Changed files:');
-      for (const file of changedFiles) console.log(`  - ${file}`);
-      console.log('');
-      console.log(
-        'No dependent tests found for these changes. Run the affected file explicitly, e.g.:',
-      );
-      console.log(`  bun test ${changedFiles[0]}`);
-      console.log(
-        'or stage a new test first with `git add -N <file>` so --changed sees it.',
-      );
-    }
+    // Bun counts the tests a change reaches, never the files none of them do,
+    // so a run that passed (or found nothing to run) names those itself.
+    const untested = describeUntested(await findUntestedChanges(changedFiles));
+    if (untested) console.log(`\n${untested}`);
     process.exit(exitCode);
   }
 

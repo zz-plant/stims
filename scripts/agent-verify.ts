@@ -15,6 +15,7 @@
  */
 
 import { $ } from 'bun';
+import { describeUntested, findUntestedChanges } from './untested-changes.ts';
 
 type Rule = {
   match: string[];
@@ -58,18 +59,25 @@ const RULES: Rule[] = [
   },
 ];
 
-async function getChangedFiles(explicit: string[]): Promise<string[]> {
+async function findBase(): Promise<string | undefined> {
+  for (const base of ['origin/main', 'main']) {
+    const rev = await $`git rev-parse --verify ${base}`.nothrow().quiet();
+    if (rev.exitCode === 0) return base;
+  }
+  return undefined;
+}
+
+async function getChangedFiles(
+  explicit: string[],
+  base: string | undefined,
+): Promise<string[]> {
   if (explicit.length > 0) return [...new Set(explicit)];
 
   const files = new Set<string>();
 
-  for (const base of ['origin/main', 'main']) {
-    const rev = await $`git rev-parse --verify ${base}`.nothrow().quiet();
-    if (rev.exitCode === 0) {
-      const diff = await $`git diff --name-only ${base}...HEAD`.text();
-      for (const file of diff.split('\n')) files.add(file.trim());
-      break;
-    }
+  if (base) {
+    const diff = await $`git diff --name-only ${base}...HEAD`.text();
+    for (const file of diff.split('\n')) files.add(file.trim());
   }
 
   const workingTree = await $`git diff --name-only`.text();
@@ -81,7 +89,7 @@ async function getChangedFiles(explicit: string[]): Promise<string[]> {
   return [...files].filter(Boolean);
 }
 
-function collect(changed: string[]): {
+export function collect(changed: string[]): {
   guards: string[];
   tests: string[];
   regens: string[];
@@ -94,7 +102,7 @@ function collect(changed: string[]): {
   let testsChanged = false;
 
   for (const file of changed) {
-    if (file.startsWith('src/') || file.startsWith('scripts/')) {
+    if (/^(?:src|scripts|packages|functions)\//.test(file)) {
       codeChanged = true;
     }
     if (file.startsWith('tests/')) testsChanged = true;
@@ -111,7 +119,7 @@ function collect(changed: string[]): {
   if (codeChanged) {
     guards.add('check:quick');
   }
-  if (testsChanged) {
+  if (testsChanged || codeChanged) {
     tests.add('test:changed');
   }
 
@@ -122,7 +130,8 @@ async function main() {
   const argv = process.argv.slice(2);
   const explicit = argv.filter((arg) => !arg.startsWith('--'));
 
-  const changed = await getChangedFiles(explicit);
+  const base = await findBase();
+  const changed = await getChangedFiles(explicit, base);
   const { guards, tests, regens } = collect(changed);
 
   console.log(`Changed ${changed.length} file(s).`);
@@ -133,7 +142,12 @@ async function main() {
 
   const steps = [
     ...guards.map((g) => ({ label: g, cmd: ['bun', 'run', g] })),
-    ...tests.map((t) => ({ label: t, cmd: ['bun', 'run', t] })),
+    ...tests.map((t) => ({
+      label: t,
+      // The branch's commits as well as its uncommitted edits: without a base,
+      // committed work reads as "nothing changed" and passes without a test.
+      cmd: ['bun', 'run', t, ...(base ? ['--base', base] : [])],
+    })),
   ];
 
   if (steps.length === 0) {
@@ -157,9 +171,11 @@ async function main() {
   }
 
   console.log('✅ all applicable checks passed');
+  const untested = describeUntested(await findUntestedChanges(changed));
+  if (untested) console.log(`⚠️  ${untested}`);
   if (regens.length > 0) {
     console.log(`▶ run after: ${regens.join(', ')}`);
   }
 }
 
-await main();
+if (import.meta.main) await main();
