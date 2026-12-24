@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import {
+  androidBrowserIntentUrl,
   getDeviceEnvironmentProfile,
   getSmartTvModeOverride,
   isInAppBrowser,
   isMobileDevice,
   isSmartTvDevice,
-  openExternalBrowserIntent,
+  openExternalBrowser,
   resetDeviceDetectCache,
 } from '../../../src/js/utils/browser/device-detect';
 
@@ -284,16 +285,16 @@ describe('isSmartTvDevice', () => {
   });
 });
 
+const IPHONE_INSTAGRAM_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 320.0.0';
+
 describe('isInAppBrowser', () => {
   beforeEach(() => {
     setNavigatorField('userAgent', DESKTOP_UA);
   });
 
   test('detects Instagram, TikTok, and Twitter in-app webviews', () => {
-    setNavigatorField(
-      'userAgent',
-      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 320.0.0',
-    );
+    setNavigatorField('userAgent', IPHONE_INSTAGRAM_UA);
     expect(isInAppBrowser()).toBe(true);
 
     // The verdict is memoised per document; clear it so the second UA is
@@ -310,8 +311,47 @@ describe('isInAppBrowser', () => {
     expect(isInAppBrowser()).toBe(false);
   });
 
-  test('triggers intent on Android and copies link on iOS/desktop', () => {
-    setNavigatorField('userAgent', 'Mozilla/5.0 (Linux; Android 14)');
-    expect(openExternalBrowserIntent()).toBe(true);
+  test('the Android link keeps the edit a shared link carries in its hash', () => {
+    const page =
+      'https://toil.fyi/?preset=shifter-curlique&audio=demo#code=u1~abc-_';
+    const intent = androidBrowserIntentUrl(page);
+
+    // Android splits an intent link at its last '#'; everything before it is
+    // the page address, whose scheme the extras then supply.
+    const cut = intent.lastIndexOf('#');
+    expect(intent.slice(0, cut).replace(/^intent:/u, 'https:')).toBe(page);
+    expect(intent.slice(cut)).toStartWith('#Intent;scheme=https;');
+  });
+
+  test('copies the link on iPhone, and says so when it cannot', async () => {
+    setNavigatorField('userAgent', IPHONE_INSTAGRAM_UA);
+    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const copied: string[] = [];
+    const setClipboard = (value: unknown) =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value,
+        configurable: true,
+      });
+    try {
+      setClipboard({
+        writeText: async (text: string) => {
+          copied.push(text);
+        },
+      });
+      expect(await openExternalBrowser()).toBe('copied');
+      expect(copied).toEqual([window.location.href]);
+
+      setClipboard({
+        writeText: async () => {
+          throw new Error('denied');
+        },
+      });
+      expect(await openExternalBrowser()).toBe('failed');
+      setClipboard(undefined);
+      expect(await openExternalBrowser()).toBe('failed');
+    } finally {
+      if (original) Object.defineProperty(navigator, 'clipboard', original);
+      else delete (navigator as { clipboard?: unknown }).clipboard;
+    }
   });
 });

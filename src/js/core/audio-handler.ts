@@ -1170,6 +1170,14 @@ function hasHadUserActivation(): boolean {
  * a context can also be suspended long after the visitor has interacted (a
  * backgrounded tab on mobile), which `hasBeenActive` would call fine.
  */
+function isContextHeld(context: AudioContext) {
+  // Safari on iPhone and iPad reports 'interrupted' after a call, Siri or an
+  // alarm took the sound, and may leave it there. It is as silent as
+  // 'suspended' and answers to the same resume().
+  const state: string = context.state;
+  return state === 'suspended' || state === 'interrupted';
+}
+
 function publishGestureGate() {
   if (activeContexts.size === 0) {
     reportAudioAwaitingGesture(false);
@@ -1177,7 +1185,7 @@ function publishGestureGate() {
   }
 
   for (const context of activeContexts) {
-    if (context.state === 'suspended') {
+    if (isContextHeld(context)) {
       reportAudioAwaitingGesture(true);
       return;
     }
@@ -1188,7 +1196,7 @@ function publishGestureGate() {
 
 function tryResumeAllActiveContexts() {
   for (const context of activeContexts) {
-    if (context.state === 'suspended') {
+    if (isContextHeld(context)) {
       context.resume().catch((err) => {
         logger.log('Failed to resume AudioContext on user interaction:', err);
       });

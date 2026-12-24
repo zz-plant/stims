@@ -7,6 +7,7 @@ import {
   useHelpHints,
 } from '../../src/js/frontend/ContextualHelp.tsx';
 import { WorkspaceToast } from '../../src/js/frontend/WorkspaceToast.tsx';
+import { resetDeviceDetectCache } from '../../src/js/utils/browser/device-detect.ts';
 
 describe('passive first-use guidance', () => {
   test('WorkspaceToast and ContextualHelp render passive status surfaces with no dismiss buttons', () => {
@@ -82,30 +83,81 @@ describe('passive first-use guidance', () => {
       triggerShow = showHint;
       return createElement(ContextualHelp, {
         hint: visibleHint,
-        anchor: 'panel',
+        anchor: 'stage',
       });
     }
 
     try {
       act(() => root.render(createElement(Harness)));
-      expect(container.querySelector('[data-anchor="panel"]')).toBeNull();
+      expect(container.querySelector('[data-anchor="stage"]')).toBeNull();
 
-      act(() => triggerShow?.('editor-open'));
+      act(() => triggerShow?.('first-play'));
       expect(
-        container.querySelector('[data-anchor="panel"]')?.textContent,
-      ).toContain('Edits run live');
+        container.querySelector('[data-anchor="stage"]')?.textContent,
+      ).toContain('for another preset');
 
       act(() => {
-        jest.advanceTimersByTime(6500);
+        jest.advanceTimersByTime(7500);
       });
-      expect(container.querySelector('[data-anchor="panel"]')).toBeNull();
+      expect(container.querySelector('[data-anchor="stage"]')).toBeNull();
 
       // Re-triggering the same hint stays quiet because it was already seen.
-      act(() => triggerShow?.('editor-open'));
-      expect(container.querySelector('[data-anchor="panel"]')).toBeNull();
+      act(() => triggerShow?.('first-play'));
+      expect(container.querySelector('[data-anchor="stage"]')).toBeNull();
     } finally {
       act(() => root.unmount());
       container.remove();
+      localStorage.removeItem('stims:seen-hints');
+      jest.useRealTimers();
+    }
+  });
+
+  test('the editor hint holds its place until dismissed, and phones skip it', () => {
+    (
+      globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
+    ).IS_REACT_ACT_ENVIRONMENT = true;
+    localStorage.removeItem('stims:seen-hints');
+    jest.useFakeTimers();
+    const userAgent = navigator.userAgent;
+    const setUserAgent = (value: string) => {
+      Object.defineProperty(navigator, 'userAgent', {
+        value,
+        configurable: true,
+      });
+      resetDeviceDetectCache();
+    };
+
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    let help: ReturnType<typeof useHelpHints> | null = null;
+    function Harness() {
+      help = useHelpHints(true);
+      return createElement(ContextualHelp, {
+        hint: help.visibleHint,
+        anchor: 'panel',
+      });
+    }
+    const hint = () => container.querySelector('[data-anchor="panel"]');
+
+    try {
+      act(() => root.render(createElement(Harness)));
+      setUserAgent('Mozilla/5.0 (Linux; Android 16; Pixel 9) Mobile');
+      act(() => help?.showHint('editor-open'));
+      expect(hint()).toBeNull();
+
+      setUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)');
+      act(() => help?.showHint('editor-open'));
+      act(() => {
+        jest.advanceTimersByTime(60_000);
+      });
+      expect(hint()?.textContent).toContain('Edits run live');
+      act(() => help?.dismissHint());
+      expect(hint()).toBeNull();
+    } finally {
+      act(() => root.unmount());
+      container.remove();
+      setUserAgent(userAgent);
       localStorage.removeItem('stims:seen-hints');
       jest.useRealTimers();
     }

@@ -7,9 +7,10 @@ import type { ClipboardEvent } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { parseYouTubeVideoReference } from '../ui/youtube-controller.ts';
 import {
+  canOpenExternalBrowser,
   isInAppBrowser,
   isMobileDevice,
-  openExternalBrowserIntent,
+  openExternalBrowser,
 } from '../utils/browser/device-detect.ts';
 import { displayAudioCapture } from './display-audio-capture.ts';
 import {
@@ -228,6 +229,16 @@ export function AudioSourcePanel({
       result.count > 1
         ? `Playing ${result.name} (1 of ${result.count})`
         : `Playing ${result.name}`,
+    );
+  };
+
+  const handOffToBrowser = async () => {
+    const result = await openExternalBrowser();
+    if (result === 'opened') return;
+    ui.setStatusMessage(
+      result === 'copied'
+        ? 'Link copied. Open Safari or Chrome and paste it there.'
+        : "Couldn't copy the link. Use this app's menu to open the page in your browser.",
     );
   };
 
@@ -729,14 +740,14 @@ export function AudioSourcePanel({
         <div className="stims-shell__sheet-callout stims-shell__sheet-callout--webview">
           <p className="stims-shell__meta-copy">
             In-app browsers (Instagram, TikTok, Twitter) limit live microphone
-            access.
+            access. Safari and Chrome don&rsquo;t.
           </p>
           <button
             type="button"
-            className="cta-button primary"
-            onClick={() => openExternalBrowserIntent()}
+            className="cta-button"
+            onClick={() => void handOffToBrowser()}
           >
-            Open in Safari / Chrome
+            {canOpenExternalBrowser() ? 'Open in Chrome' : 'Copy link'}
           </button>
         </div>
       ) : null}
