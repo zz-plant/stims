@@ -12,10 +12,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -69,10 +66,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -126,11 +120,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "borders",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "borders", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -176,9 +166,7 @@
     "diagnostics": [],
     "normalizedPrograms": {
       "init": [],
-      "perFrame": [
-        "ib_r=0.7+0.4*sin(3*time)"
-      ],
+      "perFrame": ["ib_r=0.7+0.4*sin(3*time)"],
       "perPixel": [],
       "customWaves": [],
       "customShapes": []
@@ -363,9 +351,7 @@
     "diagnostics": [],
     "normalizedPrograms": {
       "init": [],
-      "perFrame": [
-        "ib_r=0.7+0.4* sin(3*time)"
-      ],
+      "perFrame": ["ib_r=0.7+0.4* sin(3*time)"],
       "perPixel": [],
       "customWaves": [],
       "customShapes": []
@@ -423,12 +409,8 @@
     "file": "105-per_frame_init.milk",
     "diagnostics": [],
     "normalizedPrograms": {
-      "init": [
-        "SPEED=10"
-      ],
-      "perFrame": [
-        "ib_r=0.7+0.4*sin(time*SPEED)"
-      ],
+      "init": ["SPEED=10"],
+      "perFrame": ["ib_r=0.7+0.4*sin(time*SPEED)"],
       "perPixel": [],
       "customWaves": [],
       "customShapes": []
@@ -492,9 +474,7 @@
         "ib_g=0.7+0.4*sin(4*time)",
         "ib_b=0.7+0.4*sin(5*time)"
       ],
-      "perPixel": [
-        "zoom=0.9615-rad*0.1"
-      ],
+      "perPixel": ["zoom=0.9615-rad*0.1"],
       "customWaves": [],
       "customShapes": []
     },
@@ -591,10 +571,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -648,10 +625,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -705,10 +679,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -762,10 +733,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -819,10 +787,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -876,10 +841,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -933,10 +895,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -990,10 +949,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1047,10 +1003,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1104,10 +1057,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1161,10 +1111,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1218,10 +1165,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1275,10 +1219,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1332,10 +1273,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1389,10 +1327,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1446,10 +1381,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1502,10 +1434,7 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": [
-            "x=sample",
-            "y=y+value1"
-          ]
+          "perPoint": ["x=sample", "y=y+value1"]
         }
       ],
       "customShapes": []
@@ -1513,11 +1442,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "custom-waves",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1606,10 +1531,7 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": [
-            "x=sample",
-            "y=y+value1"
-          ]
+          "perPoint": ["x=sample", "y=y+value1"]
         }
       ],
       "customShapes": []
@@ -1617,11 +1539,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "custom-waves",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1710,10 +1628,7 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": [
-            "x=sample",
-            "y=y+value1"
-          ]
+          "perPoint": ["x=sample", "y=y+value1"]
         }
       ],
       "customShapes": []
@@ -1721,11 +1636,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "custom-waves",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1814,10 +1725,7 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": [
-            "x=sample",
-            "y=0.4+value1"
-          ]
+          "perPoint": ["x=sample", "y=0.4+value1"]
         }
       ],
       "customShapes": []
@@ -1825,11 +1733,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "custom-waves",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -1918,10 +1822,7 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": [
-            "x=sample",
-            "y=y+value1"
-          ]
+          "perPoint": ["x=sample", "y=y+value1"]
         }
       ],
       "customShapes": []
@@ -1929,11 +1830,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "custom-waves",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -2022,10 +1919,7 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": [
-            "x=sample",
-            "y=y+value1"
-          ]
+          "perPoint": ["x=sample", "y=y+value1"]
         }
       ],
       "customShapes": []
@@ -2033,11 +1927,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "custom-waves",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -2119,19 +2009,14 @@
     "diagnostics": [],
     "normalizedPrograms": {
       "init": [],
-      "perFrame": [
-        "zoom=1"
-      ],
+      "perFrame": ["zoom=1"],
       "perPixel": [],
       "customWaves": [
         {
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": [
-            "x=x+value1/2",
-            "y=y+value2/2"
-          ]
+          "perPoint": ["x=x+value1/2", "y=y+value2/2"]
         }
       ],
       "customShapes": []
@@ -2257,19 +2142,13 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": [
-            "x=sample",
-            "y=y+value1"
-          ]
+          "perPoint": ["x=sample", "y=y+value1"]
         },
         {
           "index": 2,
           "init": [],
           "perFrame": [],
-          "perPoint": [
-            "x=sample",
-            "y=0.25+value1"
-          ]
+          "perPoint": ["x=sample", "y=0.25+value1"]
         }
       ],
       "customShapes": []
@@ -2277,11 +2156,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "custom-waves",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -2406,10 +2281,7 @@
           "index": 1,
           "init": [],
           "perFrame": [],
-          "perPoint": [
-            "x=sample",
-            "y=y+value1"
-          ]
+          "perPoint": ["x=sample", "y=y+value1"]
         },
         {
           "index": 2,
@@ -2438,11 +2310,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "custom-waves",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "custom-waves", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "descriptor-plan",
         "proceduralWaves": [
@@ -2532,10 +2400,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects"
-      ],
+      "featuresUsed": ["base-globals", "post-effects"],
       "gpuDescriptorPlan": {
         "routing": "fallback-webgl",
         "proceduralWaves": [
@@ -2596,11 +2461,7 @@
     "compatibility": {
       "unsupportedKeys": [],
       "warnings": [],
-      "featuresUsed": [
-        "base-globals",
-        "post-effects",
-        "volume-textures"
-      ],
+      "featuresUsed": ["base-globals", "post-effects", "volume-textures"],
       "gpuDescriptorPlan": {
         "routing": "fallback-webgl",
         "proceduralWaves": [
@@ -2654,42 +2515,25 @@
     "normalizedPrograms": {
       "init": [],
       "perFrame": [],
-      "perPixel": [
-        "cx=x"
-      ],
+      "perPixel": ["cx=x"],
       "customWaves": [
         {
           "index": 1,
           "init": [],
-          "perFrame": [
-            "t1=if(above(bass,9.5),0.95,bass/10)"
-          ],
-          "perPoint": [
-            "x=0.01666 + 0.3*sample",
-            "y=t1 + value1/20"
-          ]
+          "perFrame": ["t1=if(above(bass,9.5),0.95,bass/10)"],
+          "perPoint": ["x=0.01666 + 0.3*sample", "y=t1 + value1/20"]
         },
         {
           "index": 2,
           "init": [],
-          "perFrame": [
-            "t1=if(above(mid,9.5),0.95,mid/10)"
-          ],
-          "perPoint": [
-            "x=0.35 + 0.3*sample",
-            "y=t1 + value2/20"
-          ]
+          "perFrame": ["t1=if(above(mid,9.5),0.95,mid/10)"],
+          "perPoint": ["x=0.35 + 0.3*sample", "y=t1 + value2/20"]
         },
         {
           "index": 3,
           "init": [],
-          "perFrame": [
-            "t1=if(above(treb,9.5),0.95,treb/10)"
-          ],
-          "perPoint": [
-            "x=0.6833 + 0.3*sample",
-            "y=t1 + value1/20"
-          ]
+          "perFrame": ["t1=if(above(treb,9.5),0.95,treb/10)"],
+          "perPoint": ["x=0.6833 + 0.3*sample", "y=t1 + value1/20"]
         }
       ],
       "customShapes": []
@@ -2769,9 +2613,7 @@
                 }
               ],
               "temporaries": [],
-              "registerInputs": [
-                "t1"
-              ],
+              "registerInputs": ["t1"],
               "signature": "{\"temporaries\":[],\"registerInputs\":[\"t1\"],\"statements\":[{\"target\":\"x\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":0.01666},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"literal\",\"value\":0.3},\"right\":{\"type\":\"identifier\",\"name\":\"sample\"}}}},{\"target\":\"y\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"identifier\",\"name\":\"t1\"},\"right\":{\"type\":\"binary\",\"operator\":\"/\",\"left\":{\"type\":\"identifier\",\"name\":\"value1\"},\"right\":{\"type\":\"literal\",\"value\":20}}}}]}"
             }
           },
@@ -2831,9 +2673,7 @@
                 }
               ],
               "temporaries": [],
-              "registerInputs": [
-                "t1"
-              ],
+              "registerInputs": ["t1"],
               "signature": "{\"temporaries\":[],\"registerInputs\":[\"t1\"],\"statements\":[{\"target\":\"x\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":0.35},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"literal\",\"value\":0.3},\"right\":{\"type\":\"identifier\",\"name\":\"sample\"}}}},{\"target\":\"y\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"identifier\",\"name\":\"t1\"},\"right\":{\"type\":\"binary\",\"operator\":\"/\",\"left\":{\"type\":\"identifier\",\"name\":\"value2\"},\"right\":{\"type\":\"literal\",\"value\":20}}}}]}"
             }
           },
@@ -2893,9 +2733,7 @@
                 }
               ],
               "temporaries": [],
-              "registerInputs": [
-                "t1"
-              ],
+              "registerInputs": ["t1"],
               "signature": "{\"temporaries\":[],\"registerInputs\":[\"t1\"],\"statements\":[{\"target\":\"x\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"literal\",\"value\":0.6833},\"right\":{\"type\":\"binary\",\"operator\":\"*\",\"left\":{\"type\":\"literal\",\"value\":0.3},\"right\":{\"type\":\"identifier\",\"name\":\"sample\"}}}},{\"target\":\"y\",\"expression\":{\"type\":\"binary\",\"operator\":\"+\",\"left\":{\"type\":\"identifier\",\"name\":\"t1\"},\"right\":{\"type\":\"binary\",\"operator\":\"/\",\"left\":{\"type\":\"identifier\",\"name\":\"value1\"},\"right\":{\"type\":\"literal\",\"value\":20}}}}]}"
             }
           }
