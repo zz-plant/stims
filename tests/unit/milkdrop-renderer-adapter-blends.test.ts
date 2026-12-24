@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import {
-  AdditiveBlending,
   CustomBlending,
   DstColorFactor,
   LineBasicMaterial,
@@ -19,6 +18,7 @@ import {
   createMilkdropRendererAdapterCore,
 } from '../../src/js/milkdrop/renderer-adapter.ts';
 import { createMilkdropRendererAdapter } from '../../src/js/milkdrop/renderer-adapter-factory.ts';
+import { ADDITIVE_BLEND } from '../../src/js/milkdrop/renderer-adapter-shared.ts';
 import { createMilkdropVM } from '../../src/js/milkdrop/vm.ts';
 import {
   applyNativeWebGpuMaterialCompatibilityFlags,
@@ -790,12 +790,12 @@ wavecode_0_a=0.35
       const blendedWave = flattenRenderTree(root).find(
         (child) =>
           child.material instanceof ShaderMaterial &&
-          child.material.blending === AdditiveBlending &&
+          child.material.blending === ADDITIVE_BLEND.blending &&
           child.renderOrder === scenario.expectedRenderOrder,
       ) as { material?: ShaderMaterial; renderOrder?: number } | undefined;
 
       expect(blendedWave?.material).toBeInstanceOf(ShaderMaterial);
-      expect(blendedWave?.material?.blending).toBe(AdditiveBlending);
+      expect(blendedWave?.material).toMatchObject(ADDITIVE_BLEND);
       expect(blendedWave?.renderOrder).toBe(scenario.expectedRenderOrder);
     }
   });

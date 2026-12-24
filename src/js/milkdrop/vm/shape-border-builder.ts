@@ -22,6 +22,13 @@ import {
 /** MilkDrop's own ceiling for `shapecode_N_num_inst`. */
 const MAX_SHAPE_INSTANCES = 1024;
 
+/**
+ * MilkDrop casts a shape's switches to whole numbers, so they come on at 1.
+ * The Fractaldrop presets set `additive = 0.5 + 0.15*(bass + bass_att)` to
+ * have a dark shape cover the screen until the bass is loud.
+ */
+const isSwitchOn = (value: number | undefined) => Math.abs(value ?? 0) >= 1;
+
 export function shapeVisualFromLocals(
   key: string,
   locals: MutableState,
@@ -42,7 +49,7 @@ export function shapeVisualFromLocals(
     radius: Math.max(locals.rad ?? 0.15, 0.002),
     sides: Math.max(3, Math.round(locals.sides ?? 6)),
     rotation: locals.ang ?? 0,
-    textured: (locals.textured ?? 0) >= 0.5,
+    textured: isSwitchOn(locals.textured),
     textureZoom: Math.max(0.0001, Math.abs(locals.tex_zoom ?? 1)),
     textureAngle: locals.tex_ang ?? 0,
     color: color(
@@ -68,8 +75,8 @@ export function shapeVisualFromLocals(
       locals.border_b ?? 1,
       locals.border_a ?? 0.82,
     ),
-    additive: (locals.additive ?? 0) >= 0.5,
-    thickOutline: (locals.thickoutline ?? 0) >= 0.5,
+    additive: isSwitchOn(locals.additive),
+    thickOutline: isSwitchOn(locals.thickoutline),
   };
 }
 

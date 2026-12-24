@@ -29,7 +29,7 @@ describe('milkdrop vm shape, border, and wave builders', () => {
 
     const tiny = shapeVisualFromLocals(
       'shape_2',
-      { rad: 0, sides: 1, tex_zoom: 0, additive: 0.6, thickoutline: 1 },
+      { rad: 0, sides: 1, tex_zoom: 0, additive: 1, thickoutline: 1 },
       makeSignals(1),
     );
     expect(tiny.radius).toBe(0.002);

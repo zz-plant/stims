@@ -6,7 +6,6 @@
 import type { Camera, PointsMaterial, Scene, Texture } from 'three';
 import {
   AddEquation,
-  AdditiveBlending,
   BufferGeometry,
   CustomBlending,
   DstColorFactor,
@@ -29,6 +28,7 @@ import {
   Shape,
   ShapeGeometry,
   Sphere,
+  SrcAlphaFactor,
   Vector2,
   Vector3,
   ZeroFactor,
@@ -474,6 +474,26 @@ export function isFeedbackCapableRenderer(
   return !!renderer && !!renderer.getSize && !!renderer.setRenderTarget;
 }
 
+/**
+ * Adds light without covering anything. The geometry is drawn into a target of
+ * its own and laid over the warped previous frame by its alpha, so three.js's
+ * AdditiveBlending, which adds the alpha up too, hid the picture behind every
+ * additive shape and wave instead of adding to it.
+ */
+export const ADDITIVE_BLEND = {
+  blending: CustomBlending,
+  blendEquation: AddEquation,
+  blendSrc: SrcAlphaFactor,
+  blendDst: OneFactor,
+  blendSrcAlpha: ZeroFactor,
+  blendDstAlpha: OneFactor,
+} as const;
+
+/** The blend settings for a visual that may be additive. */
+export function getBlendParameters(additive: boolean) {
+  return additive ? ADDITIVE_BLEND : { blending: NormalBlending };
+}
+
 export function setMaterialColor(
   material: LineBasicMaterial | MeshBasicMaterial | PointsMaterial,
   value: { r: number; g: number; b: number },
@@ -481,7 +501,7 @@ export function setMaterialColor(
 ) {
   material.color.setRGB(value.r, value.g, value.b);
   material.opacity = opacity;
-  material.transparent = opacity < 1 || material.blending === AdditiveBlending;
+  material.transparent = opacity < 1 || material.blending !== NormalBlending;
 }
 
 export type SegmentUploadBufferLike = {
@@ -629,7 +649,7 @@ export function setMaterialBlendMode(
   for (const mat of candidates) {
     switch (blendMode) {
       case 'additive':
-        mat.blending = AdditiveBlending;
+        Object.assign(mat, ADDITIVE_BLEND);
         break;
       case 'subtractive':
         mat.blending = CustomBlending;

@@ -5,12 +5,10 @@
 
 import { deriveMilkdropViewportSignalValues } from 'milkdrop-toolchain/src/wgsl-signal-layout.ts';
 import {
-  AdditiveBlending,
   BufferGeometry,
   DynamicDrawUsage,
   Float32BufferAttribute,
   Line,
-  NormalBlending,
   type ShaderMaterial,
   Vector3,
 } from 'three';
@@ -19,6 +17,7 @@ import {
   disposeMaterial,
 } from '../../utils/three/three-dispose';
 import {
+  getBlendParameters,
   isSharedGeometry,
   markSharedGeometry,
   setGeometryBoundingSphere,
@@ -397,7 +396,7 @@ export function syncProceduralWaveObject(
   // The runtime applies a viewer's drag/pinch to the main wave's descriptor
   // itself (interaction-response.ts), so the shader transform stays identity.
   syncProceduralInteractionUniforms(material, null);
-  material.blending = wave.additive ? AdditiveBlending : NormalBlending;
+  Object.assign(material, getBlendParameters(wave.additive));
   return next;
 }
 
@@ -528,7 +527,7 @@ export function syncProceduralCustomWaveObject(
     material.uniforms.waveAlphaMultiplier.value = 1;
   }
   syncProceduralInteractionUniforms(material, interaction);
-  material.blending = wave.additive ? AdditiveBlending : NormalBlending;
+  Object.assign(material, getBlendParameters(wave.additive));
   return next;
 }
 
@@ -603,10 +602,10 @@ export function syncInterpolatedProceduralWaveObject(
     lerpNumber(previousWave.color.b, currentWave.color.b, mix),
   );
   material.uniforms.alpha.value = previousWave.alpha * alphaMultiplier;
-  material.blending =
-    previousWave.additive || currentWave.additive
-      ? AdditiveBlending
-      : NormalBlending;
+  Object.assign(
+    material,
+    getBlendParameters(previousWave.additive || currentWave.additive),
+  );
   syncProceduralInteractionUniforms(material, interaction);
   return next;
 }
@@ -695,10 +694,10 @@ export function syncInterpolatedProceduralCustomWaveObject(
   } else {
     material.uniforms.alpha.value = previousWave.alpha * alphaMultiplier;
   }
-  material.blending =
-    previousWave.additive || currentWave.additive
-      ? AdditiveBlending
-      : NormalBlending;
+  Object.assign(
+    material,
+    getBlendParameters(previousWave.additive || currentWave.additive),
+  );
   syncProceduralInteractionUniforms(material, interaction);
   return next;
 }
