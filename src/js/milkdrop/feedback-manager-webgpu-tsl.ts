@@ -44,10 +44,13 @@ import {
   WEBGPU_MILKDROP_BACKEND_BEHAVIOR,
 } from './backend-behavior';
 import {
-  MILKDROP_FEEDBACK_BLUR_OFFSET_BASE,
-  MILKDROP_FEEDBACK_BLUR_OFFSET_SCALE,
-  MILKDROP_FEEDBACK_SOFTNESS_THRESHOLD,
-} from './feedback-composite-profile.ts';
+  BLUR_EDGE_DARKEN_DEFAULT,
+  BLUR_LEVEL_SIZES,
+  blurTargetSize,
+  type MilkdropBlurRange,
+  resolveBlurEdgeDarken,
+  resolveBlurStoreRange,
+} from './feedback-blur.ts';
 import { MilkdropFeedbackManagerLifecycleBase } from './feedback-manager-lifecycle.ts';
 import {
   applyCompositeUniformState,
@@ -56,9 +59,10 @@ import {
   resolveMilkdropBlurShaderRanges,
 } from './feedback-manager-shared.ts';
 import {
-  computeGaussianBlurKernelWeights,
-  createGaussianBlurOutputNode,
-  createGaussianBlurUniforms,
+  type BlurMaterial,
+  createGeometryOverWarpMaterial,
+  createHorizontalBlurMaterial,
+  createVerticalBlurMaterial,
 } from './feedback-manager-webgpu-blur.ts';
 import {
   type CompositeUniformBag,
@@ -150,22 +154,32 @@ class WebGPUMilkdropFeedbackManager
   readonly presentMaterial: NodeMaterial & {
     uniforms: ReturnType<typeof createPresentUniforms>;
   };
-  readonly blurMaterial: NodeMaterial & {
-    uniforms: ReturnType<typeof createGaussianBlurUniforms>;
-  };
+  readonly blurHMaterial: BlurMaterial;
+  readonly blurVMaterial: BlurMaterial;
+  readonly geometryOverWarpMaterial: ReturnType<
+    typeof createGeometryOverWarpMaterial
+  >;
   readonly sceneTarget: RenderTarget;
   readonly targets: [RenderTarget, RenderTarget];
   // Display frames ping-pong so the composite pass can sample last frame's
   // composited output (afterimage history) while writing this frame's.
   readonly displayTargets: [RenderTarget, RenderTarget];
   private displayIndex = 0;
-  readonly blurTarget: RenderTarget;
+  /** The warped previous frame on its own, for presets that read the blur. */
+  readonly warpTarget: RenderTarget;
+  readonly blurTargets: RenderTarget[];
+  readonly blurHTargets: RenderTarget[];
   readonly blurScene = new Scene();
+  readonly blurQuad: Mesh;
+  private samplesBlur = false;
+  private readonly blurRanges: MilkdropBlurRange[] = BLUR_LEVEL_SIZES.map(
+    () => ({ scale: 1, bias: 0 }),
+  );
+  private blurEdgeDarken = BLUR_EDGE_DARKEN_DEFAULT;
   readonly profile: FeedbackBackendProfile;
   readonly auxTextures: Record<string, Texture>;
   compositeIdentity: CompositeStateIdentity | null = null;
   sceneResolutionReleaseCountdown = 0;
-  lastBlurKernelSigma = -1;
   currentOverlayTextureName: keyof typeof MILKDROP_TEXTURE_FILES | null = null;
   currentWarpTextureName: keyof typeof MILKDROP_TEXTURE_FILES | null = null;
   // Saved frames ping-pong too: the present material keeps savedTex bound
@@ -288,11 +302,24 @@ class WebGPUMilkdropFeedbackManager
         fullscreenPassOnly,
       ),
     ];
-    this.blurTarget = createFeedbackRenderTarget(
+    this.warpTarget = createFeedbackRenderTarget(
       width,
       height,
       this.feedbackResolutionScale,
       fullscreenPassOnly,
+    );
+    const createBlurTarget = (share: number) =>
+      createFeedbackRenderTarget(
+        blurTargetSize(width, share),
+        blurTargetSize(height, share),
+        1,
+        fullscreenPassOnly,
+      );
+    this.blurTargets = BLUR_LEVEL_SIZES.map(({ vertical }) =>
+      createBlurTarget(vertical),
+    );
+    this.blurHTargets = BLUR_LEVEL_SIZES.map(({ horizontal }) =>
+      createBlurTarget(horizontal),
     );
 
     const uniforms = createCompositeUniforms(
@@ -301,9 +328,9 @@ class WebGPUMilkdropFeedbackManager
       this.auxTextures,
     );
     uniforms.internalTex.value = this.targets[1].texture;
-    uniforms.blur1Tex.value = this.blurTarget.texture;
-    uniforms.blur2Tex.value = this.blurTarget.texture;
-    uniforms.blur3Tex.value = this.blurTarget.texture;
+    uniforms.blur1Tex.value = this.blurTargets[0].texture;
+    uniforms.blur2Tex.value = this.blurTargets[1].texture;
+    uniforms.blur3Tex.value = this.blurTargets[2].texture;
     uniforms.texelSize.value.set(
       1 / Math.max(1, this.targets[0].width),
       1 / Math.max(1, this.targets[0].height),
@@ -337,20 +364,14 @@ class WebGPUMilkdropFeedbackManager
       uniforms,
     });
 
-    const blurUniforms = createGaussianBlurUniforms(this.targets[0].texture);
-    // Set here, not only in resize(): nothing resizes the manager at
-    // startup, so the blur ran at its (1, 1) default — a whole texture per
-    // tap, copied into the composite's texelSize whenever blur is on — until
-    // the first quality step, smearing the brightest content across the
-    // frame. One texel of the feedback target, as resize() sets it.
-    blurUniforms.texelSize.value.set(
-      1 / Math.max(1, this.targets[0].width),
-      1 / Math.max(1, this.targets[0].height),
+    this.blurHMaterial = createHorizontalBlurMaterial(this.warpTarget.texture);
+    this.blurVMaterial = createVerticalBlurMaterial(
+      this.blurHTargets[0].texture,
     );
-    const blurMaterial = new NodeMaterial();
-    blurMaterial.outputNode = createGaussianBlurOutputNode(blurUniforms);
-    blurMaterial.needsUpdate = true;
-    this.blurMaterial = Object.assign(blurMaterial, { uniforms: blurUniforms });
+    this.geometryOverWarpMaterial = createGeometryOverWarpMaterial(
+      this.warpTarget.texture,
+      this.sceneTarget.texture,
+    );
 
     const presentUniforms = createPresentUniforms(
       this.displayTargets[0].texture,
@@ -375,11 +396,11 @@ class WebGPUMilkdropFeedbackManager
       FULLSCREEN_QUAD_GEOMETRY,
       this.presentMaterial,
     );
-    const blurQuad = new Mesh(FULLSCREEN_QUAD_GEOMETRY, this.blurMaterial);
+    this.blurQuad = new Mesh(FULLSCREEN_QUAD_GEOMETRY, this.blurHMaterial);
     this.feedbackBlendScene.add(feedbackBlendQuad);
     this.compositeScene.add(compositeQuad);
     this.presentScene.add(presentQuad);
-    this.blurScene.add(blurQuad);
+    this.blurScene.add(this.blurQuad);
   }
 
   setAudioTexture(audioTexture: Texture | null): void {
@@ -421,7 +442,7 @@ class WebGPUMilkdropFeedbackManager
       this.targets[1],
       this.displayTargets[0],
       this.displayTargets[1],
-      this.blurTarget,
+      ...this.blurTargets,
       this.sceneTarget,
       this.savedFrameTargets[0],
       this.savedFrameTargets[1],
@@ -856,13 +877,11 @@ class WebGPUMilkdropFeedbackManager
       state,
       blurShaderRanges,
     );
-    // Zero for presets that never sample the blur textures: shouldBlur reads
-    // this uniform, so the gaussian passes are skipped instead of rasterized
-    // into a target nothing samples.
-    if (this.compositeMaterial.uniforms.feedbackSoftness) {
-      this.compositeMaterial.uniforms.feedbackSoftness.value =
-        state.feedbackSoftness;
-    }
+    this.samplesBlur = state.samplesBlur;
+    blurShaderRanges.forEach((range, level) => {
+      Object.assign(this.blurRanges[level], range);
+    });
+    this.blurEdgeDarken = resolveBlurEdgeDarken(state.perPixelVariables);
     const perPixelVariables = state.perPixelVariables;
     for (let vector = 0; vector < 8; vector += 1) {
       const base = vector * 4;
@@ -965,10 +984,6 @@ class WebGPUMilkdropFeedbackManager
     this.lastSourceCamera = camera;
     this.compositeMaterial.uniforms.currentTex.value = this.sceneTarget.texture;
 
-    const softness =
-      this.compositeMaterial.uniforms.feedbackSoftness.value ?? 0;
-    const shouldBlur = softness > MILKDROP_FEEDBACK_SOFTNESS_THRESHOLD;
-
     renderSceneIntoFeedbackTarget(
       renderer as FeedbackSceneRenderer,
       scene,
@@ -976,44 +991,28 @@ class WebGPUMilkdropFeedbackManager
       this.sceneTarget,
     );
 
-    if (shouldBlur) {
-      const blurTexelSize = this.blurMaterial.uniforms.texelSize.value;
-      const sigma = Math.max(0.5, softness * 1.5);
-      if (sigma !== this.lastBlurKernelSigma) {
-        this.lastBlurKernelSigma = sigma;
-        const weights = computeGaussianBlurKernelWeights(sigma);
-        this.blurMaterial.uniforms.kernelCenterWeight.value = weights.center;
-        (this.blurMaterial.uniforms.kernelSideWeights.value as Vector4).set(
-          ...weights.side,
-        );
-      }
-      this.blurMaterial.uniforms.blurPixelStep.value =
-        MILKDROP_FEEDBACK_BLUR_OFFSET_BASE +
-        softness * MILKDROP_FEEDBACK_BLUR_OFFSET_SCALE;
-      this.blurMaterial.uniforms.sourceTex.value = this.readTarget.texture;
-      this.blurMaterial.uniforms.blurDirection.value.set(1, 0);
-      renderer.setRenderTarget(this.blurTarget);
-      renderer.render(this.blurScene, this.camera);
-
-      // Vertical pass writes the softened previous frame back over the read
-      // target; the blend pass consumes it and the swap retires it.
-      this.blurMaterial.uniforms.sourceTex.value = this.blurTarget.texture;
-      this.blurMaterial.uniforms.blurDirection.value.set(0, 1);
-      renderer.setRenderTarget(this.readTarget);
-      renderer.render(this.blurScene, this.camera);
-
-      this.compositeMaterial.uniforms.texelSize.value.copy(blurTexelSize);
-    } else {
-      this.compositeMaterial.uniforms.texelSize.value.set(
-        1 / Math.max(1, this.readTarget.width),
-        1 / Math.max(1, this.readTarget.height),
-      );
-    }
+    this.compositeMaterial.uniforms.texelSize.value.set(
+      1 / Math.max(1, this.readTarget.width),
+      1 / Math.max(1, this.readTarget.height),
+    );
     this.compositeMaterial.uniforms.previousTex.value = this.readTarget.texture;
 
     // Internal frame (feedback loop): warped previous + fresh geometry.
-    renderer.setRenderTarget(this.writeTarget);
-    renderer.render(this.feedbackBlendScene, this.camera);
+    const { geometryAmount } = this.compositeMaterial.uniforms;
+    if (this.samplesBlur) {
+      // MilkDrop blurs between the two, so they take a pass each here.
+      geometryAmount.value = 0;
+      renderer.setRenderTarget(this.warpTarget);
+      renderer.render(this.feedbackBlendScene, this.camera);
+      this.renderBlurPasses(renderer);
+      this.blurQuad.material = this.geometryOverWarpMaterial;
+      renderer.setRenderTarget(this.writeTarget);
+      renderer.render(this.blurScene, this.camera);
+    } else {
+      geometryAmount.value = 1;
+      renderer.setRenderTarget(this.writeTarget);
+      renderer.render(this.feedbackBlendScene, this.camera);
+    }
 
     // Display frame: comp program + post effects over the internal frame.
     // Never fed back — MilkDrop's comp output is display-only. The display
@@ -1061,6 +1060,37 @@ class WebGPUMilkdropFeedbackManager
     return true;
   }
 
+  /** The WebGL twin is in feedback-manager-shared.ts. */
+  private renderBlurPasses(renderer: FeedbackRendererLike) {
+    let source: Texture = this.warpTarget.texture;
+    let sourceWidth = this.viewportWidth;
+    for (let level = 0; level < BLUR_LEVEL_SIZES.length; level += 1) {
+      const hTarget = this.blurHTargets[level];
+      const vTarget = this.blurTargets[level];
+      const store = resolveBlurStoreRange(this.blurRanges, level);
+
+      const horizontal = this.blurHMaterial.uniforms;
+      horizontal.sourceTex.value = source;
+      horizontal.texelStep.value = 1 / sourceWidth;
+      horizontal.storeScale.value = store.scale;
+      horizontal.storeBias.value = store.bias;
+      this.blurQuad.material = this.blurHMaterial;
+      renderer.setRenderTarget(hTarget);
+      renderer.render(this.blurScene, this.camera);
+
+      const vertical = this.blurVMaterial.uniforms;
+      vertical.sourceTex.value = hTarget.texture;
+      vertical.texelStep.value = 1 / hTarget.height;
+      vertical.edgeDarken.value = level === 0 ? this.blurEdgeDarken : 0;
+      this.blurQuad.material = this.blurVMaterial;
+      renderer.setRenderTarget(vTarget);
+      renderer.render(this.blurScene, this.camera);
+
+      source = vTarget.texture;
+      sourceWidth = vTarget.width;
+    }
+  }
+
   resize(width: number, height: number) {
     this.viewportWidth = width;
     this.viewportHeight = height;
@@ -1087,8 +1117,7 @@ class WebGPUMilkdropFeedbackManager
       keepImage,
     });
     this.resizeTargets([
-      // Redrawn from scratch every frame before anything reads them; the
-      // blur is rebuilt from the read target at the top of each frame.
+      // Redrawn from scratch every frame before anything reads them.
       {
         target: this.sceneTarget,
         width: sceneWidth,
@@ -1096,7 +1125,22 @@ class WebGPUMilkdropFeedbackManager
         keepImage: false,
       },
       feedback(this.writeTarget, false),
-      feedback(this.blurTarget, false),
+      feedback(this.warpTarget, false),
+      // The warp shader reads the blur that the frame before left behind.
+      ...BLUR_LEVEL_SIZES.flatMap(({ horizontal, vertical }, level) => [
+        {
+          target: this.blurTargets[level],
+          width: blurTargetSize(width, vertical),
+          height: blurTargetSize(height, vertical),
+          keepImage: true,
+        },
+        {
+          target: this.blurHTargets[level],
+          width: blurTargetSize(width, horizontal),
+          height: blurTargetSize(height, horizontal),
+          keepImage: false,
+        },
+      ]),
       // The feedback history the next frame warps.
       feedback(this.readTarget, true),
       // The afterimage history and the frame a snapshot is drawn from.
@@ -1106,14 +1150,7 @@ class WebGPUMilkdropFeedbackManager
       feedback(this.savedFrameTargets[0], true),
       feedback(this.savedFrameTargets[1], true),
     ]);
-    this.compositeMaterial.uniforms.blur1Tex.value = this.blurTarget.texture;
-    this.compositeMaterial.uniforms.blur2Tex.value = this.blurTarget.texture;
-    this.compositeMaterial.uniforms.blur3Tex.value = this.blurTarget.texture;
     this.compositeMaterial.uniforms.texelSize.value.set(
-      1 / Math.max(1, feedbackWidth),
-      1 / Math.max(1, feedbackHeight),
-    );
-    this.blurMaterial.uniforms.texelSize.value.set(
       1 / Math.max(1, feedbackWidth),
       1 / Math.max(1, feedbackHeight),
     );
@@ -1148,7 +1185,10 @@ class WebGPUMilkdropFeedbackManager
     this.sceneTarget.dispose();
     this.targets.forEach((target) => target.dispose());
     this.displayTargets.forEach((target) => target.dispose());
-    this.blurTarget.dispose();
+    this.warpTarget.dispose();
+    for (const target of [...this.blurTargets, ...this.blurHTargets]) {
+      target.dispose();
+    }
     for (const target of this.savedFrameTargets) {
       target?.dispose();
     }
@@ -1160,7 +1200,9 @@ class WebGPUMilkdropFeedbackManager
     disposeMaterial(this.compositeMaterial);
     disposeMaterial(this.feedbackBlendMaterial);
     disposeMaterial(this.presentMaterial);
-    disposeMaterial(this.blurMaterial);
+    disposeMaterial(this.blurHMaterial);
+    disposeMaterial(this.blurVMaterial);
+    disposeMaterial(this.geometryOverWarpMaterial);
     this.compositeScene.clear();
     this.feedbackBlendScene.clear();
     this.presentScene.clear();

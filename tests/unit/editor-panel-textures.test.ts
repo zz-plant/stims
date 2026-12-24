@@ -123,14 +123,14 @@ describe('texture bindings analysis', () => {
     const noise = bindings.internal.find(
       (binding) => binding.name === 'sampler_noise_lq',
     );
-    // The whole noise family rewrites to `noiseTex`, bound to the bundled
-    // noise PNG — internal, so it cannot dominate the external rows.
-    expect(noise?.target).toBe('the bundled noise texture');
-    expect(noise?.textureFile).toBe('seamless_perlin_noise.png');
+    // Generated in code, so it has no file, and it cannot dominate the
+    // external rows.
+    expect(noise?.target).toBe('the noise texture');
+    expect(noise?.textureFile).toBeNull();
     expect(bindings.external).toHaveLength(0);
   });
 
-  test('the noise volume family is marked as a backend-divergent volume', () => {
+  test('the noise volume family is marked as a volume', () => {
     const source = [
       'title=T',
       'zoom=1.01',

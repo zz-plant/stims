@@ -69,6 +69,7 @@ import {
   MILKDROP_RAND_FRAME_GLSL,
   MILKDROP_TEXSIZE_MAIN_GLSL,
   MILKDROP_TEXSIZE_NOISE_GLSL,
+  MILKDROP_TEXSIZE_NOISEVOL_GLSL,
   MILKDROP_TEXSIZE_SUBSTITUTE_GLSL,
   normalizeShaderSamplerName,
   normalizeShaderSyntax,
@@ -149,12 +150,15 @@ function expandRawPreambleSamples(text: string): string {
 export function normalizeHlslToGlsl(shaderText: string): string {
   const result = expandRawPreambleSamples(shaderText)
     // Volume-noise samples take a vec3 coordinate; route them to the
-    // sampleNoiseVolume helper (atlas-sliced 3D emulation) instead of
-    // texture2D, which has no vec3 overload. Must run before the generic
+    // sampleNoiseVolume helpers instead of texture2D, which has no vec3
+    // overload. Must run before the generic
     // texture( → texture2D( rewrite below.
     .replace(
-      /\b(?:texture3D|texture|tex3D)\s*\(\s*sampler_(?:fw_|pw_)?noisevol(?:_lq|_mq|_hq)?\s*,/giu,
-      'sampleNoiseVolume(',
+      /\b(?:texture3D|texture|tex3D)\s*\(\s*sampler_(?:fw_|pw_)?noisevol(_lq|_mq|_hq)?\s*,/giu,
+      (_match, quality?: string) =>
+        /^_[mh]q$/iu.test(quality ?? '')
+          ? 'sampleNoiseVolumeHq('
+          : 'sampleNoiseVolumeLq(',
     )
     .replace(/\btexture\s*\(/giu, 'texture2D(')
     .replace(/\btex2D\s*\(/giu, 'texture2D(')
@@ -173,14 +177,21 @@ export function normalizeHlslToGlsl(shaderText: string): string {
     .replace(/\bsampler_blur1\b/giu, 'blur1Tex')
     .replace(/\bsampler_blur2\b/giu, 'blur2Tex')
     .replace(/\bsampler_blur3\b/giu, 'blur3Tex')
-    .replace(/\bsampler_(?:fw_|pw_)?noise(?:_lq|_mq|_hq)?\b/giu, 'noiseTex')
+    .replace(/\bsampler_(?:fw_)?noise(?:_lq(?:_lite)?)?\b/giu, 'milkNoiseLqTex')
+    .replace(/\bsampler_pw_noise(?:_lq)?\b/giu, 'milkNoisePointLqTex')
+    .replace(/\bsampler_(?:fw_|pw_)?noise_mq\b/giu, 'milkNoiseMqTex')
+    .replace(/\bsampler_(?:fw_|pw_)?noise_hq\b/giu, 'milkNoiseHqTex')
     .replace(
       /\bsampler_(?:fw_|pw_)?noisevol(?:_lq|_mq|_hq)?\b/giu,
       'simplexTex',
     )
     .replace(
-      /\btexsize_(?:fw_|pw_)?noise(?:_lq|_mq|_hq)?\b|\btexsize_(?:fw_|pw_)?noisevol(?:_lq|_mq|_hq)?\b/giu,
+      /\btexsize_(?:fw_|pw_)?noise(?:_lq|_mq|_hq)?\b/giu,
       MILKDROP_TEXSIZE_NOISE_GLSL,
+    )
+    .replace(
+      /\btexsize_(?:fw_|pw_)?noisevol(?:_lq|_mq|_hq)?\b/giu,
+      MILKDROP_TEXSIZE_NOISEVOL_GLSL,
     )
     .replace(
       /\btexsize_main\b|\btexsize_fw_main\b|\btexsize_pw_main\b|\btexsize_pc_main\b|\btexsize_fc_main\b|\btexsize_blur1\b|\btexsize_blur2\b|\btexsize_blur3\b/giu,
@@ -194,7 +205,7 @@ export function normalizeHlslToGlsl(shaderText: string): string {
     .replace(/\btexsize_[A-Za-z0-9_]+\b/giu, MILKDROP_TEXSIZE_SUBSTITUTE_GLSL)
     .replace(/\btexsize\b/giu, MILKDROP_TEXSIZE_MAIN_GLSL)
     .replace(/\buv_orig\b/giu, 'vUv')
-    .replace(/\bhue_shader\b/giu, 'vec3(colorScale * tint)')
+    .replace(/\bhue_shader\b/giu, 'vec3(hueShaderColor(vUv))')
     .replace(/\bhue_secondary\b/giu, 'vec3(tint)')
     .replace(/\bhue_tertiary\b/giu, 'vec3(colorScale)')
     .replace(/\brand_frame\b/giu, MILKDROP_RAND_FRAME_GLSL);

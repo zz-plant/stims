@@ -38,7 +38,9 @@ Sixteen of 19 brought-back presets that were tried on WebGPU, in a software rend
 
 In a sample of 44 presets that already worked, 23 moved closer to Butterchurn's picture, 9 moved further from it and none went blank. The 9 are the same picture, mostly brighter: main waves in modes 2, 3 and 5 were too bright at the time ([fixed since](#main-waves)), and thick lines (#1945) and full-width outlines (#1938) make that easier to see.
 
-### Still blank (25)
+### Still blank after that (25)
+
+The 14 that Butterchurn draws have been traced since: see [the last fourteen](#the-last-fourteen).
 
 - **Blank in Butterchurn too (9).** `flexi-alien-fader`, `flexi-geiss-tokamak-fallout-repellor`, `flexi-working-with-infinity`, `martin-adrift-on-a-dead-planet-lard-mix`, `redi-jedi-studio-music-shimmering-love`, `rovastar-starquake-sunquake-md2-mix`, `rovastar-zylot-crystal-ball-many-visions-mix`, `shifter-dark-tides-bdrv-mix-2`, `stahlregen-flexi-dots-layered`. `rovastar-starquake-sunquake-md2-mix` asks for a picture, `sampler_seaweed`, that neither player has.
 - **Not in Butterchurn, so there is nothing to compare with (2).** `dbleja-hovering-over-pluto`, `pieturp-sunflare`.
@@ -52,7 +54,19 @@ With the test song, `geiss-swirlie-1`, `geiss-swirlie-2`, `aderrasi-ghast-quarte
 
 Three of the eight wave modes were also drawn too bright. MilkDrop draws modes 2, 3 and 5 as clouds of overlapping lines or dots, at a tenth to a third of the preset's opacity, and Stims drew them at nearly all of it. Waves that follow the volume (`bModWaveAlphaByVolume`) had the opposite fault: Stims stopped at the opacity in the file, where MilkDrop goes on past it when the music is loud. In 61 presets with modes 2, 3 and 5, picked at random, 11 moved closer to Butterchurn's picture, 3 moved further from it and none went blank.
 
-Known differences from MilkDrop that are left, and may explain some of the 14: the blur textures ignore a preset's own range (`b1n` to `b3x`), and the noise textures are gray where MilkDrop's are colored.
+### The last fourteen
+
+Fourteen of the 25 were blank here and not in Butterchurn. Five faults were behind them:
+
+- **The blur textures.** `sampler_blur1` to `sampler_blur3` ignored the range a preset sets for them (`b1n` to `b3x`), each level was blurred from the full picture and not from the level before it, and the edges did not darken (`b1ed`). On WebGPU the blur was one frame late. 847 presets read the blur.
+- **The noise textures.** They were gray simplex noise, where MilkDrop's are colored random dots smoothed by a set amount, in two and in three dimensions. 519 presets read them.
+- **`hue_shader`.** It was plain white. In MilkDrop it is a pale tint that differs between the corners of the screen and drifts. 144 presets read it, and some raise it to a high power.
+- **Shapes with a size below zero** (#1957).
+- **`martin-city-of-shadows`** had lost its `if` and `else` blocks when it was converted. They are back.
+
+Twelve of the fourteen now look like Butterchurn's version. `martin-lock-and-release-ss` and `martin-sphery-tales-slow-version` draw, but look different: both pick their layout at random when they load.
+
+In 56 other presets that read the blur or the noise, 22 moved closer to Butterchurn's picture and 12 moved further from it. Most of the 12 are patterns that never repeat, so two runs of the same preset differ as much.
 
 ## Most of the failures are ours
 

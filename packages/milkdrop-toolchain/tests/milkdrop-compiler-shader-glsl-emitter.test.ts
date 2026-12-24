@@ -1032,7 +1032,7 @@ describe('milkdrop compiler shader GLSL emitter — mixed-width arithmetic', () 
 describe('milkdrop compiler shader GLSL emitter — HLSL scalar and hue builtins', () => {
   test('hue_shader is a float3, as on the raw-body path', () => {
     expect(emitShaderExpression('ret = hue_shader.zxy * 2.0')).toContain(
-      'vec3(colorScale * tint).zxy',
+      'vec3(hueShaderColor(vUv)).zxy',
     );
   });
 

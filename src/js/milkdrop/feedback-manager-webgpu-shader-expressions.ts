@@ -12,6 +12,7 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: TSL node graphs are not fully typed under the repo's current moduleResolution.
 
 import { MILKDROP_EEL_CLOSE_FACTOR } from 'milkdrop-toolchain/src/compiler/eel-function-table.ts';
+import type { Data3DTexture } from 'three';
 import { TSL } from 'three/webgpu';
 import { resolveDirectShaderSamplerBinding } from './feedback-manager-webgpu-bindings.ts';
 import { createScreenSampleUvNode } from './feedback-manager-webgpu-composite.ts';
@@ -47,6 +48,10 @@ import {
   toShaderBool,
   transposeShaderMatrix,
 } from './feedback-manager-webgpu-shader-values.ts';
+import {
+  getMilkdropNoiseTexture,
+  type MilkdropNoiseName,
+} from './milkdrop-noise.ts';
 import type {
   MilkdropExpressionNode,
   MilkdropShaderExpressionNode,
@@ -89,6 +94,8 @@ const {
   smoothstep,
   step,
   tan,
+  texture,
+  texture3D,
   transpose,
   trunc,
   vec2,
@@ -122,6 +129,29 @@ const TEXTURE_IDENTIFIER_TO_SAMPLER: Record<string, string> = {
   blur2tex: 'blur2',
   blur3tex: 'blur3',
 };
+
+/** The noise uniforms the WebGL templates declare, by lower-cased name. */
+const NOISE_IDENTIFIER_TO_NAME: Record<string, MilkdropNoiseName> = {
+  milknoiselqtex: 'lq',
+  milknoisepointlqtex: 'pointLq',
+  milknoisemqtex: 'mq',
+  milknoisehqtex: 'hq',
+};
+
+/** One node per texture, made when a preset first samples it. */
+const noiseNodes = new Map<MilkdropNoiseName, any>();
+
+function getNoiseNode(name: MilkdropNoiseName): any {
+  let node = noiseNodes.get(name);
+  if (!node) {
+    const noise = getMilkdropNoiseTexture(name);
+    node = name.startsWith('volume')
+      ? texture3D(noise as Data3DTexture)
+      : texture(noise);
+    noiseNodes.set(name, node);
+  }
+  return node;
+}
 
 /**
  * Screen-space wrap/clamp for uploaded textures, built once: the sampler
@@ -306,7 +336,8 @@ export function compileShaderExpressionNode(
         name === 'texture' ||
         name === 'texture2d' ||
         name === 'texture3d' ||
-        name === 'samplenoisevolume' ||
+        name === 'samplenoisevolumelq' ||
+        name === 'samplenoisevolumehq' ||
         name === 'tex2dlod' ||
         name === 'tex2dbias' ||
         name === 'tex2dgrad';
@@ -518,6 +549,15 @@ export function compileShaderExpressionNode(
         if (!coordinate) {
           return null;
         }
+        const noiseName = NOISE_IDENTIFIER_TO_NAME[rawSourceName];
+        if (noiseName) {
+          return makeShaderValue(
+            'vec3',
+            getNoiseNode(noiseName).sample(
+              coerceShaderValue(coordinate, 'vec2').node,
+            ).rgb,
+          );
+        }
         const explicitVolumeSample = name === 'tex3d' || name === 'texture3d';
         const inferredVolumeSample =
           name === 'texture' && coordinate.kind === 'vec3';
@@ -576,26 +616,20 @@ export function compileShaderExpressionNode(
           ).rgb,
         );
       }
-      if (name === 'samplenoisevolume' && args.length >= 1) {
-        // Native bodies rewrite texture(sampler_noisevol*, vec3) to the
-        // sampleNoiseVolume helper; mirror WebGL's native noisevol atlas
-        // (sharedMilkdropNativeNoiseVolumeAtlasTexture) by routing through the
-        // RGBA noisevol 3D volume slot.
+      if (
+        (name === 'samplenoisevolumelq' || name === 'samplenoisevolumehq') &&
+        args.length >= 1
+      ) {
         const coordinate = args[0];
-        const sampleUv =
+        const at =
           coordinate.kind === 'vec3'
-            ? vec2(coordinate.node.x, coordinate.node.y)
-            : coerceShaderValue(coordinate, 'vec2').node;
-        const sampleZ =
-          coordinate.kind === 'vec3' ? coordinate.node.z : float(0);
+            ? coordinate.node
+            : vec3(coerceShaderValue(coordinate, 'vec2').node, 0);
         return makeShaderValue(
           'vec3',
-          env.sampleAuxTextureNode.sampleStatic(
-            'noisevol',
-            '3d',
-            sampleUv,
-            sampleZ,
-          ).rgb,
+          getNoiseNode(
+            name === 'samplenoisevolumehq' ? 'volumeHq' : 'volumeLq',
+          ).sample(at).rgb,
         );
       }
       if (
@@ -608,19 +642,22 @@ export function compileShaderExpressionNode(
           samplerArg?.type === 'identifier'
             ? samplerArg.name.toLowerCase()
             : 'sampler_main';
+        const noiseName = NOISE_IDENTIFIER_TO_NAME[rawSourceName];
         const sourceName =
           TEXTURE_IDENTIFIER_TO_SAMPLER[rawSourceName] ?? rawSourceName;
         const resolvedBinding = resolveDirectShaderSamplerBinding(
-          sourceName,
+          noiseName ? 'noise' : sourceName,
           '2d',
         );
         if (!resolvedBinding) {
           return null;
         }
-        const textureNode = resolveDirectShaderTextureNode(
-          env,
-          resolvedBinding.canonicalSource,
-        );
+        const textureNode = noiseName
+          ? getNoiseNode(noiseName)
+          : resolveDirectShaderTextureNode(
+              env,
+              resolvedBinding.canonicalSource,
+            );
         if (!textureNode) {
           return null;
         }

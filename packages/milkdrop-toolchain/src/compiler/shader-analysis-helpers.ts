@@ -195,9 +195,12 @@ export const MILKDROP_RAND_FRAME_GLSL =
  */
 /** Main/feedback/blur textures: the live feedback target size. */
 export const MILKDROP_TEXSIZE_MAIN_GLSL = 'vec4(1.0 / texelSize, texelSize)';
-/** The bundled noise/noisevol textures are 256². */
+/** MilkDrop's flat noise textures are 256². */
 export const MILKDROP_TEXSIZE_NOISE_GLSL =
   'vec4(256.0, 256.0, 0.00390625, 0.00390625)';
+/** Its noise volumes are 32³. */
+export const MILKDROP_TEXSIZE_NOISEVOL_GLSL =
+  'vec4(32.0, 32.0, 0.03125, 0.03125)';
 /**
  * Custom-texture sizes (texsize_mcode1, texsize_cells, …) have no uniform
  * behind them — MilkDrop injects them at runtime, this pipeline does not — and
@@ -1071,10 +1074,13 @@ export function hasUnsupportedVolumeSample(
         break;
       case 'call': {
         const callName = normalizeShaderCallName(node.name);
-        if (callName === 'samplenoisevolume') {
+        if (
+          callName === 'samplenoisevolumelq' ||
+          callName === 'samplenoisevolumehq'
+        ) {
           // Native shader bodies rewrite texture(sampler_noisevol*, vec3) to
-          // the sampleNoiseVolume atlas-slice helper; it is supported volume
-          // sampling, never an unsupported-volume construct.
+          // these helpers; they are supported volume sampling, never an
+          // unsupported-volume construct.
           break;
         }
         if (callName === 'tex3d') {

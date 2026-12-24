@@ -10,14 +10,10 @@
  * one place, next to nothing else.
  */
 import {
-  MILKDROP_FEEDBACK_BLUR_BLEND_CAP,
-  MILKDROP_FEEDBACK_BLUR_BLEND_SCALE,
-  MILKDROP_FEEDBACK_SOFTNESS_THRESHOLD,
-} from './feedback-composite-profile.ts';
-import {
   AUX_TEXTURE_ATLAS_GRID_SIZE,
   AUX_TEXTURE_ATLAS_SLICE_COUNT,
 } from './feedback-volume-sampling.ts';
+import { HUE_SHADER_GLSL } from './hue-shader.ts';
 
 /**
  * MilkDrop shader-input surface referenced by transpiled preset bodies:
@@ -117,19 +113,36 @@ export const Q_UNIFORM_NAMES = [
   '_qh',
 ] as const;
 
+/** The noise a preset's own shaders sample; see milkdrop-noise.ts. */
+const MILKDROP_NOISE_DECLARATIONS = `
+        uniform sampler2D milkNoiseLqTex;
+        uniform sampler2D milkNoisePointLqTex;
+        uniform sampler2D milkNoiseMqTex;
+        uniform sampler2D milkNoiseHqTex;
+        uniform sampler3D milkNoiseVolumeLqTex;
+        uniform sampler3D milkNoiseVolumeHqTex;
+`;
+
 /**
- * Emulated 3D noise sampling for preset bodies transpiled from
- * tex3D(sampler_noisevol*, ...): routes through the simplex atlas
- * (source 2.0) with slice blending. The vec2 overload covers bodies
- * that sample the volume texture with a flat coordinate.
+ * Volume noise for preset bodies transpiled from
+ * tex3D(sampler_noisevol*, ...). The vec2 overloads cover bodies that sample
+ * the volume with a flat coordinate.
  */
 export const MILKDROP_NOISE_VOLUME_HELPERS = `
-        vec4 sampleNoiseVolume(vec3 p) {
-          return sampleAuxTexture(2.0, 1.0, p.xy, p.z);
+        vec4 sampleNoiseVolumeLq(vec3 p) {
+          return texture(milkNoiseVolumeLqTex, p);
         }
 
-        vec4 sampleNoiseVolume(vec2 p) {
-          return sampleAuxTexture2d(2.0, p);
+        vec4 sampleNoiseVolumeLq(vec2 p) {
+          return texture(milkNoiseVolumeLqTex, vec3(p, 0.0));
+        }
+
+        vec4 sampleNoiseVolumeHq(vec3 p) {
+          return texture(milkNoiseVolumeHqTex, p);
+        }
+
+        vec4 sampleNoiseVolumeHq(vec2 p) {
+          return texture(milkNoiseVolumeHqTex, vec3(p, 0.0));
         }
 `;
 
@@ -673,9 +686,8 @@ export const MILKDROP_FEEDBACK_BLEND_FRAGMENT_SHADER = `
         uniform sampler2D perlinTex;
         uniform sampler2D noiseLqTex;
         uniform sampler2D noisevolTex;
-        uniform float videoEchoAlpha;
+${MILKDROP_NOISE_DECLARATIONS}        uniform float videoEchoAlpha;
         uniform float textureWrap;
-        uniform float feedbackSoftness;
         uniform float decay;
         uniform float hasDirectWarp;
         uniform vec2 texelSize;
@@ -691,25 +703,6 @@ ${MILKDROP_AUX_SAMPLING_HELPERS}
           vec4 current = texture2D(currentTex, sampleUv(vUv, textureWrap));
           vec4 previous = texture2D(warpTex, sampleUv(vUv, textureWrap));
           vec3 previousColor = previous.rgb;
-          if (feedbackSoftness > ${MILKDROP_FEEDBACK_SOFTNESS_THRESHOLD.toFixed(2)}) {
-            vec2 off = texelSize * (0.75 + feedbackSoftness * 0.5);
-            vec3 softened = (
-              previous.rgb * 4.0 +
-              texture2D(warpTex, sampleUv(vUv + vec2(off.x, 0.0), textureWrap)).rgb * 2.0 +
-              texture2D(warpTex, sampleUv(vUv - vec2(off.x, 0.0), textureWrap)).rgb * 2.0 +
-              texture2D(warpTex, sampleUv(vUv + vec2(0.0, off.y), textureWrap)).rgb * 2.0 +
-              texture2D(warpTex, sampleUv(vUv - vec2(0.0, off.y), textureWrap)).rgb * 2.0 +
-              texture2D(warpTex, sampleUv(vUv + vec2(off.x, off.y), textureWrap)).rgb +
-              texture2D(warpTex, sampleUv(vUv - vec2(off.x, off.y), textureWrap)).rgb +
-              texture2D(warpTex, sampleUv(vUv + vec2(off.x, -off.y), textureWrap)).rgb +
-              texture2D(warpTex, sampleUv(vUv - vec2(off.x, -off.y), textureWrap)).rgb
-            ) / 16.0;
-            previousColor = mix(
-              previousColor,
-              softened,
-              clamp(feedbackSoftness * ${MILKDROP_FEEDBACK_BLUR_BLEND_SCALE.toFixed(2)}, 0.0, ${MILKDROP_FEEDBACK_BLUR_BLEND_CAP.toFixed(1)})
-            );
-          }
           // fDecay belongs to MilkDrop's default warp: a preset with its own
           // warp shader owns its fade (\`ret *= 0.97\`, \`ret -= 0.004\`), and
           // MilkDrop 2, Butterchurn and native projectM 3.1.12 all leave its
@@ -798,7 +791,7 @@ export const MILKDROP_BASE_COMPOSITE_FRAGMENT_SHADER = `
         uniform sampler2D perlinTex;
         uniform sampler2D noiseLqTex;
         uniform sampler2D noisevolTex;
-        uniform sampler2D audioTex;
+${MILKDROP_NOISE_DECLARATIONS}        uniform sampler2D audioTex;
         uniform sampler2D warpTex;
         uniform sampler2D blur1Tex;
         uniform sampler2D blur2Tex;
@@ -835,8 +828,7 @@ export const MILKDROP_BASE_COMPOSITE_FRAGMENT_SHADER = `
         uniform float vignette;
         uniform float chromaticAberration;
         uniform vec3 tint;
-        uniform float feedbackSoftness;
-        uniform float currentFrameBoost;
+${HUE_SHADER_GLSL}        uniform float currentFrameBoost;
         uniform float overlayTextureSource;
         uniform float overlayTextureMode;
         uniform float overlayTextureSampleDimension;
@@ -1098,7 +1090,7 @@ export const MILKDROP_WARP_FRAGMENT_SHADER = `
         uniform sampler2D perlinTex;
         uniform sampler2D noiseLqTex;
         uniform sampler2D noisevolTex;
-        uniform sampler2D audioTex;
+${MILKDROP_NOISE_DECLARATIONS}        uniform sampler2D audioTex;
         uniform float scale1;
         uniform float bias1;
         uniform float scale2;
@@ -1116,7 +1108,7 @@ export const MILKDROP_WARP_FRAGMENT_SHADER = `
         // them as builtins and never declares them for the warp stage.
         uniform vec3 colorScale;
         uniform vec3 tint;
-        uniform float textureWrap;
+${HUE_SHADER_GLSL}        uniform float textureWrap;
         uniform float warpTextureSource;
         uniform float warpTextureSampleDimension;
         uniform float warpTextureAmount;

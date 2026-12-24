@@ -213,9 +213,9 @@ describe('milkdrop WebGPU TSL extended intrinsics', () => {
     expect([...env.unresolvedNames]).toEqual(['nosuchfn()']);
   });
 
-  test('builds a vec3 node for sampleNoiseVolume volume sampling', () => {
+  test('builds a vec3 node for volume-noise sampling', () => {
     const value = compileExpression(
-      'x = sampleNoiseVolume(vec3(0.1, 0.2, 0.3))',
+      'x = sampleNoiseVolumeHq(vec3(0.1, 0.2, 0.3))',
     );
     expect(value).not.toBeNull();
     expect(value?.kind).toBe('vec3');
