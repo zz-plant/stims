@@ -39,6 +39,7 @@
     "biome:check": "bun run scripts/run-biome.ts check",
     "branch:restart": "bun run scripts/branch-restart.ts",
     "build": "bun run scripts/build.mjs",
+    "build:canvas-player": "bun run scripts/build-canvas-player.ts",
     "build:reuse": "bun run build -- --reuse",
     "catalog:authors": "bun run scripts/backfill-preset-authors.ts",
     "catalog:autotag": "bun run scripts/autotag-catalog.ts",

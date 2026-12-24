@@ -64,6 +64,12 @@
 /milkdrop-presets/flash-ratings.json
   Access-Control-Allow-Origin: *
 
+# The canvas player and its manifest, for other sites (docs/CANVAS_PLAYER.md).
+# The names stay the same from one release to the next, so caches are short.
+/player/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
+
 /milkdrop-presets/previews/*.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
