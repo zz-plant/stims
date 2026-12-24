@@ -395,7 +395,7 @@ warpanimspeed=1.25
         children?: Array<{ type?: string; material?: unknown }>;
       }>;
     };
-    const motionVectorGroup = root.children?.[7] as {
+    const motionVectorGroup = root.children?.[2] as {
       children: Array<{
         type?: string;
         visible?: boolean;
@@ -451,7 +451,7 @@ warpanimspeed=1.25
     });
 
     const root = scene.children[0] as RenderTreeNode;
-    const motionVectorGroup = root.children?.[7] as {
+    const motionVectorGroup = root.children?.[2] as {
       children: Array<{
         type?: string;
         visible?: boolean;

@@ -332,11 +332,11 @@ shapecode_0_border_a=0.25
     // The outgoing shape draws at its own alphas scaled by the blend's 0.35:
     // fill 0.2 → 0.07, rim 0.6 → 0.21, border 0.75 → 0.2625.
     const root = scene.children[0] as RenderTreeNode;
-    const fills = drawnInstances(root, 100, 'instancePrimaryColorAlpha', [
+    const fills = drawnInstances(root, 90, 'instancePrimaryColorAlpha', [
       'instancePrimaryColorAlpha',
       'instanceSecondaryColorAlpha',
     ]);
-    const rings = drawnInstances(root, 100, 'instanceScales', [
+    const rings = drawnInstances(root, 90, 'instanceScales', [
       'instanceColorAlpha',
     ]);
 
@@ -410,7 +410,7 @@ shapecode_0_a=0.9
     // the blend-scaled 0.175.
     const fills = drawnInstances(
       scene.children[0] as RenderTreeNode,
-      100,
+      90,
       'instancePrimaryColorAlpha',
       ['instancePrimaryColorAlpha'],
     );
@@ -691,7 +691,7 @@ wave_a=0.8
         `.trim(),
         previousId: 'additive-procedural-main-wave-previous',
         currentId: 'normal-procedural-main-wave-current',
-        expectedRenderOrder: 81,
+        expectedRenderOrder: 121,
         assertGeometry(
           previousFrame: ReturnType<
             ReturnType<typeof createMilkdropVM>['step']
@@ -722,7 +722,7 @@ wavecode_0_a=0.35
         `.trim(),
         previousId: 'additive-procedural-custom-wave-previous',
         currentId: 'normal-procedural-custom-wave-current',
-        expectedRenderOrder: 91,
+        expectedRenderOrder: 111,
         assertGeometry(
           previousFrame: ReturnType<
             ReturnType<typeof createMilkdropVM>['step']
@@ -833,7 +833,7 @@ wave_a=1
     });
 
     const root = scene.children[0] as RenderTreeNode;
-    const blendedWave = getRenderedBatchNode(root, [80, 81]);
+    const blendedWave = getRenderedBatchNode(root, [120, 121]);
 
     expect(blendedWave?.material).toBeInstanceOf(ShaderMaterial);
     expect(getGeometryInstanceCount(blendedWave)).toBeGreaterThan(0);
@@ -890,13 +890,13 @@ wavecode_0_thick=4
       }>;
     };
     const meshLines = root.children[1] as { material?: unknown };
-    const mainWaveGroup = root.children[2] as {
+    const mainWaveGroup = root.children[6] as {
       children: Array<{ material?: unknown }>;
     };
-    const customWaveGroup = root.children[3] as {
+    const customWaveGroup = root.children[5] as {
       children: Array<{ children?: Array<{ material?: unknown }> }>;
     };
-    const motionVectorGroup = root.children[7] as {
+    const motionVectorGroup = root.children[2] as {
       children: Array<{ children?: Array<{ material?: unknown }> }>;
     };
 
@@ -913,9 +913,9 @@ wavecode_0_thick=4
     expect(motionVectorGroup.children[0]?.children ?? []).toHaveLength(0);
 
     const tree = scene.children[0] as RenderTreeNode;
-    const mainWaveMesh = getRenderedBatchNode(tree, [20, 21]);
-    const customWaveMesh = getRenderedBatchNode(tree, [30, 31]);
-    const motionVectorMesh = getRenderedBatchNode(tree, [70, 71]);
+    const mainWaveMesh = getRenderedBatchNode(tree, [60, 61]);
+    const customWaveMesh = getRenderedBatchNode(tree, [50, 51]);
+    const motionVectorMesh = getRenderedBatchNode(tree, [20, 21]);
 
     expect(mainWaveMesh?.material).toBeInstanceOf(ShaderMaterial);
     expect(getGeometryInstanceCount(mainWaveMesh)).toBeGreaterThan(0);
@@ -959,7 +959,7 @@ mv_a=0.7
     });
 
     const root = scene.children[0] as RenderTreeNode;
-    const motionVectorMesh = getRenderedBatchNode(root, [70, 71]);
+    const motionVectorMesh = getRenderedBatchNode(root, [20, 21]);
     const joinArray = getFloat32AttributeArray(
       motionVectorMesh,
       'instanceJoin',
@@ -1001,7 +1001,7 @@ wave_a=0.8
     });
 
     const root = scene.children[0] as RenderTreeNode;
-    const waveGroup = getRootChildByRenderOrder(root, 20);
+    const waveGroup = getRootChildByRenderOrder(root, 60);
     expect(waveGroup).toBeDefined();
     const waveLine = waveGroup?.children?.[0] as RenderTreeNode;
     const lineChild = waveLine.children?.[0] as {
@@ -1098,7 +1098,7 @@ shapecode_0_b=0.1
     });
 
     const root = scene.children[0] as RenderTreeNode;
-    const shapesGroup = getRootChildByRenderOrder(root, 50);
+    const shapesGroup = getRootChildByRenderOrder(root, 30);
     const shapeObject = shapesGroup?.children?.[0] as RenderTreeNode;
     const fillMesh = shapeObject?.children?.[0] as
       | { material?: MeshBasicMaterial }
@@ -1153,14 +1153,14 @@ shapecode_0_b=0.1
     const batchedShape = flattenRenderTree(root).find(
       (child) =>
         child.geometry?.getAttribute?.('instanceTransform') !== undefined &&
-        (child.renderOrder ?? 0) >= 50 &&
-        (child.renderOrder ?? 0) < 54,
+        (child.renderOrder ?? 0) >= 30 &&
+        (child.renderOrder ?? 0) < 34,
     );
 
     expect(batchedShape).toBeDefined();
   });
 
-  test('ensures wave blend state precedes shape blend state in render order', async () => {
+  test('draws waves over shapes, as MilkDrop does', async () => {
     const preset = compileMilkdropPresetSource(
       `
 title=Blend Order Check
@@ -1202,15 +1202,15 @@ shapecode_0_a=0.7
     });
 
     const root = scene.children[0] as RenderTreeNode;
-    const waveGroup = getRootChildByRenderOrder(root, 20);
-    const shapesGroup = getRootChildByRenderOrder(root, 50);
+    const waveGroup = getRootChildByRenderOrder(root, 60);
+    const shapesGroup = getRootChildByRenderOrder(root, 30);
 
     expect(waveGroup).toBeDefined();
     expect(shapesGroup).toBeDefined();
-    expect(waveGroup?.renderOrder).toBe(20);
-    expect(shapesGroup?.renderOrder).toBe(50);
-    expect(waveGroup?.renderOrder ?? Infinity).toBeLessThan(
-      shapesGroup?.renderOrder ?? -Infinity,
+    expect(waveGroup?.renderOrder).toBe(60);
+    expect(shapesGroup?.renderOrder).toBe(30);
+    expect(shapesGroup?.renderOrder ?? Infinity).toBeLessThan(
+      waveGroup?.renderOrder ?? -Infinity,
     );
 
     const waveLine = waveGroup?.children?.[0] as RenderTreeNode;
@@ -1263,7 +1263,7 @@ ob_a=0.8
 
     const borders = drawnInstances(
       scene.children[0] as RenderTreeNode,
-      60,
+      70,
       'instanceInsets',
       ['instanceInsets'],
     );
