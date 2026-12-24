@@ -84,7 +84,7 @@ if (pwOk) {
     const executable = chromium.executablePath();
     chromiumStatus = (await Bun.file(executable).exists())
       ? `${executable}${suffix}`
-      : `missing — expected at ${executable}${suffix}; run 'bun run setup:browsers' to link a pre-installed build, or 'bunx playwright install chromium' where downloads are allowed`;
+      : `missing — expected at ${executable}${suffix}; run 'bun run setup:browsers' to link a pre-installed build, 'bunx playwright install chromium' where downloads are allowed, or 'bun run lab:cloud-browser' where only the npm registry is reachable`;
   } catch (error) {
     chromiumStatus = `unresolvable (${(error as Error).message.split('\n')[0]})${suffix}`;
   }

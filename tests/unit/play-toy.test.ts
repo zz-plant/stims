@@ -4,6 +4,7 @@ import {
   buildPlayToyArtifactStem,
   buildPlayToyPerformanceMetrics,
   buildPlayToyPerformanceMetricsFromDebugSnapshot,
+  buildPlayToyStorageSeed,
   buildPlayToyUrl,
   captureActiveToyCanvas,
   didPlayToyRendererFallback,
@@ -527,4 +528,16 @@ test('debug snapshot perf fallback prefers live runtime metrics when available',
       averageCadenceMs: 50,
     },
   });
+});
+
+test('certification captures switch Reduce flashing off before the app boots', () => {
+  const seed = buildPlayToyStorageSeed('certification');
+  expect(seed['stims:quality-preset']).toBe('ultra');
+  expect(JSON.parse(seed['stims:accessibility'] ?? '{}')).toEqual({
+    reduceFlashing: false,
+  });
+});
+
+test('captures outside the certification corpus leave stored preferences alone', () => {
+  expect(buildPlayToyStorageSeed('bundled')).toEqual({});
 });

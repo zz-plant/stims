@@ -2,12 +2,12 @@
   "version": 1,
   "presetId": "eos-glowsticks-v2-03-music",
   "title": "Eo.S. - Glowsticks v2 03 Music",
-  "stimsArtifactId": "stims-capture--milkdrop--preset--eos-glowsticks-v2-03-music--20260901223500",
-  "projectmImagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/eos-glowsticks-v2-03-music.png",
+  "stimsArtifactId": "stims-capture--milkdrop--preset--eos-glowsticks-v2-03-music--20261222055234",
+  "projectmImagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/eos-glowsticks-v2-03-music.png",
   "projectmReference": {
-    "imagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/eos-glowsticks-v2-03-music.png",
+    "imagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/eos-glowsticks-v2-03-music.png",
     "imageSha256": "646934fb3e5453db60017e86f05ab746ce702cf850cff2c2726299d792352468",
-    "metadataPath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/eos-glowsticks-v2-03-music.meta.json",
+    "metadataPath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/eos-glowsticks-v2-03-music.meta.json",
     "metadataSha256": "c9efb4cfb3e9449c0c51b4b0473d7c4547a98444aecf7ff62c32a6f7a4bfa072"
   },
   "requiredBackend": "webgpu",
@@ -25,28 +25,28 @@
     "width": 1280,
     "height": 720,
     "totalPixels": 921600,
-    "mismatchedPixels": 10818,
-    "mismatchRatio": 0.01173828125,
-    "maxChannelDelta": 180,
-    "meanAbsoluteError": 0.004732799167120552,
-    "rmse": 0.03850024299890544,
+    "mismatchedPixels": 11473,
+    "mismatchRatio": 0.01244900173611111,
+    "maxChannelDelta": 210,
+    "meanAbsoluteError": 0.005379831041212781,
+    "rmse": 0.03929303954719922,
     "exactMatch": false,
     "threshold": 32
   },
   "noise": {
     "noiseBand": {
-      "min": 0.010576171875,
-      "max": 0.010793185763888888,
-      "width": 0.00021701388888888812,
-      "repeats": 3,
+      "min": 0.012428385416666667,
+      "max": 0.012481553819444444,
+      "width": 0.000053168402777777415,
+      "repeats": 7,
       "backend": "webgpu",
-      "measuredAt": "2026-08-26T15:23:12.427Z",
+      "measuredAt": "2026-12-22T05:55:19.661Z",
       "contended": false
     },
     "baselineMismatchRatio": 0.01173828125,
-    "mismatchDelta": 0,
-    "noiseResolution": 0.0002830661301412369,
-    "changeVerdict": "no-measurable-change"
+    "mismatchDelta": 0.0007107204861111112,
+    "noiseResolution": 0.000053754257940707504,
+    "changeVerdict": "regressed"
   },
   "status": "reference-no-signal",
   "referenceSignal": "no-signal"

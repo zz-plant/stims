@@ -7,11 +7,14 @@
  * (`lab:visual`, `ui:diff`, `ctl`, `mcp`, e2e) dies with "Executable doesn't
  * exist", which reads like a broken repo rather than an environment mismatch.
  * This links the shipped build into the directory layout the pinned Playwright
- * expects. Use --check to report without writing.
+ * expects. Where nothing shipped, it links the build `bun run lab:cloud-browser`
+ * unpacked beside it, so a Playwright update needs no second download. Use
+ * --check to report without writing.
  */
 import { existsSync, lstatSync, readdirSync, rmSync } from 'node:fs';
 import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { CLOUD_CHROMIUM_BINARY, cloudChromiumDir } from './cloud-chromium.ts';
 
 const SHIM_MARKER = '.stims-browser-shim';
 
@@ -99,6 +102,16 @@ function findShippedBuild(
   expectedRevision: string,
 ): Pick<Resolution, 'sourceInner' | 'sourceBinary' | 'sourceRevision'> {
   const pattern = new RegExp(`^${target.dirPrefix}-(\\d+)$`);
+  const cloudDir = cloudChromiumDir(browsersRoot);
+  const cloud = existsSync(path.join(cloudDir, CLOUD_CHROMIUM_BINARY))
+    ? {
+        sourceInner: cloudDir,
+        sourceBinary: CLOUD_CHROMIUM_BINARY,
+        sourceRevision: 'the cloud browser',
+      }
+    : {};
+  if (!existsSync(browsersRoot)) return cloud;
+
   const candidates = readdirSync(browsersRoot)
     .map((entry) => ({ entry, match: pattern.exec(entry) }))
     .flatMap(({ entry, match }) => (match ? [{ entry, rev: match[1] }] : []))
@@ -127,7 +140,7 @@ function findShippedBuild(
     }
   }
 
-  return {};
+  return cloud;
 }
 
 /**
@@ -174,6 +187,11 @@ async function buildShim(resolution: Resolution): Promise<void> {
     'utf8',
   );
 }
+
+const describeSource = ({ sourceRevision }: Resolution) =>
+  /^\d+$/.test(sourceRevision ?? '')
+    ? `shipped revision ${sourceRevision}`
+    : `${sourceRevision}`;
 
 const checkOnly = process.argv.includes('--check');
 
@@ -224,7 +242,7 @@ for (const resolution of unlinkable) {
 
 if (linkable.length === 0) {
   console.log(
-    `No pre-installed Chromium under ${browsersRoot} can stand in for revision ${revision}. Browser tooling is unavailable; text-only instruments (lab:reactivity, lab:nan-sweep) still work.`,
+    `No pre-installed Chromium under ${browsersRoot} can stand in for revision ${revision}. Browser tooling is unavailable; text-only instruments (lab:reactivity, lab:nan-sweep) still work. Where the npm registry is reachable, 'bun run lab:cloud-browser' installs one.`,
   );
   process.exit(0);
 }
@@ -232,7 +250,7 @@ if (linkable.length === 0) {
 if (checkOnly) {
   for (const resolution of linkable) {
     console.log(
-      `Would link ${resolution.target.dirPrefix}-${revision} -> shipped revision ${resolution.sourceRevision}.`,
+      `Would link ${resolution.target.dirPrefix}-${revision} -> ${describeSource(resolution)}.`,
     );
   }
   process.exit(0);
@@ -252,7 +270,7 @@ try {
 for (const resolution of linkable) {
   await buildShim(resolution);
   console.log(
-    `Linked ${resolution.target.dirPrefix}-${revision} -> shipped revision ${resolution.sourceRevision} (${resolution.sourceInner}).`,
+    `Linked ${resolution.target.dirPrefix}-${revision} -> ${describeSource(resolution)} (${resolution.sourceInner}).`,
   );
 }
 

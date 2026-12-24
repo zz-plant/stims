@@ -9,6 +9,7 @@ import {
   planBatch,
   recordCanary,
   recordPreset,
+  recordQueued,
   recordSmoothness,
   remainingMs,
   startDay,
@@ -143,6 +144,19 @@ describe('the batch', () => {
     recordPreset(state, result('b', 'no-load'), day(2), 'c1');
     expect(planBatch(state, catalog, day(3), 'c1')[0]).toBe('a');
     expect(planBatch(state, catalog, day(3), 'c2')[0]).toBe('b');
+  });
+
+  test('queued presets go after retests, once per version', () => {
+    const state = emptyState();
+    recordPreset(state, result('b', 'no-load'), day(1), 'c1');
+    const plan = (commit: string) =>
+      planBatch(state, catalog, day(2), commit, ['d', 'gone', 'b']);
+    expect(plan('c1')).toEqual(['b', 'd', 'a', 'c']);
+
+    recordPreset(state, result('d', 'draws'), day(2), 'c1');
+    recordQueued(state, 'd', 'c1');
+    expect(plan('c1')).toEqual(['b', 'a', 'c']);
+    expect(plan('c2')).toEqual(['b', 'd', 'a', 'c']);
   });
 
   test('presets that left the catalog are not tested', () => {

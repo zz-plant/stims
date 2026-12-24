@@ -40,37 +40,38 @@ Each was learned by producing a wrong number first.
 5. **Captures must not supersample.** The suite passes `--native-resolution` so frames render at capture size like the reference. Locking the `full` quality step to get native resolution also drops mesh density and took 100-square to 15.85%.
 6. **Captures run one at a time.** `parity:capture` is serial by default and warns if `--concurrency` is raised. Parallel Chromium instances contend for the GPU and lose their device, and the pre-capture settle loop burns a variable number of frames. Over three passes of the nine presets certified at the time, `100-square` scored 1.30/1.31/1.81% serially and 1.30/17.24/34.97% at concurrency 4; serial captures settled in 0 extra frames against up to 180 at concurrency 4.
 7. **The capture must be the pumped frame.** Before 2026-08-27, rendering resumed after the deterministic pump and ran live frames on the decorative audio signal before the screenshot. `renderFrames({ holdAfterPump })` and `freezeRendering()` fix it, and `play-toy` warns when the pumped and captured clocks differ.
+8. **The capture must not be dimmed.** The flash governor (Reduce flashing, on by default) dims the stage with a CSS brightness filter that the canvas screenshot includes. On 2026-12-21, before certification captures switched the preference off, `100-square` scored 15.65% in 5 of 7 captures and 0.85–0.87% in the other two; with it off, 0.76–0.95% in 7 of 7.
 
 ## Current scoreboard
 
 <a id="current-state-2026-08-27"></a>
 
-Unmeasured since 2026-09-01. Later renderer changes, including the #1223 feedback clamp (2026-09-23), have not been captured, and re-measuring needs a WebGPU device that headless Chromium does not expose.
+Measured 2026-12-21 at `9397a4cd` on an M1 Max: headless Chromium, WebGPU confirmed on every capture, 7 repeats per preset. The suite graded the 13 references 1 pass, 10 fail, 2 `reference-no-signal`, the same counts as 2026-09-01. A move counts only when it exceeds the wider of the two bands. Earlier columns are in the [2026-09-01 revision of this table](https://github.com/zz-plant/stims/blob/9397a4cd/docs/MILKDROP_PROJECTM_PARITY_PLAN.md#current-scoreboard).
 
-The 2026-09-01 suite graded the 13 references: 1 pass, 10 fail, 2 `reference-no-signal`. The medians below come from `parity-noise-bands.json` (WebGPU, 7 repeats, measured the same day; glowsticks 3 repeats on 2026-08-26). Earlier columns are the 2026-08-26 three-repeat medians and the 2026-08-27 single run after the harness and echo fixes.
+| Preset                               | Fail threshold | 2026-09-01 median (band) | 2026-12-21 median (band) | Move              | Verdict   |
+| ------------------------------------ | -------------- | ------------------------ | ------------------------ | ----------------- | --------- |
+| 100-square                           | 2%             | 1.39% (0.17)             | 0.85% (0.14)             | −0.53             | pass      |
+| 300-beatdetect-bassmidtreb           | 2%             | 5.79% (0.02)             | 26.40% (0.07)            | +20.61            | fail      |
+| 250-wavecode                         | 2%             | 7.37% (0.64)             | 80.07% (0.02)            | +72.70            | fail      |
+| 260-compshader-noise_lq              | 2%             | 91.64% (0.21)            | 18.53% (0.00)            | −73.11            | fail      |
+| 261-compshader-noisevol_lq           | 2%             | 77.33% (3.66)            | 75.39% (1.17)            | inside the band   | fail      |
+| eos-glowsticks-v2-03-music           | 5%             | 1.08% (0.02)             | 1.25% (0.01)             | +0.17             | no signal |
+| krash-rovastar-cerebral-demons-stars | 5%             | 95.28% (0.03)            | 88.88% (0.01)            | −6.40             | no signal |
+| eos-phat-cubetrace-v2                | 5%             | 24.28% (14.85)           | 78.64% (40.82)           | +54.36            | fail      |
+| eos-phat-magnetosphere-13-pulsar     | 5%             | 24.90% (11.51)           | 33.32% (0.03)            | inside the band   | fail      |
+| rovastar-parallel-universe           | 5%             | 68.15% (3.24)            | 89.97% (0.19)            | +21.82            | fail      |
+| eos-phat-dark-heart                  | 5%             | 90.84% (0.59)            | 89.85% (0.12)            | −0.99             | fail      |
+| orb-acid-in-my-eyes                  | 5%             | 91.74% (3.44)            | 91.52% (0.75)            | inside the band   | fail      |
+| rovastar-mosaics-of-ages             | 5%             | 100.00% (0.00)           | 100.00% (0.00)           | none              | fail      |
 
-| Preset                               | Fail threshold | 2026-08-26 | 2026-08-27 | 2026-09-01 median (band) | Verdict   |
-| ------------------------------------ | -------------- | ---------- | ---------- | ------------------------ | --------- |
-| 100-square                           | 2%             | 1.20%      | 1.50%      | 1.39% (0.17)             | pass      |
-| 300-beatdetect-bassmidtreb           | 2%             | 5.79%      | 5.79%      | 5.79% (0.02)             | fail      |
-| 250-wavecode                         | 2%             | 7.36%      | 7.30%      | 7.37% (0.64)             | fail      |
-| 260-compshader-noise_lq              | 2%             | 33.72%     | 33.72%     | 91.64% (0.21)            | fail      |
-| 261-compshader-noisevol_lq           | 2%             | 75.55%     | 76.24%     | 77.33% (3.66)            | fail      |
-| eos-glowsticks-v2-03-music           | 5%             | 1.08%      | 1.08%      | 1.08% (0.02)             | no signal |
-| krash-rovastar-cerebral-demons-stars | 5%             | 86.29%     | 95.26%     | 95.28% (0.03)            | no signal |
-| eos-phat-cubetrace-v2                | 5%             | 64.59%     | 29.25%     | 24.28% (14.85)           | fail      |
-| eos-phat-magnetosphere-13-pulsar     | 5%             | 100.00%    | —          | 24.90% (11.51)           | fail      |
-| rovastar-parallel-universe           | 5%             | 82.21%     | 67.99%     | 68.15% (3.24)            | fail      |
-| eos-phat-dark-heart                  | 5%             | 93.37%     | —          | 90.84% (0.59)            | fail      |
-| orb-acid-in-my-eyes                  | 5%             | 97.73%     | —          | 91.74% (3.44)            | fail      |
-| rovastar-mosaics-of-ages             | 5%             | 99.71%     | 100.00%    | 100.00% (0.00)           | fail      |
+Four presets got worse and none of the moves is traced to a commit. 250-wavecode draws a solid cyan slab where projectM draws a white ring; 300-beatdetect draws its red, green and blue bar groups all in cyan, and brighter; parallel-universe and cubetrace are brighter than their references. cubetrace's band is 40.82 points wide, so the size of its move is uncertain.
 
-`measured-results.json` (last written 2026-07-29) still marks 250-wavecode, 300-beatdetect and glowsticks as passing, and the catalog fidelity check trusts it.
+`measured-results.json` was updated from this suite on 2026-12-24: 250-wavecode, 300-beatdetect and glowsticks, its three entries, no longer count as passing, and the catalog lists glowsticks as uncertified.
 
 ## Open work
 
 In order. Each item is judged on WebGPU against projectM unless it says otherwise.
-1. **Re-measure and demote.** Re-run capture, noise and suite on the 13 references, then demote every promoted result the suite contradicts.
+1. **Trace the regressions.** Bisect 250-wavecode and 300-beatdetect, whose custom-wave colours changed, before parallel-universe and cubetrace.
 2. **Retire the no-signal references.** Remove krash and glowsticks from the certified set and judge krash against butterchurn. Its remaining defect there is the textured-shape multiply (`texture(prev, uv) * vertexColor`), with a secondary resolution-dependent feedback attractor.
 3. **Seed the capture.** mosaics swung 66.3–99.7% and cubetrace 29.3–38.3% across repeats after the harness fix. The prime suspect is the per-preset `Math.random` constants drawn at load: `play-toy` has a `randomSeed` option that `lab:backend-diff` passes and the parity capture does not.
 4. **Feedback accumulation on `fDecay=1.0` presets.** On 2026-08-27 the four worst presets rendered 3.2–3.6× brighter than projectM (magnetosphere 24.7 → 76.9 mean luminance, dark-heart 22.1 → 74.5 with red 62 → 196, mosaics 38.2 → 137.3), and mosaics grew with frame count (77.3 / 121.9 / 142.0 at 150 / 300 / 900 frames). Three of the four have `fDecay=1.000000` and none has a warp shader. The leading hypothesis was additive geometry leaving `current.a` near zero, so the blend degenerates to `previous + current`. #1223 has since clamped the internal frame to [0,1] on both backends, as MilkDrop's 8-bit buffer does; whether that moved these presets is unmeasured. To test what remains, sample the scene target's alpha on one of them.

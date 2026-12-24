@@ -158,7 +158,9 @@ blank capture that looks like a rendering bug.
   leaves every browser tool dead on arrival. `bun run setup:browsers`
   (`scripts/link-preinstalled-browsers.ts`) links the shipped build into the
   layout the pinned Playwright expects; `bun run setup` runs it automatically,
-  and `bun run doctor` reports which binary resolved. The linked build is not
+  and `bun run doctor` reports which binary resolved. Where the container ships
+  no Chromium, `bun run lab:cloud-browser` fetches one through the npm registry
+  and links it the same way; Claude Code on the web does this at session start. The linked build is not
   the pinned one, so read an unexplained protocol error as version skew.
 - **The e2e suites decide headed-vs-headless by the display, not by `CI`.**
   `tests/e2e/headless-environment.ts` treats a Linux box with no `DISPLAY` the

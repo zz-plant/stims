@@ -4,9 +4,10 @@
 
 ## Claude Code specifics
 
-- **Skills**: Claude Code auto-loads `.claude/skills/steward` (PR and CI
-  conventions). The `.agent/skills/` playbooks are not loaded or exposed as
-  slash commands; open the one [`docs/agents/custom-capabilities.md`](../docs/agents/custom-capabilities.md) names.
+- **Skills**: Claude Code loads `.claude/skills/steward` (PR and CI
+  conventions) and every playbook in `.agent/skills/`, through a link per
+  playbook in `.claude/skills/`. Edit the file in `.agent/skills/`.
+  [`docs/agents/custom-capabilities.md`](../docs/agents/custom-capabilities.md) says when each applies.
 - **Quiet gate**: inside a session (`CLAUDECODE=1`) `check:quick` and `check`
   print one line per passing step and a summary; `--verbose` (or
   `STIMS_QUIET=0`) restores full output, and a failing step always prints in full.

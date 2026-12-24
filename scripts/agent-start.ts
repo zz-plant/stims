@@ -4,15 +4,23 @@
  *
  * The main checkout is shared by several sessions, and dozens of worktrees
  * make "where am I" a multi-command question. This prints the branch, HEAD,
- * dirty files, whether this is the main checkout, and how many merged
- * worktrees are waiting to be pruned.
+ * dirty files, whether this is the main checkout, how many merged worktrees
+ * are waiting to be pruned, and the open pull requests with the files they
+ * touch, marking those that edit a file this branch has changed.
  *
  * Usage:
  *   bun run agent:start
+ *   bun run agent:start -- --offline   # skip GitHub
  *   bun run agent:start -- --json
  */
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
+import {
+  listOpenPullRequests,
+  type OpenPullRequest,
+  overlapping,
+  repoFromRemote,
+} from './github-prs.ts';
 import { parseWorktreePorcelain } from './worktree-prune.ts';
 
 export type SessionSummary = {
@@ -23,7 +31,14 @@ export type SessionSummary = {
   dirty: string[];
   worktrees: number;
   mergedWorktrees: number;
+  /** Files this branch changes, committed or not. */
+  changed: string[];
+  /** Null when `--offline`; an error says why GitHub could not be read. */
+  openPulls: { pulls: OpenPullRequest[] } | { error: string } | null;
 };
+
+/** Files listed per pull request before "and N more". */
+const FILES_SHOWN = 4;
 
 function run(command: string, args: string[], cwd: string) {
   const result = spawnSync(command, args, { cwd, encoding: 'utf8' });
@@ -38,7 +53,7 @@ function git(cwd: string, ...args: string[]) {
 }
 
 /** The main checkout and the one running this script are never counted as pruneable. */
-function collectSession(cwd: string): SessionSummary {
+function collectSession(cwd: string, offline: boolean): SessionSummary {
   const top = git(cwd, 'rev-parse', '--show-toplevel').out || cwd;
   const common = git(
     cwd,
@@ -70,6 +85,14 @@ function collectSession(cwd: string): SessionSummary {
       resolve(entry.path) !== resolve(main),
   ).length;
 
+  const changed = [
+    ...git(cwd, 'diff', '--name-only', 'origin/main...HEAD')
+      .out.split('\n')
+      .filter(Boolean),
+    ...dirty.map((line) => line.trim().replace(/^\S+\s+/, '')),
+  ];
+  const repo = repoFromRemote(git(cwd, 'remote', 'get-url', 'origin').out);
+
   return {
     cwd: top,
     branch,
@@ -78,7 +101,36 @@ function collectSession(cwd: string): SessionSummary {
     dirty,
     worktrees: entries.length,
     mergedWorktrees,
+    changed: [...new Set(changed)],
+    openPulls: offline || !repo ? null : listOpenPullRequests(repo),
   };
+}
+
+function formatPulls(summary: SessionSummary): string[] {
+  const { openPulls } = summary;
+  if (!openPulls) return [];
+  if ('error' in openPulls) {
+    return [`  PRs:    could not read them (${openPulls.error})`];
+  }
+  const { pulls } = openPulls;
+  if (pulls.length === 0) return ['  PRs:    none open'];
+  const lines = [`  PRs:    ${pulls.length} open`];
+  for (const pull of pulls) {
+    const mine = pull.branch === summary.branch ? ' (this branch)' : '';
+    const more = pull.files.length - FILES_SHOWN;
+    lines.push(
+      `    #${pull.number}${pull.draft ? ' draft' : ''} ${pull.title}${mine}`,
+      `      ${pull.files.slice(0, FILES_SHOWN).join(', ')}${more > 0 ? ` … and ${more} more` : ''}`,
+    );
+  }
+  for (const { pull, shared } of overlapping(
+    pulls,
+    summary.changed,
+    summary.branch,
+  )) {
+    lines.push(`  ⚠ #${pull.number} also edits ${shared.join(', ')}`);
+  }
+  return lines;
 }
 
 export function formatSession(summary: SessionSummary): string[] {
@@ -96,6 +148,7 @@ export function formatSession(summary: SessionSummary): string[] {
   lines.push(
     `  trees:  ${summary.worktrees} worktree(s), ${summary.mergedWorktrees} merged and pruneable`,
   );
+  lines.push(...formatPulls(summary));
   lines.push(
     '',
     'Next:',
@@ -120,7 +173,7 @@ export function formatSession(summary: SessionSummary): string[] {
 }
 
 function main(argv: string[]): number {
-  const summary = collectSession(process.cwd());
+  const summary = collectSession(process.cwd(), argv.includes('--offline'));
   if (argv.includes('--json')) {
     console.log(JSON.stringify(summary, null, 2));
     return 0;

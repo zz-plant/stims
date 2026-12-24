@@ -2,12 +2,12 @@
   "version": 1,
   "presetId": "krash-rovastar-cerebral-demons-stars",
   "title": "Krash & Rovastar - Cerebral Demons (Stars Remix)",
-  "stimsArtifactId": "stims-capture--milkdrop--preset--krash-rovastar-cerebral-demons-stars--20260901223515",
-  "projectmImagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/krash-rovastar-cerebral-demons-stars.png",
+  "stimsArtifactId": "stims-capture--milkdrop--preset--krash-rovastar-cerebral-demons-stars--20261222055248",
+  "projectmImagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/krash-rovastar-cerebral-demons-stars.png",
   "projectmReference": {
-    "imagePath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/krash-rovastar-cerebral-demons-stars.png",
+    "imagePath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/krash-rovastar-cerebral-demons-stars.png",
     "imageSha256": "d00d7204ef7d7df0ad194011bc67099e52adc698a0e283b1b60fcafd2c493b49",
-    "metadataPath": "/Users/kanav/Dev/stims/tests/fixtures/milkdrop/projectm-reference/krash-rovastar-cerebral-demons-stars.meta.json",
+    "metadataPath": "/Users/kanav/Dev/worktrees/stims-parity-remeasure/tests/fixtures/milkdrop/projectm-reference/krash-rovastar-cerebral-demons-stars.meta.json",
     "metadataSha256": "d3c5411026c951033986c520ee7ba037885e6830f3de261ac8363403005ef68f"
   },
   "requiredBackend": "webgpu",
@@ -25,28 +25,28 @@
     "width": 1280,
     "height": 720,
     "totalPixels": 921600,
-    "mismatchedPixels": 876279,
-    "mismatchRatio": 0.9508235677083333,
-    "maxChannelDelta": 170,
-    "meanAbsoluteError": 0.08650487926652142,
-    "rmse": 0.15028899821232322,
+    "mismatchedPixels": 819074,
+    "mismatchRatio": 0.8887521701388889,
+    "maxChannelDelta": 255,
+    "meanAbsoluteError": 0.45764928144290123,
+    "rmse": 0.5972570720910741,
     "exactMatch": false,
     "threshold": 32
   },
   "noise": {
     "noiseBand": {
-      "min": 0.9527061631944445,
-      "max": 0.9529915364583333,
-      "width": 0.0002853732638888884,
+      "min": 0.8887239583333333,
+      "max": 0.8888628472222222,
+      "width": 0.0001388888888889106,
       "repeats": 7,
       "backend": "webgpu",
-      "measuredAt": "2026-09-01T21:46:30.004Z",
+      "measuredAt": "2026-12-22T05:57:14.995Z",
       "contended": false
     },
     "baselineMismatchRatio": 0.9508235677083333,
-    "mismatchDelta": 0,
-    "noiseResolution": 0.00037977499448790054,
-    "changeVerdict": "no-measurable-change"
+    "mismatchDelta": -0.062071397569444464,
+    "noiseResolution": 0.0001388888888889106,
+    "changeVerdict": "improved"
   },
   "status": "reference-no-signal",
   "referenceSignal": "no-signal"

@@ -71,6 +71,16 @@ export function installAnimationFrameController(options?: {
   applyAnimationFrameGlobals();
 }
 
+/**
+ * Puts the self-advancing clock back after a test that took it over with
+ * `installAnimationFrameController({ autoAdvance: false })`. The controller is
+ * shared by every file in the process, so a clock left stopped hangs the next
+ * file that waits for a paint, and the timeout then fails the files after it.
+ */
+export function restoreAnimationFrameAutoAdvance() {
+  if (!state.autoAdvance) installAnimationFrameController();
+}
+
 export function flushAnimationFrame(frameMs = DEFAULT_FRAME_MS) {
   if (state.queue.size === 0) {
     state.now += frameMs;

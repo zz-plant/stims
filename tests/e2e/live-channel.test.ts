@@ -52,6 +52,7 @@ beforeAll(
         '--port',
         String(TEST_PORT),
         '--strictPort',
+        '--bypass-lock',
       ],
     });
   },

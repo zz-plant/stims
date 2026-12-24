@@ -17,6 +17,9 @@ Use this skill when reviewing or authoring changes to `src/js/milkdrop/feedback-
 ### 1. Both backends must be exercised
 
 - [ ] `bun run test:compat` passes
+- [ ] A fix made on one backend has a test on the other, or the pull request
+      says what is untested there and what a visitor on it would see. #1913
+      moved the breathing swell on WebGL and left WebGPU without it.
 - [ ] If the change touches shader generation or feedback sampling, run the parity reference suite:
 
   ```bash

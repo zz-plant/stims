@@ -88,6 +88,7 @@ async function ensureUiHarness(): Promise<() => void> {
       '--port',
       String(HARNESS_PORT),
       '--strictPort',
+      '--bypass-lock',
     ],
     {
       detached: true,

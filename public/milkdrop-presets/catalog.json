@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-07-29",
+  "generatedAt": "2026-12-24",
   "certification": "bundled",
   "corpusTier": "bundled",
   "presets": [
@@ -23,21 +23,23 @@
         "category:particles",
         "category:waveform"
       ],
-      "expectedFidelityClass": "near-exact",
+      "expectedFidelityClass": "partial",
       "visualEvidenceTier": "visual",
       "supports": {
         "webgl": true,
         "webgpu": true
       },
       "visualCertification": {
-        "status": "certified",
+        "status": "uncertified",
         "measured": true,
         "source": "reference-suite",
-        "fidelityClass": "near-exact",
+        "fidelityClass": "fallback",
         "visualEvidenceTier": "visual",
         "requiredBackend": "webgpu",
         "actualBackend": "webgpu",
-        "reasons": []
+        "reasons": [
+          "Measured visual parity did not pass the WebGPU certification gate."
+        ]
       },
       "quality": {
         "score": 0.8357,

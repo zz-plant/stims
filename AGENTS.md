@@ -8,7 +8,9 @@ tool-specific files listed at the end point back to this one.
 
 Stims is a hobby: the owner decided on 2026-11-10 to keep it for enjoyment, not develop it as a product. Until this section is removed, it overrides the roadmap and any other document that names work to do next.
 
-**Budget:** two merged pull requests a week across Video Night (`zz-plant/video-night`) and Stims (`zz-plant/stims`) together. A fix for something broken does not count against it. Before starting other work, count this repository's merges in the last seven days (`git log --first-parent --since="7 days ago" --oneline origin/main`). When the two repositories together are at two, stop and say the budget is spent; the owner can still ask for more.
+**Budget:** two merged pull requests a week across Video Night (`zz-plant/video-night`) and Stims (`zz-plant/stims`) together, for work the owner did not ask for. What the owner asks for, a fix for something broken and a library update do not count.
+
+Before starting work nobody asked for, read the last seven days of merges (`git log --first-parent --since="7 days ago" --oneline origin/main`). If two or more were neither fixes, nor updates, nor asked for, or you can't tell, suggest the work to the owner instead of starting it. In the pull request, say whether the owner asked for it.
 
 Always take:
 
@@ -27,6 +29,9 @@ Decline, and say in your reply that this is a hobby project:
 - large refactors and redesigns.
 
 The owner can still ask for any of these. Do one only when the request says it overrides this section.
+
+Issues say which side they are on: `ready` can be started now, and `parked`
+waits for the owner to ask, or for a person or device. Read the label first.
 
 ### Optional surface (parked)
 
@@ -54,7 +59,7 @@ named instrument measure it?* If neither, it is optional.
 ## Start here
 
 ```bash
-bun run agent:start              # branch, dirty files, worktrees, next commands
+bun run agent:start              # branch, dirty files, open PRs, next commands
 bun run setup:codex --status     # is the repo ready?
 bun run setup:codex              # install + quick-check if not
 ```
@@ -103,10 +108,17 @@ bun run where <symbol>                 # where it is declared, what uses it, whi
 
 ## What costs time if you learn it the hard way
 
+[Known traps](docs/agents/known-traps.md) covers the code and the browser: read
+it before shader, capture or measurement work, and add what surprises you.
+
 - **Hot spots**: `fix(milkdrop)` (shader/GLSL/HLSL translation, in
   `packages/milkdrop-toolchain`) and `fix(webgpu)` dominate. Reproduce with
   `lab:replay` / `lab:nan-sweep`, fix the _class_ across the corpus (not one
   preset), add a fixture, and check both backends with `lab:backend-diff`.
+- **Both renderers**: a change to how one backend draws needs a test on the
+  other, or a line in the pull request that says what is untested there and
+  what a visitor on it would see. Half or more of visits draw on WebGPU, and a
+  WebGL-only fix looks finished in a cloud browser (#1913).
 - **Search noise**: `.ignore` hides `public/milkdrop-presets/`,
   `screenshots/`, and the parity fixtures from ripgrep. Use
   `rg --no-ignore <pat> <path>` on purpose.
@@ -128,15 +140,20 @@ bun run where <symbol>                 # where it is declared, what uses it, whi
 - **CI**: `bun run ci:why` prints the failing job, test, error and first stack
   frames, and links the job. Use it instead of `gh run view --log-failed`,
   which returns runner setup noise and can miss the step output.
-- **Duplicate PRs**: check for an open PR on the branch before pushing.
+- **Overlapping PRs**: `agent:start` lists the open pull requests with the
+  files they touch. If one edits a file you need, base your branch on it or
+  say in both that they overlap.
 - **PR workflow**: read [the steward skill](.claude/skills/steward/SKILL.md)
   for CI's shapes, bot-comment noise, and squash-merge conventions. Scaffold
   and check the body with `bun run pr:body`, writing the body file outside the
-  repo; after a squash-merge use `bun run branch:restart`.
+  repo, then open it with `bun run pr:open`, which makes a draft and refuses a
+  second pull request for the branch; after a squash-merge use `bun run branch:restart`.
 - **Software rendering**: on a GPU-less host (`bun run doctor` says so)
   correctness tools work but frame-time tools (`lab:profile`, `profile:frame`,
   `perf:*`, `bench:*`) time the CPU rasterizer and warn. Do not draw
   performance conclusions from them.
+- **No browser**: if `bun run doctor` finds no Chromium, run
+  `bun run lab:cloud-browser`. Without one, browser tests skip and still pass.
 
 ## The loop
 
@@ -144,10 +161,11 @@ bun run where <symbol>                 # where it is declared, what uses it, whi
 | --- | --- | --- |
 | Dev server + typecheck + fast-test watchers | `bun run dev:agent` | — |
 | Fast syntax/lint/type check | `bun run check:quick` | about 30 s |
-| Guards and tests the diff can break | `bun run verify --changed` | < 1 min |
+| Guards and tests the diff can break | `bun run verify --changed` | 1–3 min |
 | Full quality gate | `bun run check` | 2–5 min |
 | One test file / affected tests | `bun run test <file>` / `bun run test:changed` | varies |
 | Diagnose a broken environment | `bun run doctor` | < 30 s |
+| Phone and desktop pictures, before and after | `bun run ui:compare` | about 30 s |
 | Start a change in its own worktree | `bun run worktree:new -- <branch>` | ~30 s |
 
 Dev modes, gate tiers, test profiles and the full task-to-check table live in

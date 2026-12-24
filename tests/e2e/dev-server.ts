@@ -34,6 +34,7 @@ export async function startDevServer({
     '--port',
     String(port),
     '--strictPort',
+    '--bypass-lock',
   ],
 }: {
   port: number;

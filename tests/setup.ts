@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, jest, mock } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
+import { restoreAnimationFrameAutoAdvance } from './environment/animation-frame.ts';
 import './environment/install.ts';
 
 Bun.plugin({
@@ -78,6 +79,7 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers();
+  restoreAnimationFrameAutoAdvance();
   resetRenderPreferenceStore();
   resetMotionPreferenceState();
   resetSettingsPanelState();

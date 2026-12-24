@@ -20,7 +20,7 @@ bun run dev                        # http://localhost:5173/
 
 `bun run doctor` checks Bun, TypeScript, Biome, Playwright, Wrangler and the installed dependencies, then launches headless Chromium and reports whether it renders on a GPU, in software, or not at all. Correctness tools work in software rendering; frame times measured there do not describe real hardware.
 
-In a cloud container that ships Chromium under `PLAYWRIGHT_BROWSERS_PATH` and blocks downloads, `bun run setup:browsers` links that build where the pinned Playwright looks for it. `bun run setup` already does this.
+In a cloud container that ships Chromium under `PLAYWRIGHT_BROWSERS_PATH` and blocks downloads, `bun run setup:browsers` links that build where the pinned Playwright looks for it. `bun run setup` already does this. Where nothing shipped but the npm registry is reachable, `bun run lab:cloud-browser` installs a software-rendering Chromium in the same place, and every browser test and tool uses it (Linux x64).
 
 Open `http://localhost:5173/?agent=true` for browser checks: agent mode keeps rendering in a tab the browser reports as hidden.
 

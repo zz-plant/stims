@@ -20,17 +20,26 @@
  *   3. the skill is listed in the capability index
  *   4. the skill is served over MCP (`scripts/mcp-shared.ts`), so clients
  *      reaching the repo that way see the same skill set as a CLI agent
+ *   5. the skill is linked from `.claude/skills/`, the only place Claude Code
+ *      loads skills from
  *
  * `guard-agent-work` states requirement 4 as a manual checklist item, which is
  * exactly as reliable as it sounds: the skill added alongside this guard was
  * itself missed. A checklist that can be enforced should be.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 const SKILLS_ROOT = '.agent/skills';
 const CAPABILITY_INDEX = 'docs/agents/custom-capabilities.md';
 const MCP_SURFACE = 'scripts/mcp-shared.ts';
+const CLAUDE_SKILLS = '.claude/skills';
 /** Long enough to say when the skill applies, not just restate its name. */
 const MIN_DESCRIPTION_LENGTH = 40;
 
@@ -100,6 +109,13 @@ for (const dir of skillDirs) {
     );
   }
 
+  const link = join(CLAUDE_SKILLS, dir, 'SKILL.md');
+  if (!existsSync(link) || realpathSync(link) !== realpathSync(skillPath)) {
+    offenders.push(
+      `${dir} is not linked for Claude Code — run: ln -s ../../${SKILLS_ROOT}/${dir} ${CLAUDE_SKILLS}/${dir}`,
+    );
+  }
+
   // The MCP surface needs three mentions (import, markdownSources entry,
   // agentCapabilities record); requiring the path twice catches a skill that
   // was imported but never registered, which serves no one.
@@ -116,7 +132,7 @@ if (offenders.length > 0) {
   for (const offender of offenders) console.error(`  ${offender}`);
   console.error(
     `\nAdding a skill means: a row in ${CAPABILITY_INDEX} (the routing ` +
-      `table AGENTS.md points to) and registration in ${MCP_SURFACE}.`,
+      `table AGENTS.md points to), registration in ${MCP_SURFACE} and a link in ${CLAUDE_SKILLS}.`,
   );
   process.exit(1);
 }
