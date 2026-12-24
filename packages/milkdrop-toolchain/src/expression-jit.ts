@@ -124,6 +124,13 @@ const NO_OP: MilkdropProgramFn = () => {};
 const COMPILE_DEFAULTS: MilkdropProgramOptions = { rng: 'closure' };
 
 const REGISTER_PATTERN = /^([qt])(\d+)$/u;
+/**
+ * `reg00` to `reg99`: one set for the whole preset. Per-frame, per-pixel, wave
+ * and shape code all read and write the same ones, so a write never stays in
+ * the caller's locals. A wave whose init code zeroes `reg00` would otherwise
+ * keep that zero in front of the value per-frame code sets every frame.
+ */
+const GLOBAL_REGISTER_PATTERN = /^reg\d\d$/u;
 
 type CompileContext = {
   temporaries: string[];
@@ -606,6 +613,9 @@ function compileStoreExpression(
   if (registerMatch?.[1] === 'q') {
     return `r[${normalizedKey}] = ${valueVar}, e[${rawKey}] = ${valueVar}`;
   }
+  if (GLOBAL_REGISTER_PATTERN.test(normalized)) {
+    return `s[${normalizedKey}] = ${valueVar}, (e !== l ? e[${rawKey}] = ${valueVar} : ${valueVar})`;
+  }
   const mirror = registerMatch
     ? `(l !== null ? l[${rawKey}] = ${valueVar} : r[${normalizedKey}] = ${valueVar})`
     : `(l !== null ? l[${rawKey}] = ${valueVar} : s[${rawKey}] = ${valueVar})`;
@@ -650,6 +660,9 @@ function compileVariableStore(target: string, valueVar: string) {
 
   if (registerMatch?.[1] === 'q') {
     return `r[${JSON.stringify(normalized)}] = ${valueVar};`;
+  }
+  if (GLOBAL_REGISTER_PATTERN.test(normalized)) {
+    return `s[${JSON.stringify(normalized)}] = ${valueVar};`;
   }
   if (registerMatch) {
     return `if (l !== null) { l[${rawKey}] = ${valueVar}; } else { r[${JSON.stringify(normalized)}] = ${valueVar}; }`;
@@ -928,6 +941,11 @@ function buildInterpretedProgram(
           const registerMatch = normalized.match(REGISTER_PATTERN);
           if (registerMatch?.[1] === 'q') {
             r[normalized] = value as number;
+          } else if (GLOBAL_REGISTER_PATTERN.test(normalized)) {
+            s[normalized] = value as number;
+            // Locals and env are one object for waves and shapes, and a copy
+            // there would hide the shared value from then on.
+            if (e === l) return true;
           } else if (registerMatch) {
             if (l !== null) l[property] = value as number;
             else r[normalized] = value as number;
