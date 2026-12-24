@@ -195,6 +195,7 @@
     "play:toy": "bun run scripts/play-toy.ts",
     "postinstall": "bun run scripts/postinstall.mjs",
     "pr:body": "bun run scripts/pr-body.ts",
+    "pr:open": "bun run scripts/pr-open.ts",
     "preview": "vite preview --host",
     "preview:deploy": "bun run scripts/deploy-preview.ts",
     "previews:sync": "bun run scripts/sync-previews-r2.ts",
