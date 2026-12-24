@@ -262,6 +262,15 @@ export type ToyRuntimeInstance = ToyInstance & {
      */
     referenceAudio?: 'silence' | 'tones';
     /**
+     * Drive every frame of this call with these exact analyser bytes, in
+     * place of the synthetic signal and `beatPulse`. For harnesses that play
+     * a known piece of music through the live analyser offline
+     * (`scripts/audio-file-inputs.ts`) and pump one frame per call. Shorter
+     * buffers leave the rest of the frame silent. Ignored when `stimulus` or
+     * `referenceAudio` is set.
+     */
+    audioData?: { frequencyData: Uint8Array; waveformData: Uint8Array };
+    /**
      * Pin the preset-facing `time` and `frame` signals at their first-locked
      * values while the internal audio-analysis clock keeps running — the
      * "relationship lock" for docs/SENSORY_ACCESSIBILITY.md. The audio->visual
@@ -919,6 +928,15 @@ export function createToyRuntime({
         previewFrequencyData.fill(0);
         previewWaveformData.fill(128);
       }
+      const audioData =
+        stimulus || referenceAudio ? undefined : options?.audioData;
+      if (audioData) {
+        const bins = previewFrequencyData.length;
+        previewFrequencyData.fill(0);
+        previewFrequencyData.set(audioData.frequencyData.subarray(0, bins));
+        previewWaveformData.fill(128);
+        previewWaveformData.set(audioData.waveformData.subarray(0, bins));
+      }
       let resetHistoryOnNextFrame = false;
       stopPreviewLoop();
       if (options?.holdAfterPump) {
@@ -964,7 +982,7 @@ export function createToyRuntime({
           // audio while claiming to compare renders.
           fillReferenceAudioWaveform(previewWaveformData, i);
           frameState.bandOverride = REFERENCE_AUDIO_BANDS;
-        } else if (!silentAudio) {
+        } else if (!silentAudio && !audioData) {
           updatePreviewFrequencyData(frameState.time);
           if (beatPulse) {
             // Sharp 2Hz spikes over a quiet floor, bass-weighted the way a

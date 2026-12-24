@@ -144,6 +144,8 @@ declare global {
       };
       /** Pump the audio a projectM parity reference was rendered against. */
       referenceAudio?: 'silence' | 'tones';
+      /** Drive this call's frames with these exact analyser bytes. */
+      audioData?: { frequencyData: Uint8Array; waveformData: Uint8Array };
       /** Freeze on the last pumped frame until `resumePreview()`. */
       holdAfterPump?: boolean;
       relationshipLock?: boolean;

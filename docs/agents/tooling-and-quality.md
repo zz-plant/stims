@@ -95,6 +95,7 @@ Reach for these before inventing a measurement; each one already exists.
 | Which signals can reach an output? | `lab:dataflow -- --preset <id>` |
 | Does numeric output react to audio? | `lab:reactivity -- --preset <id>` |
 | Does rendered output react? | `lab:visual -- --preset <id>` |
+| Does a preset draw, and does the music change it? | `lab:preset-test -- --ids=<id>` |
 | Did VM semantics change? | `lab:replay` |
 | Do rendered backends agree? | `lab:backend-diff` |
 | Do VM execution tiers agree? | `lab:gpu-differential` |
