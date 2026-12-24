@@ -94,6 +94,9 @@ export type MilkdropRendererBatcher = {
   hideLayer?: (layer: 'main' | 'blend') => () => void;
   disposeWithCaches?: () => void;
   setShapeTexture?: (texture: Texture | null) => void;
+  /** The height of one pixel of the target in scene units, so that no line is
+   * drawn thinner than a pixel. */
+  setUnitsPerPixel?: (unitsPerPixel: number) => void;
   renderWaveGroup?: (
     target:
       | 'main-wave'

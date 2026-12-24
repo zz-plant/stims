@@ -38,7 +38,6 @@ import {
 import {
   getMilkdropSegmentWidth,
   MILKDROP_CUSTOM_WAVE_Z,
-  MILKDROP_THICK_SHAPE_PASS_OFFSET,
   MILKDROP_WAVE_Z,
 } from './renderer-helpers/primitive-rasterization-metrics';
 import type {
@@ -141,8 +140,6 @@ type BorderRingInstance = {
 const SEGMENT_QUAD_GEOMETRY = createSegmentQuadGeometry();
 
 const BORDER_RING_GEOMETRY = createBorderRingGeometry();
-const SHAPE_OUTLINE_INNER_OFFSET = 0;
-const SHAPE_THICK_OUTLINE_OUTER_OFFSET = MILKDROP_THICK_SHAPE_PASS_OFFSET;
 const PROJECTM_STEREO_OFFSET = 32 / 512;
 const polygonFillGeometryCache = new Map<number, BufferGeometry>();
 const polygonRingGeometryCache = new Map<number, InstancedBufferGeometry>();
@@ -223,25 +220,25 @@ function createBorderRingGeometry() {
   return buildRingGeometryLayout(corners);
 }
 
-function toRadiusNormalizedScale(radius: number, offset: number) {
-  const safeRadius = Math.max(0.0001, radius);
-  const effectiveOffset =
-    offset >= 0
-      ? Math.min(offset, safeRadius * 0.25)
-      : Math.max(offset, -safeRadius * 0.25);
-  return Math.max(0, safeRadius + effectiveOffset) / safeRadius;
-}
-
+/**
+ * The outline as a ring centred on the shape's edge. MilkDrop draws it as a
+ * GPU line, one pixel wide, or two when the outline is thick. The scales move
+ * the corners, so the ring is widened to keep its width along the sides too.
+ */
 function createShapeRingScales(
-  radius: number,
-  {
-    outerOffset = 0,
-    innerOffset = 0,
-  }: { outerOffset?: number; innerOffset?: number } = {},
+  shape: MilkdropShapeVisual,
+  unitsPerPixel: number,
 ) {
+  const radius = Math.max(0.0001, shape.radius);
+  const width = getMilkdropSegmentWidth(
+    shape.thickOutline ? 2 : 1,
+    unitsPerPixel,
+  );
+  const sides = normalizeMilkdropPolygonSides(shape.sides);
+  const halfWidth = width / 2 / Math.cos(Math.PI / sides) / radius;
   return {
-    outerScale: toRadiusNormalizedScale(radius, outerOffset),
-    innerScale: toRadiusNormalizedScale(radius, innerOffset),
+    outerScale: 1 + halfWidth,
+    innerScale: Math.max(0, 1 - halfWidth),
   };
 }
 
@@ -1413,15 +1410,16 @@ class ShapeBatchBucket {
     this.group.add(this.fill.mesh, this.outline.mesh);
   }
 
-  sync(shapes: MilkdropShapeVisual[], alphaMultiplier: number) {
+  sync(
+    shapes: MilkdropShapeVisual[],
+    alphaMultiplier: number,
+    unitsPerPixel: number,
+  ) {
     const fillInstances: ShapeFillInstance[] = [];
     const outlineInstances: ShapeRingInstance[] = [];
     const hasShapeTexture = this.getShapeTexture() !== null;
     for (const shape of shapes) {
-      const outlineScales = createShapeRingScales(shape.radius, {
-        outerOffset: shape.thickOutline ? SHAPE_THICK_OUTLINE_OUTER_OFFSET : 0,
-        innerOffset: SHAPE_OUTLINE_INNER_OFFSET,
-      });
+      const outlineScales = createShapeRingScales(shape, unitsPerPixel);
       fillInstances.push({
         x: shape.x,
         y: shape.y,
@@ -1481,7 +1479,11 @@ class ShapeBatchTarget {
     this.group.renderOrder = renderOrder;
   }
 
-  sync(shapes: MilkdropShapeVisual[], alphaMultiplier: number) {
+  sync(
+    shapes: MilkdropShapeVisual[],
+    alphaMultiplier: number,
+    unitsPerPixel: number,
+  ) {
     const grouped = this.groupScratch;
     for (const bucketShapes of grouped.values()) {
       bucketShapes.length = 0;
@@ -1516,7 +1518,7 @@ class ShapeBatchTarget {
         this.buckets.set(key, bucket);
         this.group.add(bucket.group);
       }
-      bucket.sync(bucketShapes, alphaMultiplier);
+      bucket.sync(bucketShapes, alphaMultiplier, unitsPerPixel);
     }
 
     // Deleting during Map iteration is well-defined, so no entries() copy.
@@ -1544,6 +1546,7 @@ class WebGPUBatchingLayer implements MilkdropRendererBatcher {
   private readonly waveTargets = new Map<string, InstancedSegmentBatch>();
   private readonly shapeTargets = new Map<string, ShapeBatchTarget>();
   private readonly borderTargets = new Map<string, InstancedBorderBatch>();
+  private unitsPerPixel = 0;
   private readonly segmentUploads: Record<
     BlendModeKey,
     CompactSegmentUploadBuffer
@@ -1564,6 +1567,10 @@ class WebGPUBatchingLayer implements MilkdropRendererBatcher {
 
   setShapeTexture(texture: Texture | null) {
     this.shapeTexture = texture;
+  }
+
+  setUnitsPerPixel(unitsPerPixel: number) {
+    this.unitsPerPixel = unitsPerPixel;
   }
 
   private resetSegmentUploads() {
@@ -1696,7 +1703,11 @@ class WebGPUBatchingLayer implements MilkdropRendererBatcher {
     shapes: MilkdropShapeVisual[],
     alphaMultiplier: number,
   ) {
-    this.getShapeTarget(target).sync(shapes, alphaMultiplier);
+    this.getShapeTarget(target).sync(
+      shapes,
+      alphaMultiplier,
+      this.unitsPerPixel,
+    );
     return true;
   }
 
@@ -1810,6 +1821,7 @@ export function createShapeBatchingLayer(
   return {
     attach: (root) => layer.attach(root),
     setShapeTexture: (texture) => layer.setShapeTexture(texture),
+    setUnitsPerPixel: (unitsPerPixel) => layer.setUnitsPerPixel(unitsPerPixel),
     renderShapeGroup: (target, group, shapes, alphaMultiplier) =>
       layer.renderShapeGroup(target, group, shapes, alphaMultiplier),
     renderBorderGroup: (

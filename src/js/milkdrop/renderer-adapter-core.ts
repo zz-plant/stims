@@ -1785,6 +1785,12 @@ class ThreeMilkdropAdapter implements MilkdropRendererAdapter {
   render(payload: MilkdropRenderPayload) {
     this.releaseIdleSpareDeck();
     this.syncFeedbackViewport();
+    if (this.feedback) {
+      // The camera's short side is 2 units, whatever the aspect.
+      this.batcher?.setUnitsPerPixel?.(
+        2 / Math.min(this.feedbackSize.width, this.feedbackSize.height),
+      );
+    }
     try {
       this.audioTexture.update(
         payload.frameState.signals.frequencyData,
