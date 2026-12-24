@@ -108,7 +108,7 @@ export function buildWebGpuDescriptorPlan({
       additionalStateIdentifiers?: Iterable<string>;
       additionalAllowedIdentifiers?: Iterable<string>;
       registerInputs?: Iterable<string>;
-      rejectCarriedRegisters?: boolean;
+      drawnIdentifiers?: Iterable<string>;
     },
   ) => MilkdropProceduralMeshDescriptorPlan['fieldProgram'];
   perFrameFieldRegisterInputs?: Iterable<string>;
@@ -203,7 +203,7 @@ export function buildWebGpuDescriptorPlan({
                 ],
                 // MilkDrop's per-point block is a sequential loop over the
                 // wave's samples; a vertex shader is not.
-                rejectCarriedRegisters: true,
+                drawnIdentifiers: ['x', 'y', 'r', 'g', 'b', 'a'],
                 additionalAllowedIdentifiers: [
                   'samples',
                   'spectrum',

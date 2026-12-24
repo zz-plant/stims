@@ -265,10 +265,13 @@ export function buildCustomWaves({
     waveColor.b = clamp(frameLocals.b ?? 1, 0, 1);
     waveColor.a = clamp(frameLocals.a ?? 0.4, 0, 1);
 
-    const proceduralDescriptor = getProceduralCustomWaveDescriptor(
-      wave,
-      drawMode,
-    );
+    const thickness = thickLinePixels(frameLocals.thick, 6);
+    const fieldDescriptor = getProceduralCustomWaveDescriptor(wave, drawMode);
+    // A wave moved by a field program is a one-pixel GPU line. MilkDrop draws
+    // a thick wave four times over, a pixel apart, which the geometry built
+    // here reproduces.
+    const proceduralDescriptor =
+      thickness > 1 && fieldDescriptor?.fieldProgram ? null : fieldDescriptor;
     const useProcedural = proceduralDescriptor !== null;
     // Non-reuse createEnv builds the copy with Object.create(signalEnv) so
     // the object is BORN with the right prototype. The previous
@@ -521,7 +524,7 @@ export function buildCustomWaves({
       // drawing both lists knows not to draw this one twice.
       visualWave.proceduralBacked = useProcedural;
       visualWave.alpha = waveAlpha;
-      visualWave.thickness = thickLinePixels(frameLocals.thick, 6);
+      visualWave.thickness = thickness;
       visualWave.drawMode = drawMode;
       visualWave.additive = additive;
       visualWave.pointSize = clamp((frameLocals.thick ?? 1) * 3.2, 1, 14);
@@ -590,7 +593,7 @@ export function buildCustomWaves({
       proceduralWave.color.a = waveColor.a;
       proceduralWave.alpha = waveAlpha;
       proceduralWave.additive = additive;
-      proceduralWave.thickness = thickLinePixels(frameLocals.thick, 6);
+      proceduralWave.thickness = thickness;
       proceduralWaves[proceduralWaveCount] = proceduralWave;
       proceduralWaveCount += 1;
     }
