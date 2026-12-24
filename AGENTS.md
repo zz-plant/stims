@@ -54,7 +54,7 @@ named instrument measure it?* If neither, it is optional.
 ## Start here
 
 ```bash
-bun run agent:start              # branch, dirty files, worktrees, next commands
+bun run agent:start              # branch, dirty files, open PRs, next commands
 bun run setup:codex --status     # is the repo ready?
 bun run setup:codex              # install + quick-check if not
 ```
@@ -128,11 +128,14 @@ bun run where <symbol>                 # where it is declared, what uses it, whi
 - **CI**: `bun run ci:why` prints the failing job, test, error and first stack
   frames, and links the job. Use it instead of `gh run view --log-failed`,
   which returns runner setup noise and can miss the step output.
-- **Duplicate PRs**: check for an open PR on the branch before pushing.
+- **Overlapping PRs**: `agent:start` lists the open pull requests with the
+  files they touch. If one edits a file you need, base your branch on it or
+  say in both that they conflict.
 - **PR workflow**: read [the steward skill](.claude/skills/steward/SKILL.md)
   for CI's shapes, bot-comment noise, and squash-merge conventions. Scaffold
   and check the body with `bun run pr:body`, writing the body file outside the
-  repo; after a squash-merge use `bun run branch:restart`.
+  repo, then open it with `bun run pr:open`, which makes a draft and refuses a
+  second pull request for the branch; after a squash-merge use `bun run branch:restart`.
 - **Software rendering**: on a GPU-less host (`bun run doctor` says so)
   correctness tools work but frame-time tools (`lab:profile`, `profile:frame`,
   `perf:*`, `bench:*`) time the CPU rasterizer and warn. Do not draw

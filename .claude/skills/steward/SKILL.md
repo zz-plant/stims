@@ -28,6 +28,10 @@ generic PR rules: it covers conventions and traps specific to Stims.
   body or one that never says how the change was verified. Write the body file
   outside the repo (a scratch or temp directory): #1406 committed a
   `pr-body.md` at the root.
+- Open it with `bun run pr:open -- --title "<title>" --body-file <file>`. It
+  pushes the branch, opens a draft (`--ready` for work the owner does not need
+  to see first), refuses a second pull request for the branch, and names open
+  ones that edit the same files.
 - CI's Quality gate job runs `bun audit --audit-level=high`; the local
   `bun run check` does not. A new high advisory in the lockfile turns every
   open PR red at once (#1359), so run `bun audit --audit-level=high` before
