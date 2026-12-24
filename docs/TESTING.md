@@ -24,9 +24,11 @@ Test files live under `tests/unit`, `tests/compat`, `tests/corpus`, or `tests/e2
 | `bun run test:changed`                                  | Affected tests in the default fast profile                          |
 | `bun run check:packages`                                | Standalone package typechecks and tests                             |
 
-The runner uses parallel execution for ordinary files. `STIMS_TEST_SHARDS` controls parallelism; `1` disables it. Browser-backed files marked with `browserTest` run in separate serial passes, including browser files within the corpus category. E2E files are serial.
+The runner uses parallel execution for ordinary files. `STIMS_TEST_SHARDS` controls parallelism; `1` disables it. Selected files and `test:changed` use the same worker pool, so each file gets its own globals and one leak cannot fail the files after it. Browser-backed files marked with `browserTest` run in separate serial passes, including browser files within the corpus category. E2E files are serial.
 
 Browser-backed tests need Playwright's Chromium: `bunx playwright install chromium`, or `bun run setup:browsers` in a container that ships one ([setup](../CONTRIBUTING.md#set-up)). Without it they skip, and a skipped browser test verifies nothing.
+
+`test:changed` covers uncommitted edits; add `--base origin/main` for work already committed on the branch (`verify` does). Both list any changed source file that no test reaches, because a passing run says nothing about it.
 
 Use `--no-bail` to report failures beyond the first failing file, `--timeout <ms>` to set the default test timeout, and `--junit-dir <directory>` to write per-pass reports. Explicit per-test timeouts remain effective.
 

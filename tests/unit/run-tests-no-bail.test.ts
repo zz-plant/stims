@@ -28,7 +28,8 @@ describe('scripts/run-tests.ts bail behaviour', () => {
   const files = [fixture('a', 2), fixture('b', 3)];
 
   test('stops at the first failing file by default', () => {
-    const out = runRunner(files, []);
+    // One worker: in the pool, b may finish before a's failure stops it.
+    const out = runRunner(files, [], { STIMS_TEST_SHARDS: '1' });
     expect(out).toContain('fixture a');
     expect(out).not.toContain('fixture b');
     expect(out).toContain('Bailed out');
