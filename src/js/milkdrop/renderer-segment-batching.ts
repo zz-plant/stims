@@ -5,9 +5,7 @@
 
 import type { Group, Mesh } from 'three';
 import {
-  AdditiveBlending,
   DoubleSide,
-  NormalBlending,
   ShaderMaterial,
   Group as ThreeGroup,
   Mesh as ThreeMesh,
@@ -15,6 +13,7 @@ import {
 import { disposeGeometry, disposeMaterial } from '../utils/three/three-dispose';
 import {
   createSegmentQuadGeometry,
+  getBlendParameters,
   getMilkdropLayerRenderOrder,
   type MilkdropRendererBatcher,
   syncSegmentMesh,
@@ -294,15 +293,12 @@ class InstancedSegmentBatch {
 
   constructor(renderOrder: number) {
     this.group.renderOrder = renderOrder;
-    this.normalMesh = this.createMesh(NormalBlending, renderOrder);
-    this.additiveMesh = this.createMesh(AdditiveBlending, renderOrder + 1);
+    this.normalMesh = this.createMesh(false, renderOrder);
+    this.additiveMesh = this.createMesh(true, renderOrder + 1);
     this.group.add(this.normalMesh, this.additiveMesh);
   }
 
-  private createMesh(
-    blending: typeof NormalBlending | typeof AdditiveBlending,
-    renderOrder: number,
-  ) {
+  private createMesh(additive: boolean, renderOrder: number) {
     const mesh = new ThreeMesh(
       SEGMENT_QUAD_GEOMETRY.clone(),
       new ShaderMaterial({
@@ -314,7 +310,7 @@ class InstancedSegmentBatch {
         // two-pass render (it bumps material.needsUpdate twice per object per
         // frame, forcing getParameters/getProgram churn on every material).
         forceSinglePass: true,
-        blending,
+        ...getBlendParameters(additive),
         vertexShader: `
           attribute vec2 segmentCoord;
           attribute vec4 instanceLine;

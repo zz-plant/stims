@@ -5,10 +5,8 @@
 
 import type { Group, Line, LineLoop, Points } from 'three';
 import {
-  AdditiveBlending,
   BufferGeometry,
   LineBasicMaterial,
-  NormalBlending,
   PointsMaterial,
   Group as ThreeGroup,
   Line as ThreeLine,
@@ -19,7 +17,10 @@ import type {
   MilkdropBackendBehavior,
   MilkdropRendererBatcher,
 } from '../renderer-adapter';
-import { ensureDynamicFloatAttribute } from '../renderer-adapter-shared';
+import {
+  ensureDynamicFloatAttribute,
+  getBlendParameters,
+} from '../renderer-adapter-shared';
 import type { MilkdropColor, MilkdropWaveVisual } from '../types';
 import { getMilkdropThickWaveSpread } from './primitive-rasterization-metrics';
 
@@ -137,7 +138,7 @@ function createWaveLayerObject(
         transparent: true,
         depthWrite: false,
         opacity,
-        ...(wave.additive ? { blending: AdditiveBlending } : {}),
+        ...getBlendParameters(wave.additive),
       }),
     );
     object.geometry.userData.skipDynamicBounds = true;
@@ -158,7 +159,7 @@ function createWaveLayerObject(
       transparent: true,
       depthWrite: false,
       opacity,
-      ...(wave.additive ? { blending: AdditiveBlending } : {}),
+      ...getBlendParameters(wave.additive),
     }),
   );
   object.geometry.userData.skipDynamicBounds = true;
@@ -233,14 +234,14 @@ function syncWaveLayerObject(
     const material = existing.material as PointsMaterial;
     material.size = wave.pointSize;
     material.sizeAttenuation = false;
-    material.blending = wave.additive ? AdditiveBlending : NormalBlending;
+    Object.assign(material, getBlendParameters(wave.additive));
     helpers.setMaterialColor(material, wave.color, opacity);
     syncWaveVertexColors(existing.geometry, material, wave.colors);
     applyWaveMaterialAlpha(material, wave);
   } else {
     const material = existing.material as LineBasicMaterial;
     material.linewidth = 1;
-    material.blending = wave.additive ? AdditiveBlending : NormalBlending;
+    Object.assign(material, getBlendParameters(wave.additive));
     helpers.setMaterialColor(material, wave.color, opacity);
     syncWaveVertexColors(existing.geometry, material, wave.colors);
     applyWaveMaterialAlpha(material, wave);
@@ -403,7 +404,7 @@ export function createLineObject(
         transparent: true,
         depthWrite: false,
         opacity: alpha,
-        ...(additive ? { blending: AdditiveBlending } : {}),
+        ...getBlendParameters(additive),
       }),
     ),
   );
@@ -459,7 +460,7 @@ export function syncLineObject(
 
   helpers.ensureGeometryPositions(existing.geometry, line.positions);
   const material = existing.material as LineBasicMaterial;
-  material.blending = line.additive ? AdditiveBlending : NormalBlending;
+  Object.assign(material, getBlendParameters(line.additive));
   helpers.setMaterialColor(material, line.color, line.alpha * alphaMultiplier);
   existing.position.z = 0.24;
   return existing;

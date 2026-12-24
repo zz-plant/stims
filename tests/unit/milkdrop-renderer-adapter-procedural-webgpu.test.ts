@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import {
-  AdditiveBlending,
   Group,
   LineSegments,
   OrthographicCamera,
@@ -10,6 +9,7 @@ import {
 } from 'three';
 import { NodeMaterial } from 'three/webgpu';
 import { createMilkdropRendererAdapter } from '../../src/js/milkdrop/renderer-adapter-factory.ts';
+import { ADDITIVE_BLEND } from '../../src/js/milkdrop/renderer-adapter-shared.ts';
 import { createWebGPUBatchingLayer } from '../../src/js/milkdrop/renderer-adapter-webgpu-batching.ts';
 import {
   buildCustomWaveProgramWgslCode,
@@ -825,7 +825,7 @@ modwavealphaend=0.4
       (child) =>
         isWebGPUSegmentBatchNode(child) &&
         child.material instanceof ShaderMaterial &&
-        child.material.blending === AdditiveBlending,
+        child.material.blending === ADDITIVE_BLEND.blending,
     );
 
     expect(additiveWaveMesh?.material).toBeInstanceOf(ShaderMaterial);

@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import type { Vector2 } from 'three';
 import {
-  AdditiveBlending,
   Group,
   type Mesh,
   MeshBasicMaterial,
@@ -13,6 +12,7 @@ import {
 } from 'three';
 import { createMilkdropRendererAdapterCore } from '../../src/js/milkdrop/renderer-adapter.ts';
 import { createMilkdropRendererAdapter } from '../../src/js/milkdrop/renderer-adapter-factory.ts';
+import { ADDITIVE_BLEND } from '../../src/js/milkdrop/renderer-adapter-shared.ts';
 import { createShapeBatchingLayer } from '../../src/js/milkdrop/renderer-adapter-webgpu-batching.ts';
 import { createNativeWebGpuShapeBatchMaterialFactory } from '../../src/js/milkdrop/renderer-backends/webgpu-batching-materials.ts';
 import type { MilkdropFeedbackManager } from '../../src/js/milkdrop/types.ts';
@@ -594,10 +594,10 @@ mv_y=6
             renderOrder?: number;
           }>;
           const normalBatch = customWaveBatches.find(
-            (child) => child.material.blending !== AdditiveBlending,
+            (child) => child.material.blending !== ADDITIVE_BLEND.blending,
           );
           const additiveBatch = customWaveBatches.find(
-            (child) => child.material.blending === AdditiveBlending,
+            (child) => child.material.blending === ADDITIVE_BLEND.blending,
           );
 
           expect(normalBatch?.renderOrder).toBe(50);

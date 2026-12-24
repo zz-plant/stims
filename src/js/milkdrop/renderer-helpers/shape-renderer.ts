@@ -5,13 +5,11 @@
 
 import type { Group, Line, LineLoop, Material, Mesh, Texture } from 'three';
 import {
-  AdditiveBlending,
   Color,
   DataTexture,
   DoubleSide,
   LineBasicMaterial,
   MeshBasicMaterial,
-  NormalBlending,
   RGBAFormat,
   ShaderMaterial,
   Group as ThreeGroup,
@@ -23,6 +21,7 @@ import type {
   MilkdropBackendBehavior,
   MilkdropRendererBatcher,
 } from '../renderer-adapter';
+import { ADDITIVE_BLEND, getBlendParameters } from '../renderer-adapter-shared';
 import type { MilkdropShapeVisual } from '../types';
 import { MILKDROP_THICK_SHAPE_PASS_OFFSET } from './primitive-rasterization-metrics';
 import {
@@ -227,7 +226,7 @@ function createShapeFillNodeMaterial(
   material.depthWrite = false;
   material.side = DoubleSide;
   if (shape.additive) {
-    material.blending = AdditiveBlending;
+    Object.assign(material, ADDITIVE_BLEND);
   }
   material.vertexNode = cameraProjectionMatrix
     .mul(modelViewMatrix)
@@ -291,7 +290,7 @@ function createShapeFillShaderMaterial(
     // two-pass render (it bumps material.needsUpdate twice per object per
     // frame, forcing getParameters/getProgram churn on every material).
     forceSinglePass: true,
-    ...(shape.additive ? { blending: AdditiveBlending } : {}),
+    ...getBlendParameters(shape.additive),
     vertexShader: `
       varying vec2 vLocal;
 
@@ -371,7 +370,7 @@ function createShapeFillMaterial(
     // two-pass render (it bumps material.needsUpdate twice per object per
     // frame, forcing getParameters/getProgram churn on every material).
     forceSinglePass: true,
-    ...(shape.additive ? { blending: AdditiveBlending } : {}),
+    ...getBlendParameters(shape.additive),
   });
 }
 
@@ -407,7 +406,7 @@ function createShapeOutlineLayerObject(
       ),
       opacity: opacity * alphaMultiplier,
       transparent: true,
-      ...(shape.additive ? { blending: AdditiveBlending } : {}),
+      ...getBlendParameters(shape.additive),
     }),
   );
   object.position.set(shape.x + offsetX, shape.y + offsetY, 0.16);
@@ -467,7 +466,7 @@ function syncShapeOutlineLayerObject(
   existing.scale.set(shape.radius, shape.radius, 1);
   existing.rotation.z = shape.rotation;
   const material = existing.material as LineBasicMaterial;
-  material.blending = shape.additive ? AdditiveBlending : NormalBlending;
+  Object.assign(material, getBlendParameters(shape.additive));
   helpers.setMaterialColor(
     material,
     shape.borderColor,
@@ -613,7 +612,7 @@ export function syncShapeFillMaterial(
 
     const material = mesh.material as ShaderMaterial;
     syncShapeShaderUniforms(material, shape, texture, alphaMultiplier);
-    material.blending = shape.additive ? AdditiveBlending : NormalBlending;
+    Object.assign(material, getBlendParameters(shape.additive));
     return;
   }
 
@@ -629,12 +628,12 @@ export function syncShapeFillMaterial(
       // two-pass render (it bumps material.needsUpdate twice per object per
       // frame, forcing getParameters/getProgram churn on every material).
       forceSinglePass: true,
-      ...(shape.additive ? { blending: AdditiveBlending } : {}),
+      ...getBlendParameters(shape.additive),
     });
   }
 
   const material = mesh.material as MeshBasicMaterial;
-  material.blending = shape.additive ? AdditiveBlending : NormalBlending;
+  Object.assign(material, getBlendParameters(shape.additive));
   const fillColor = helpers.getShapeFillFallbackColor(shape);
   helpers.setMaterialColor(
     material,
