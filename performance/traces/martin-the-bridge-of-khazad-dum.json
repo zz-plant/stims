@@ -1,14 +1,14 @@
 {
   "version": 1,
   "presetId": "martin-the-bridge-of-khazad-dum",
-  "capturedAt": "2026-10-14T04:28:00.831Z",
+  "capturedAt": "2026-12-24T09:45:23.930Z",
   "fps": 60,
   "scenario": "full-mix",
   "frameCount": 120,
   "inputs": null,
   "frames": [
     {
-      "digest": "7c6e1a15",
+      "digest": "f314c413",
       "variables": {
         "basstime": 0,
         "beat_sensitivity": 0.5,
@@ -669,7 +669,7 @@
         "shape1_ang": 0,
         "shape1_b": 0,
         "shape1_b2": 0,
-        "shape1_border_a": 0,
+        "shape1_border_a": 0.1,
         "shape1_border_b": 1,
         "shape1_border_g": 1,
         "shape1_border_r": 1,
@@ -830,7 +830,7 @@
         "shape4_ang": 0,
         "shape4_b": 0,
         "shape4_b2": 0,
-        "shape4_border_a": 0,
+        "shape4_border_a": 0.1,
         "shape4_border_b": 1,
         "shape4_border_g": 1,
         "shape4_border_r": 1,
@@ -872,7 +872,7 @@
         "shape_10_b": 0,
         "shape_10_b2": 0,
         "shape_10_bdrawback": 0,
-        "shape_10_border_a": 0,
+        "shape_10_border_a": 0.1,
         "shape_10_border_b": 1,
         "shape_10_border_g": 1,
         "shape_10_border_r": 1,
@@ -902,7 +902,7 @@
         "shape_11_b": 0,
         "shape_11_b2": 0,
         "shape_11_bdrawback": 0,
-        "shape_11_border_a": 0,
+        "shape_11_border_a": 0.1,
         "shape_11_border_b": 1,
         "shape_11_border_g": 1,
         "shape_11_border_r": 1,
@@ -932,7 +932,7 @@
         "shape_12_b": 0,
         "shape_12_b2": 0,
         "shape_12_bdrawback": 0,
-        "shape_12_border_a": 0,
+        "shape_12_border_a": 0.1,
         "shape_12_border_b": 1,
         "shape_12_border_g": 1,
         "shape_12_border_r": 1,
@@ -962,7 +962,7 @@
         "shape_13_b": 0,
         "shape_13_b2": 0,
         "shape_13_bdrawback": 0,
-        "shape_13_border_a": 0,
+        "shape_13_border_a": 0.1,
         "shape_13_border_b": 1,
         "shape_13_border_g": 1,
         "shape_13_border_r": 1,
@@ -992,7 +992,7 @@
         "shape_14_b": 0,
         "shape_14_b2": 0,
         "shape_14_bdrawback": 0,
-        "shape_14_border_a": 0,
+        "shape_14_border_a": 0.1,
         "shape_14_border_b": 1,
         "shape_14_border_g": 1,
         "shape_14_border_r": 1,
@@ -1022,7 +1022,7 @@
         "shape_15_b": 0,
         "shape_15_b2": 0,
         "shape_15_bdrawback": 0,
-        "shape_15_border_a": 0,
+        "shape_15_border_a": 0.1,
         "shape_15_border_b": 1,
         "shape_15_border_g": 1,
         "shape_15_border_r": 1,
@@ -1052,7 +1052,7 @@
         "shape_16_b": 0,
         "shape_16_b2": 0,
         "shape_16_bdrawback": 0,
-        "shape_16_border_a": 0,
+        "shape_16_border_a": 0.1,
         "shape_16_border_b": 1,
         "shape_16_border_g": 1,
         "shape_16_border_r": 1,
@@ -1082,7 +1082,7 @@
         "shape_17_b": 0,
         "shape_17_b2": 0,
         "shape_17_bdrawback": 0,
-        "shape_17_border_a": 0,
+        "shape_17_border_a": 0.1,
         "shape_17_border_b": 1,
         "shape_17_border_g": 1,
         "shape_17_border_r": 1,
@@ -1112,7 +1112,7 @@
         "shape_18_b": 0,
         "shape_18_b2": 0,
         "shape_18_bdrawback": 0,
-        "shape_18_border_a": 0,
+        "shape_18_border_a": 0.1,
         "shape_18_border_b": 1,
         "shape_18_border_g": 1,
         "shape_18_border_r": 1,
@@ -1142,7 +1142,7 @@
         "shape_19_b": 0,
         "shape_19_b2": 0,
         "shape_19_bdrawback": 0,
-        "shape_19_border_a": 0,
+        "shape_19_border_a": 0.1,
         "shape_19_border_b": 1,
         "shape_19_border_g": 1,
         "shape_19_border_r": 1,
@@ -1172,7 +1172,7 @@
         "shape_1_b": 0,
         "shape_1_b2": 0,
         "shape_1_bdrawback": 0,
-        "shape_1_border_a": 0,
+        "shape_1_border_a": 0.1,
         "shape_1_border_b": 1,
         "shape_1_border_g": 1,
         "shape_1_border_r": 1,
@@ -1202,7 +1202,7 @@
         "shape_20_b": 0,
         "shape_20_b2": 0,
         "shape_20_bdrawback": 0,
-        "shape_20_border_a": 0,
+        "shape_20_border_a": 0.1,
         "shape_20_border_b": 1,
         "shape_20_border_g": 1,
         "shape_20_border_r": 1,
@@ -1232,7 +1232,7 @@
         "shape_21_b": 0,
         "shape_21_b2": 0,
         "shape_21_bdrawback": 0,
-        "shape_21_border_a": 0,
+        "shape_21_border_a": 0.1,
         "shape_21_border_b": 1,
         "shape_21_border_g": 1,
         "shape_21_border_r": 1,
@@ -1262,7 +1262,7 @@
         "shape_22_b": 0,
         "shape_22_b2": 0,
         "shape_22_bdrawback": 0,
-        "shape_22_border_a": 0,
+        "shape_22_border_a": 0.1,
         "shape_22_border_b": 1,
         "shape_22_border_g": 1,
         "shape_22_border_r": 1,
@@ -1292,7 +1292,7 @@
         "shape_23_b": 0,
         "shape_23_b2": 0,
         "shape_23_bdrawback": 0,
-        "shape_23_border_a": 0,
+        "shape_23_border_a": 0.1,
         "shape_23_border_b": 1,
         "shape_23_border_g": 1,
         "shape_23_border_r": 1,
@@ -1322,7 +1322,7 @@
         "shape_24_b": 0,
         "shape_24_b2": 0,
         "shape_24_bdrawback": 0,
-        "shape_24_border_a": 0,
+        "shape_24_border_a": 0.1,
         "shape_24_border_b": 1,
         "shape_24_border_g": 1,
         "shape_24_border_r": 1,
@@ -1352,7 +1352,7 @@
         "shape_25_b": 0,
         "shape_25_b2": 0,
         "shape_25_bdrawback": 0,
-        "shape_25_border_a": 0,
+        "shape_25_border_a": 0.1,
         "shape_25_border_b": 1,
         "shape_25_border_g": 1,
         "shape_25_border_r": 1,
@@ -1382,7 +1382,7 @@
         "shape_26_b": 0,
         "shape_26_b2": 0,
         "shape_26_bdrawback": 0,
-        "shape_26_border_a": 0,
+        "shape_26_border_a": 0.1,
         "shape_26_border_b": 1,
         "shape_26_border_g": 1,
         "shape_26_border_r": 1,
@@ -1412,7 +1412,7 @@
         "shape_27_b": 0,
         "shape_27_b2": 0,
         "shape_27_bdrawback": 0,
-        "shape_27_border_a": 0,
+        "shape_27_border_a": 0.1,
         "shape_27_border_b": 1,
         "shape_27_border_g": 1,
         "shape_27_border_r": 1,
@@ -1442,7 +1442,7 @@
         "shape_28_b": 0,
         "shape_28_b2": 0,
         "shape_28_bdrawback": 0,
-        "shape_28_border_a": 0,
+        "shape_28_border_a": 0.1,
         "shape_28_border_b": 1,
         "shape_28_border_g": 1,
         "shape_28_border_r": 1,
@@ -1472,7 +1472,7 @@
         "shape_29_b": 0,
         "shape_29_b2": 0,
         "shape_29_bdrawback": 0,
-        "shape_29_border_a": 0,
+        "shape_29_border_a": 0.1,
         "shape_29_border_b": 1,
         "shape_29_border_g": 1,
         "shape_29_border_r": 1,
@@ -1532,7 +1532,7 @@
         "shape_30_b": 0,
         "shape_30_b2": 0,
         "shape_30_bdrawback": 0,
-        "shape_30_border_a": 0,
+        "shape_30_border_a": 0.1,
         "shape_30_border_b": 1,
         "shape_30_border_g": 1,
         "shape_30_border_r": 1,
@@ -1562,7 +1562,7 @@
         "shape_31_b": 0,
         "shape_31_b2": 0,
         "shape_31_bdrawback": 0,
-        "shape_31_border_a": 0,
+        "shape_31_border_a": 0.1,
         "shape_31_border_b": 1,
         "shape_31_border_g": 1,
         "shape_31_border_r": 1,
@@ -1592,7 +1592,7 @@
         "shape_32_b": 0,
         "shape_32_b2": 0,
         "shape_32_bdrawback": 0,
-        "shape_32_border_a": 0,
+        "shape_32_border_a": 0.1,
         "shape_32_border_b": 1,
         "shape_32_border_g": 1,
         "shape_32_border_r": 1,
@@ -1652,7 +1652,7 @@
         "shape_4_b": 0,
         "shape_4_b2": 0,
         "shape_4_bdrawback": 0,
-        "shape_4_border_a": 0,
+        "shape_4_border_a": 0.1,
         "shape_4_border_b": 1,
         "shape_4_border_g": 1,
         "shape_4_border_r": 1,
@@ -1682,7 +1682,7 @@
         "shape_5_b": 0,
         "shape_5_b2": 0,
         "shape_5_bdrawback": 0,
-        "shape_5_border_a": 0,
+        "shape_5_border_a": 0.1,
         "shape_5_border_b": 1,
         "shape_5_border_g": 1,
         "shape_5_border_r": 1,
@@ -1712,7 +1712,7 @@
         "shape_6_b": 0,
         "shape_6_b2": 0,
         "shape_6_bdrawback": 0,
-        "shape_6_border_a": 0,
+        "shape_6_border_a": 0.1,
         "shape_6_border_b": 1,
         "shape_6_border_g": 1,
         "shape_6_border_r": 1,
@@ -1742,7 +1742,7 @@
         "shape_7_b": 0,
         "shape_7_b2": 0,
         "shape_7_bdrawback": 0,
-        "shape_7_border_a": 0,
+        "shape_7_border_a": 0.1,
         "shape_7_border_b": 1,
         "shape_7_border_g": 1,
         "shape_7_border_r": 1,
@@ -1772,7 +1772,7 @@
         "shape_8_b": 0,
         "shape_8_b2": 0,
         "shape_8_bdrawback": 0,
-        "shape_8_border_a": 0,
+        "shape_8_border_a": 0.1,
         "shape_8_border_b": 1,
         "shape_8_border_g": 1,
         "shape_8_border_r": 1,
@@ -1802,7 +1802,7 @@
         "shape_9_b": 0,
         "shape_9_b2": 0,
         "shape_9_bdrawback": 0,
-        "shape_9_border_a": 0,
+        "shape_9_border_a": 0.1,
         "shape_9_border_b": 1,
         "shape_9_border_g": 1,
         "shape_9_border_r": 1,
@@ -2097,10 +2097,10 @@
       }
     },
     {
-      "digest": "724543c5",
+      "digest": "8c5bcb29",
       "variableSummary": {
-        "sum": 25357.167621866964,
-        "magnitude": 25359.957375415423
+        "sum": 25360.367621866917,
+        "magnitude": 25363.157375415376
       },
       "geometry": {
         "mainWave": 280.767481,
@@ -2109,10 +2109,10 @@
       }
     },
     {
-      "digest": "ac9569c6",
+      "digest": "320fd322",
       "variableSummary": {
-        "sum": 25357.02392982679,
-        "magnitude": 25359.96195666014
+        "sum": 25360.223929826745,
+        "magnitude": 25363.161956660093
       },
       "geometry": {
         "mainWave": 280.37454,
@@ -2121,10 +2121,10 @@
       }
     },
     {
-      "digest": "36e2bb11",
+      "digest": "29cf23e5",
       "variableSummary": {
-        "sum": 25356.8759463032,
-        "magnitude": 25359.962556857554
+        "sum": 25360.075946303154,
+        "magnitude": 25363.162556857507
       },
       "geometry": {
         "mainWave": 280.544218,
@@ -2133,10 +2133,10 @@
       }
     },
     {
-      "digest": "3901342c",
+      "digest": "7cc6dd0e",
       "variableSummary": {
-        "sum": 25356.72388401901,
-        "magnitude": 25359.95925330138
+        "sum": 25359.923884018965,
+        "magnitude": 25363.15925330133
       },
       "geometry": {
         "mainWave": 280.272044,
@@ -2145,10 +2145,10 @@
       }
     },
     {
-      "digest": "c5c96e6e",
+      "digest": "0fd518a4",
       "variableSummary": {
-        "sum": 25356.567700486583,
-        "magnitude": 25359.951906101847
+        "sum": 25359.767700486536,
+        "magnitude": 25363.1519061018
       },
       "geometry": {
         "mainWave": 280.115942,
@@ -2157,10 +2157,10 @@
       }
     },
     {
-      "digest": "4b16d132",
+      "digest": "5dc4664c",
       "variableSummary": {
-        "sum": 25356.407768461668,
-        "magnitude": 25359.940809052085
+        "sum": 25359.60776846162,
+        "magnitude": 25363.140809052038
       },
       "geometry": {
         "mainWave": 280.039596,
@@ -2169,10 +2169,10 @@
       }
     },
     {
-      "digest": "7f194530",
+      "digest": "61ab17f8",
       "variableSummary": {
-        "sum": 25356.243829759434,
-        "magnitude": 25359.925635520573
+        "sum": 25359.443829759388,
+        "magnitude": 25363.125635520526
       },
       "geometry": {
         "mainWave": 280.07628,
@@ -2181,10 +2181,10 @@
       }
     },
     {
-      "digest": "8859d990",
+      "digest": "b59c7c06",
       "variableSummary": {
-        "sum": 25356.076075694582,
-        "magnitude": 25359.906515078736
+        "sum": 25359.276075694535,
+        "magnitude": 25363.10651507869
       },
       "geometry": {
         "mainWave": 280.04051,
@@ -2193,10 +2193,10 @@
       }
     },
     {
-      "digest": "e867eee0",
+      "digest": "cdc338f4",
       "variableSummary": {
-        "sum": 25355.904529327014,
-        "magnitude": 25359.883413694417
+        "sum": 25359.104529326967,
+        "magnitude": 25363.08341369437
       },
       "geometry": {
         "mainWave": 279.775453,
@@ -2205,10 +2205,10 @@
       }
     },
     {
-      "digest": "25763901",
+      "digest": "46917c5f",
       "variableSummary": {
-        "sum": 25355.729335476426,
-        "magnitude": 25359.85642255188
+        "sum": 25358.92933547638,
+        "magnitude": 25363.056422551832
       },
       "geometry": {
         "mainWave": 279.949071,
@@ -2217,10 +2217,10 @@
       }
     },
     {
-      "digest": "4502d334",
+      "digest": "7aafefc4",
       "variableSummary": {
-        "sum": 25355.622570535932,
-        "magnitude": 25359.89756712831
+        "sum": 25358.822570535885,
+        "magnitude": 25363.097567128265
       },
       "geometry": {
         "mainWave": 279.992691,
@@ -2229,10 +2229,10 @@
       }
     },
     {
-      "digest": "08007618",
+      "digest": "a0a1be14",
       "variableSummary": {
-        "sum": 25355.516061982536,
-        "magnitude": 25359.938626229054
+        "sum": 25358.71606198249,
+        "magnitude": 25363.138626229007
       },
       "geometry": {
         "mainWave": 279.954397,
@@ -2241,10 +2241,10 @@
       }
     },
     {
-      "digest": "dbb8af11",
+      "digest": "12f7f6b5",
       "variableSummary": {
-        "sum": 25355.4102762464,
-        "magnitude": 25359.980019538412
+        "sum": 25358.610276246352,
+        "magnitude": 25363.180019538366
       },
       "geometry": {
         "mainWave": 279.957308,
@@ -2253,10 +2253,10 @@
       }
     },
     {
-      "digest": "ce533578",
+      "digest": "6aae3226",
       "variableSummary": {
-        "sum": 25355.304539279095,
-        "magnitude": 25360.021027968483
+        "sum": 25358.50453927905,
+        "magnitude": 25363.221027968437
       },
       "geometry": {
         "mainWave": 279.94385,
@@ -2265,10 +2265,10 @@
       }
     },
     {
-      "digest": "72ed2f7b",
+      "digest": "5295674f",
       "variableSummary": {
-        "sum": 25359.62504455452,
-        "magnitude": 25364.487801503314
+        "sum": 25362.825044554473,
+        "magnitude": 25367.687801503267
       },
       "geometry": {
         "mainWave": 279.911187,
@@ -2277,10 +2277,10 @@
       }
     },
     {
-      "digest": "3439cc2e",
+      "digest": "97471660",
       "variableSummary": {
-        "sum": 25359.477629147103,
-        "magnitude": 25364.486135162264
+        "sum": 25362.677629147056,
+        "magnitude": 25367.686135162217
       },
       "geometry": {
         "mainWave": 279.903799,
@@ -2289,10 +2289,10 @@
       }
     },
     {
-      "digest": "8b3718fd",
+      "digest": "5615d5d5",
       "variableSummary": {
-        "sum": 25360.566074201604,
-        "magnitude": 25365.720107148845
+        "sum": 25363.766074201558,
+        "magnitude": 25368.9201071488
       },
       "geometry": {
         "mainWave": 279.810285,
@@ -2301,10 +2301,10 @@
       }
     },
     {
-      "digest": "bcffa582",
+      "digest": "330a2fda",
       "variableSummary": {
-        "sum": 25360.737963117168,
-        "magnitude": 25366.037405586652
+        "sum": 25363.93796311712,
+        "magnitude": 25369.237405586606
       },
       "geometry": {
         "mainWave": 279.832908,
@@ -2313,10 +2313,10 @@
       }
     },
     {
-      "digest": "ffda89b3",
+      "digest": "b3e16711",
       "variableSummary": {
-        "sum": 25360.394226307904,
-        "magnitude": 25365.838542580223
+        "sum": 25363.594226307858,
+        "magnitude": 25369.038542580176
       },
       "geometry": {
         "mainWave": 279.741418,
@@ -2325,10 +2325,10 @@
       }
     },
     {
-      "digest": "857ce995",
+      "digest": "832dac05",
       "variableSummary": {
-        "sum": 25360.230539871183,
-        "magnitude": 25365.81915824955
+        "sum": 25363.430539871137,
+        "magnitude": 25369.019158249503
       },
       "geometry": {
         "mainWave": 279.751816,
@@ -2337,10 +2337,10 @@
       }
     },
     {
-      "digest": "b906f72e",
+      "digest": "cba5eb52",
       "variableSummary": {
-        "sum": 25359.426495418615,
-        "magnitude": 25365.158808677006
+        "sum": 25362.626495418568,
+        "magnitude": 25368.35880867696
       },
       "geometry": {
         "mainWave": 279.77089,
@@ -2349,10 +2349,10 @@
       }
     },
     {
-      "digest": "434e8f7d",
+      "digest": "cfba63ff",
       "variableSummary": {
-        "sum": 25359.536533253206,
-        "magnitude": 25365.41189905883
+        "sum": 25362.73653325316,
+        "magnitude": 25368.611899058782
       },
       "geometry": {
         "mainWave": 279.78793,
@@ -2361,10 +2361,10 @@
       }
     },
     {
-      "digest": "2e3188e8",
+      "digest": "2229681e",
       "variableSummary": {
-        "sum": 25359.620589497816,
-        "magnitude": 25365.638330814192
+        "sum": 25362.82058949777,
+        "magnitude": 25368.838330814146
       },
       "geometry": {
         "mainWave": 279.765848,
@@ -2373,10 +2373,10 @@
       }
     },
     {
-      "digest": "c0210588",
+      "digest": "474c30b4",
       "variableSummary": {
-        "sum": 25358.180625564608,
-        "magnitude": 25364.340031039595
+        "sum": 25361.38062556456,
+        "magnitude": 25367.54003103955
       },
       "geometry": {
         "mainWave": 279.779966,
@@ -2385,10 +2385,10 @@
       }
     },
     {
-      "digest": "6e272a7f",
+      "digest": "4a75fc59",
       "variableSummary": {
-        "sum": 25355.083962315926,
-        "magnitude": 25361.384286658802
+        "sum": 25358.28396231588,
+        "magnitude": 25364.584286658755
       },
       "geometry": {
         "mainWave": 279.812174,
@@ -2397,10 +2397,10 @@
       }
     },
     {
-      "digest": "42119653",
+      "digest": "ba516527",
       "variableSummary": {
-        "sum": 25355.03137388004,
-        "magnitude": 25361.47183823029
+        "sum": 25358.231373879993,
+        "magnitude": 25364.671838230242
       },
       "geometry": {
         "mainWave": 279.807618,
@@ -2409,10 +2409,10 @@
       }
     },
     {
-      "digest": "1745b8f1",
+      "digest": "50529865",
       "variableSummary": {
-        "sum": 25354.827530897644,
-        "magnitude": 25361.407323188214
+        "sum": 25358.027530897598,
+        "magnitude": 25364.607323188167
       },
       "geometry": {
         "mainWave": 279.839043,
@@ -2421,10 +2421,10 @@
       }
     },
     {
-      "digest": "1b64cb75",
+      "digest": "5ff6b51f",
       "variableSummary": {
-        "sum": 25354.999697613766,
-        "magnitude": 25361.717972930524
+        "sum": 25358.19969761372,
+        "magnitude": 25364.917972930478
       },
       "geometry": {
         "mainWave": 279.892498,
@@ -2433,10 +2433,10 @@
       }
     },
     {
-      "digest": "f3afc20e",
+      "digest": "80140620",
       "variableSummary": {
-        "sum": 25354.323757046743,
-        "magnitude": 25361.17963798592
+        "sum": 25357.523757046696,
+        "magnitude": 25364.379637985872
       },
       "geometry": {
         "mainWave": 279.744303,
@@ -2445,7 +2445,7 @@
       }
     },
     {
-      "digest": "2f884ea6",
+      "digest": "b659822e",
       "variables": {
         "basstime": 0,
         "beat_sensitivity": 0.5,
@@ -3106,7 +3106,7 @@
         "shape1_ang": 0,
         "shape1_b": 0,
         "shape1_b2": 0,
-        "shape1_border_a": 0,
+        "shape1_border_a": 0.1,
         "shape1_border_b": 1,
         "shape1_border_g": 1,
         "shape1_border_r": 1,
@@ -3267,7 +3267,7 @@
         "shape4_ang": 0,
         "shape4_b": 0,
         "shape4_b2": 0,
-        "shape4_border_a": 0,
+        "shape4_border_a": 0.1,
         "shape4_border_b": 1,
         "shape4_border_g": 1,
         "shape4_border_r": 1,
@@ -3309,7 +3309,7 @@
         "shape_10_b": 0,
         "shape_10_b2": 0,
         "shape_10_bdrawback": 0,
-        "shape_10_border_a": 0,
+        "shape_10_border_a": 0.1,
         "shape_10_border_b": 1,
         "shape_10_border_g": 1,
         "shape_10_border_r": 1,
@@ -3339,7 +3339,7 @@
         "shape_11_b": 0,
         "shape_11_b2": 0,
         "shape_11_bdrawback": 0,
-        "shape_11_border_a": 0,
+        "shape_11_border_a": 0.1,
         "shape_11_border_b": 1,
         "shape_11_border_g": 1,
         "shape_11_border_r": 1,
@@ -3369,7 +3369,7 @@
         "shape_12_b": 0,
         "shape_12_b2": 0,
         "shape_12_bdrawback": 0,
-        "shape_12_border_a": 0,
+        "shape_12_border_a": 0.1,
         "shape_12_border_b": 1,
         "shape_12_border_g": 1,
         "shape_12_border_r": 1,
@@ -3399,7 +3399,7 @@
         "shape_13_b": 0,
         "shape_13_b2": 0,
         "shape_13_bdrawback": 0,
-        "shape_13_border_a": 0,
+        "shape_13_border_a": 0.1,
         "shape_13_border_b": 1,
         "shape_13_border_g": 1,
         "shape_13_border_r": 1,
@@ -3429,7 +3429,7 @@
         "shape_14_b": 0,
         "shape_14_b2": 0,
         "shape_14_bdrawback": 0,
-        "shape_14_border_a": 0,
+        "shape_14_border_a": 0.1,
         "shape_14_border_b": 1,
         "shape_14_border_g": 1,
         "shape_14_border_r": 1,
@@ -3459,7 +3459,7 @@
         "shape_15_b": 0,
         "shape_15_b2": 0,
         "shape_15_bdrawback": 0,
-        "shape_15_border_a": 0,
+        "shape_15_border_a": 0.1,
         "shape_15_border_b": 1,
         "shape_15_border_g": 1,
         "shape_15_border_r": 1,
@@ -3489,7 +3489,7 @@
         "shape_16_b": 0,
         "shape_16_b2": 0,
         "shape_16_bdrawback": 0,
-        "shape_16_border_a": 0,
+        "shape_16_border_a": 0.1,
         "shape_16_border_b": 1,
         "shape_16_border_g": 1,
         "shape_16_border_r": 1,
@@ -3519,7 +3519,7 @@
         "shape_17_b": 0,
         "shape_17_b2": 0,
         "shape_17_bdrawback": 0,
-        "shape_17_border_a": 0,
+        "shape_17_border_a": 0.1,
         "shape_17_border_b": 1,
         "shape_17_border_g": 1,
         "shape_17_border_r": 1,
@@ -3549,7 +3549,7 @@
         "shape_18_b": 0,
         "shape_18_b2": 0,
         "shape_18_bdrawback": 0,
-        "shape_18_border_a": 0,
+        "shape_18_border_a": 0.1,
         "shape_18_border_b": 1,
         "shape_18_border_g": 1,
         "shape_18_border_r": 1,
@@ -3579,7 +3579,7 @@
         "shape_19_b": 0,
         "shape_19_b2": 0,
         "shape_19_bdrawback": 0,
-        "shape_19_border_a": 0,
+        "shape_19_border_a": 0.1,
         "shape_19_border_b": 1,
         "shape_19_border_g": 1,
         "shape_19_border_r": 1,
@@ -3609,7 +3609,7 @@
         "shape_1_b": 0,
         "shape_1_b2": 0,
         "shape_1_bdrawback": 0,
-        "shape_1_border_a": 0,
+        "shape_1_border_a": 0.1,
         "shape_1_border_b": 1,
         "shape_1_border_g": 1,
         "shape_1_border_r": 1,
@@ -3639,7 +3639,7 @@
         "shape_20_b": 0,
         "shape_20_b2": 0,
         "shape_20_bdrawback": 0,
-        "shape_20_border_a": 0,
+        "shape_20_border_a": 0.1,
         "shape_20_border_b": 1,
         "shape_20_border_g": 1,
         "shape_20_border_r": 1,
@@ -3669,7 +3669,7 @@
         "shape_21_b": 0,
         "shape_21_b2": 0,
         "shape_21_bdrawback": 0,
-        "shape_21_border_a": 0,
+        "shape_21_border_a": 0.1,
         "shape_21_border_b": 1,
         "shape_21_border_g": 1,
         "shape_21_border_r": 1,
@@ -3699,7 +3699,7 @@
         "shape_22_b": 0,
         "shape_22_b2": 0,
         "shape_22_bdrawback": 0,
-        "shape_22_border_a": 0,
+        "shape_22_border_a": 0.1,
         "shape_22_border_b": 1,
         "shape_22_border_g": 1,
         "shape_22_border_r": 1,
@@ -3729,7 +3729,7 @@
         "shape_23_b": 0,
         "shape_23_b2": 0,
         "shape_23_bdrawback": 0,
-        "shape_23_border_a": 0,
+        "shape_23_border_a": 0.1,
         "shape_23_border_b": 1,
         "shape_23_border_g": 1,
         "shape_23_border_r": 1,
@@ -3759,7 +3759,7 @@
         "shape_24_b": 0,
         "shape_24_b2": 0,
         "shape_24_bdrawback": 0,
-        "shape_24_border_a": 0,
+        "shape_24_border_a": 0.1,
         "shape_24_border_b": 1,
         "shape_24_border_g": 1,
         "shape_24_border_r": 1,
@@ -3789,7 +3789,7 @@
         "shape_25_b": 0,
         "shape_25_b2": 0,
         "shape_25_bdrawback": 0,
-        "shape_25_border_a": 0,
+        "shape_25_border_a": 0.1,
         "shape_25_border_b": 1,
         "shape_25_border_g": 1,
         "shape_25_border_r": 1,
@@ -3819,7 +3819,7 @@
         "shape_26_b": 0,
         "shape_26_b2": 0,
         "shape_26_bdrawback": 0,
-        "shape_26_border_a": 0,
+        "shape_26_border_a": 0.1,
         "shape_26_border_b": 1,
         "shape_26_border_g": 1,
         "shape_26_border_r": 1,
@@ -3849,7 +3849,7 @@
         "shape_27_b": 0,
         "shape_27_b2": 0,
         "shape_27_bdrawback": 0,
-        "shape_27_border_a": 0,
+        "shape_27_border_a": 0.1,
         "shape_27_border_b": 1,
         "shape_27_border_g": 1,
         "shape_27_border_r": 1,
@@ -3879,7 +3879,7 @@
         "shape_28_b": 0,
         "shape_28_b2": 0,
         "shape_28_bdrawback": 0,
-        "shape_28_border_a": 0,
+        "shape_28_border_a": 0.1,
         "shape_28_border_b": 1,
         "shape_28_border_g": 1,
         "shape_28_border_r": 1,
@@ -3909,7 +3909,7 @@
         "shape_29_b": 0,
         "shape_29_b2": 0,
         "shape_29_bdrawback": 0,
-        "shape_29_border_a": 0,
+        "shape_29_border_a": 0.1,
         "shape_29_border_b": 1,
         "shape_29_border_g": 1,
         "shape_29_border_r": 1,
@@ -3969,7 +3969,7 @@
         "shape_30_b": 0,
         "shape_30_b2": 0,
         "shape_30_bdrawback": 0,
-        "shape_30_border_a": 0,
+        "shape_30_border_a": 0.1,
         "shape_30_border_b": 1,
         "shape_30_border_g": 1,
         "shape_30_border_r": 1,
@@ -3999,7 +3999,7 @@
         "shape_31_b": 0,
         "shape_31_b2": 0,
         "shape_31_bdrawback": 0,
-        "shape_31_border_a": 0,
+        "shape_31_border_a": 0.1,
         "shape_31_border_b": 1,
         "shape_31_border_g": 1,
         "shape_31_border_r": 1,
@@ -4029,7 +4029,7 @@
         "shape_32_b": 0,
         "shape_32_b2": 0,
         "shape_32_bdrawback": 0,
-        "shape_32_border_a": 0,
+        "shape_32_border_a": 0.1,
         "shape_32_border_b": 1,
         "shape_32_border_g": 1,
         "shape_32_border_r": 1,
@@ -4089,7 +4089,7 @@
         "shape_4_b": 0,
         "shape_4_b2": 0,
         "shape_4_bdrawback": 0,
-        "shape_4_border_a": 0,
+        "shape_4_border_a": 0.1,
         "shape_4_border_b": 1,
         "shape_4_border_g": 1,
         "shape_4_border_r": 1,
@@ -4119,7 +4119,7 @@
         "shape_5_b": 0,
         "shape_5_b2": 0,
         "shape_5_bdrawback": 0,
-        "shape_5_border_a": 0,
+        "shape_5_border_a": 0.1,
         "shape_5_border_b": 1,
         "shape_5_border_g": 1,
         "shape_5_border_r": 1,
@@ -4149,7 +4149,7 @@
         "shape_6_b": 0,
         "shape_6_b2": 0,
         "shape_6_bdrawback": 0,
-        "shape_6_border_a": 0,
+        "shape_6_border_a": 0.1,
         "shape_6_border_b": 1,
         "shape_6_border_g": 1,
         "shape_6_border_r": 1,
@@ -4179,7 +4179,7 @@
         "shape_7_b": 0,
         "shape_7_b2": 0,
         "shape_7_bdrawback": 0,
-        "shape_7_border_a": 0,
+        "shape_7_border_a": 0.1,
         "shape_7_border_b": 1,
         "shape_7_border_g": 1,
         "shape_7_border_r": 1,
@@ -4209,7 +4209,7 @@
         "shape_8_b": 0,
         "shape_8_b2": 0,
         "shape_8_bdrawback": 0,
-        "shape_8_border_a": 0,
+        "shape_8_border_a": 0.1,
         "shape_8_border_b": 1,
         "shape_8_border_g": 1,
         "shape_8_border_r": 1,
@@ -4239,7 +4239,7 @@
         "shape_9_b": 0,
         "shape_9_b2": 0,
         "shape_9_bdrawback": 0,
-        "shape_9_border_a": 0,
+        "shape_9_border_a": 0.1,
         "shape_9_border_b": 1,
         "shape_9_border_g": 1,
         "shape_9_border_r": 1,
@@ -4534,10 +4534,10 @@
       }
     },
     {
-      "digest": "a29c094d",
+      "digest": "7162117b",
       "variableSummary": {
-        "sum": 25355.297096501312,
-        "magnitude": 25362.4254282995
+        "sum": 25358.497096501265,
+        "magnitude": 25365.625428299452
       },
       "geometry": {
         "mainWave": 279.14352,
@@ -4546,10 +4546,10 @@
       }
     },
     {
-      "digest": "ea93322b",
+      "digest": "cc8aa6c3",
       "variableSummary": {
-        "sum": 25354.945413231788,
-        "magnitude": 25362.208527073413
+        "sum": 25358.14541323174,
+        "magnitude": 25365.408527073367
       },
       "geometry": {
         "mainWave": 279.098351,
@@ -4558,10 +4558,10 @@
       }
     },
     {
-      "digest": "1eb309b8",
+      "digest": "1972103a",
       "variableSummary": {
-        "sum": 25354.365511741835,
-        "magnitude": 25361.762403840246
+        "sum": 25357.56551174179,
+        "magnitude": 25364.9624038402
       },
       "geometry": {
         "mainWave": 279.131405,
@@ -4570,10 +4570,10 @@
       }
     },
     {
-      "digest": "9fb4d7d4",
+      "digest": "101919a6",
       "variableSummary": {
-        "sum": 25353.990315521063,
-        "magnitude": 25361.51995139612
+        "sum": 25357.190315521017,
+        "magnitude": 25364.719951396073
       },
       "geometry": {
         "mainWave": 279.114971,
@@ -4582,10 +4582,10 @@
       }
     },
     {
-      "digest": "76a84338",
+      "digest": "8ef24c12",
       "variableSummary": {
-        "sum": 25353.846679446968,
-        "magnitude": 25361.507994291573
+        "sum": 25357.04667944692,
+        "magnitude": 25364.707994291526
       },
       "geometry": {
         "mainWave": 279.399229,
@@ -4594,10 +4594,10 @@
       }
     },
     {
-      "digest": "07e5b050",
+      "digest": "2ad5a48a",
       "variableSummary": {
-        "sum": 25353.691155946493,
-        "magnitude": 25361.48305499703
+        "sum": 25356.891155946447,
+        "magnitude": 25364.68305499698
       },
       "geometry": {
         "mainWave": 279.328873,
@@ -4606,10 +4606,10 @@
       }
     },
     {
-      "digest": "4fe813a2",
+      "digest": "9b71fe82",
       "variableSummary": {
-        "sum": 25353.70262951826,
-        "magnitude": 25361.623988428888
+        "sum": 25356.902629518212,
+        "magnitude": 25364.82398842884
       },
       "geometry": {
         "mainWave": 279.63066,
@@ -4618,10 +4618,10 @@
       }
     },
     {
-      "digest": "a4c16093",
+      "digest": "67875043",
       "variableSummary": {
-        "sum": 25353.45653714938,
-        "magnitude": 25361.50620237107
+        "sum": 25356.656537149334,
+        "magnitude": 25364.706202371024
       },
       "geometry": {
         "mainWave": 279.633304,
@@ -4630,10 +4630,10 @@
       }
     },
     {
-      "digest": "93fb6427",
+      "digest": "52deaf59",
       "variableSummary": {
-        "sum": 25352.90978131779,
-        "magnitude": 25361.086570481817
+        "sum": 25356.109781317744,
+        "magnitude": 25364.28657048177
       },
       "geometry": {
         "mainWave": 279.840782,
@@ -4642,10 +4642,10 @@
       }
     },
     {
-      "digest": "21d6ab2a",
+      "digest": "4392ea1c",
       "variableSummary": {
-        "sum": 25352.854104212856,
-        "magnitude": 25361.156806519328
+        "sum": 25356.05410421281,
+        "magnitude": 25364.35680651928
       },
       "geometry": {
         "mainWave": 279.786233,
@@ -4654,10 +4654,10 @@
       }
     },
     {
-      "digest": "5778eb14",
+      "digest": "392ba09e",
       "variableSummary": {
-        "sum": 25352.48255122229,
-        "magnitude": 25360.90992783371
+        "sum": 25355.682551222242,
+        "magnitude": 25364.109927833662
       },
       "geometry": {
         "mainWave": 279.75235,
@@ -4666,10 +4666,10 @@
       }
     },
     {
-      "digest": "2569cf07",
+      "digest": "c26acf6f",
       "variableSummary": {
-        "sum": 25352.00972196602,
-        "magnitude": 25360.560506406135
+        "sum": 25355.209721965974,
+        "magnitude": 25363.760506406088
       },
       "geometry": {
         "mainWave": 279.816233,
@@ -4678,10 +4678,10 @@
       }
     },
     {
-      "digest": "b60d5dc3",
+      "digest": "1c5b2929",
       "variableSummary": {
-        "sum": 25351.790258060322,
-        "magnitude": 25360.46315661821
+        "sum": 25354.990258060276,
+        "magnitude": 25363.663156618164
       },
       "geometry": {
         "mainWave": 279.89045,
@@ -4690,10 +4690,10 @@
       }
     },
     {
-      "digest": "1724c340",
+      "digest": "6409b9da",
       "variableSummary": {
-        "sum": 25351.47047313934,
-        "magnitude": 25360.264165279066
+        "sum": 25354.670473139293,
+        "magnitude": 25363.46416527902
       },
       "geometry": {
         "mainWave": 279.843881,
@@ -4702,10 +4702,10 @@
       }
     },
     {
-      "digest": "46859493",
+      "digest": "3376718f",
       "variableSummary": {
-        "sum": 25367.431186709022,
-        "magnitude": 25376.336209389097
+        "sum": 25370.631186708975,
+        "magnitude": 25379.53620938905
       },
       "geometry": {
         "mainWave": 279.801703,
@@ -4714,10 +4714,10 @@
       }
     },
     {
-      "digest": "f0fc5410",
+      "digest": "11a0d12e",
       "variableSummary": {
-        "sum": 25364.72415302844,
-        "magnitude": 25373.739086484416
+        "sum": 25367.924153028394,
+        "magnitude": 25376.93908648437
       },
       "geometry": {
         "mainWave": 279.832051,
@@ -4726,10 +4726,10 @@
       }
     },
     {
-      "digest": "3df0dd41",
+      "digest": "2bbc4b91",
       "variableSummary": {
-        "sum": 25365.1964392097,
-        "magnitude": 25374.319839127354
+        "sum": 25368.396439209653,
+        "magnitude": 25377.519839127308
       },
       "geometry": {
         "mainWave": 279.815858,
@@ -4738,10 +4738,10 @@
       }
     },
     {
-      "digest": "72f52542",
+      "digest": "bbf6817e",
       "variableSummary": {
-        "sum": 25363.327600306893,
-        "magnitude": 25372.55799824223
+        "sum": 25366.527600306847,
+        "magnitude": 25375.757998242185
       },
       "geometry": {
         "mainWave": 279.785357,
@@ -4750,10 +4750,10 @@
       }
     },
     {
-      "digest": "4b542fb6",
+      "digest": "c778b232",
       "variableSummary": {
-        "sum": 25363.453918434363,
-        "magnitude": 25372.78982223936
+        "sum": 25366.653918434316,
+        "magnitude": 25375.989822239313
       },
       "geometry": {
         "mainWave": 279.842992,
@@ -4762,10 +4762,10 @@
       }
     },
     {
-      "digest": "4c60766c",
+      "digest": "0e2bf726",
       "variableSummary": {
-        "sum": 25362.05219042635,
-        "magnitude": 25371.49208468049
+        "sum": 25365.252190426305,
+        "magnitude": 25374.692084680442
       },
       "geometry": {
         "mainWave": 279.786866,
@@ -4774,10 +4774,10 @@
       }
     },
     {
-      "digest": "e9aed540",
+      "digest": "14fd9353",
       "variableSummary": {
-        "sum": 25361.2891658423,
-        "magnitude": 25370.83151228976
+        "sum": 25364.489165842253,
+        "magnitude": 25374.031512289712
       },
       "geometry": {
         "mainWave": 279.793439,
@@ -4786,10 +4786,10 @@
       }
     },
     {
-      "digest": "6e61166a",
+      "digest": "2ac9d434",
       "variableSummary": {
-        "sum": 25360.38377993485,
-        "magnitude": 25370.02701792745
+        "sum": 25363.583779934805,
+        "magnitude": 25373.227017927402
       },
       "geometry": {
         "mainWave": 279.859796,
@@ -4798,10 +4798,10 @@
       }
     },
     {
-      "digest": "c937dbf6",
+      "digest": "2c3237e6",
       "variableSummary": {
-        "sum": 25360.778167116987,
-        "magnitude": 25370.52071406266
+        "sum": 25363.97816711694,
+        "magnitude": 25373.720714062612
       },
       "geometry": {
         "mainWave": 279.848079,
@@ -4810,10 +4810,10 @@
       }
     },
     {
-      "digest": "014a0e5a",
+      "digest": "4e2c08a8",
       "variableSummary": {
-        "sum": 25358.811251538154,
-        "magnitude": 25368.651503355035
+        "sum": 25362.011251538108,
+        "magnitude": 25371.85150335499
       },
       "geometry": {
         "mainWave": 279.913374,
@@ -4822,10 +4822,10 @@
       }
     },
     {
-      "digest": "b8c09981",
+      "digest": "f409a1b1",
       "variableSummary": {
-        "sum": 25356.141610236606,
-        "magnitude": 25366.077941812575
+        "sum": 25359.34161023656,
+        "magnitude": 25369.27794181253
       },
       "geometry": {
         "mainWave": 279.92289,
@@ -4834,10 +4834,10 @@
       }
     },
     {
-      "digest": "8d03b73f",
+      "digest": "66fdcbf9",
       "variableSummary": {
-        "sum": 25356.2457805461,
-        "magnitude": 25366.2765462038
+        "sum": 25359.445780546055,
+        "magnitude": 25369.476546203754
       },
       "geometry": {
         "mainWave": 279.911943,
@@ -4846,10 +4846,10 @@
       }
     },
     {
-      "digest": "463cef12",
+      "digest": "143c5fd5",
       "variableSummary": {
-        "sum": 25355.5565476063,
-        "magnitude": 25365.680081573308
+        "sum": 25358.756547606252,
+        "magnitude": 25368.88008157326
       },
       "geometry": {
         "mainWave": 280.029368,
@@ -4858,10 +4858,10 @@
       }
     },
     {
-      "digest": "be549946",
+      "digest": "93ca7c9a",
       "variableSummary": {
-        "sum": 25354.51756649698,
-        "magnitude": 25364.732183381457
+        "sum": 25357.717566496933,
+        "magnitude": 25367.93218338141
       },
       "geometry": {
         "mainWave": 280.029631,
@@ -4870,10 +4870,10 @@
       }
     },
     {
-      "digest": "d135149b",
+      "digest": "ce4173a3",
       "variableSummary": {
-        "sum": 25354.702275356278,
-        "magnitude": 25365.006270627608
+        "sum": 25357.90227535623,
+        "magnitude": 25368.20627062756
       },
       "geometry": {
         "mainWave": 279.981616,
@@ -4882,7 +4882,7 @@
       }
     },
     {
-      "digest": "1cc6270a",
+      "digest": "aa7bd2ee",
       "variables": {
         "basstime": 0,
         "beat_sensitivity": 0.5,
@@ -5543,7 +5543,7 @@
         "shape1_ang": 0,
         "shape1_b": 0,
         "shape1_b2": 0,
-        "shape1_border_a": 0,
+        "shape1_border_a": 0.1,
         "shape1_border_b": 1,
         "shape1_border_g": 1,
         "shape1_border_r": 1,
@@ -5704,7 +5704,7 @@
         "shape4_ang": 0,
         "shape4_b": 0,
         "shape4_b2": 0,
-        "shape4_border_a": 0,
+        "shape4_border_a": 0.1,
         "shape4_border_b": 1,
         "shape4_border_g": 1,
         "shape4_border_r": 1,
@@ -5746,7 +5746,7 @@
         "shape_10_b": 0,
         "shape_10_b2": 0,
         "shape_10_bdrawback": 0,
-        "shape_10_border_a": 0,
+        "shape_10_border_a": 0.1,
         "shape_10_border_b": 1,
         "shape_10_border_g": 1,
         "shape_10_border_r": 1,
@@ -5776,7 +5776,7 @@
         "shape_11_b": 0,
         "shape_11_b2": 0,
         "shape_11_bdrawback": 0,
-        "shape_11_border_a": 0,
+        "shape_11_border_a": 0.1,
         "shape_11_border_b": 1,
         "shape_11_border_g": 1,
         "shape_11_border_r": 1,
@@ -5806,7 +5806,7 @@
         "shape_12_b": 0,
         "shape_12_b2": 0,
         "shape_12_bdrawback": 0,
-        "shape_12_border_a": 0,
+        "shape_12_border_a": 0.1,
         "shape_12_border_b": 1,
         "shape_12_border_g": 1,
         "shape_12_border_r": 1,
@@ -5836,7 +5836,7 @@
         "shape_13_b": 0,
         "shape_13_b2": 0,
         "shape_13_bdrawback": 0,
-        "shape_13_border_a": 0,
+        "shape_13_border_a": 0.1,
         "shape_13_border_b": 1,
         "shape_13_border_g": 1,
         "shape_13_border_r": 1,
@@ -5866,7 +5866,7 @@
         "shape_14_b": 0,
         "shape_14_b2": 0,
         "shape_14_bdrawback": 0,
-        "shape_14_border_a": 0,
+        "shape_14_border_a": 0.1,
         "shape_14_border_b": 1,
         "shape_14_border_g": 1,
         "shape_14_border_r": 1,
@@ -5896,7 +5896,7 @@
         "shape_15_b": 0,
         "shape_15_b2": 0,
         "shape_15_bdrawback": 0,
-        "shape_15_border_a": 0,
+        "shape_15_border_a": 0.1,
         "shape_15_border_b": 1,
         "shape_15_border_g": 1,
         "shape_15_border_r": 1,
@@ -5926,7 +5926,7 @@
         "shape_16_b": 0,
         "shape_16_b2": 0,
         "shape_16_bdrawback": 0,
-        "shape_16_border_a": 0,
+        "shape_16_border_a": 0.1,
         "shape_16_border_b": 1,
         "shape_16_border_g": 1,
         "shape_16_border_r": 1,
@@ -5956,7 +5956,7 @@
         "shape_17_b": 0,
         "shape_17_b2": 0,
         "shape_17_bdrawback": 0,
-        "shape_17_border_a": 0,
+        "shape_17_border_a": 0.1,
         "shape_17_border_b": 1,
         "shape_17_border_g": 1,
         "shape_17_border_r": 1,
@@ -5986,7 +5986,7 @@
         "shape_18_b": 0,
         "shape_18_b2": 0,
         "shape_18_bdrawback": 0,
-        "shape_18_border_a": 0,
+        "shape_18_border_a": 0.1,
         "shape_18_border_b": 1,
         "shape_18_border_g": 1,
         "shape_18_border_r": 1,
@@ -6016,7 +6016,7 @@
         "shape_19_b": 0,
         "shape_19_b2": 0,
         "shape_19_bdrawback": 0,
-        "shape_19_border_a": 0,
+        "shape_19_border_a": 0.1,
         "shape_19_border_b": 1,
         "shape_19_border_g": 1,
         "shape_19_border_r": 1,
@@ -6046,7 +6046,7 @@
         "shape_1_b": 0,
         "shape_1_b2": 0,
         "shape_1_bdrawback": 0,
-        "shape_1_border_a": 0,
+        "shape_1_border_a": 0.1,
         "shape_1_border_b": 1,
         "shape_1_border_g": 1,
         "shape_1_border_r": 1,
@@ -6076,7 +6076,7 @@
         "shape_20_b": 0,
         "shape_20_b2": 0,
         "shape_20_bdrawback": 0,
-        "shape_20_border_a": 0,
+        "shape_20_border_a": 0.1,
         "shape_20_border_b": 1,
         "shape_20_border_g": 1,
         "shape_20_border_r": 1,
@@ -6106,7 +6106,7 @@
         "shape_21_b": 0,
         "shape_21_b2": 0,
         "shape_21_bdrawback": 0,
-        "shape_21_border_a": 0,
+        "shape_21_border_a": 0.1,
         "shape_21_border_b": 1,
         "shape_21_border_g": 1,
         "shape_21_border_r": 1,
@@ -6136,7 +6136,7 @@
         "shape_22_b": 0,
         "shape_22_b2": 0,
         "shape_22_bdrawback": 0,
-        "shape_22_border_a": 0,
+        "shape_22_border_a": 0.1,
         "shape_22_border_b": 1,
         "shape_22_border_g": 1,
         "shape_22_border_r": 1,
@@ -6166,7 +6166,7 @@
         "shape_23_b": 0,
         "shape_23_b2": 0,
         "shape_23_bdrawback": 0,
-        "shape_23_border_a": 0,
+        "shape_23_border_a": 0.1,
         "shape_23_border_b": 1,
         "shape_23_border_g": 1,
         "shape_23_border_r": 1,
@@ -6196,7 +6196,7 @@
         "shape_24_b": 0,
         "shape_24_b2": 0,
         "shape_24_bdrawback": 0,
-        "shape_24_border_a": 0,
+        "shape_24_border_a": 0.1,
         "shape_24_border_b": 1,
         "shape_24_border_g": 1,
         "shape_24_border_r": 1,
@@ -6226,7 +6226,7 @@
         "shape_25_b": 0,
         "shape_25_b2": 0,
         "shape_25_bdrawback": 0,
-        "shape_25_border_a": 0,
+        "shape_25_border_a": 0.1,
         "shape_25_border_b": 1,
         "shape_25_border_g": 1,
         "shape_25_border_r": 1,
@@ -6256,7 +6256,7 @@
         "shape_26_b": 0,
         "shape_26_b2": 0,
         "shape_26_bdrawback": 0,
-        "shape_26_border_a": 0,
+        "shape_26_border_a": 0.1,
         "shape_26_border_b": 1,
         "shape_26_border_g": 1,
         "shape_26_border_r": 1,
@@ -6286,7 +6286,7 @@
         "shape_27_b": 0,
         "shape_27_b2": 0,
         "shape_27_bdrawback": 0,
-        "shape_27_border_a": 0,
+        "shape_27_border_a": 0.1,
         "shape_27_border_b": 1,
         "shape_27_border_g": 1,
         "shape_27_border_r": 1,
@@ -6316,7 +6316,7 @@
         "shape_28_b": 0,
         "shape_28_b2": 0,
         "shape_28_bdrawback": 0,
-        "shape_28_border_a": 0,
+        "shape_28_border_a": 0.1,
         "shape_28_border_b": 1,
         "shape_28_border_g": 1,
         "shape_28_border_r": 1,
@@ -6346,7 +6346,7 @@
         "shape_29_b": 0,
         "shape_29_b2": 0,
         "shape_29_bdrawback": 0,
-        "shape_29_border_a": 0,
+        "shape_29_border_a": 0.1,
         "shape_29_border_b": 1,
         "shape_29_border_g": 1,
         "shape_29_border_r": 1,
@@ -6406,7 +6406,7 @@
         "shape_30_b": 0,
         "shape_30_b2": 0,
         "shape_30_bdrawback": 0,
-        "shape_30_border_a": 0,
+        "shape_30_border_a": 0.1,
         "shape_30_border_b": 1,
         "shape_30_border_g": 1,
         "shape_30_border_r": 1,
@@ -6436,7 +6436,7 @@
         "shape_31_b": 0,
         "shape_31_b2": 0,
         "shape_31_bdrawback": 0,
-        "shape_31_border_a": 0,
+        "shape_31_border_a": 0.1,
         "shape_31_border_b": 1,
         "shape_31_border_g": 1,
         "shape_31_border_r": 1,
@@ -6466,7 +6466,7 @@
         "shape_32_b": 0,
         "shape_32_b2": 0,
         "shape_32_bdrawback": 0,
-        "shape_32_border_a": 0,
+        "shape_32_border_a": 0.1,
         "shape_32_border_b": 1,
         "shape_32_border_g": 1,
         "shape_32_border_r": 1,
@@ -6526,7 +6526,7 @@
         "shape_4_b": 0,
         "shape_4_b2": 0,
         "shape_4_bdrawback": 0,
-        "shape_4_border_a": 0,
+        "shape_4_border_a": 0.1,
         "shape_4_border_b": 1,
         "shape_4_border_g": 1,
         "shape_4_border_r": 1,
@@ -6556,7 +6556,7 @@
         "shape_5_b": 0,
         "shape_5_b2": 0,
         "shape_5_bdrawback": 0,
-        "shape_5_border_a": 0,
+        "shape_5_border_a": 0.1,
         "shape_5_border_b": 1,
         "shape_5_border_g": 1,
         "shape_5_border_r": 1,
@@ -6586,7 +6586,7 @@
         "shape_6_b": 0,
         "shape_6_b2": 0,
         "shape_6_bdrawback": 0,
-        "shape_6_border_a": 0,
+        "shape_6_border_a": 0.1,
         "shape_6_border_b": 1,
         "shape_6_border_g": 1,
         "shape_6_border_r": 1,
@@ -6616,7 +6616,7 @@
         "shape_7_b": 0,
         "shape_7_b2": 0,
         "shape_7_bdrawback": 0,
-        "shape_7_border_a": 0,
+        "shape_7_border_a": 0.1,
         "shape_7_border_b": 1,
         "shape_7_border_g": 1,
         "shape_7_border_r": 1,
@@ -6646,7 +6646,7 @@
         "shape_8_b": 0,
         "shape_8_b2": 0,
         "shape_8_bdrawback": 0,
-        "shape_8_border_a": 0,
+        "shape_8_border_a": 0.1,
         "shape_8_border_b": 1,
         "shape_8_border_g": 1,
         "shape_8_border_r": 1,
@@ -6676,7 +6676,7 @@
         "shape_9_b": 0,
         "shape_9_b2": 0,
         "shape_9_bdrawback": 0,
-        "shape_9_border_a": 0,
+        "shape_9_border_a": 0.1,
         "shape_9_border_b": 1,
         "shape_9_border_g": 1,
         "shape_9_border_r": 1,
@@ -6971,10 +6971,10 @@
       }
     },
     {
-      "digest": "e5632cb0",
+      "digest": "c96bc56c",
       "variableSummary": {
-        "sum": 25354.649375700214,
-        "magnitude": 25365.126940031765
+        "sum": 25357.849375700167,
+        "magnitude": 25368.32694003172
       },
       "geometry": {
         "mainWave": 280.789246,
@@ -6983,10 +6983,10 @@
       }
     },
     {
-      "digest": "81214655",
+      "digest": "58cfc7a3",
       "variableSummary": {
-        "sum": 25354.089763089218,
-        "magnitude": 25364.651482264842
+        "sum": 25357.28976308917,
+        "magnitude": 25367.851482264796
       },
       "geometry": {
         "mainWave": 280.564218,
@@ -6995,10 +6995,10 @@
       }
     },
     {
-      "digest": "01839263",
+      "digest": "80eab4ff",
       "variableSummary": {
-        "sum": 25353.650853647185,
-        "magnitude": 25364.294951487176
+        "sum": 25356.850853647138,
+        "magnitude": 25367.49495148713
       },
       "geometry": {
         "mainWave": 280.64298,
@@ -7007,10 +7007,10 @@
       }
     },
     {
-      "digest": "b1e93a10",
+      "digest": "ea811a3e",
       "variableSummary": {
-        "sum": 25353.31191678175,
-        "magnitude": 25364.03660044456
+        "sum": 25356.511916781703,
+        "magnitude": 25367.236600444514
       },
       "geometry": {
         "mainWave": 280.392392,
@@ -7019,10 +7019,10 @@
       }
     },
     {
-      "digest": "48ffa8bc",
+      "digest": "1a58cc2a",
       "variableSummary": {
-        "sum": 25352.36580780076,
-        "magnitude": 25363.169268292313
+        "sum": 25355.565807800715,
+        "magnitude": 25366.369268292266
       },
       "geometry": {
         "mainWave": 280.198982,
@@ -7031,10 +7031,10 @@
       }
     },
     {
-      "digest": "beb33ad0",
+      "digest": "fd33ce3e",
       "variableSummary": {
-        "sum": 25352.42452092077,
-        "magnitude": 25363.304933608113
+        "sum": 25355.624520920723,
+        "magnitude": 25366.504933608066
       },
       "geometry": {
         "mainWave": 280.038273,
@@ -7043,10 +7043,10 @@
       }
     },
     {
-      "digest": "6c0e2dd8",
+      "digest": "41785044",
       "variableSummary": {
-        "sum": 25351.780244486356,
-        "magnitude": 25362.735769615625
+        "sum": 25354.98024448631,
+        "magnitude": 25365.93576961558
       },
       "geometry": {
         "mainWave": 280.12032,
@@ -7055,10 +7055,10 @@
       }
     },
     {
-      "digest": "e3515572",
+      "digest": "64076eb9",
       "variableSummary": {
-        "sum": 25351.54586994619,
-        "magnitude": 25362.57465316468
+        "sum": 25354.745869946142,
+        "magnitude": 25365.774653164633
       },
       "geometry": {
         "mainWave": 280.051194,
@@ -7067,10 +7067,10 @@
       }
     },
     {
-      "digest": "e50c50e0",
+      "digest": "34e11270",
       "variableSummary": {
-        "sum": 25351.353935866096,
-        "magnitude": 25362.454108748276
+        "sum": 25354.55393586605,
+        "magnitude": 25365.65410874823
       },
       "geometry": {
         "mainWave": 280.014544,
@@ -7079,10 +7079,10 @@
       }
     },
     {
-      "digest": "f76fcf59",
+      "digest": "e2f75577",
       "variableSummary": {
-        "sum": 25350.737382584586,
-        "magnitude": 25361.907063161976
+        "sum": 25353.93738258454,
+        "magnitude": 25365.10706316193
       },
       "geometry": {
         "mainWave": 280.026233,
@@ -7091,10 +7091,10 @@
       }
     },
     {
-      "digest": "4592c880",
+      "digest": "868330d8",
       "variableSummary": {
-        "sum": 25350.49352127313,
-        "magnitude": 25361.73081456794
+        "sum": 25353.693521273082,
+        "magnitude": 25364.930814567895
       },
       "geometry": {
         "mainWave": 280.019856,
@@ -7103,10 +7103,10 @@
       }
     },
     {
-      "digest": "066da541",
+      "digest": "3af58d2f",
       "variableSummary": {
-        "sum": 25350.475663795278,
-        "magnitude": 25361.77866235763
+        "sum": 25353.67566379523,
+        "magnitude": 25364.978662357582
       },
       "geometry": {
         "mainWave": 280.034179,
@@ -7115,10 +7115,10 @@
       }
     },
     {
-      "digest": "49c46e62",
+      "digest": "458bee3c",
       "variableSummary": {
-        "sum": 25350.23521309025,
-        "magnitude": 25361.601997538804
+        "sum": 25353.435213090204,
+        "magnitude": 25364.801997538758
       },
       "geometry": {
         "mainWave": 280.00706,
@@ -7127,10 +7127,10 @@
       }
     },
     {
-      "digest": "ebbb5064",
+      "digest": "6ce32dde",
       "variableSummary": {
-        "sum": 25349.858073329684,
-        "magnitude": 25361.286712895613
+        "sum": 25353.058073329637,
+        "magnitude": 25364.486712895567
       },
       "geometry": {
         "mainWave": 280.027896,
@@ -7139,10 +7139,10 @@
       }
     },
     {
-      "digest": "c56754c8",
+      "digest": "3a0efa58",
       "variableSummary": {
-        "sum": 25364.477727737176,
-        "magnitude": 25375.966533517698
+        "sum": 25367.67772773713,
+        "magnitude": 25379.16653351765
       },
       "geometry": {
         "mainWave": 280.073519,
@@ -7151,10 +7151,10 @@
       }
     },
     {
-      "digest": "0e755a9f",
+      "digest": "455c81a1",
       "variableSummary": {
-        "sum": 25362.57594304117,
-        "magnitude": 25374.12296319648
+        "sum": 25365.775943041124,
+        "magnitude": 25377.322963196435
       },
       "geometry": {
         "mainWave": 279.991331,
@@ -7163,10 +7163,10 @@
       }
     },
     {
-      "digest": "4d125bdc",
+      "digest": "97b2216a",
       "variableSummary": {
-        "sum": 25362.811688366903,
-        "magnitude": 25374.41496129116
+        "sum": 25366.011688366856,
+        "magnitude": 25377.614961291114
       },
       "geometry": {
         "mainWave": 279.969701,
@@ -7175,10 +7175,10 @@
       }
     },
     {
-      "digest": "09a8446c",
+      "digest": "9a980f82",
       "variableSummary": {
-        "sum": 25362.860095271113,
-        "magnitude": 25374.517650148373
+        "sum": 25366.060095271067,
+        "magnitude": 25377.717650148326
       },
       "geometry": {
         "mainWave": 279.887236,
@@ -7187,10 +7187,10 @@
       }
     },
     {
-      "digest": "3501d40f",
+      "digest": "82d6c9f3",
       "variableSummary": {
-        "sum": 25360.16263194235,
-        "magnitude": 25371.872489305217
+        "sum": 25363.362631942302,
+        "magnitude": 25375.07248930517
       },
       "geometry": {
         "mainWave": 279.931265,
@@ -7199,10 +7199,10 @@
       }
     },
     {
-      "digest": "9143fd10",
+      "digest": "0a82b062",
       "variableSummary": {
-        "sum": 25360.752163358553,
-        "magnitude": 25372.512335649157
+        "sum": 25363.952163358506,
+        "magnitude": 25375.71233564911
       },
       "geometry": {
         "mainWave": 279.952464,
@@ -7211,10 +7211,10 @@
       }
     },
     {
-      "digest": "2ae77a4b",
+      "digest": "3dea38f5",
       "variableSummary": {
-        "sum": 25359.31047722352,
-        "magnitude": 25371.11896935684
+        "sum": 25362.510477223474,
+        "magnitude": 25374.318969356795
       },
       "geometry": {
         "mainWave": 279.876976,
@@ -7223,10 +7223,10 @@
       }
     },
     {
-      "digest": "35906077",
+      "digest": "141a2fc3",
       "variableSummary": {
-        "sum": 25359.21278415551,
-        "magnitude": 25371.06759408479
+        "sum": 25362.412784155462,
+        "magnitude": 25374.267594084744
       },
       "geometry": {
         "mainWave": 279.810734,
@@ -7235,10 +7235,10 @@
       }
     },
     {
-      "digest": "55bd2d22",
+      "digest": "3991cf94",
       "variableSummary": {
-        "sum": 25356.929617971877,
-        "magnitude": 25368.828737256077
+        "sum": 25360.12961797183,
+        "magnitude": 25372.02873725603
       },
       "geometry": {
         "mainWave": 279.776085,
@@ -7247,10 +7247,10 @@
       }
     },
     {
-      "digest": "fb610772",
+      "digest": "ac2eae78",
       "variableSummary": {
-        "sum": 25356.275596572446,
-        "magnitude": 25368.21701094547
+        "sum": 25359.4755965724,
+        "magnitude": 25371.417010945424
       },
       "geometry": {
         "mainWave": 279.843136,
@@ -7259,10 +7259,10 @@
       }
     },
     {
-      "digest": "58ce8125",
+      "digest": "4b641d63",
       "variableSummary": {
-        "sum": 25353.937717816087,
-        "magnitude": 25365.91940775772
+        "sum": 25357.13771781604,
+        "magnitude": 25369.119407757673
       },
       "geometry": {
         "mainWave": 279.79484,
@@ -7271,10 +7271,10 @@
       }
     },
     {
-      "digest": "c72a4a04",
+      "digest": "4031c0ae",
       "variableSummary": {
-        "sum": 25354.487351625412,
-        "magnitude": 25366.507292933766
+        "sum": 25357.687351625365,
+        "magnitude": 25369.70729293372
       },
       "geometry": {
         "mainWave": 279.753336,
@@ -7283,10 +7283,10 @@
       }
     },
     {
-      "digest": "52cb2ad9",
+      "digest": "38f24d03",
       "variableSummary": {
-        "sum": 25353.447718200612,
-        "magnitude": 25365.50388256594
+        "sum": 25356.647718200566,
+        "magnitude": 25368.703882565893
       },
       "geometry": {
         "mainWave": 279.854455,
@@ -7295,10 +7295,10 @@
       }
     },
     {
-      "digest": "3284627a",
+      "digest": "87d255ac",
       "variableSummary": {
-        "sum": 25353.341510805138,
-        "magnitude": 25365.431866384864
+        "sum": 25356.54151080509,
+        "magnitude": 25368.631866384818
       },
       "geometry": {
         "mainWave": 279.797651,
@@ -7307,10 +7307,10 @@
       }
     },
     {
-      "digest": "a5a1ae92",
+      "digest": "4cdc95fc",
       "variableSummary": {
-        "sum": 25353.086910583035,
-        "magnitude": 25365.209422577827
+        "sum": 25356.28691058299,
+        "magnitude": 25368.40942257778
       },
       "geometry": {
         "mainWave": 279.836066,
@@ -7319,7 +7319,7 @@
       }
     },
     {
-      "digest": "25c28853",
+      "digest": "4577260b",
       "variables": {
         "basstime": 0,
         "beat_sensitivity": 0.5,
@@ -7980,7 +7980,7 @@
         "shape1_ang": 0,
         "shape1_b": 0,
         "shape1_b2": 0,
-        "shape1_border_a": 0,
+        "shape1_border_a": 0.1,
         "shape1_border_b": 1,
         "shape1_border_g": 1,
         "shape1_border_r": 1,
@@ -8141,7 +8141,7 @@
         "shape4_ang": 0,
         "shape4_b": 0,
         "shape4_b2": 0,
-        "shape4_border_a": 0,
+        "shape4_border_a": 0.1,
         "shape4_border_b": 1,
         "shape4_border_g": 1,
         "shape4_border_r": 1,
@@ -8183,7 +8183,7 @@
         "shape_10_b": 0,
         "shape_10_b2": 0,
         "shape_10_bdrawback": 0,
-        "shape_10_border_a": 0,
+        "shape_10_border_a": 0.1,
         "shape_10_border_b": 1,
         "shape_10_border_g": 1,
         "shape_10_border_r": 1,
@@ -8213,7 +8213,7 @@
         "shape_11_b": 0,
         "shape_11_b2": 0,
         "shape_11_bdrawback": 0,
-        "shape_11_border_a": 0,
+        "shape_11_border_a": 0.1,
         "shape_11_border_b": 1,
         "shape_11_border_g": 1,
         "shape_11_border_r": 1,
@@ -8243,7 +8243,7 @@
         "shape_12_b": 0,
         "shape_12_b2": 0,
         "shape_12_bdrawback": 0,
-        "shape_12_border_a": 0,
+        "shape_12_border_a": 0.1,
         "shape_12_border_b": 1,
         "shape_12_border_g": 1,
         "shape_12_border_r": 1,
@@ -8273,7 +8273,7 @@
         "shape_13_b": 0,
         "shape_13_b2": 0,
         "shape_13_bdrawback": 0,
-        "shape_13_border_a": 0,
+        "shape_13_border_a": 0.1,
         "shape_13_border_b": 1,
         "shape_13_border_g": 1,
         "shape_13_border_r": 1,
@@ -8303,7 +8303,7 @@
         "shape_14_b": 0,
         "shape_14_b2": 0,
         "shape_14_bdrawback": 0,
-        "shape_14_border_a": 0,
+        "shape_14_border_a": 0.1,
         "shape_14_border_b": 1,
         "shape_14_border_g": 1,
         "shape_14_border_r": 1,
@@ -8333,7 +8333,7 @@
         "shape_15_b": 0,
         "shape_15_b2": 0,
         "shape_15_bdrawback": 0,
-        "shape_15_border_a": 0,
+        "shape_15_border_a": 0.1,
         "shape_15_border_b": 1,
         "shape_15_border_g": 1,
         "shape_15_border_r": 1,
@@ -8363,7 +8363,7 @@
         "shape_16_b": 0,
         "shape_16_b2": 0,
         "shape_16_bdrawback": 0,
-        "shape_16_border_a": 0,
+        "shape_16_border_a": 0.1,
         "shape_16_border_b": 1,
         "shape_16_border_g": 1,
         "shape_16_border_r": 1,
@@ -8393,7 +8393,7 @@
         "shape_17_b": 0,
         "shape_17_b2": 0,
         "shape_17_bdrawback": 0,
-        "shape_17_border_a": 0,
+        "shape_17_border_a": 0.1,
         "shape_17_border_b": 1,
         "shape_17_border_g": 1,
         "shape_17_border_r": 1,
@@ -8423,7 +8423,7 @@
         "shape_18_b": 0,
         "shape_18_b2": 0,
         "shape_18_bdrawback": 0,
-        "shape_18_border_a": 0,
+        "shape_18_border_a": 0.1,
         "shape_18_border_b": 1,
         "shape_18_border_g": 1,
         "shape_18_border_r": 1,
@@ -8453,7 +8453,7 @@
         "shape_19_b": 0,
         "shape_19_b2": 0,
         "shape_19_bdrawback": 0,
-        "shape_19_border_a": 0,
+        "shape_19_border_a": 0.1,
         "shape_19_border_b": 1,
         "shape_19_border_g": 1,
         "shape_19_border_r": 1,
@@ -8483,7 +8483,7 @@
         "shape_1_b": 0,
         "shape_1_b2": 0,
         "shape_1_bdrawback": 0,
-        "shape_1_border_a": 0,
+        "shape_1_border_a": 0.1,
         "shape_1_border_b": 1,
         "shape_1_border_g": 1,
         "shape_1_border_r": 1,
@@ -8513,7 +8513,7 @@
         "shape_20_b": 0,
         "shape_20_b2": 0,
         "shape_20_bdrawback": 0,
-        "shape_20_border_a": 0,
+        "shape_20_border_a": 0.1,
         "shape_20_border_b": 1,
         "shape_20_border_g": 1,
         "shape_20_border_r": 1,
@@ -8543,7 +8543,7 @@
         "shape_21_b": 0,
         "shape_21_b2": 0,
         "shape_21_bdrawback": 0,
-        "shape_21_border_a": 0,
+        "shape_21_border_a": 0.1,
         "shape_21_border_b": 1,
         "shape_21_border_g": 1,
         "shape_21_border_r": 1,
@@ -8573,7 +8573,7 @@
         "shape_22_b": 0,
         "shape_22_b2": 0,
         "shape_22_bdrawback": 0,
-        "shape_22_border_a": 0,
+        "shape_22_border_a": 0.1,
         "shape_22_border_b": 1,
         "shape_22_border_g": 1,
         "shape_22_border_r": 1,
@@ -8603,7 +8603,7 @@
         "shape_23_b": 0,
         "shape_23_b2": 0,
         "shape_23_bdrawback": 0,
-        "shape_23_border_a": 0,
+        "shape_23_border_a": 0.1,
         "shape_23_border_b": 1,
         "shape_23_border_g": 1,
         "shape_23_border_r": 1,
@@ -8633,7 +8633,7 @@
         "shape_24_b": 0,
         "shape_24_b2": 0,
         "shape_24_bdrawback": 0,
-        "shape_24_border_a": 0,
+        "shape_24_border_a": 0.1,
         "shape_24_border_b": 1,
         "shape_24_border_g": 1,
         "shape_24_border_r": 1,
@@ -8663,7 +8663,7 @@
         "shape_25_b": 0,
         "shape_25_b2": 0,
         "shape_25_bdrawback": 0,
-        "shape_25_border_a": 0,
+        "shape_25_border_a": 0.1,
         "shape_25_border_b": 1,
         "shape_25_border_g": 1,
         "shape_25_border_r": 1,
@@ -8693,7 +8693,7 @@
         "shape_26_b": 0,
         "shape_26_b2": 0,
         "shape_26_bdrawback": 0,
-        "shape_26_border_a": 0,
+        "shape_26_border_a": 0.1,
         "shape_26_border_b": 1,
         "shape_26_border_g": 1,
         "shape_26_border_r": 1,
@@ -8723,7 +8723,7 @@
         "shape_27_b": 0,
         "shape_27_b2": 0,
         "shape_27_bdrawback": 0,
-        "shape_27_border_a": 0,
+        "shape_27_border_a": 0.1,
         "shape_27_border_b": 1,
         "shape_27_border_g": 1,
         "shape_27_border_r": 1,
@@ -8753,7 +8753,7 @@
         "shape_28_b": 0,
         "shape_28_b2": 0,
         "shape_28_bdrawback": 0,
-        "shape_28_border_a": 0,
+        "shape_28_border_a": 0.1,
         "shape_28_border_b": 1,
         "shape_28_border_g": 1,
         "shape_28_border_r": 1,
@@ -8783,7 +8783,7 @@
         "shape_29_b": 0,
         "shape_29_b2": 0,
         "shape_29_bdrawback": 0,
-        "shape_29_border_a": 0,
+        "shape_29_border_a": 0.1,
         "shape_29_border_b": 1,
         "shape_29_border_g": 1,
         "shape_29_border_r": 1,
@@ -8843,7 +8843,7 @@
         "shape_30_b": 0,
         "shape_30_b2": 0,
         "shape_30_bdrawback": 0,
-        "shape_30_border_a": 0,
+        "shape_30_border_a": 0.1,
         "shape_30_border_b": 1,
         "shape_30_border_g": 1,
         "shape_30_border_r": 1,
@@ -8873,7 +8873,7 @@
         "shape_31_b": 0,
         "shape_31_b2": 0,
         "shape_31_bdrawback": 0,
-        "shape_31_border_a": 0,
+        "shape_31_border_a": 0.1,
         "shape_31_border_b": 1,
         "shape_31_border_g": 1,
         "shape_31_border_r": 1,
@@ -8903,7 +8903,7 @@
         "shape_32_b": 0,
         "shape_32_b2": 0,
         "shape_32_bdrawback": 0,
-        "shape_32_border_a": 0,
+        "shape_32_border_a": 0.1,
         "shape_32_border_b": 1,
         "shape_32_border_g": 1,
         "shape_32_border_r": 1,
@@ -8963,7 +8963,7 @@
         "shape_4_b": 0,
         "shape_4_b2": 0,
         "shape_4_bdrawback": 0,
-        "shape_4_border_a": 0,
+        "shape_4_border_a": 0.1,
         "shape_4_border_b": 1,
         "shape_4_border_g": 1,
         "shape_4_border_r": 1,
@@ -8993,7 +8993,7 @@
         "shape_5_b": 0,
         "shape_5_b2": 0,
         "shape_5_bdrawback": 0,
-        "shape_5_border_a": 0,
+        "shape_5_border_a": 0.1,
         "shape_5_border_b": 1,
         "shape_5_border_g": 1,
         "shape_5_border_r": 1,
@@ -9023,7 +9023,7 @@
         "shape_6_b": 0,
         "shape_6_b2": 0,
         "shape_6_bdrawback": 0,
-        "shape_6_border_a": 0,
+        "shape_6_border_a": 0.1,
         "shape_6_border_b": 1,
         "shape_6_border_g": 1,
         "shape_6_border_r": 1,
@@ -9053,7 +9053,7 @@
         "shape_7_b": 0,
         "shape_7_b2": 0,
         "shape_7_bdrawback": 0,
-        "shape_7_border_a": 0,
+        "shape_7_border_a": 0.1,
         "shape_7_border_b": 1,
         "shape_7_border_g": 1,
         "shape_7_border_r": 1,
@@ -9083,7 +9083,7 @@
         "shape_8_b": 0,
         "shape_8_b2": 0,
         "shape_8_bdrawback": 0,
-        "shape_8_border_a": 0,
+        "shape_8_border_a": 0.1,
         "shape_8_border_b": 1,
         "shape_8_border_g": 1,
         "shape_8_border_r": 1,
@@ -9113,7 +9113,7 @@
         "shape_9_b": 0,
         "shape_9_b2": 0,
         "shape_9_bdrawback": 0,
-        "shape_9_border_a": 0,
+        "shape_9_border_a": 0.1,
         "shape_9_border_b": 1,
         "shape_9_border_g": 1,
         "shape_9_border_r": 1,
@@ -9408,10 +9408,10 @@
       }
     },
     {
-      "digest": "f23dbd89",
+      "digest": "cd9ef401",
       "variableSummary": {
-        "sum": 25353.315442734274,
-        "magnitude": 25365.49615421977
+        "sum": 25356.515442734228,
+        "magnitude": 25368.696154219724
       },
       "geometry": {
         "mainWave": 279.14933,
@@ -9420,10 +9420,10 @@
       }
     },
     {
-      "digest": "d5525860",
+      "digest": "311e61d0",
       "variableSummary": {
-        "sum": 25352.44572002481,
-        "magnitude": 25364.652471560094
+        "sum": 25355.645720024764,
+        "magnitude": 25367.852471560047
       },
       "geometry": {
         "mainWave": 279.404254,
@@ -9432,10 +9432,10 @@
       }
     },
     {
-      "digest": "068f2656",
+      "digest": "507295d0",
       "variableSummary": {
-        "sum": 25352.56499491256,
-        "magnitude": 25364.795745647574
+        "sum": 25355.764994912515,
+        "magnitude": 25367.995745647528
       },
       "geometry": {
         "mainWave": 279.383136,
@@ -9444,10 +9444,10 @@
       }
     },
     {
-      "digest": "f656c8df",
+      "digest": "dacfb9d9",
       "variableSummary": {
-        "sum": 25352.043707441964,
-        "magnitude": 25364.29641646057
+        "sum": 25355.243707441918,
+        "magnitude": 25367.496416460523
       },
       "geometry": {
         "mainWave": 279.317749,
@@ -9456,10 +9456,10 @@
       }
     },
     {
-      "digest": "46c25349",
+      "digest": "4f41b907",
       "variableSummary": {
-        "sum": 25351.55782301681,
-        "magnitude": 25363.830449915855
+        "sum": 25354.757823016764,
+        "magnitude": 25367.03044991581
       },
       "geometry": {
         "mainWave": 279.39415,
@@ -9468,10 +9468,10 @@
       }
     },
     {
-      "digest": "2dc20bcc",
+      "digest": "190f3d10",
       "variableSummary": {
-        "sum": 25351.315804494618,
-        "magnitude": 25363.606309962954
+        "sum": 25354.51580449457,
+        "magnitude": 25366.806309962907
       },
       "geometry": {
         "mainWave": 279.330428,
@@ -9480,10 +9480,10 @@
       }
     },
     {
-      "digest": "be03466c",
+      "digest": "63fdbd72",
       "variableSummary": {
-        "sum": 25351.199620780226,
-        "magnitude": 25363.505967177527
+        "sum": 25354.39962078018,
+        "magnitude": 25366.70596717748
       },
       "geometry": {
         "mainWave": 279.544105,
@@ -9492,10 +9492,10 @@
       }
     },
     {
-      "digest": "0c4785f5",
+      "digest": "744368d1",
       "variableSummary": {
-        "sum": 25350.999846140126,
-        "magnitude": 25363.31999807529
+        "sum": 25354.19984614008,
+        "magnitude": 25366.519998075244
       },
       "geometry": {
         "mainWave": 279.498556,
@@ -9504,10 +9504,10 @@
       }
     },
     {
-      "digest": "d354fed4",
+      "digest": "40af62da",
       "variableSummary": {
-        "sum": 25350.62486336444,
-        "magnitude": 25362.95678827354
+        "sum": 25353.824863364393,
+        "magnitude": 25366.156788273493
       },
       "geometry": {
         "mainWave": 279.552137,
@@ -9516,10 +9516,10 @@
       }
     },
     {
-      "digest": "ebabd18d",
+      "digest": "fb9cdc69",
       "variableSummary": {
-        "sum": 25350.00913018574,
-        "magnitude": 25362.35079890921
+        "sum": 25353.209130185693,
+        "magnitude": 25365.550798909164
       },
       "geometry": {
         "mainWave": 279.686762,
@@ -9528,10 +9528,10 @@
       }
     },
     {
-      "digest": "4987076b",
+      "digest": "55a07367",
       "variableSummary": {
-        "sum": 25350.105797797274,
-        "magnitude": 25362.455185156243
+        "sum": 25353.305797797228,
+        "magnitude": 25365.655185156196
       },
       "geometry": {
         "mainWave": 279.655563,
@@ -9540,10 +9540,10 @@
       }
     },
     {
-      "digest": "3d403413",
+      "digest": "7ee3d8bd",
       "variableSummary": {
-        "sum": 25349.740868097328,
-        "magnitude": 25362.095953469023
+        "sum": 25352.94086809728,
+        "magnitude": 25365.295953468976
       },
       "geometry": {
         "mainWave": 279.734082,
@@ -9552,10 +9552,10 @@
       }
     },
     {
-      "digest": "ff5489b1",
+      "digest": "dcf6d277",
       "variableSummary": {
-        "sum": 25349.5710831187,
-        "magnitude": 25361.929851010555
+        "sum": 25352.771083118652,
+        "magnitude": 25365.129851010508
       },
       "geometry": {
         "mainWave": 279.693212,
@@ -9564,10 +9564,10 @@
       }
     },
     {
-      "digest": "b0b66459",
+      "digest": "bafff27f",
       "variableSummary": {
-        "sum": 25349.445071520833,
-        "magnitude": 25361.805512143375
+        "sum": 25352.645071520787,
+        "magnitude": 25365.00551214333
       },
       "geometry": {
         "mainWave": 279.704467,
@@ -9576,10 +9576,10 @@
       }
     },
     {
-      "digest": "77193d65",
+      "digest": "e54e814f",
       "variableSummary": {
-        "sum": 25364.243348267497,
-        "magnitude": 25376.60375289787
+        "sum": 25367.44334826745,
+        "magnitude": 25379.803752897824
       },
       "geometry": {
         "mainWave": 279.744487,
@@ -9588,10 +9588,10 @@
       }
     },
     {
-      "digest": "044127c9",
+      "digest": "b9645e69",
       "variableSummary": {
-        "sum": 25362.505820326078,
-        "magnitude": 25374.864192180314
+        "sum": 25365.70582032603,
+        "magnitude": 25378.064192180267
       },
       "geometry": {
         "mainWave": 279.795574,
@@ -9600,10 +9600,10 @@
       }
     },
     {
-      "digest": "89981089",
+      "digest": "72a3790f",
       "variableSummary": {
-        "sum": 25362.789384425214,
-        "magnitude": 25375.14373410207
+        "sum": 25365.989384425167,
+        "magnitude": 25378.34373410202
       },
       "geometry": {
         "mainWave": 279.794178,
@@ -9612,10 +9612,10 @@
       }
     },
     {
-      "digest": "9266741f",
+      "digest": "fd0a5445",
       "variableSummary": {
-        "sum": 25361.368798618583,
-        "magnitude": 25373.717144665723
+        "sum": 25364.568798618537,
+        "magnitude": 25376.917144665676
       },
       "geometry": {
         "mainWave": 279.74825,
@@ -9624,10 +9624,10 @@
       }
     },
     {
-      "digest": "27428fad",
+      "digest": "8f4c0687",
       "variableSummary": {
-        "sum": 25363.33608647751,
-        "magnitude": 25375.67645595558
+        "sum": 25366.536086477463,
+        "magnitude": 25378.876455955535
       },
       "geometry": {
         "mainWave": 279.748243,
@@ -9636,10 +9636,10 @@
       }
     },
     {
-      "digest": "09a036f4",
+      "digest": "5e036466",
       "variableSummary": {
-        "sum": 25361.11649250643,
-        "magnitude": 25373.446921550938
+        "sum": 25364.316492506383,
+        "magnitude": 25376.64692155089
       },
       "geometry": {
         "mainWave": 279.822886,
@@ -9648,10 +9648,10 @@
       }
     },
     {
-      "digest": "522944c5",
+      "digest": "722af259",
       "variableSummary": {
-        "sum": 25359.601328461686,
-        "magnitude": 25371.91986284229
+        "sum": 25362.80132846164,
+        "magnitude": 25375.119862842243
       },
       "geometry": {
         "mainWave": 279.819546,
@@ -9660,10 +9660,10 @@
       }
     },
     {
-      "digest": "954f1356",
+      "digest": "c6e6e54c",
       "variableSummary": {
-        "sum": 25358.928561763852,
-        "magnitude": 25371.233257441243
+        "sum": 25362.128561763806,
+        "magnitude": 25374.433257441196
       },
       "geometry": {
         "mainWave": 279.802562,
@@ -9672,10 +9672,10 @@
       }
     },
     {
-      "digest": "7f30a1a4",
+      "digest": "69884c86",
       "variableSummary": {
-        "sum": 25357.677412103145,
-        "magnitude": 25369.96633578304
+        "sum": 25360.8774121031,
+        "magnitude": 25373.166335782993
       },
       "geometry": {
         "mainWave": 279.778003,
@@ -9684,10 +9684,10 @@
       }
     },
     {
-      "digest": "32caf71b",
+      "digest": "a13b8921",
       "variableSummary": {
-        "sum": 25356.9036497989,
-        "magnitude": 25369.17487948324
+        "sum": 25360.103649798853,
+        "magnitude": 25372.37487948319
       },
       "geometry": {
         "mainWave": 279.874703,
@@ -9696,10 +9696,10 @@
       }
     },
     {
-      "digest": "9ba1f7b4",
+      "digest": "d400222e",
       "variableSummary": {
-        "sum": 25355.176684275666,
-        "magnitude": 25367.4283098107
+        "sum": 25358.37668427562,
+        "magnitude": 25370.628309810654
       },
       "geometry": {
         "mainWave": 279.828948,
@@ -9708,10 +9708,10 @@
       }
     },
     {
-      "digest": "4e6f5aef",
+      "digest": "1628dfd6",
       "variableSummary": {
-        "sum": 25353.92863468005,
-        "magnitude": 25366.15875830125
+        "sum": 25357.128634680004,
+        "magnitude": 25369.358758301205
       },
       "geometry": {
         "mainWave": 279.900332,
@@ -9720,10 +9720,10 @@
       }
     },
     {
-      "digest": "1d2b5295",
+      "digest": "287d793f",
       "variableSummary": {
-        "sum": 25354.517540906698,
-        "magnitude": 25366.724277780337
+        "sum": 25357.71754090665,
+        "magnitude": 25369.92427778029
       },
       "geometry": {
         "mainWave": 279.895487,
@@ -9732,10 +9732,10 @@
       }
     },
     {
-      "digest": "b4918b21",
+      "digest": "a0bb92bd",
       "variableSummary": {
-        "sum": 25353.951723631002,
-        "magnitude": 25366.133202392233
+        "sum": 25357.151723630956,
+        "magnitude": 25369.333202392187
       },
       "geometry": {
         "mainWave": 279.935366,
@@ -9744,10 +9744,10 @@
       }
     },
     {
-      "digest": "b8117508",
+      "digest": "38a171ba",
       "variableSummary": {
-        "sum": 25353.117008357036,
-        "magnitude": 25365.271371644198
+        "sum": 25356.31700835699,
+        "magnitude": 25368.47137164415
       },
       "geometry": {
         "mainWave": 280.026811,
