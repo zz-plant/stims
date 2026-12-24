@@ -40,6 +40,9 @@ export type ShaderNodeEnv = {
    */
   unresolvedNames?: Set<string>;
   sampleUvNode: ReturnType<typeof createSampleUvNode>;
+  /** The same for an uploaded texture, on the calls that name a mip level or
+   * a gradient. Left out, those read in the renderer's own screen space. */
+  sampleUploadedUvNode?: (uvNode: any, textureWrap: any) => any;
   sampleAuxTextureNode: CompositeAuxSampler;
   /** Stage-specific meaning of sampler_main. The comp stage sets this to the
    * reconstructed composited frame (feedback + geometry); without it, main

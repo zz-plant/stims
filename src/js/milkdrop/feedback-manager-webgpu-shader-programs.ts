@@ -18,7 +18,10 @@ import {
   type ShaderNodeEnv,
   setShaderEnvValue,
 } from './feedback-manager-webgpu-shader-env.ts';
-import { compileShaderExpressionNode } from './feedback-manager-webgpu-shader-expressions.ts';
+import {
+  compileShaderExpressionNode,
+  screenSampleUvNode,
+} from './feedback-manager-webgpu-shader-expressions.ts';
 import {
   applyShaderBinaryNode,
   buildDirectShaderSwizzleValue,
@@ -48,7 +51,7 @@ import type {
   MilkdropShaderStatement,
 } from './types';
 
-const { atan, length, uv, vec2, vec3, vec4 } = TSL;
+const { atan, float, length, uv, vec2, vec3, vec4 } = TSL;
 
 const tslLog = createLogger('MilkdropTSL');
 
@@ -336,10 +339,57 @@ export function runPerPixelProgram(
  * precompute from it. Shader bodies reference rad/ang as ambient values, so
  * without them statements like `(0.02 / (rad + 0.02))` silently drop.
  */
+/** The same point with v counted from the other edge. */
+function flipV(uvNode: any) {
+  return vec2(uvNode.x, float(1).sub(uvNode.y));
+}
+
+/**
+ * The environment a preset's warp or comp body runs in.
+ *
+ * MilkDrop's shader coordinates run down the screen: uv.y is 0 at the top,
+ * and v = 0 is the top row of every texture. Everything outside the body
+ * counts up from the bottom, so the body gets a flipped `uv` and `uv_orig`,
+ * and each of its texture reads flips back. The WebGL templates do the same
+ * through MILKDROP_PRESET_TEXTURE_HELPERS (feedback-shader-library.ts).
+ */
+function createPresetStageEnv(
+  env: ShaderNodeEnv,
+  uvNode: any,
+  sampleMainNode?: (uvNode: any) => any,
+): ShaderNodeEnv {
+  const stageEnv: ShaderNodeEnv = {
+    ...env,
+    values: new Map(env.values),
+    sampleMainNode:
+      sampleMainNode && ((coord: any) => sampleMainNode(flipV(coord))),
+    sampleUvNode: ((coord: any, wrap: any) =>
+      env.sampleUvNode(flipV(coord), wrap)) as ShaderNodeEnv['sampleUvNode'],
+    sampleUploadedUvNode: (coord: any, wrap: any) =>
+      screenSampleUvNode(flipV(coord), wrap),
+    sampleAuxTextureNode: {
+      ...env.sampleAuxTextureNode,
+      sampleStatic: (source, dimension, coord, sliceZ) =>
+        env.sampleAuxTextureNode.sampleStatic(
+          source,
+          dimension,
+          // Noise volumes have no top row to agree about.
+          dimension === '3d' ? coord : flipV(coord),
+          sliceZ,
+        ),
+    },
+  };
+  setShaderStageUvGeometry(stageEnv, flipV(uvNode).toVar());
+  return stageEnv;
+}
+
 function setShaderStageUvGeometry(env: ShaderNodeEnv, uvNode: any) {
   setShaderEnvValue(env, 'uv', makeShaderValue('vec2', uvNode));
-  // uv_orig → vUv in the compiled bodies: the un-transformed screen uv.
-  setShaderEnvValue(env, 'vuv', makeShaderValue('vec2', uv()));
+  // The un-transformed screen uv. Converted Butterchurn bodies call it vUv by
+  // the time they get here; bodies in MilkDrop's own HLSL still say uv_orig.
+  const screenUv = makeShaderValue('vec2', flipV(uv()));
+  setShaderEnvValue(env, 'vuv', screenUv);
+  setShaderEnvValue(env, 'uv_orig', screenUv);
   const centered = uvNode.sub(0.5);
   setShaderEnvValue(
     env,
@@ -459,13 +509,8 @@ export function applyDirectWarpProgram(
   if (!program) {
     return null;
   }
-  const stageEnv: ShaderNodeEnv = {
-    ...env,
-    values: new Map(env.values),
-    sampleMainNode: samplePreviousFrame,
-  };
   const warpUv = currentUv.toVar();
-  setShaderStageUvGeometry(stageEnv, warpUv);
+  const stageEnv = createPresetStageEnv(env, warpUv, samplePreviousFrame);
   // MilkDrop binds sampler_main to the feedback texture in the warp stage
   // (the WebGL warp pass sets currentTex = the previous frame). Initialize
   // ret to that sample so both ret-writing and uv-displacing warp bodies
@@ -496,12 +541,7 @@ export function applyDirectCompProgram(
   if (!program) {
     return initialColor;
   }
-  const stageEnv: ShaderNodeEnv = {
-    ...env,
-    values: new Map(env.values),
-    sampleMainNode,
-  };
-  setShaderStageUvGeometry(stageEnv, compUv);
+  const stageEnv = createPresetStageEnv(env, compUv, sampleMainNode);
   setShaderEnvValue(
     stageEnv,
     'ret',
