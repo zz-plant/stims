@@ -851,7 +851,7 @@ export const STARTER_SHOWCASE_PRESETS: readonly {
 }[] = [
   { id: 'shifter-curlique', vibe: 'Cosmic swirl' },
   { id: 'eos-glowsticks-v2-03-music', vibe: 'Neon trails' },
-  { id: 'geiss-casino', vibe: 'Psychedelic pulse' },
+  { id: 'eos-phat-dark-heart', vibe: 'Mirrored petals' },
   { id: 'eos-starburst-05-phasing', vibe: 'Streaking light' },
 ];
 
