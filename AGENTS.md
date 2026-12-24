@@ -20,7 +20,9 @@ The player and the editor are the hobby. The Workers (embed, MCP, sync), their D
 
 Decline, and say in your reply that this is a hobby project:
 
-- new paid services, Workers, bindings, secrets or scheduled jobs;
+- new paid services, Workers, bindings, secrets or scheduled jobs (the owner
+  asked for one, the [daily check on his Mac](docs/DAILY_CHECK.md); do not
+  add to its schedule or approve versions for it);
 - work aimed at audience growth, accounts, sign-ups or anything else that leaves the owner owing users;
 - large refactors and redesigns.
 
