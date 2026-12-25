@@ -71,7 +71,7 @@ The page ignores keys, so use the browser's and the operating system's own:
 
 ## What it does not do
 
-- **It cannot vouch for every preset.** Most of the catalog has not been measured for flashing, and Reduce flashing can only skip measured presets. The live dimming reacts after a flash, so the first one or two get through. Watch a session through before leaving the room unattended, and lower the brightness ceiling if anything is too much. The [sensory controls guide](./accessibility.md#flash-labels-and-what-has-not-been-measured) explains what has been measured.
+- **It cannot vouch for every preset.** Presets are measured with a test sound, and music can make one flash more. Reduce flashing can only skip presets that measured over the limit. The live dimming reacts after a flash, so the first one or two get through. Watch a session through before leaving the room unattended, and lower the brightness ceiling if anything is too much. The [sensory controls guide](./accessibility.md#flash-labels-and-what-has-not-been-measured) explains what has been measured.
 - **It does not choose calm presets.** Autoplay draws from the whole catalog, minus the presets measured as flashing. A lower motion setting is the strongest control over how busy the picture is.
 - **It keeps drawing only while the window is on screen.** A browser stops drawing a tab that is hidden behind another tab or minimized, whatever the page asks.
 - **It is not a therapy tool.** Stims makes no clinical claims; see [what this isn't](./accessibility.md#what-this-isnt).

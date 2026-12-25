@@ -11,6 +11,11 @@
  * silent black-canvas capture is worse for an interactive agent than a
  * slightly slower software-rendered one. Set STIMS_GPU_RENDER=1 to use the
  * host GPU when you know one is available and want the speed/fidelity.
+ *
+ * STIMS_LAVAPIPE=1 draws with Mesa's lavapipe, the other software renderer,
+ * about four times faster than SwiftShader on a 4-core cloud machine. It
+ * needs the system package `mesa-vulkan-drivers`. The flash audit of the
+ * whole catalog ran on it.
  */
 
 export function agentGpuRenderRequested(): boolean {
@@ -25,9 +30,19 @@ const SWIFTSHADER_ARGS = [
   '--ignore-gpu-blocklist',
 ];
 
+const LAVAPIPE_ARGS = [
+  '--use-angle=vulkan',
+  '--use-gl=angle',
+  '--enable-webgl',
+  '--enable-features=Vulkan',
+  '--disable-vulkan-surface',
+  '--ignore-gpu-blocklist',
+];
+
 const GPU_ARGS = ['--ignore-gpu-blocklist'];
 
 export function resolveAgentChromiumArgs(): string[] {
+  if (process.env.STIMS_LAVAPIPE === '1') return LAVAPIPE_ARGS;
   return agentGpuRenderRequested() ? GPU_ARGS : SWIFTSHADER_ARGS;
 }
 

@@ -32,20 +32,25 @@ Read these limits before relying on the feed:
 
 - **Absent means unknown.** Only measured presets are listed. A preset that
   is not in the feed has not been checked, and a player must not treat it as
-  calm. Today 125 of the 1,790 presets in Stims' catalog are rated
-  (`coverage` in the file has the current counts).
+  calm. 1,750 of the 1,790 presets in Stims' catalog are rated; the other 40
+  stay blank under the test signal (`coverage` in the file has the current
+  counts).
 - **No rating means safe.** A rating flags content for review. It is not a
   medical determination, and `none` does not promise that a preset is safe
   for any person.
 - **The ratings describe Stims' render.** For most presets that render has
   not been certified against MilkDrop's, and another player's render of the
   same preset can differ, more or less flashy.
+- **WebGL, not WebGPU.** The ratings are read on WebGL, and Stims draws some
+  presets differently on WebGPU, which Chrome uses. In a random sample of 132,
+  6 flashed over the limit only on WebGPU and 8 only on WebGL. Those 6 are
+  rated `high`.
 - **Synthetic audio, not music.** Every rating used the engine's synthetic
   signal on a fixed clock. Music with sharper transients can make a preset
   flash more than its rating says.
 - **A rating dates.** It describes how Stims drew the preset on its
-  `measuredAt` date. All current ones are from 2026-12-24, drawn by a software
-  renderer. Copies of the feed from before then are wrong for some presets:
+  `measuredAt` date. All current ones are from 2026-12-24 and 2026-12-25, drawn
+  by a software renderer. Copies of the feed from before then are wrong for some presets:
   the audit was reading a blur buffer and rated several that flash as `none`.
 
 ## Format
@@ -214,8 +219,8 @@ if __name__ == "__main__":
     main()
 ```
 
-Presets the script does not print are not thereby calm: most of any pack is
-not in the feed yet.
+Presets the script does not print are not thereby calm: a pack can hold
+presets that are not in the feed.
 
 ## Keeping the feed current
 

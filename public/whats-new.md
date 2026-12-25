@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 135 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 136 changes in progress.
 
 ## Highlights
 
@@ -66,7 +66,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 - Dragging across the **Map of looks** fades by hand between the nearest presets, so the picture follows your finger instead of jumping every quarter second, and letting go finishes the fade. A MIDI controller's joystick can steer the map (#1756, #1757, #1760, #1766).
 - Pinch and twirl changes on the stage go into the editor's draft, so they can be saved like any other edit (#1759).
 - `?driver=autonomous`, `?driver=touch` and `?driver=still` play a preset with no audio at all. The link opens on a still frame, motion starts only when you press Start, pause freezes it, and coming back to the tab carries on without a jump. Starting an audio source hands the picture back to the sound (#1795, #1796).
-- Three scenes made for Stims join the catalog: Liquid Light, Harmonic Garden and Living Geometry. Each names its controls, with units and ranges, in the Tune pane. They have no flash measurement yet (#1797, #1818).
+- Three scenes made for Stims join the catalog: Liquid Light, Harmonic Garden and Living Geometry. Each names its controls, with units and ranges, in the Tune pane. The flash audit measured no flashing at their default settings (#1797, #1818).
 - Browse has a **Slow Patterns** collection: three presets picked for steady, coherent motion, each with a flash measurement (#1794).
 - `?stream=1` is a link for an OBS stream overlay. It works like a room display (no controls, autoplay, Reduce flashing on, nothing saved) and plays only presets the flash audit measured as no or low risk; any other preset a link, a saved session or an embed command asks for is swapped for one from that set. `docs/OBS.md` covers the setup (#1820).
 - `/milkdrop-presets/flash-ratings.json` publishes Stims' measured flash ratings so other players, such as projectM, Kodi and Butterchurn-based players, can import them. Only measured presets are listed, so a preset that is missing is unknown, not safe (#1822).
@@ -96,6 +96,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 
 #### Changed
 
+- 1,750 of the 1,790 presets now have a flash rating, up from 125, and 611 of them measured above the WCAG limit. Reduce flashing hides those from Browse, shuffle and autoplay, and `?stream=1` has 993 presets to play from. The ratings use a test sound, so music can make a preset flash more. The other 40 stay blank with that sound and have no rating (#1964).
 - The cuttlefish in the controls bar is larger and its skin is easier to see move: it shows the middle of the picture, dark bands sweep from head to tail, its fin ripples more, and its eye has a ring so it shows on pale presets. The bands stay too faint to count as flashing, and still mode and reduced motion leave them and the fin ripple out (#1870).
 - Five things close in one step. Live sliders: Escape closes the picker, and one × hides every slider at once (the pins stay, and **Add live sliders** brings them back). Inspect the stage: Escape or the card's × leaves the mode. The variable watch readout, the **Publish a video link** dialog and the shared preset set dialog each have a × in their header, and the video dialog also closes from its backdrop, except while uploading (#1868).
 - The editor's eleven tabs are four: **Tune**, **Understand** (Outline, Links, Inspect), **Write** (Insert, Reference, Assist, History) and **Advanced** (Shader, Compat, Textures), with a second row inside the last three. A Shader or Compat count also shows on Advanced. The code shows about two more lines on a laptop, and on a phone the toolbar fits one row and the first Tune control is on screen (#1909).

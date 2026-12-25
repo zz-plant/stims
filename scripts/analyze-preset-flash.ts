@@ -75,11 +75,13 @@
  * at once. So shard across MACHINES, not across cores; on one box, two
  * shards is already past the point of return.
  *
- * The honest consequence: a full 1787-preset pass is on the order of 40
- * hours here, and no amount of sharding fixes that. Cutting it needs a
- * cheaper per-frame read, and the obvious move -- reading a downscaled
- * buffer -- is not free: the analysis deliberately thresholds per pixel
- * BEFORE any spatial averaging, because averaging first scales sparse
+ * That put a full pass at about 40 hours on that laptop. A 4-core cloud
+ * machine with no graphics card did the whole catalog at both rates in about
+ * 7 hours on 2026-12-24: Mesa's lavapipe (`STIMS_LAVAPIPE=1`, see
+ * browser-launch.ts) draws about four times faster than SwiftShader, and
+ * four processes at once keep its cores busy. Reading a downscaled buffer
+ * would be cheaper still, and wrong: the analysis thresholds per pixel BEFORE
+ * any spatial averaging, because averaging first scales sparse
  * bright-on-black flashes below the threshold entirely.
  *
  * `--governor` measures each preset TWICE from one render pass: the raw
@@ -708,6 +710,12 @@ async function main() {
                   return { error: 'frame did not end on the screen' };
                 }
                 gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+                // On a lost context readPixels leaves `px` as it was, so the
+                // rest of the capture would hold still and rate as calm. The
+                // word "crash" makes the catch below open a fresh page.
+                if (gl.isContextLost()) {
+                  throw new Error('WebGL context lost, renderer crash');
+                }
 
                 let lumSum = 0;
                 for (let i = 0; i < sampleCount; i += 1) {
