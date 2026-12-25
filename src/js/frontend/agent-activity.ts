@@ -104,6 +104,8 @@ export function isAgentControlPaused(): boolean {
 }
 
 export function setAgentControlPaused(paused: boolean): void {
+  // Pausing while a destructive command waits for an answer declines it.
+  if (paused) resolveAgentConfirmation(false);
   publish({ paused });
 }
 

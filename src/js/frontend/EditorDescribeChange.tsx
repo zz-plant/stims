@@ -19,6 +19,8 @@ export function EditorDescribeChange({
   const [instruction, setInstruction] = useState('');
   const [asking, setAsking] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const askingRef = useRef(false);
+  const runRef = useRef(0);
   const { steps, begin, step, end } = useAiSteps();
   const change = usePresetProposal({
     currentSource: source,
@@ -27,12 +29,21 @@ export function EditorDescribeChange({
     aiUnavailableNote: 'You can still edit the code directly.',
   });
 
-  const submit = async () => {
-    const wanted = instruction.trim();
-    if (!wanted || !source || asking) return;
+  const runDescribe = async (wanted: string) => {
+    if (!wanted || !source || askingRef.current) return;
+    askingRef.current = true;
+    const runId = runRef.current + 1;
+    runRef.current = runId;
     setAsking(true);
     begin('Sending the change to the AI model');
     const outcome = await change.describeChange(wanted);
+    // A newer run owns the state now; this late answer must not touch it.
+    if (runRef.current !== runId) return;
+    if (outcome === 'superseded') {
+      askingRef.current = false;
+      setAsking(false);
+      return;
+    }
     if (outcome === 'cancelled') {
       end('cancelled');
     } else if (outcome === 'failed') {
@@ -41,7 +52,14 @@ export function EditorDescribeChange({
       step('Waiting for review');
       end('done');
     }
+    askingRef.current = false;
     setAsking(false);
+  };
+
+  const submit = async () => {
+    const wanted = instruction.trim();
+    if (!wanted || !source || askingRef.current) return;
+    await runDescribe(wanted);
   };
 
   return (
@@ -102,7 +120,9 @@ export function EditorDescribeChange({
         <AiFailureCard
           message={change.failure.message}
           prompt={change.failure.prompt}
-          onRetry={change.retryFailure}
+          onRetry={() => {
+            if (change.failure) void runDescribe(change.failure.prompt);
+          }}
           onEdit={() => inputRef.current?.focus()}
         />
       ) : null}

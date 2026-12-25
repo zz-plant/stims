@@ -8,6 +8,7 @@ import {
   requestAgentConfirmation,
   resetAgentActivityForTests,
   resolveAgentConfirmation,
+  setAgentControlPaused,
 } from '../../src/js/frontend/agent-activity.ts';
 import {
   type AgentCoreSnapshot,
@@ -138,7 +139,7 @@ describe('Agent control banner', () => {
         noteExternalAgentAction('select-preset', 'Play a preset', 'mcp');
       });
       act(() => {
-        buttonNamed(rendered.container, 'Take back')?.click();
+        buttonNamed(rendered.container, 'Take back control')?.click();
       });
       expect(isAgentControlPaused()).toBe(true);
       expect(rendered.text()).toContain('Agent control paused');
@@ -180,6 +181,18 @@ describe('Agent control banner', () => {
     } finally {
       rendered.dispose();
     }
+  });
+
+  test('pausing while a destructive command waits declines it', async () => {
+    const pending = requestAgentConfirmation({
+      actionId: 'queue-clear',
+      label: 'Clear queue',
+      source: 'webmcp',
+    });
+    setAgentControlPaused(true);
+    expect(await pending).toBe(false);
+    expect(getAgentActivity().pendingConfirmation).toBeNull();
+    expect(isAgentControlPaused()).toBe(true);
   });
 
   test('pending confirmation resolves false when reset or declined', async () => {

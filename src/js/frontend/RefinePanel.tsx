@@ -1,8 +1,15 @@
+/**
+ * The Refine with AI panel: one-click restyles, described changes, equation
+ * explanations, and the history list for applied runs. Proposal diffs and
+ * the abortable request live in `preset-proposal.tsx`; this file owns the
+ * panel's action sequencing and keeps a late answer from an older action
+ * from overwriting a newer one.
+ */
 import {
   analyzePresetMath,
   type PresetMathAnalysis,
 } from 'milkdrop-toolchain/src/preset-math-analyzer.ts';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   mutatePresetStyle,
   PRESET_MUTATION_STYLES,
@@ -32,6 +39,8 @@ export function RefinePanel() {
   const [analysis, setAnalysis] = useState<PresetMathAnalysis | null>(null);
   const instructionRef = useRef<HTMLTextAreaElement | null>(null);
   const explainControllerRef = useRef<AbortController | null>(null);
+  /** Bumped whenever a new action takes over, so a late answer cannot land. */
+  const actionRunRef = useRef(0);
   const { engine, ui } = useWorkspace();
   const { engineSnapshot } = useEngineSnapshot();
   const history = useAiHistory();
@@ -46,19 +55,27 @@ export function RefinePanel() {
     apply,
     discard,
     cancel,
+    supersede,
     clearFailure,
     describeChange,
-    retryFailure,
   } = usePresetProposal({
     currentSource,
     applySource: (source) => engine.updateEditorSource(source),
     surface: 'other',
     aiUnavailableNote: 'The restyle buttons above still work.',
   });
+  useEffect(
+    () => () => {
+      explainControllerRef.current?.abort();
+      explainControllerRef.current = null;
+    },
+    [],
+  );
 
   const handleApplyMutation = useCallback(
     async (style: PresetMutationStyle) => {
       if (!currentSource) return;
+      actionRunRef.current += 1;
       setState('refining');
       const label = restyleLabel(style);
       setAnalysis(null);
@@ -88,13 +105,19 @@ export function RefinePanel() {
     [begin, clearFailure, currentSource, end, propose, setResponse, ui],
   );
 
-  const handleRefine = async () => {
-    if (!instruction.trim() || !currentSource) return;
+  const runRefine = async (wanted: string) => {
+    if (!wanted.trim() || !currentSource) return;
+    actionRunRef.current += 1;
+    const runId = actionRunRef.current;
+    supersede();
+    explainControllerRef.current?.abort();
+    explainControllerRef.current = null;
     setState('refining');
     setAnalysis(null);
     ui.setStatusMessage('Refining preset…');
     begin('Sending the change to the AI model');
-    const outcome = await describeChange(instruction.trim());
+    const outcome = await describeChange(wanted.trim());
+    if (actionRunRef.current !== runId || outcome === 'superseded') return;
     if (outcome === 'cancelled') {
       end('cancelled');
     } else if (outcome === 'failed') {
@@ -107,8 +130,13 @@ export function RefinePanel() {
     ui.setStatusMessage(null);
   };
 
+  const handleRefine = () => runRefine(instruction);
+
   const handleExplain = useCallback(async () => {
     if (!currentSource) return;
+    actionRunRef.current += 1;
+    const runId = actionRunRef.current;
+    supersede();
     explainControllerRef.current?.abort();
     const controller = new AbortController();
     explainControllerRef.current = controller;
@@ -133,6 +161,7 @@ export function RefinePanel() {
       });
       if (!res.ok) throw new Error(`Server status ${res.status}`);
       const data = await res.json();
+      if (actionRunRef.current !== runId) return;
       const explanation = data.explanation || data.message || null;
       setResponse(explanation);
       recordAiRun({
@@ -145,6 +174,7 @@ export function RefinePanel() {
     };
     try {
       await remoteExplain();
+      if (actionRunRef.current !== runId) return;
       if (controller.signal.aborted) {
         setResponse('Cancelled.');
         end('cancelled');
@@ -153,6 +183,7 @@ export function RefinePanel() {
         end('done');
       }
     } catch (err) {
+      if (actionRunRef.current !== runId) return;
       if (controller.signal.aborted) {
         setResponse('Cancelled.');
         end('cancelled');
@@ -181,9 +212,19 @@ export function RefinePanel() {
     // Cleanup after the catch rather than in a `finally` clause — the catch
     // is itself the recovery path, so this runs on both branches exactly as
     // the finally did, and the file stays React Compiler-parseable.
+    if (actionRunRef.current !== runId) return;
     setState('idle');
     ui.setStatusMessage(null);
-  }, [begin, clearFailure, currentSource, end, setResponse, step, ui]);
+  }, [
+    begin,
+    clearFailure,
+    currentSource,
+    end,
+    setResponse,
+    step,
+    supersede,
+    ui,
+  ]);
 
   const handleCancel = () => {
     if (state === 'refining') {
@@ -191,6 +232,17 @@ export function RefinePanel() {
     } else if (state === 'explaining') {
       explainControllerRef.current?.abort();
     }
+  };
+
+  /** Stops whatever is in flight before history replaces the source. */
+  const interruptForHistory = () => {
+    actionRunRef.current += 1;
+    supersede();
+    explainControllerRef.current?.abort();
+    explainControllerRef.current = null;
+    end('cancelled');
+    setState('idle');
+    ui.setStatusMessage(null);
   };
 
   const contextItems = [
@@ -304,7 +356,7 @@ export function RefinePanel() {
         <AiFailureCard
           message={failure.message}
           prompt={failure.prompt}
-          onRetry={retryFailure}
+          onRetry={() => void runRefine(failure.prompt)}
           onEdit={() => instructionRef.current?.focus()}
         />
       ) : null}
@@ -344,10 +396,14 @@ export function RefinePanel() {
       <AiHistoryList
         entries={history}
         onRestore={(entry) => {
-          if (entry.source) engine.updateEditorSource(entry.source);
+          if (!entry.source) return;
+          interruptForHistory();
+          engine.updateEditorSource(entry.source);
         }}
         onRevert={(entry) => {
-          if (entry.base) engine.updateEditorSource(entry.base);
+          if (!entry.base) return;
+          interruptForHistory();
+          engine.updateEditorSource(entry.base);
         }}
         onClear={clearAiHistory}
       />

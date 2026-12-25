@@ -24,7 +24,7 @@ export type ProposalFailure = {
   prompt: string;
 };
 
-export type ProposalOutcome = 'ok' | 'cancelled' | 'failed';
+export type ProposalOutcome = 'ok' | 'cancelled' | 'failed' | 'superseded';
 
 /**
  * A restyle or AI edit, held as a diff until someone presses Apply.
@@ -50,7 +50,13 @@ export function usePresetProposal({
   const [response, setResponse] = useState<string | null>(null);
   const [failure, setFailure] = useState<ProposalFailure | null>(null);
   const refineController = useRef<AbortController | null>(null);
-  useEffect(() => () => refineController.current?.abort(), []);
+  useEffect(
+    () => () => {
+      refineController.current?.abort();
+      refineController.current = null;
+    },
+    [],
+  );
 
   // Only state setters and module calls inside, so one identity serves every
   // render.
@@ -123,6 +129,9 @@ export function usePresetProposal({
         instruction,
         controller.signal,
       );
+      // A newer request or another panel action owns the state now; a late
+      // answer from this one must not overwrite it.
+      if (refineController.current !== controller) return 'superseded';
       if (refinement.method === 'cancelled') {
         setResponse('Cancelled.');
         return 'cancelled';
@@ -157,6 +166,7 @@ export function usePresetProposal({
     try {
       return await attempt();
     } catch (err) {
+      if (refineController.current !== controller) return 'superseded';
       if (controller.signal.aborted) {
         setResponse('Cancelled.');
         return 'cancelled';
@@ -169,8 +179,15 @@ export function usePresetProposal({
     }
   };
 
+  /** Stops the current request and keeps its late answer from writing state. */
   const cancel = useCallback(() => {
     refineController.current?.abort();
+  }, []);
+
+  /** Cancels any request and drops its claim on the state immediately. */
+  const supersede = useCallback(() => {
+    refineController.current?.abort();
+    refineController.current = null;
   }, []);
 
   return {
@@ -181,12 +198,10 @@ export function usePresetProposal({
     propose,
     apply,
     cancel,
+    supersede,
     clearFailure: () => setFailure(null),
     discard: () => setProposal(null),
     describeChange,
-    retryFailure: () => {
-      if (failure) void describeChange(failure.prompt);
-    },
   };
 }
 

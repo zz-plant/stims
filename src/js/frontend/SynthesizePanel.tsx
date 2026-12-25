@@ -216,16 +216,19 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
   const { steps, begin, step, end } = useAiSteps();
   const [isPending, startTransition] = useTransition();
   const isGenerating = generating || isPending || reviewing;
+  /** Bumped by every generate, stop, restore and unmount, so a late answer
+   * from an older run cannot touch the current one's state. */
+  const generationRunRef = useRef(0);
   useEffect(
     () => () => {
+      generationRunRef.current += 1;
       reviewController.current?.abort();
+      reviewController.current = null;
       generateControllerRef.current?.abort();
+      generateControllerRef.current = null;
     },
     [],
   );
-  /** Run id for the in-flight near-black check, so a stale run's verdict
-   * cannot relabel a preset the user has already replaced. */
-  const visualCheckRunRef = useRef(0);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [canRegenerate, setCanRegenerate] = useState(false);
   const [status, setStatus] = useState(() =>
@@ -305,10 +308,13 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
     const useImage = provider === 'hosted' && imageFile !== null;
     const promptText = prompt.trim();
     if (!useImage && !promptText) return;
+    if (reviewing || reviewingVideo) return;
     if (provider === 'hosted' && offline) {
       setStatus(providerStatus(provider, offline));
       return;
     }
+    const runId = generationRunRef.current + 1;
+    generationRunRef.current = runId;
     generateControllerRef.current?.abort();
     const controller = new AbortController();
     generateControllerRef.current = controller;
@@ -371,18 +377,21 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
                 : provider === 'on-device'
                   ? {
                       kind: 'on-device',
-                      onDownloadProgress: (fraction) =>
+                      onDownloadProgress: (fraction) => {
+                        if (generationRunRef.current !== runId) return;
                         startTransition(() =>
                           setStatus(
                             `Downloading Chrome's on-device model… ${Math.round(fraction * 100)}%`,
                           ),
-                        ),
+                        );
+                      },
                     }
                   : { kind: 'hosted' },
           signal: controller.signal,
         });
         compiled = outcome.winner;
       }
+      if (generationRunRef.current !== runId) return;
       if (controller.signal.aborted) {
         setStatus('Generation cancelled.');
         end('cancelled');
@@ -395,6 +404,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
       // regenerate instead of wondering why nothing moves to the beat.
       const probeResult = probePresetReactivity(compiled);
       await engine.importPresetFiles(toFileList(compiled.source.raw));
+      if (generationRunRef.current !== runId) return;
       step('Checking the picture');
       recordAiRun({
         kind: 'generate',
@@ -420,8 +430,6 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         // instead of silently looking broken. Run it after the generating
         // state clears so the button does not claim to be generating
         // while the preset is already playing.
-        const runId = visualCheckRunRef.current + 1;
-        visualCheckRunRef.current = runId;
         startTransition(() => {
           setStatus('Loaded. Checking the picture…');
         });
@@ -429,7 +437,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
           const visualVerdict = await checkStageForNearBlack(
             ui.stageRef.current,
           );
-          if (runId !== visualCheckRunRef.current) return;
+          if (generationRunRef.current !== runId) return;
           end('done');
           startTransition(() => {
             if (visualVerdict === 'near-black') {
@@ -444,6 +452,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         };
       }
     } catch (err) {
+      if (generationRunRef.current !== runId) return;
       if (controller.signal.aborted) {
         setStatus('Generation cancelled.');
         end('cancelled');
@@ -465,6 +474,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
     // Compiler cannot lower try/finally yet, and one unparsable function
     // skips the whole file. The catch swallows everything, so this runs on
     // both paths exactly as the finally did.
+    if (generationRunRef.current !== runId) return;
     setGenerating(false);
     if (postLoadCheck) {
       void postLoadCheck();
@@ -486,22 +496,33 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
     begin,
     step,
     end,
+    reviewing,
+    reviewingVideo,
   ]);
 
   const handleStop = useCallback(() => {
+    const stoppedGeneration = generating;
     const stoppedCheck = reviewing || reviewingVideo;
+    // Always bump: a late near-black verdict or a stop-then-retry run must
+    // not write over whatever is on the stage now.
+    generationRunRef.current += 1;
     generateControllerRef.current?.abort();
     reviewController.current?.abort();
+    if (stoppedGeneration) {
+      setGenerating(false);
+      setStatus('Generation cancelled.');
+      end('cancelled');
+    }
     if (stoppedCheck) {
       setReviewing(false);
       setReviewingVideo(false);
-      setStatus('Check cancelled.');
+      if (!stoppedGeneration) setStatus('Check cancelled.');
       end('cancelled');
     }
-  }, [end, reviewing, reviewingVideo]);
+  }, [end, generating, reviewing, reviewingVideo]);
 
   const handlePictureCheck = useCallback(async () => {
-    if (!prompt.trim() || offline || reviewing) return;
+    if (!prompt.trim() || offline || reviewing || reviewingVideo) return;
     reviewController.current?.abort();
     const controller = new AbortController();
     reviewController.current = controller;
@@ -577,7 +598,16 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
       }
     }
     if (!controller.signal.aborted) setReviewing(false);
-  }, [begin, end, prompt, offline, reviewing, step, ui.stageRef]);
+  }, [
+    begin,
+    end,
+    prompt,
+    offline,
+    reviewing,
+    reviewingVideo,
+    step,
+    ui.stageRef,
+  ]);
 
   const handleVideoCheck = useCallback(async () => {
     if (!prompt.trim() || offline || reviewing || reviewingVideo) return;
@@ -1019,7 +1049,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         ) : null}
       </p>
 
-      <AiRunTrace steps={steps} title="Generate run" />
+      <AiRunTrace steps={steps} />
 
       {failure && !isGenerating ? (
         <AiFailureCard
@@ -1039,6 +1069,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         className={styles.generateButton}
         disabled={
           isGenerating ||
+          reviewingVideo ||
           (!prompt.trim() && !(provider === 'hosted' && imageFile)) ||
           (provider === 'hosted' && offline) ||
           (provider === 'local' &&
@@ -1051,11 +1082,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         {isGenerating ? 'Generating…' : 'Generate and play'}
       </button>
       {isGenerating || reviewing || reviewingVideo ? (
-        <button
-          type="button"
-          className={styles.regenerateButton}
-          onClick={handleStop}
-        >
+        <button type="button" className="stims-ai-btn" onClick={handleStop}>
           Stop
         </button>
       ) : null}
@@ -1070,6 +1097,8 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         entries={history}
         onRestore={(entry) => {
           if (!entry.source) return;
+          handleStop();
+          setFailure(null);
           void engine.importPresetFiles(toFileList(entry.source));
           setStatus('Restored a previous generation to the stage.');
         }}
