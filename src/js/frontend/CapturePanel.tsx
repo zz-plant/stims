@@ -37,9 +37,9 @@ function initialCaptureFormat(): (typeof CAPTURE_FORMATS)[number] {
   try {
     const stored = localStorage.getItem(CAPTURE_FORMAT_STORAGE_KEY);
     const match = CAPTURE_FORMATS.find((format) => format === stored);
-    return match ?? 'hd-landscape';
+    return match ?? 'spotify-canvas';
   } catch {
-    return 'hd-landscape';
+    return 'spotify-canvas';
   }
 }
 
