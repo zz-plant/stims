@@ -521,6 +521,67 @@ describe('milkdrop compiler seams', () => {
       ).toBeNull();
     });
 
+    test('lowers a signal-named local assigned before any read as a temporary', () => {
+      const lowered = lowerGpuFieldProgram(
+        {
+          statements: [
+            statement('vol', 'vol = 0.2', {
+              type: 'literal',
+              value: 0.2,
+            }),
+            statement('x', 'x = vol * 0.5', {
+              type: 'binary',
+              operator: '*',
+              left: { type: 'identifier', name: 'vol' },
+              right: { type: 'literal', value: 0.5 },
+            }),
+          ],
+          sourceLines: ['vol = 0.2', 'x = vol * 0.5'],
+        },
+        {
+          stateIdentifiers: GPU_FIELD_POINT_STATE_IDENTIFIERS,
+          additionalStateIdentifiers: [
+            'sample',
+            'value1',
+            'value2',
+            'r',
+            'g',
+            'b',
+            'a',
+          ],
+          overwritableSignals: true,
+          drawnIdentifiers: ['x', 'y', 'r', 'g', 'b', 'a'],
+          additionalAllowedIdentifiers: [
+            'samples',
+            'spectrum',
+            'scaling',
+            'mystery',
+          ],
+        },
+      );
+      expect(lowered).not.toBeNull();
+      expect(lowered?.temporaries).toContain('vol');
+    });
+
+    test('keeps a signal-named local read before assignment on the CPU path', () => {
+      const lowered = lowerGpuFieldProgram({
+        statements: [
+          statement('x', 'x = vol * 0.5', {
+            type: 'binary',
+            operator: '*',
+            left: { type: 'identifier', name: 'vol' },
+            right: { type: 'literal', value: 0.5 },
+          }),
+          statement('vol', 'vol = 0.2', {
+            type: 'literal',
+            value: 0.2,
+          }),
+        ],
+        sourceLines: ['x = vol * 0.5', 'vol = 0.2'],
+      });
+      expect(lowered).toBeNull();
+    });
+
     test('writes caller-injected state in place instead of shadowing it', () => {
       // The custom-wave path passes sample/value1 as state: they must be
       // assigned directly, never redeclared as a zero-initialised local.
