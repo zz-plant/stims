@@ -46,7 +46,16 @@ export type GeneratePresetOptions = {
   model?: string;
   provider?: PresetGenerationProvider;
   fallbackToTemplate?: boolean;
+  /** Aborts the in-flight provider requests when the person presses Stop. */
+  signal?: AbortSignal;
 };
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (!signal?.aborted) return;
+  const error = new Error('Cancelled');
+  error.name = 'AbortError';
+  throw error;
+}
 
 type HostedGenerationResponse = {
   milkSource?: string;
@@ -139,6 +148,7 @@ async function requestHostedPreset(
   const endpoint =
     provider.endpoint || options.apiEndpoint || '/api/generate-preset';
   let response: Response;
+  throwIfAborted(options.signal);
   try {
     response = await fetch(endpoint, {
       method: 'POST',
@@ -148,8 +158,10 @@ async function requestHostedPreset(
         complexity: options.complexity || 'moderate',
         model: provider.model || options.model,
       }),
+      signal: options.signal,
     });
-  } catch {
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
     throw new Error(
       'The hosted model could not be reached. Try again later or select Local Ollama.',
     );
@@ -186,6 +198,7 @@ async function requestOpenAiCompatiblePreset(
 ) {
   const endpoint = getLoopbackChatEndpoint(provider.endpoint);
   let response: Response;
+  throwIfAborted(options.signal);
   try {
     response = await fetch(endpoint, {
       method: 'POST',
@@ -195,8 +208,10 @@ async function requestOpenAiCompatiblePreset(
         messages: generationMessages(description, options),
         stream: false,
       }),
+      signal: options.signal,
     });
-  } catch {
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
     throw new Error(
       `Could not reach the local model at ${endpoint}. Start Ollama and allow this browser origin with OLLAMA_ORIGINS.`,
     );
@@ -224,6 +239,7 @@ async function requestOpenRouterPreset(
 ) {
   const endpoint = REMOTE_CHAT_COMPLETIONS_ALLOWLIST.openrouter;
   let response: Response;
+  throwIfAborted(options.signal);
   try {
     response = await fetch(endpoint, {
       method: 'POST',
@@ -236,8 +252,10 @@ async function requestOpenRouterPreset(
         messages: generationMessages(description, options),
         stream: false,
       }),
+      signal: options.signal,
     });
-  } catch {
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
     throw new Error(
       'OpenRouter could not be reached. Check your connection and try again.',
     );
@@ -322,12 +340,14 @@ async function requestOnDevicePreset(
   options: GeneratePresetOptions,
   provider: Extract<PresetGenerationProvider, { kind: 'on-device' }>,
 ) {
+  throwIfAborted(options.signal);
   const api = onDeviceModelApi();
   if (!api || (await onDeviceModelAvailability()) === 'unavailable') {
     throw new Error(
       "This browser can't run Chrome's on-device model. It needs desktop Chrome 148 or later with a GPU over 4 GB, or 16 GB of RAM.",
     );
   }
+  throwIfAborted(options.signal);
   const [system, user] = generationMessages(description, options);
   const session = await api.create({
     ...ON_DEVICE_IO,
@@ -341,6 +361,7 @@ async function requestOnDevicePreset(
   });
   try {
     const content = (await session.prompt(user.content)).trim();
+    throwIfAborted(options.signal);
     if (!content) {
       throw new Error('The on-device model returned no preset source.');
     }
@@ -460,11 +481,16 @@ type ImageGenerationResponse = {
 
 export async function generatePresetFromImage(
   imageBase64: string,
-  options: { apiEndpoint?: string; guidance?: string } = {},
+  options: {
+    apiEndpoint?: string;
+    guidance?: string;
+    signal?: AbortSignal;
+  } = {},
 ): Promise<MilkdropCompiledPreset> {
   const endpoint = options.apiEndpoint || '/api/image-to-preset';
   const guidance = options.guidance?.trim();
   let response: Response;
+  throwIfAborted(options.signal);
   try {
     response = await fetch(endpoint, {
       method: 'POST',
@@ -472,8 +498,10 @@ export async function generatePresetFromImage(
       body: JSON.stringify(
         guidance ? { image: imageBase64, guidance } : { image: imageBase64 },
       ),
+      signal: options.signal,
     });
-  } catch {
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
     throw new Error(
       'The hosted model could not be reached. Try again later or generate from a text description.',
     );
@@ -492,7 +520,9 @@ export async function generatePresetFromImage(
     );
   }
 
+  throwIfAborted(options.signal);
   const data = (await response.json()) as ImageGenerationResponse;
+  throwIfAborted(options.signal);
   if (!data.milkSource) {
     throw new Error('The hosted model returned no preset source.');
   }
@@ -600,15 +630,18 @@ export async function generatePresetTournament(
       ? 2
       : 3);
 
+  throwIfAborted(options.signal);
   const requests = Array.from({ length: attempted }, () =>
     requestPresetFromProvider(description, options, provider),
   );
   const settled = await Promise.allSettled(requests);
+  throwIfAborted(options.signal);
 
   const stash: Array<Record<string, unknown>> = [];
   const candidates: TournamentCandidate[] = [];
   const failures: string[] = [];
   for (const [index, result] of settled.entries()) {
+    throwIfAborted(options.signal);
     if (result.status === 'rejected') {
       const message = String(
         result.reason instanceof Error ? result.reason.message : result.reason,
@@ -633,6 +666,7 @@ export async function generatePresetTournament(
       verify: true,
       ...options.probeTiming,
     });
+    throwIfAborted(options.signal);
     const score = scoreGenerationCandidate(
       salvaged.compiled,
       probe,

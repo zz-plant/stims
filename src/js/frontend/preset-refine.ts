@@ -23,7 +23,8 @@ export type PresetRefinement =
       /** Why the AI path was not used. */
       aiError: string;
     }
-  | { method: 'none'; aiError: string };
+  | { method: 'none'; aiError: string }
+  | { method: 'cancelled' };
 
 const KEYWORD_RESTYLES: ReadonlyArray<{
   keywords: readonly string[];
@@ -45,11 +46,13 @@ export function restyleLabel(style: PresetMutationStyle): string {
 async function requestAiRefinement(
   currentSource: string,
   instruction: string,
+  signal?: AbortSignal,
 ): Promise<{ milkSource: string; title: string | null }> {
   const res = await fetch('/api/refine-preset', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ currentSource, instruction }),
+    signal,
   });
   if (!res.ok) throw new Error(`Server error: ${res.status}`);
   const data = (await res.json()) as { milkSource?: unknown; title?: unknown };
@@ -65,11 +68,19 @@ async function requestAiRefinement(
 export async function refinePresetSource(
   currentSource: string,
   instruction: string,
+  signal?: AbortSignal,
 ): Promise<PresetRefinement> {
   try {
-    const refined = await requestAiRefinement(currentSource, instruction);
+    const refined = await requestAiRefinement(
+      currentSource,
+      instruction,
+      signal,
+    );
     return { method: 'ai', ...refined };
   } catch (error) {
+    // A cancelled request must not fall through to a local restyle: the
+    // person pressed Stop, and a change they cancelled would be surprising.
+    if (signal?.aborted) return { method: 'cancelled' };
     const aiError = error instanceof Error ? error.message : String(error);
     const lower = instruction.toLowerCase();
     const match = KEYWORD_RESTYLES.find((entry) =>

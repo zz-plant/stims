@@ -1,0 +1,303 @@
+/**
+ * Shared AI run primitives: step trace, failure card, suggestion/context
+ * chips, run history, and the external-agent control banner.
+ */
+
+.stims-ai-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--stims-line);
+  border-radius: var(--stims-radius-control);
+  background: var(--stims-control-fill);
+  color: var(--stims-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-base),
+    background var(--transition-base);
+}
+
+.stims-ai-btn:hover:not(:disabled) {
+  border-color: var(--stims-line-strong);
+  background: var(--stims-control-fill-hover);
+}
+
+.stims-ai-btn:focus-visible {
+  outline: 2px solid var(--stims-accent);
+  outline-offset: 2px;
+}
+
+.stims-ai-btn--secondary {
+  background: transparent;
+}
+
+.stims-ai-trace {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--stims-line-soft);
+  border-radius: var(--stims-radius-control);
+  background: var(--stims-panel-strong);
+  color: var(--stims-ink);
+  font-size: 0.8125rem;
+}
+
+.stims-ai-trace__summary {
+  cursor: pointer;
+  font-weight: var(--font-weight-semibold);
+  color: var(--stims-ink-strong);
+}
+
+.stims-ai-trace__list {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stims-ai-trace__step {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+.stims-ai-trace__mark {
+  flex: 0 0 auto;
+  width: 1em;
+  text-align: center;
+}
+
+.stims-ai-trace__label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stims-ai-trace__meta {
+  flex: 0 0 auto;
+  color: var(--stims-ink-muted);
+  font-size: 0.75rem;
+}
+
+.stims-ai-trace__step--running .stims-ai-trace__mark {
+  color: var(--stims-accent);
+}
+
+.stims-ai-trace__step--done .stims-ai-trace__mark {
+  color: var(--stims-cool);
+}
+
+.stims-ai-trace__step--failed .stims-ai-trace__mark,
+.stims-ai-trace__step--failed .stims-ai-trace__label {
+  color: var(--stims-danger);
+}
+
+.stims-ai-trace__step--cancelled {
+  color: var(--stims-ink-muted);
+}
+
+.stims-ai-failure {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--stims-danger) 50%, transparent);
+  border-radius: var(--stims-radius-control);
+  background: var(--stims-panel-strong);
+}
+
+.stims-ai-failure__message {
+  margin: 0;
+  color: var(--stims-ink-strong);
+  line-height: 1.45;
+}
+
+.stims-ai-failure__prompt {
+  margin: 0;
+  color: var(--stims-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.stims-ai-failure__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stims-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.stims-ai-chips__label {
+  flex: 0 0 auto;
+  color: var(--stims-ink-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stims-ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--stims-line);
+  border-radius: var(--stims-radius-control);
+  background: transparent;
+  color: var(--stims-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+button.stims-ai-chip:hover {
+  border-color: var(--stims-accent);
+  background: var(--stims-accent-soft);
+}
+
+button.stims-ai-chip:focus-visible {
+  outline: 2px solid var(--stims-accent);
+  outline-offset: 2px;
+}
+
+.stims-ai-chip--context {
+  cursor: default;
+  border-style: dashed;
+  color: var(--stims-ink-muted);
+}
+
+.stims-ai-chip__remove {
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stims-ai-chip__remove:focus-visible {
+  outline: 2px solid var(--stims-accent);
+  outline-offset: 1px;
+}
+
+.stims-ai-history {
+  display: grid;
+  gap: 8px;
+}
+
+.stims-ai-history__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stims-ai-history__title {
+  margin: 0;
+  color: var(--stims-ink-strong);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stims-ai-history__clear {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--stims-ink-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.stims-ai-history__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stims-ai-history__item {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--stims-line-soft);
+  border-radius: var(--stims-radius-control);
+  background: var(--stims-control-fill);
+}
+
+.stims-ai-history__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--stims-ink-muted);
+  font-size: 0.75rem;
+}
+
+.stims-ai-history__prompt,
+.stims-ai-history__summary {
+  margin: 0;
+  color: var(--stims-ink);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.stims-ai-history__summary {
+  color: var(--stims-ink-muted);
+}
+
+.stims-ai-history__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stims-ai-history__actions:empty {
+  display: none;
+}
+
+.stims-agent-banner {
+  position: fixed;
+  top: calc(var(--stims-chrome-top) + var(--stims-chrome-height) + 12px);
+  left: 50%;
+  z-index: var(--z-toast-floating);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border: 1px solid var(--stims-accent);
+  border-radius: var(--stims-radius-card);
+  background: var(--stims-on-stage-panel);
+  color: var(--stims-on-stage-ink);
+  box-shadow: var(--shadow-strong);
+  transform: translateX(-50%);
+}
+
+.stims-agent-banner[data-paused="true"] {
+  border-color: var(--stims-on-stage-line-strong);
+}
+
+.stims-agent-banner__text {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.stims-agent-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

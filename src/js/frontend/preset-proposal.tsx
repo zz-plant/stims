@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   type ActionSurface,
   noteActionUse,
@@ -7,6 +7,7 @@ import {
   computeSourceDiff,
   samePresetSource,
 } from '../milkdrop/overlay/source-diff.ts';
+import { type AiRunKind, markAiRunApplied, recordAiRun } from './ai-history.ts';
 import { refinePresetSource } from './preset-refine.ts';
 
 export type PresetProposal = {
@@ -14,7 +15,16 @@ export type PresetProposal = {
   base: string;
   next: string;
   applied: string;
+  /** The history entry this proposal created, for marking it applied. */
+  runId?: string;
 };
+
+export type ProposalFailure = {
+  message: string;
+  prompt: string;
+};
+
+export type ProposalOutcome = 'ok' | 'cancelled' | 'failed';
 
 /**
  * A restyle or AI edit, held as a diff until someone presses Apply.
@@ -38,17 +48,42 @@ export function usePresetProposal({
 }) {
   const [proposal, setProposal] = useState<PresetProposal | null>(null);
   const [response, setResponse] = useState<string | null>(null);
+  const [failure, setFailure] = useState<ProposalFailure | null>(null);
+  const refineController = useRef<AbortController | null>(null);
+  useEffect(() => () => refineController.current?.abort(), []);
 
-  // Only state setters inside, so one identity serves every render.
+  // Only state setters and module calls inside, so one identity serves every
+  // render.
   const propose = useCallback(
-    (label: string, base: string, next: string, applied: string) => {
+    (
+      label: string,
+      base: string,
+      next: string,
+      applied: string,
+      meta?: {
+        kind?: AiRunKind;
+        prompt?: string;
+        provider?: string;
+      },
+    ) => {
       if (samePresetSource(base, next)) {
         setProposal(null);
         setResponse(`${label} would not change this preset.`);
         return;
       }
+      setFailure(null);
       setResponse(null);
-      setProposal({ label, base, next, applied });
+      const entry = recordAiRun({
+        kind: meta?.kind ?? 'refine',
+        prompt: meta?.prompt ?? label,
+        provider: meta?.provider ?? 'Stims AI model',
+        summary: applied,
+        status: 'done',
+        source: next,
+        base,
+        applied: false,
+      });
+      setProposal({ label, base, next, applied, runId: entry.id });
     },
     [],
   );
@@ -65,56 +100,93 @@ export function usePresetProposal({
       return;
     }
     noteActionUse('apply-proposed-change', surface);
+    if (proposal.runId) markAiRunApplied(proposal.runId);
     applySource(proposal.next);
     setResponse(proposal.applied);
     setProposal(null);
   };
 
-  const describeChange = async (instruction: string) => {
+  const describeChange = async (
+    instruction: string,
+  ): Promise<ProposalOutcome> => {
     noteActionUse('describe-change', surface);
+    refineController.current?.abort();
+    const controller = new AbortController();
+    refineController.current = controller;
+    setFailure(null);
     // The attempt runs as an inner function so its early returns end the
     // attempt instead of the handler. A `finally` clause or a throw inside
     // try is a whole-file React Compiler bailout.
-    const attempt = async () => {
-      const refinement = await refinePresetSource(currentSource, instruction);
-      if (refinement.method === 'none') {
-        setResponse(
-          `AI is unavailable (${refinement.aiError}). ${aiUnavailableNote}`,
-        );
-        return;
+    const attempt = async (): Promise<ProposalOutcome> => {
+      const refinement = await refinePresetSource(
+        currentSource,
+        instruction,
+        controller.signal,
+      );
+      if (refinement.method === 'cancelled') {
+        setResponse('Cancelled.');
+        return 'cancelled';
       }
+      if (refinement.method === 'none') {
+        const message = `AI is unavailable (${refinement.aiError}). ${aiUnavailableNote}`;
+        setResponse(message);
+        setFailure({ message, prompt: instruction });
+        return 'failed';
+      }
+      const fromAi = refinement.method === 'ai';
       // The fallback is named in the proposal's own heading: it used to look
       // like the AI's answer until after Apply, and the note said "applied"
       // about a change still waiting for review.
       propose(
-        refinement.method === 'ai'
-          ? 'AI refinement'
-          : `${refinement.label} restyle, not from AI`,
+        fromAi ? 'AI refinement' : `${refinement.label} restyle, not from AI`,
         currentSource,
         refinement.milkSource,
-        refinement.method === 'ai'
+        fromAi
           ? refinement.title
             ? `Refined: ${refinement.title}`
             : 'Change applied.'
           : `AI is unavailable, so this is the ${refinement.label} restyle, made in this browser. Review it before applying.`,
+        {
+          kind: fromAi ? 'refine' : 'restyle',
+          prompt: instruction,
+          provider: fromAi ? 'Stims AI model' : 'This browser',
+        },
       );
+      return 'ok';
     };
     try {
-      await attempt();
+      return await attempt();
     } catch (err) {
+      if (controller.signal.aborted) {
+        setResponse('Cancelled.');
+        return 'cancelled';
+      }
       const error = err as Error;
-      setResponse(`Could not apply the change: ${error.message}`);
+      const message = `Could not apply the change: ${error.message}`;
+      setResponse(message);
+      setFailure({ message, prompt: instruction });
+      return 'failed';
     }
   };
+
+  const cancel = useCallback(() => {
+    refineController.current?.abort();
+  }, []);
 
   return {
     proposal,
     response,
+    failure,
     setResponse,
     propose,
     apply,
+    cancel,
+    clearFailure: () => setFailure(null),
     discard: () => setProposal(null),
     describeChange,
+    retryFailure: () => {
+      if (failure) void describeChange(failure.prompt);
+    },
   };
 }
 

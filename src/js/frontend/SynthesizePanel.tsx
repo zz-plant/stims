@@ -15,6 +15,15 @@ import {
   onDeviceModelAvailability,
 } from '../milkdrop/preset-generator.ts';
 import { probePresetReactivity } from '../milkdrop/reactivity-probe.ts';
+import { clearAiHistory, recordAiRun, useAiHistory } from './ai-history.ts';
+import {
+  AiContextChips,
+  AiFailureCard,
+  AiHistoryList,
+  AiRunTrace,
+  AiSuggestionChips,
+  useAiSteps,
+} from './ai-run-trace.tsx';
 import { checkStageForNearBlack } from './generated-preset-visual-check.ts';
 import { ParametricIdenticon } from './ParametricIdenticon.tsx';
 import { useWorkspace } from './workspace-context.tsx';
@@ -45,6 +54,20 @@ const PALETTES = [
   { value: 'bioluminescent' as const, label: 'Bioluminescent' },
   { value: 'cyberpunk' as const, label: 'Cyberpunk' },
   { value: 'cosmic' as const, label: 'Cosmic' },
+];
+
+const STARTER_PROMPTS = [
+  'deep ocean with glowing jellyfish',
+  'slow pulsing neon rings',
+  'cosmic tunnel with bright stars',
+  'rain on a neon window',
+];
+
+const FOLLOW_UP_PROMPTS = [
+  'strong beat reaction',
+  'add slow rotation',
+  'more contrast',
+  'warmer colors',
 ];
 
 type Palette = (typeof PALETTES)[number]['value'];
@@ -181,10 +204,25 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
   const [generating, setGenerating] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [reviewingVideo, setReviewingVideo] = useState(false);
+  const [failure, setFailure] = useState<{
+    message: string;
+    prompt: string;
+    retry: 'generate' | 'picture' | 'video';
+  } | null>(null);
   const reviewController = useRef<AbortController | null>(null);
+  const generateControllerRef = useRef<AbortController | null>(null);
+  const promptRef = useRef<HTMLTextAreaElement | null>(null);
+  const history = useAiHistory();
+  const { steps, begin, step, end } = useAiSteps();
   const [isPending, startTransition] = useTransition();
   const isGenerating = generating || isPending || reviewing;
-  useEffect(() => () => reviewController.current?.abort(), []);
+  useEffect(
+    () => () => {
+      reviewController.current?.abort();
+      generateControllerRef.current?.abort();
+    },
+    [],
+  );
   /** Run id for the in-flight near-black check, so a stale run's verdict
    * cannot relabel a preset the user has already replaced. */
   const visualCheckRunRef = useRef(0);
@@ -265,13 +303,23 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
 
   const handleGenerate = useCallback(async () => {
     const useImage = provider === 'hosted' && imageFile !== null;
-    if (!useImage && !prompt.trim()) return;
+    const promptText = prompt.trim();
+    if (!useImage && !promptText) return;
     if (provider === 'hosted' && offline) {
       setStatus(providerStatus(provider, offline));
       return;
     }
+    generateControllerRef.current?.abort();
+    const controller = new AbortController();
+    generateControllerRef.current = controller;
     setGenerating(true);
     setCanRegenerate(false);
+    setFailure(null);
+    begin(
+      useImage
+        ? 'Describing the image with the hosted model'
+        : `Writing candidate presets (${providerDestination(provider)})`,
+    );
     let postLoadCheck: (() => Promise<void>) | null = null;
     setStatus(
       useImage
@@ -299,7 +347,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
       if (useImage && imageFile) {
         compiled = await generatePresetFromImage(
           await fileToBase64(imageFile),
-          { guidance: description },
+          { guidance: description, signal: controller.signal },
         );
       } else {
         // Tournament, not single-shot: several candidates are generated,
@@ -331,15 +379,33 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
                         ),
                     }
                   : { kind: 'hosted' },
+          signal: controller.signal,
         });
         compiled = outcome.winner;
       }
+      if (controller.signal.aborted) {
+        setStatus('Generation cancelled.');
+        end('cancelled');
+        setGenerating(false);
+        return;
+      }
+      step('Loading on stage');
       // Quality gate: a generated preset that compiles but whose equations
       // ignore audio still loads, but with a visible label so the user can
       // regenerate instead of wondering why nothing moves to the beat.
       const probeResult = probePresetReactivity(compiled);
       await engine.importPresetFiles(toFileList(compiled.source.raw));
+      step('Checking the picture');
+      recordAiRun({
+        kind: 'generate',
+        prompt: promptText || imageFile?.name || 'Reference image',
+        provider: providerDestination(provider),
+        summary: `Generated: ${compiled.title}`,
+        status: 'done',
+        source: compiled.source.raw,
+      });
       if (probeResult.verdict === 'static') {
+        end('done');
         startTransition(() => {
           setStatus(
             'Loaded, but this preset barely reacts to sound. Try generating again with wording like “strong beat reaction”.',
@@ -364,6 +430,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
             ui.stageRef.current,
           );
           if (runId !== visualCheckRunRef.current) return;
+          end('done');
           startTransition(() => {
             if (visualVerdict === 'near-black') {
               setStatus(
@@ -377,7 +444,22 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         };
       }
     } catch (err) {
-      setStatus(`Could not generate a preset: ${(err as Error).message}`);
+      if (controller.signal.aborted) {
+        setStatus('Generation cancelled.');
+        end('cancelled');
+      } else {
+        const message = `Could not generate a preset: ${(err as Error).message}`;
+        setStatus('');
+        setFailure({ message, prompt: promptText, retry: 'generate' });
+        end('failed');
+        recordAiRun({
+          kind: 'generate',
+          prompt: promptText || imageFile?.name || 'Reference image',
+          provider: providerDestination(provider),
+          summary: message.slice(0, 120),
+          status: 'failed',
+        });
+      }
     }
     // Cleanup after the catch rather than in a `finally` clause: React
     // Compiler cannot lower try/finally yet, and one unparsable function
@@ -401,7 +483,22 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
     engine,
     offline,
     ui,
+    begin,
+    step,
+    end,
   ]);
+
+  const handleStop = useCallback(() => {
+    const stoppedCheck = reviewing || reviewingVideo;
+    generateControllerRef.current?.abort();
+    reviewController.current?.abort();
+    if (stoppedCheck) {
+      setReviewing(false);
+      setReviewingVideo(false);
+      setStatus('Check cancelled.');
+      end('cancelled');
+    }
+  }, [end, reviewing, reviewingVideo]);
 
   const handlePictureCheck = useCallback(async () => {
     if (!prompt.trim() || offline || reviewing) return;
@@ -409,7 +506,9 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
     const controller = new AbortController();
     reviewController.current = controller;
     const revision = window.__stims_agent?.getPerformanceRevision();
+    setFailure(null);
     setReviewing(true);
+    begin('Capturing a still frame');
     setStatus('Checking a still frame against your description…');
     // The attempt runs as an inner function so its early returns end the
     // attempt instead of the handler: cleanup below must run on every path,
@@ -425,6 +524,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         ui.stageRef.current,
         controller.signal,
       );
+      step('Asking the model to compare the frame');
       const result = await requestDecision(
         {
           task: 'prompt-match',
@@ -438,28 +538,46 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         setStatus(
           'The visuals changed during the check. Check the frame again.',
         );
+        end('cancelled');
         return;
       }
       const verdict = summarizePromptMatch(result);
-      setStatus(
+      const message =
         verdict === 'match'
           ? 'The AI thinks this frame matches your description.'
           : verdict === 'mismatch'
             ? 'The frame appears to miss part of your description. Try a more specific prompt or generate again.'
-            : 'The frame check was uncertain. Try a clearer description or check a later frame.',
-      );
+            : 'The frame check was uncertain. Try a clearer description or check a later frame.';
+      setStatus(message);
       setCanRegenerate(verdict !== 'match');
+      end('done');
+      recordAiRun({
+        kind: 'review',
+        prompt: prompt.trim(),
+        provider: 'Clef (hosted model)',
+        summary: message.slice(0, 120),
+        status: 'done',
+      });
     };
     try {
       await attempt();
     } catch (error) {
-      if (!controller.signal.aborted)
-        setStatus(
-          `Frame check unavailable: ${error instanceof Error ? error.message : 'try again later'}`,
-        );
+      if (!controller.signal.aborted) {
+        const message = `Frame check unavailable: ${error instanceof Error ? error.message : 'try again later'}`;
+        setStatus('');
+        setFailure({ message, prompt: prompt.trim(), retry: 'picture' });
+        end('failed');
+        recordAiRun({
+          kind: 'review',
+          prompt: prompt.trim(),
+          provider: 'Clef (hosted model)',
+          summary: message.slice(0, 120),
+          status: 'failed',
+        });
+      }
     }
     if (!controller.signal.aborted) setReviewing(false);
-  }, [prompt, offline, reviewing, ui.stageRef]);
+  }, [begin, end, prompt, offline, reviewing, step, ui.stageRef]);
 
   const handleVideoCheck = useCallback(async () => {
     if (!prompt.trim() || offline || reviewing || reviewingVideo) return;
@@ -467,7 +585,9 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
     const controller = new AbortController();
     reviewController.current = controller;
     const revision = window.__stims_agent?.getPerformanceRevision();
+    setFailure(null);
     setReviewingVideo(true);
+    begin('Recording a short clip of the motion');
     setStatus('Recording a short clip of the motion…');
     // The attempt runs as an inner function so its early returns end the
     // attempt instead of the handler: cleanup below must run on every path,
@@ -485,6 +605,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         controller.signal,
       );
       if (controller.signal.aborted) return;
+      step('Asking the model to compare the motion');
       setStatus('Checking the motion…');
       const result = await requestDecision(
         {
@@ -499,28 +620,55 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         setStatus(
           'The visuals changed during the check. Check the motion again.',
         );
+        end('cancelled');
         return;
       }
       const verdict = summarizePromptMatch(result);
-      setStatus(
+      const message =
         verdict === 'match'
           ? 'The AI thinks the motion matches your description.'
           : verdict === 'mismatch'
             ? 'The motion appears to miss part of your description. Try a more specific prompt or generate again.'
-            : 'The motion check was uncertain. Try a clearer description or check again later.',
-      );
+            : 'The motion check was uncertain. Try a clearer description or check again later.';
+      setStatus(message);
       setCanRegenerate(verdict !== 'match');
+      end('done');
+      recordAiRun({
+        kind: 'review',
+        prompt: prompt.trim(),
+        provider: 'Clef (hosted model)',
+        summary: message.slice(0, 120),
+        status: 'done',
+      });
     };
     try {
       await attempt();
     } catch (error) {
-      if (!controller.signal.aborted)
-        setStatus(
-          `Motion check unavailable: ${error instanceof Error ? error.message : 'try again later'}`,
-        );
+      if (!controller.signal.aborted) {
+        const message = `Motion check unavailable: ${error instanceof Error ? error.message : 'try again later'}`;
+        setStatus('');
+        setFailure({ message, prompt: prompt.trim(), retry: 'video' });
+        end('failed');
+        recordAiRun({
+          kind: 'review',
+          prompt: prompt.trim(),
+          provider: 'Clef (hosted model)',
+          summary: message.slice(0, 120),
+          status: 'failed',
+        });
+      }
     }
     if (!controller.signal.aborted) setReviewingVideo(false);
-  }, [prompt, offline, reviewing, reviewingVideo, ui.stageRef]);
+  }, [
+    begin,
+    end,
+    prompt,
+    offline,
+    reviewing,
+    reviewingVideo,
+    step,
+    ui.stageRef,
+  ]);
 
   return (
     <section className={styles.panel}>
@@ -542,6 +690,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
       <label className={styles.field}>
         <span className={styles.label}>Description</span>
         <textarea
+          ref={promptRef}
           className={styles.textarea}
           placeholder="e.g., deep ocean with glowing jellyfish, slow pulsing neon rings"
           value={prompt}
@@ -561,6 +710,25 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         />
       </label>
 
+      {!prompt.trim() && !imageFile ? (
+        <AiSuggestionChips
+          label="Try"
+          suggestions={STARTER_PROMPTS}
+          onPick={(suggestion) => setPrompt(suggestion)}
+        />
+      ) : null}
+      {prompt.trim() && !isGenerating ? (
+        <AiSuggestionChips
+          label="Follow up"
+          suggestions={FOLLOW_UP_PROMPTS}
+          onPick={(suggestion) =>
+            setPrompt((current) =>
+              current.trim() ? `${current.trim()}, ${suggestion}` : suggestion,
+            )
+          }
+        />
+      ) : null}
+
       {provider === 'hosted' ? (
         <label className={styles.field}>
           <span className={styles.label}>
@@ -575,6 +743,36 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
           />
         </label>
       ) : null}
+
+      <AiContextChips
+        label="Sent with this request"
+        items={[
+          {
+            id: 'provider',
+            label: `Destination: ${providerDestination(provider)}`,
+          },
+          {
+            id: 'palette',
+            label: `Palette: ${
+              PALETTES.find((p) => p.value === palette)?.label ?? palette
+            }`,
+          },
+          { id: 'intensity', label: `Intensity ${intensity.toFixed(1)}` },
+          {
+            id: 'reactivity',
+            label: `Beat reactivity ${reactivity.toFixed(1)}`,
+          },
+          ...(imageFile && provider === 'hosted'
+            ? [
+                {
+                  id: 'image',
+                  label: `Image: ${imageFile.name}`,
+                  onRemove: () => handleImageChange(null),
+                },
+              ]
+            : []),
+        ]}
+      />
 
       <details
         className="stims-shell__settings-advanced"
@@ -821,6 +1019,21 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
         ) : null}
       </p>
 
+      <AiRunTrace steps={steps} title="Generate run" />
+
+      {failure && !isGenerating ? (
+        <AiFailureCard
+          message={failure.message}
+          prompt={failure.prompt}
+          onRetry={() => {
+            if (failure.retry === 'picture') void handlePictureCheck();
+            else if (failure.retry === 'video') void handleVideoCheck();
+            else void handleGenerate();
+          }}
+          onEdit={() => promptRef.current?.focus()}
+        />
+      ) : null}
+
       <button
         type="button"
         className={styles.generateButton}
@@ -837,12 +1050,31 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
       >
         {isGenerating ? 'Generating…' : 'Generate and play'}
       </button>
+      {isGenerating || reviewing || reviewingVideo ? (
+        <button
+          type="button"
+          className={styles.regenerateButton}
+          onClick={handleStop}
+        >
+          Stop
+        </button>
+      ) : null}
       {/* Every press adds a library entry and swaps the stage; the provider
           choice lives in a section that starts collapsed. */}
       <p className={styles.intro}>
         Sends your description to {providerDestination(provider)}. The new
         preset is added to your library and replaces the one playing.
       </p>
+
+      <AiHistoryList
+        entries={history}
+        onRestore={(entry) => {
+          if (!entry.source) return;
+          void engine.importPresetFiles(toFileList(entry.source));
+          setStatus('Restored a previous generation to the stage.');
+        }}
+        onClear={clearAiHistory}
+      />
     </section>
   );
 }

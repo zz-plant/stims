@@ -241,6 +241,9 @@ async function applyTweakForAgent(
       reason: `AI refine is unavailable (${refinement.aiError}), and without it a tweak must name one of: ${REFINE_FALLBACK_KEYWORDS.join(', ')}.`,
     };
   }
+  if (refinement.method === 'cancelled') {
+    return { success: false, reason: 'The tweak was cancelled.' };
+  }
   // The refinement rewrites the source that was playing when the command
   // arrived, and the refine endpoint can take seconds. A preset loaded or
   // edited meanwhile is newer: installing this over it discarded that change
