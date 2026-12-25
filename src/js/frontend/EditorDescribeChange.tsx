@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { AiFailureCard, AiRunTrace, useAiSteps } from './ai-run-trace.tsx';
 import { ProposalReview, usePresetProposal } from './preset-proposal.tsx';
 
 /**
@@ -17,6 +18,8 @@ export function EditorDescribeChange({
 }) {
   const [instruction, setInstruction] = useState('');
   const [asking, setAsking] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const { steps, begin, step, end } = useAiSteps();
   const change = usePresetProposal({
     currentSource: source,
     applySource: onChange,
@@ -28,7 +31,16 @@ export function EditorDescribeChange({
     const wanted = instruction.trim();
     if (!wanted || !source || asking) return;
     setAsking(true);
-    await change.describeChange(wanted);
+    begin('Sending the change to the AI model');
+    const outcome = await change.describeChange(wanted);
+    if (outcome === 'cancelled') {
+      end('cancelled');
+    } else if (outcome === 'failed') {
+      end('failed');
+    } else {
+      step('Waiting for review');
+      end('done');
+    }
     setAsking(false);
   };
 
@@ -42,6 +54,7 @@ export function EditorDescribeChange({
         }}
       >
         <input
+          ref={inputRef}
           type="text"
           className="stims-editor-describe__input"
           aria-label="Describe a change for the AI to make"
@@ -57,6 +70,15 @@ export function EditorDescribeChange({
         >
           {asking ? 'Refining…' : 'Refine with AI'}
         </button>
+        {asking ? (
+          <button
+            type="button"
+            className="stims-editor-describe__submit"
+            onClick={change.cancel}
+          >
+            Stop
+          </button>
+        ) : null}
       </form>
       {/* Said once there is something to send, not on every open. */}
       {instruction.trim() ? (
@@ -75,7 +97,16 @@ export function EditorDescribeChange({
           onDiscard={change.discard}
         />
       ) : null}
-      {change.response ? (
+      <AiRunTrace steps={steps} title="Describe run" />
+      {change.failure ? (
+        <AiFailureCard
+          message={change.failure.message}
+          prompt={change.failure.prompt}
+          onRetry={change.retryFailure}
+          onEdit={() => inputRef.current?.focus()}
+        />
+      ) : null}
+      {change.response && !change.failure ? (
         <p className="stims-editor-describe__note" role="status">
           {change.response}
         </p>

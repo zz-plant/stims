@@ -40,6 +40,14 @@ import {
 } from '../core/services/visual-embedding.ts';
 import type { MilkdropAppliedShaderExecution } from '../milkdrop/runtime-types.ts';
 import { subscribeVariables } from '../milkdrop/variable-probe.ts';
+import {
+  isAgentControlPaused,
+  isExternalAgentSource,
+  needsAgentConfirmation,
+  noteExternalAgentAction,
+  requestAgentConfirmation,
+  resetAgentActivityForTests,
+} from './agent-activity.ts';
 import type { AgentEditorState, AgentTelemetry } from './agent-bridge.ts';
 import { COMMAND_GROUPS } from './app-commands.ts';
 import type {
@@ -372,6 +380,7 @@ export function resetAgentStateForTests(): void {
   lastErrorMessage = null;
   lastCore = null;
   commitListeners.clear();
+  resetAgentActivityForTests();
 }
 
 export function getAgentEventsForTests(): readonly AgentEvent[] {
@@ -1049,6 +1058,33 @@ export function installAgentStateGlobal(
     run: async (actionId, params, options) => {
       const seqBefore = eventSeq;
       const source = options?.source ?? 'agent';
+      if (isExternalAgentSource(source)) {
+        if (isAgentControlPaused()) {
+          return {
+            ok: false,
+            error:
+              'Agent control is paused by the visitor. Press "Allow agent control" in the stage banner to resume.',
+          };
+        }
+        const label =
+          commands.registry.get(actionId, COMMAND_GROUPS.palette)?.label ??
+          AGENT_VERBS.find((verb) => verb.id === actionId)?.label ??
+          actionId;
+        if (needsAgentConfirmation(actionId)) {
+          const allowed = await requestAgentConfirmation({
+            actionId,
+            label,
+            source,
+          });
+          if (!allowed) {
+            return {
+              ok: false,
+              error: `The visitor did not allow "${actionId}" to run.`,
+            };
+          }
+        }
+        noteExternalAgentAction(actionId, label, source);
+      }
       if (actionId === 'edit-source') {
         // The compile can outlast the settle window, so a commit that landed
         // while it ran counts, and the window opens only once it is done.

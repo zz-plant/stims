@@ -9,6 +9,7 @@ import {
   subscribeToStageOverlayPreference,
 } from '../core/stage-overlay-preferences.ts';
 import { parseURLParams } from '../core/url-params.ts';
+import { AgentControlBanner } from './AgentControlBanner.tsx';
 import { getArrivalPresetId } from './arrival-url.ts';
 import { CueMonitor } from './CueMonitor.tsx';
 import { FlashProtectionNotice } from './FlashProtectionNotice.tsx';
@@ -172,6 +173,7 @@ export function WorkspaceStagePanel({
         )}
         {/* Toasts are chrome too, and one landed on the guide's label. */}
         {breathing || hideOverlays ? null : <WorkspaceToast toast={ui.toast} />}
+        {roomMode || hideOverlays ? null : <AgentControlBanner />}
         {strudelLabEnabled && !hideOverlays ? <StrudelLabPanel /> : null}
       </StimsStageFrame>
     </section>

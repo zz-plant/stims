@@ -2,16 +2,27 @@ import {
   analyzePresetMath,
   type PresetMathAnalysis,
 } from 'milkdrop-toolchain/src/preset-math-analyzer.ts';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   mutatePresetStyle,
   PRESET_MUTATION_STYLES,
   type PresetMutationStyle,
 } from '../milkdrop/preset-mutations.ts';
+import { clearAiHistory, recordAiRun, useAiHistory } from './ai-history.ts';
+import {
+  AiContextChips,
+  AiFailureCard,
+  AiHistoryList,
+  AiRunTrace,
+  AiSuggestionChips,
+  useAiSteps,
+} from './ai-run-trace.tsx';
 import { useEngineSnapshot } from './engine-context.tsx';
 import { ProposalReview, usePresetProposal } from './preset-proposal.tsx';
 import { restyleLabel } from './preset-refine.ts';
 import { useWorkspace } from './workspace-context.tsx';
+
+const REFINE_SUGGESTIONS = ['more blue', 'faster motion', 'more bass reaction'];
 
 export function RefinePanel() {
   const [instruction, setInstruction] = useState('');
@@ -19,17 +30,25 @@ export function RefinePanel() {
     'idle',
   );
   const [analysis, setAnalysis] = useState<PresetMathAnalysis | null>(null);
+  const instructionRef = useRef<HTMLTextAreaElement | null>(null);
+  const explainControllerRef = useRef<AbortController | null>(null);
   const { engine, ui } = useWorkspace();
   const { engineSnapshot } = useEngineSnapshot();
+  const history = useAiHistory();
+  const { steps, begin, step, end } = useAiSteps();
   const currentSource = engineSnapshot?.currentSource ?? '';
   const {
     proposal,
     response,
+    failure,
     setResponse,
     propose,
     apply,
     discard,
+    cancel,
+    clearFailure,
     describeChange,
+    retryFailure,
   } = usePresetProposal({
     currentSource,
     applySource: (source) => engine.updateEditorSource(source),
@@ -43,13 +62,21 @@ export function RefinePanel() {
       setState('refining');
       const label = restyleLabel(style);
       setAnalysis(null);
+      clearFailure();
+      begin(`Applying ${label}`);
       ui.setStatusMessage(`Applying ${label}…`);
       try {
         const mutatedSource = mutatePresetStyle(currentSource, style);
-        propose(label, currentSource, mutatedSource, `Applied ${label}.`);
+        propose(label, currentSource, mutatedSource, `Applied ${label}.`, {
+          kind: 'restyle',
+          prompt: label,
+          provider: 'This browser',
+        });
+        end('done');
       } catch (err) {
         const error = err as Error;
         setResponse(`Could not apply ${label}: ${error.message}`);
+        end('failed');
       }
       // Cleanup after the catch rather than in a `finally` clause: React
       // Compiler cannot lower try/finally yet, and one unparsable function
@@ -58,7 +85,7 @@ export function RefinePanel() {
       setState('idle');
       ui.setStatusMessage(null);
     },
-    [currentSource, propose, setResponse, ui],
+    [begin, clearFailure, currentSource, end, propose, setResponse, ui],
   );
 
   const handleRefine = async () => {
@@ -66,14 +93,28 @@ export function RefinePanel() {
     setState('refining');
     setAnalysis(null);
     ui.setStatusMessage('Refining preset…');
-    await describeChange(instruction.trim());
+    begin('Sending the change to the AI model');
+    const outcome = await describeChange(instruction.trim());
+    if (outcome === 'cancelled') {
+      end('cancelled');
+    } else if (outcome === 'failed') {
+      end('failed');
+    } else {
+      step('Waiting for review');
+      end('done');
+    }
     setState('idle');
     ui.setStatusMessage(null);
   };
 
   const handleExplain = useCallback(async () => {
     if (!currentSource) return;
+    explainControllerRef.current?.abort();
+    const controller = new AbortController();
+    explainControllerRef.current = controller;
     setState('explaining');
+    clearFailure();
+    begin('Reading the equations');
     ui.setStatusMessage('Reading the equations…');
     // The remote attempt is an inner function so its `throw` (a non-ok
     // response becomes an error to trigger the local fallback) stays out of
@@ -88,31 +129,83 @@ export function RefinePanel() {
           currentSource,
           instruction: 'explain this preset',
         }),
+        signal: controller.signal,
       });
       if (!res.ok) throw new Error(`Server status ${res.status}`);
       const data = await res.json();
-      setResponse(data.explanation || data.message || null);
+      const explanation = data.explanation || data.message || null;
+      setResponse(explanation);
+      recordAiRun({
+        kind: 'explain',
+        prompt: 'Explain this preset',
+        provider: 'Stims AI model',
+        summary: String(explanation ?? 'Explained the preset.').slice(0, 120),
+        status: 'done',
+      });
     };
     try {
       await remoteExplain();
+      if (controller.signal.aborted) {
+        setResponse('Cancelled.');
+        end('cancelled');
+      } else {
+        step('Summarising the explanation');
+        end('done');
+      }
     } catch (err) {
-      console.debug(
-        'Remote explain failed, falling back to local AST analysis:',
-        err,
-      );
-      // 2. Local fallback: a summary read from the equations themselves
-      const mathAnalysis = analyzePresetMath(currentSource);
-      setAnalysis(mathAnalysis);
-      setResponse(
-        `The AI service did not answer, so this comes from reading the equations in this browser. ${mathAnalysis.summary}`,
-      );
+      if (controller.signal.aborted) {
+        setResponse('Cancelled.');
+        end('cancelled');
+      } else {
+        console.debug(
+          'Remote explain failed, falling back to local AST analysis:',
+          err,
+        );
+        // 2. Local fallback: a summary read from the equations themselves
+        step('Local analysis (AI unavailable)');
+        const mathAnalysis = analyzePresetMath(currentSource);
+        setAnalysis(mathAnalysis);
+        setResponse(
+          `The AI service did not answer, so this comes from reading the equations in this browser. ${mathAnalysis.summary}`,
+        );
+        recordAiRun({
+          kind: 'explain',
+          prompt: 'Explain this preset',
+          provider: 'This browser',
+          summary: mathAnalysis.summary.slice(0, 120),
+          status: 'done',
+        });
+        end('done');
+      }
     }
     // Cleanup after the catch rather than in a `finally` clause — the catch
     // is itself the recovery path, so this runs on both branches exactly as
     // the finally did, and the file stays React Compiler-parseable.
     setState('idle');
     ui.setStatusMessage(null);
-  }, [currentSource, setResponse, ui]);
+  }, [begin, clearFailure, currentSource, end, setResponse, step, ui]);
+
+  const handleCancel = () => {
+    if (state === 'refining') {
+      cancel();
+    } else if (state === 'explaining') {
+      explainControllerRef.current?.abort();
+    }
+  };
+
+  const contextItems = [
+    {
+      id: 'preset',
+      label: currentSource
+        ? engine.selectedPreset?.title
+          ? `Current preset: ${engine.selectedPreset.title}`
+          : 'Current preset code'
+        : 'No preset loaded',
+    },
+    ...(instruction.trim()
+      ? [{ id: 'instruction', label: 'Your instruction' }]
+      : []),
+  ];
 
   return (
     <div className="stims-shell__refine-panel">
@@ -140,6 +233,7 @@ export function RefinePanel() {
           Describe how to change the preset
         </label>
         <textarea
+          ref={instructionRef}
           id="refine-instruction"
           className="stims-shell__refine-textarea"
           placeholder="e.g., make it more blue, add slow rotation, increase bass reactivity"
@@ -158,6 +252,14 @@ export function RefinePanel() {
           rows={3}
           disabled={state !== 'idle'}
         />
+        {!instruction.trim() ? (
+          <AiSuggestionChips
+            label="Try"
+            suggestions={REFINE_SUGGESTIONS}
+            onPick={(suggestion) => setInstruction(suggestion)}
+          />
+        ) : null}
+        <AiContextChips items={contextItems} />
       </div>
 
       <div className="stims-shell__refine-actions">
@@ -177,7 +279,18 @@ export function RefinePanel() {
         >
           {state === 'explaining' ? 'Reading…' : 'Explain with AI'}
         </button>
+        {state !== 'idle' ? (
+          <button
+            type="button"
+            className="stims-shell__refine-btn stims-shell__refine-btn--secondary"
+            onClick={handleCancel}
+          >
+            Stop
+          </button>
+        ) : null}
       </div>
+
+      <AiRunTrace steps={steps} />
 
       {proposal ? (
         <ProposalReview
@@ -187,7 +300,16 @@ export function RefinePanel() {
         />
       ) : null}
 
-      {response && (
+      {failure ? (
+        <AiFailureCard
+          message={failure.message}
+          prompt={failure.prompt}
+          onRetry={retryFailure}
+          onEdit={() => instructionRef.current?.focus()}
+        />
+      ) : null}
+
+      {response && !failure && (
         <div
           className="stims-shell__refine-response"
           role="status"
@@ -218,6 +340,17 @@ export function RefinePanel() {
           )}
         </div>
       )}
+
+      <AiHistoryList
+        entries={history}
+        onRestore={(entry) => {
+          if (entry.source) engine.updateEditorSource(entry.source);
+        }}
+        onRevert={(entry) => {
+          if (entry.base) engine.updateEditorSource(entry.base);
+        }}
+        onClear={clearAiHistory}
+      />
     </div>
   );
 }
