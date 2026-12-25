@@ -11,10 +11,10 @@ import {
 } from './agent-activity.ts';
 
 const SOURCE_WORD: Record<string, string> = {
-  bridge: 'a connected page',
-  embed: 'an embedding page',
-  webmcp: 'an in-browser AI agent',
-  mcp: 'the local MCP server',
+  bridge: 'A connected page',
+  embed: 'An embedding page',
+  webmcp: 'An in-browser AI agent',
+  mcp: 'The local MCP server',
 };
 
 export function AgentControlBanner() {
@@ -22,16 +22,19 @@ export function AgentControlBanner() {
   if (!activity.active) return null;
   const pending = activity.pendingConfirmation;
   return (
-    <div
+    <section
       className="stims-agent-banner"
+      aria-label="Agent control"
       data-paused={activity.paused ? 'true' : undefined}
-      role="status"
-      aria-live="polite"
     >
       {pending ? (
         <>
-          <p className="stims-agent-banner__text">
-            {SOURCE_WORD[pending.source] ?? 'an external agent'} wants to run{' '}
+          <p
+            className="stims-agent-banner__text"
+            role="status"
+            aria-live="polite"
+          >
+            {SOURCE_WORD[pending.source] ?? 'An external agent'} wants to run{' '}
             <strong>{pending.label}</strong>. Allow it once?
           </p>
           <div className="stims-agent-banner__actions">
@@ -53,7 +56,11 @@ export function AgentControlBanner() {
         </>
       ) : activity.paused ? (
         <>
-          <p className="stims-agent-banner__text">
+          <p
+            className="stims-agent-banner__text"
+            role="status"
+            aria-live="polite"
+          >
             Agent control paused. External agents cannot change the stage.
           </p>
           <div className="stims-agent-banner__actions">
@@ -68,7 +75,11 @@ export function AgentControlBanner() {
         </>
       ) : (
         <>
-          <p className="stims-agent-banner__text">
+          <p
+            className="stims-agent-banner__text"
+            role="status"
+            aria-live="polite"
+          >
             {SOURCE_WORD[activity.lastSource ?? 'webmcp'] ?? 'An agent'} is
             controlling:{' '}
             <strong>{activity.lastLabel ?? activity.lastActionId}</strong>
@@ -86,11 +97,11 @@ export function AgentControlBanner() {
               className="stims-ai-btn"
               onClick={takeBackAgentControl}
             >
-              Take back
+              Take back control
             </button>
           </div>
         </>
       )}
-    </div>
+    </section>
   );
 }

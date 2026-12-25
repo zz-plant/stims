@@ -5,6 +5,7 @@
  */
 import { useCallback, useState } from 'react';
 import type { AiHistoryEntry } from './ai-history.ts';
+import { UiIcon } from './UiIcon.tsx';
 
 export type AiStepStatus = 'running' | 'done' | 'failed' | 'cancelled';
 
@@ -55,13 +56,6 @@ function formatDuration(ms: number): string {
   return `${(ms / 1000).toFixed(1)} s`;
 }
 
-const STEP_MARK: Record<AiStepStatus, string> = {
-  running: '…',
-  done: '✓',
-  failed: '✕',
-  cancelled: '–',
-};
-
 const STEP_WORD: Record<AiStepStatus, string> = {
   running: 'running',
   done: 'done',
@@ -91,9 +85,7 @@ export function AiRunTrace({
             key={index}
             className={`stims-ai-trace__step stims-ai-trace__step--${entry.status}`}
           >
-            <span className="stims-ai-trace__mark" aria-hidden="true">
-              {STEP_MARK[entry.status]}
-            </span>
+            <span className="stims-ai-trace__mark" aria-hidden="true" />
             <span className="stims-ai-trace__label">{entry.label}</span>
             <span className="stims-ai-trace__meta">
               {STEP_WORD[entry.status]}
@@ -204,7 +196,10 @@ export function AiContextChips({
               aria-label={`Remove ${item.label}`}
               onClick={item.onRemove}
             >
-              ×
+              <UiIcon
+                name="close"
+                className="stims-icon-slot stims-icon-slot--sm"
+              />
             </button>
           ) : null}
         </span>
@@ -212,6 +207,15 @@ export function AiContextChips({
     </div>
   );
 }
+
+const KIND_WORD: Record<AiHistoryEntry['kind'], string> = {
+  generate: 'Generated',
+  refine: 'Refined',
+  describe: 'Described',
+  restyle: 'Restyled',
+  explain: 'Explained',
+  review: 'Checked',
+};
 
 function formatWhen(at: number): string {
   const minutes = Math.floor(Math.max(0, Date.now() - at) / 60_000);
@@ -253,7 +257,7 @@ export function AiHistoryList({
         {entries.map((entry) => (
           <li key={entry.id} className="stims-ai-history__item">
             <div className="stims-ai-history__meta">
-              <span>{entry.kind}</span>
+              <span>{KIND_WORD[entry.kind]}</span>
               <span>{entry.provider}</span>
               <span>{formatWhen(entry.at)}</span>
               {entry.status !== 'done' ? <span>{entry.status}</span> : null}

@@ -4,13 +4,14 @@
  */
 
 .stims-ai-btn {
-  padding: 6px 12px;
+  min-height: 36px;
+  padding: 8px 12px;
   border: 1px solid var(--stims-line);
   border-radius: var(--stims-radius-control);
   background: var(--stims-control-fill);
   color: var(--stims-ink);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--text-xs-plus);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
   transition:
@@ -39,13 +40,40 @@
   border-radius: var(--stims-radius-control);
   background: var(--stims-panel-strong);
   color: var(--stims-ink);
-  font-size: 0.8125rem;
+  font-size: var(--text-xs-plus);
 }
 
 .stims-ai-trace__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
   cursor: pointer;
   font-weight: var(--font-weight-semibold);
   color: var(--stims-ink-strong);
+}
+
+.stims-ai-trace__summary::-webkit-details-marker {
+  display: none;
+}
+
+.stims-ai-trace__summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--stims-ink-strong);
+}
+
+.stims-ai-trace[open] .stims-ai-trace__summary::after {
+  content: "−";
+}
+
+.stims-ai-trace__summary:focus-visible {
+  outline: 2px solid var(--stims-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
 }
 
 .stims-ai-trace__list {
@@ -65,8 +93,11 @@
 
 .stims-ai-trace__mark {
   flex: 0 0 auto;
-  width: 1em;
-  text-align: center;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--stims-ink-muted);
 }
 
 .stims-ai-trace__label {
@@ -77,20 +108,30 @@
 .stims-ai-trace__meta {
   flex: 0 0 auto;
   color: var(--stims-ink-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
+/* A running step is live, so its dot is the one lit mark in the trace. */
 .stims-ai-trace__step--running .stims-ai-trace__mark {
-  color: var(--stims-accent);
+  background: var(--stims-accent);
 }
 
 .stims-ai-trace__step--done .stims-ai-trace__mark {
-  color: var(--stims-cool);
+  background: var(--stims-cool);
 }
 
-.stims-ai-trace__step--failed .stims-ai-trace__mark,
+.stims-ai-trace__step--failed .stims-ai-trace__mark {
+  background: var(--stims-danger);
+}
+
 .stims-ai-trace__step--failed .stims-ai-trace__label {
   color: var(--stims-danger);
+}
+
+.stims-ai-trace__step--cancelled .stims-ai-trace__mark {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--stims-ink-muted);
 }
 
 .stims-ai-trace__step--cancelled {
@@ -115,8 +156,9 @@
 .stims-ai-failure__prompt {
   margin: 0;
   color: var(--stims-ink-muted);
-  font-size: 0.8125rem;
+  font-size: var(--text-xs-plus);
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .stims-ai-failure__actions {
@@ -135,8 +177,10 @@
 .stims-ai-chips__label {
   flex: 0 0 auto;
   color: var(--stims-ink-muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: var(--text-2xs);
+  font-weight: var(--font-weight-semibold);
+  font-stretch: var(--font-stretch-legend);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -144,20 +188,21 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 32px;
   padding: 4px 10px;
   border: 1px solid var(--stims-line);
   border-radius: var(--stims-radius-control);
   background: transparent;
   color: var(--stims-ink);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--text-xs-plus);
   line-height: 1.35;
   cursor: pointer;
 }
 
 button.stims-ai-chip:hover {
-  border-color: var(--stims-accent);
-  background: var(--stims-accent-soft);
+  border-color: var(--stims-line-strong);
+  background: var(--stims-control-fill-hover);
 }
 
 button.stims-ai-chip:focus-visible {
@@ -167,12 +212,17 @@ button.stims-ai-chip:focus-visible {
 
 .stims-ai-chip--context {
   cursor: default;
-  border-style: dashed;
+  border-color: var(--stims-line-soft);
   color: var(--stims-ink-muted);
 }
 
 .stims-ai-chip__remove {
-  padding: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
@@ -181,9 +231,15 @@ button.stims-ai-chip:focus-visible {
   cursor: pointer;
 }
 
+.stims-ai-chip__remove .stims-icon-slot {
+  width: var(--text-xs);
+  height: var(--text-xs);
+}
+
 .stims-ai-chip__remove:focus-visible {
   outline: 2px solid var(--stims-accent);
   outline-offset: 1px;
+  border-radius: var(--radius-xs);
 }
 
 .stims-ai-history {
@@ -201,8 +257,9 @@ button.stims-ai-chip:focus-visible {
 .stims-ai-history__title {
   margin: 0;
   color: var(--stims-ink-strong);
-  font-size: 0.8125rem;
+  font-size: var(--text-xs);
   font-weight: var(--font-weight-bold);
+  font-stretch: var(--font-stretch-legend);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -210,12 +267,18 @@ button.stims-ai-chip:focus-visible {
 .stims-ai-history__clear {
   padding: 0;
   border: 0;
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--stims-ink-muted);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   cursor: pointer;
   text-decoration: underline;
+}
+
+.stims-ai-history__clear:focus-visible {
+  outline: 2px solid var(--stims-accent);
+  outline-offset: 2px;
 }
 
 .stims-ai-history__list {
@@ -240,14 +303,15 @@ button.stims-ai-chip:focus-visible {
   flex-wrap: wrap;
   gap: 8px;
   color: var(--stims-ink-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .stims-ai-history__prompt,
 .stims-ai-history__summary {
   margin: 0;
   color: var(--stims-ink);
-  font-size: 0.8125rem;
+  font-size: var(--text-xs-plus);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -266,33 +330,35 @@ button.stims-ai-chip:focus-visible {
   display: none;
 }
 
+/* Sits on the stage, so every fill, ink and line comes from the on-stage
+   palette: the page tokens flip to light in the light theme and would put a
+   light card on the stage. */
 .stims-agent-banner {
   position: fixed;
   top: calc(var(--stims-chrome-top) + var(--stims-chrome-height) + 12px);
-  left: 50%;
+  right: 24px;
   z-index: var(--z-toast-floating);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  max-width: min(560px, calc(100vw - 32px));
+  max-width: min(480px, calc(100vw - 32px));
   padding: 10px 14px;
-  border: 1px solid var(--stims-accent);
+  border: 1px solid var(--stims-on-stage-line-strong);
   border-radius: var(--stims-radius-card);
   background: var(--stims-on-stage-panel);
   color: var(--stims-on-stage-ink);
   box-shadow: var(--shadow-strong);
-  transform: translateX(-50%);
 }
 
 .stims-agent-banner[data-paused="true"] {
-  border-color: var(--stims-on-stage-line-strong);
+  border-color: var(--stims-on-stage-line);
 }
 
 .stims-agent-banner__text {
-  flex: 1 1 220px;
+  flex: 1 1 240px;
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.4;
 }
 
@@ -300,4 +366,19 @@ button.stims-ai-chip:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.stims-agent-banner .stims-ai-btn {
+  border-color: var(--stims-on-stage-line);
+  background: var(--stims-on-stage-control-fill);
+  color: var(--stims-on-stage-ink);
+}
+
+.stims-agent-banner .stims-ai-btn:hover:not(:disabled) {
+  border-color: var(--stims-on-stage-line-strong);
+  background: var(--stims-on-stage-control-fill-hover);
+}
+
+.stims-agent-banner .stims-ai-btn--secondary {
+  background: transparent;
 }
