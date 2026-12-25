@@ -36,6 +36,9 @@
 import { isFreezeFrameActive } from '../accessibility-preferences.ts';
 import { subscribeToFrameDrawn } from '../frame-drawn.ts';
 import {
+  FLASH_CALM_BRIGHTNESS,
+  FLASH_CALM_CONTRAST,
+  isStageFlashCalm,
   type StageLuminanceChannel,
   stageLuminanceScale,
 } from './stage-luminance.ts';
@@ -50,6 +53,8 @@ export type StagePresentation = {
   luminance: number;
   /** Whether the Y white flash is covering the stage. */
   flash: boolean;
+  /** Whether the flash-safe contrast-compressed calm view is active. */
+  calm: boolean;
 };
 
 const RECORDED_CHANNELS: readonly StageLuminanceChannel[] = [
@@ -64,6 +69,7 @@ export function readLiveStagePresentation(
   return {
     luminance: stage ? stageLuminanceScale(stage) : 1,
     flash: stageUtilityMode() === 'flash',
+    calm: stage ? isStageFlashCalm(stage) : false,
   };
 }
 
@@ -74,6 +80,7 @@ export function readRecordedStagePresentation(
   return {
     luminance: stage ? stageLuminanceScale(stage, RECORDED_CHANNELS) : 1,
     flash: stageUtilityMode() === 'flash',
+    calm: stage ? isStageFlashCalm(stage) : false,
   };
 }
 
@@ -208,12 +215,20 @@ export function createPresentedStageCanvas({
       );
     }
 
-    const { luminance, flash } = presentation();
+    const { luminance, flash, calm } = presentation();
     output.globalAlpha = 1;
     if (flash) {
       // No dimming applies: the stage's flash sits above its filter.
       output.fillStyle = '#ffffff';
       output.fillRect(0, 0, width, height);
+      return;
+    }
+    if (calm) {
+      // Mirror contrast() + brightness(): the stage's calm filter is
+      // contrast first, then the brightness multiplier.
+      output.filter = `contrast(${FLASH_CALM_CONTRAST}) brightness(${(FLASH_CALM_BRIGHTNESS * Math.max(0, luminance)).toFixed(3)})`;
+      output.drawImage(held, 0, 0);
+      output.filter = 'none';
       return;
     }
     output.drawImage(held, 0, 0);

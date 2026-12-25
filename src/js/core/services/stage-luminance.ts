@@ -22,11 +22,25 @@ export type StageLuminanceChannel =
   | 'presentation'
   | 'sensory';
 
+/**
+ * The flash-safe calm view: a fixed contrast/brightness transform that maps
+ * every RGB input into a luminance band narrower than the WCAG 0.1 flash
+ * delta (0.285–0.355 for contrast 0.05 + brightness 1.2), so a strobe cannot
+ * flash while the picture stays readable instead of going near-black.
+ */
+export const FLASH_CALM_CONTRAST = 0.05;
+export const FLASH_CALM_BRIGHTNESS = 1.2;
+/** Governor scales below this switch from dimming to the calm view. */
+export const FLASH_CALM_ENTER_SCALE = 0.25;
+/** Hysteresis: the calm view releases only once the solve is back above this. */
+export const FLASH_CALM_EXIT_SCALE = 0.35;
+
 type Channels = {
   governor: number;
   ceiling: number;
   presentation: number;
   sensory: number;
+  calm: boolean;
 };
 
 const channelsByStage = new WeakMap<HTMLElement, Channels>();
@@ -37,10 +51,16 @@ const channelsByStage = new WeakMap<HTMLElement, Channels>();
  * rendering fault, and the protection is only trusted if it is visible.
  */
 let governorDimming = false;
+let flashCalmView = false;
 const dimmingListeners = new Set<() => void>();
 
 export function isFlashGovernorDimming(): boolean {
   return governorDimming;
+}
+
+/** Whether the stage is showing the flash-safe contrast-compressed view. */
+export function isFlashCalmView(): boolean {
+  return flashCalmView;
 }
 
 export function subscribeToFlashGovernorDimming(listener: () => void) {
@@ -53,10 +73,21 @@ export function subscribeToFlashGovernorDimming(listener: () => void) {
 function channelsFor(stage: HTMLElement): Channels {
   let channels = channelsByStage.get(stage);
   if (!channels) {
-    channels = { governor: 1, ceiling: 1, presentation: 1, sensory: 1 };
+    channels = {
+      governor: 1,
+      ceiling: 1,
+      presentation: 1,
+      sensory: 1,
+      calm: false,
+    };
     channelsByStage.set(stage, channels);
   }
   return channels;
+}
+
+/** Whether this stage is currently in the flash-safe calm view. */
+export function isStageFlashCalm(stage: HTMLElement): boolean {
+  return channelsByStage.get(stage)?.calm === true;
 }
 
 /**
@@ -89,23 +120,23 @@ export function stageLuminanceScale(
   return scale;
 }
 
-export function setStageLuminanceChannel(
-  stage: HTMLElement,
-  channel: StageLuminanceChannel,
-  scale: number,
-): void {
-  const channels = channelsFor(stage);
-  const next = Number.isFinite(scale) ? Math.min(1, Math.max(0, scale)) : 1;
-  if (channels[channel] === next) return;
-  channels[channel] = next;
-  if (channel === 'governor') {
-    const dimming = next < 0.999;
-    if (dimming !== governorDimming) {
-      governorDimming = dimming;
-      for (const listener of dimmingListeners) listener();
-    }
+function publishDimming(next: boolean) {
+  if (next !== governorDimming) {
+    governorDimming = next;
+    for (const listener of dimmingListeners) listener();
   }
+}
 
+function applyStageFilter(stage: HTMLElement, channels: Channels) {
+  if (channels.calm) {
+    const brightness =
+      FLASH_CALM_BRIGHTNESS *
+      channels.ceiling *
+      channels.presentation *
+      channels.sensory;
+    stage.style.filter = `contrast(${FLASH_CALM_CONTRAST}) brightness(${brightness.toFixed(3)})`;
+    return;
+  }
   const composed =
     channels.governor *
     channels.ceiling *
@@ -119,12 +150,37 @@ export function setStageLuminanceChannel(
     composed >= 0.999 ? '' : `brightness(${composed.toFixed(3)})`;
 }
 
+export function setStageFlashCalm(stage: HTMLElement, active: boolean): void {
+  const channels = channelsFor(stage);
+  if (channels.calm === active) return;
+  channels.calm = active;
+  flashCalmView = active;
+  publishDimming(active || channels.governor < 0.999);
+  applyStageFilter(stage, channels);
+}
+
+export function setStageLuminanceChannel(
+  stage: HTMLElement,
+  channel: StageLuminanceChannel,
+  scale: number,
+): void {
+  const channels = channelsFor(stage);
+  const next = Number.isFinite(scale) ? Math.min(1, Math.max(0, scale)) : 1;
+  if (channels[channel] === next) return;
+  channels[channel] = next;
+  if (channel === 'governor') {
+    publishDimming(next < 0.999 || channels.calm);
+  }
+  applyStageFilter(stage, channels);
+}
+
 /** Test seam: forget a stage's channels between cases. */
 export function resetStageLuminance(stage: HTMLElement): void {
   channelsByStage.delete(stage);
   stage.style.filter = '';
-  if (governorDimming) {
+  if (governorDimming || flashCalmView) {
     governorDimming = false;
+    flashCalmView = false;
     for (const listener of dimmingListeners) listener();
   }
 }

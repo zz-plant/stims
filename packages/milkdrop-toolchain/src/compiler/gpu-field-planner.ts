@@ -121,6 +121,12 @@ type LowerGpuFieldProgramOptions = {
    */
   registerInputs?: Iterable<string>;
   /**
+   * Whether a per-point block may assign a signal-named local (`vol`, …)
+   * before reading it, lowering it as a temporary. Off by default: per-pixel
+   * programs keep refusing to turn a signal into a local.
+   */
+  overwritableSignals?: boolean;
+  /**
    * The names whose final values are drawn. A program is rejected when one of
    * them depends on a value carried from one invocation to the next.
    *
@@ -172,6 +178,31 @@ export const PER_PIXEL_VIEWPORT_BUILTIN_INPUTS = [
  * still see the builtin value. */
 function isOverwritableConstant(identifier: string) {
   return identifier === 'pi' || identifier === 'e';
+}
+
+const GPU_FIELD_SIGNAL_NAMES: ReadonlySet<string> = new Set(
+  [...GPU_FIELD_SIGNAL_ALIAS_MAP.values()].map(lowerGpuFieldIdentifier),
+);
+
+/**
+ * A signal-named local (`vol`, `bass`, `time`, …) is safe as a per-invocation
+ * temporary only when the program assigns it before reading it. A read before
+ * the first assignment sees the signal (or the previous point's local in a
+ * sequential per-point loop), which a zero-initialised temporary cannot match.
+ */
+function assignsSignalBeforeRead(
+  name: string,
+  statements: MilkdropProgramBlock['statements'],
+  statementReads: readonly ReadonlySet<string>[],
+): boolean {
+  const firstAssignment = statements.findIndex(
+    (statement) => lowerGpuFieldIdentifier(statement.target) === name,
+  );
+  if (firstAssignment < 0) return false;
+  for (let index = 0; index <= firstAssignment; index += 1) {
+    if (statementReads[index]?.has(name)) return false;
+  }
+  return true;
 }
 
 function collectGpuFieldIdentifierReads(
@@ -354,6 +385,7 @@ export function lowerGpuFieldProgram(
     additionalStateIdentifiers = [],
     additionalAllowedIdentifiers = [],
     registerInputs = [],
+    overwritableSignals: allowOverwritableSignals = false,
     drawnIdentifiers = [],
   }: LowerGpuFieldProgramOptions = {},
 ): MilkdropGpuFieldProgramDescriptor | null {
@@ -384,7 +416,11 @@ export function lowerGpuFieldProgram(
   // temporary rather than reserving itself on its second assignment.
   const reservedIdentifiers: ReadonlySet<string> = new Set(allowedIdentifiers);
   const temporaries = new Set<string>();
+  const overwritableSignals = new Set<string>();
   const statements: MilkdropGpuFieldStatement[] = [];
+  const statementReads = program.statements.map((statement) =>
+    collectGpuFieldIdentifierReads(statement.expression),
+  );
 
   // MilkDrop initialises every variable to 0, so reading a local before its
   // first assignment is legal and yields 0 — and the emitted code already
@@ -394,12 +430,26 @@ export function lowerGpuFieldProgram(
   // (Measured: worth ~83 further presets, `thresh` alone accounting for 73.)
   for (const statement of program.statements) {
     const target = lowerGpuFieldIdentifier(statement.target);
+    if (stateIdentifiers.has(target)) continue;
     if (
-      !stateIdentifiers.has(target) &&
-      (isGpuFieldTemporary(target, reservedIdentifiers) ||
-        isOverwritableConstant(target))
+      isGpuFieldTemporary(target, reservedIdentifiers) ||
+      isOverwritableConstant(target)
     ) {
       temporaries.add(target);
+      allowedIdentifiers.add(target);
+      continue;
+    }
+    // A per-point block may use a signal name as an ordinary local
+    // (`vol = 0.2; ...; x = ox * fov / oz + 0.5`). When it assigns before any
+    // read, the signal is shadowed for the whole program and a temporary is
+    // exact; otherwise it stays reserved and the program keeps the CPU path.
+    if (
+      allowOverwritableSignals &&
+      GPU_FIELD_SIGNAL_NAMES.has(target) &&
+      assignsSignalBeforeRead(target, program.statements, statementReads)
+    ) {
+      temporaries.add(target);
+      overwritableSignals.add(target);
       allowedIdentifiers.add(target);
     }
   }
@@ -412,9 +462,6 @@ export function lowerGpuFieldProgram(
   // temporary (MilkDrop per-pixel writes are vertex-local). State slots and
   // signals keep their own bindings: `allowedIdentifiers` already contains
   // them, so they never reach the register check.
-  const statementReads = program.statements.map((statement) =>
-    collectGpuFieldIdentifierReads(statement.expression),
-  );
   const registerInputIdentifiers = new Set<string>();
   for (let i = 0; i < program.statements.length; i += 1) {
     const reads = statementReads[i] ?? new Set<string>();
@@ -484,7 +531,8 @@ export function lowerGpuFieldProgram(
     const targetIsTemporary =
       !targetIsState &&
       (isGpuFieldTemporary(target, reservedIdentifiers) ||
-        isOverwritableConstant(target));
+        isOverwritableConstant(target) ||
+        overwritableSignals.has(target));
     if (!(targetIsState || targetIsTemporary)) {
       return null;
     }

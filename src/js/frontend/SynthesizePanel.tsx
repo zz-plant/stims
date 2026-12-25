@@ -76,8 +76,12 @@ type ProviderKind = 'hosted' | 'local' | 'openrouter' | 'on-device';
 const viteEnv = (import.meta as unknown as { env?: { DEV?: boolean } }).env;
 const DEFAULT_PROVIDER: ProviderKind = viteEnv?.DEV ? 'local' : 'hosted';
 const DEFAULT_LOCAL_ENDPOINT = 'http://127.0.0.1:11434/v1';
-const DEFAULT_LOCAL_MODEL = 'gemma4:e4b-32k';
+/** Empty until Ollama answers /models; a guessed model name often is not installed. */
+const DEFAULT_LOCAL_MODEL = '';
+/** The old hard-coded default: migrate it to an installed model on discovery. */
+const LEGACY_DEFAULT_LOCAL_MODEL = 'gemma4:e4b-32k';
 const DEFAULT_OPENROUTER_MODEL = 'openai/gpt-4o-mini';
+const LOCAL_MODEL_DISCOVERY_TIMEOUT_MS = 4000;
 
 const SYNTH_SETTINGS_STORAGE_KEY = 'stims:synthesize-settings';
 
@@ -100,6 +104,33 @@ function clampControl(value: unknown, fallback: number) {
 
 function storedString(value: unknown, fallback: string) {
   return typeof value === 'string' && value.trim() ? value : fallback;
+}
+
+function hasStoredProviderChoice(): boolean {
+  try {
+    const raw = readStored(SYNTH_SETTINGS_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { provider?: unknown };
+    return (
+      parsed.provider === 'hosted' ||
+      parsed.provider === 'local' ||
+      parsed.provider === 'openrouter' ||
+      parsed.provider === 'on-device'
+    );
+  } catch {
+    return false;
+  }
+}
+
+function localModelIds(payload: unknown): string[] {
+  const data = (payload as { data?: unknown })?.data;
+  if (!Array.isArray(data)) return [];
+  const ids: string[] = [];
+  for (const entry of data) {
+    const id = (entry as { id?: unknown })?.id;
+    if (typeof id === 'string' && id.trim()) ids.push(id.trim());
+  }
+  return ids;
 }
 
 /**
@@ -188,6 +219,8 @@ function providerStatus(provider: ProviderKind, offline: boolean) {
 export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
   const { engine, ui } = useWorkspace();
   const [stored] = useState(readStoredSynthesizeSettings);
+  const [providerExplicit] = useState(hasStoredProviderChoice);
+  const [providerTouched, setProviderTouched] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [palette, setPalette] = useState<Palette>(stored.palette);
   const [intensity, setIntensity] = useState(stored.intensity);
@@ -241,12 +274,81 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
   useEffect(() => {
     let live = true;
     void onDeviceModelAvailability().then((availability) => {
-      if (live) setOnDevice(availability);
+      if (!live) return;
+      setOnDevice(availability);
+      // Prefer the on-device model when the browser can run it and the
+      // visitor has not chosen a provider or used a previously saved one.
+      if (
+        availability === 'available' &&
+        !providerExplicit &&
+        !providerTouched &&
+        provider === stored.provider
+      ) {
+        setProvider('on-device');
+        setStatus(providerStatus('on-device', offline));
+      }
     });
     return () => {
       live = false;
     };
-  }, []);
+  }, [offline, provider, providerExplicit, providerTouched, stored.provider]);
+
+  // Offline with no explicit provider choice: use the on-device model rather
+  // than leaving the panel paused on the hosted destination.
+  useEffect(() => {
+    if (!offline || provider !== 'hosted') return;
+    if (providerExplicit || providerTouched) return;
+    if (onDevice !== 'available') return;
+    setProvider('on-device');
+    setStatus(providerStatus('on-device', offline));
+  }, [offline, onDevice, provider, providerExplicit, providerTouched]);
+
+  // Ask Ollama which models are installed instead of guessing a model name.
+  useEffect(() => {
+    if (provider !== 'local') return;
+    const endpoint = localEndpoint.trim().replace(/\/+$/u, '');
+    if (!endpoint) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(
+      () => controller.abort(),
+      LOCAL_MODEL_DISCOVERY_TIMEOUT_MS,
+    );
+    void fetch(`${endpoint}/models`, { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: unknown) => {
+        window.clearTimeout(timer);
+        if (controller.signal.aborted) return;
+        const ids = localModelIds(payload);
+        if (ids.length === 0) {
+          if (!localModel.trim()) {
+            setStatus(
+              `No local model found at ${endpoint}. Start Ollama or enter a model name in Advanced.`,
+            );
+          }
+          return;
+        }
+        setLocalModel((current) => {
+          const trimmed = current.trim();
+          if (!trimmed || trimmed === LEGACY_DEFAULT_LOCAL_MODEL) {
+            return ids[0] ?? current;
+          }
+          return current;
+        });
+      })
+      .catch(() => {
+        window.clearTimeout(timer);
+        if (controller.signal.aborted) return;
+        if (!localModel.trim()) {
+          setStatus(
+            `Could not reach Ollama at ${endpoint}. Start it or enter a model name in Advanced.`,
+          );
+        }
+      });
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [localEndpoint, localModel, provider]);
 
   useEffect(() => {
     try {
@@ -279,6 +381,7 @@ export function SynthesizePanel({ offline = false }: { offline?: boolean }) {
 
   const handleProviderChange = useCallback(
     (next: ProviderKind) => {
+      setProviderTouched(true);
       setProvider(next);
       // The image route only exists on the hosted deployment; drop a pending
       // image rather than silently ignoring it in local or OpenRouter mode.

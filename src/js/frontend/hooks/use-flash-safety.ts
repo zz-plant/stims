@@ -8,14 +8,18 @@ import type { PresetSensoryProfile } from '../../core/sensory-profile.ts';
 import {
   createFlashSafetyController,
   createStageCompositedScale,
-  createStageLuminanceApplier,
 } from '../../core/services/flash-safety.ts';
 import {
   getSensoryBrightnessCeiling,
   isSensoryRampActive,
   subscribeToSensoryMoodKnobs,
 } from '../../core/services/sensory-translation.ts';
-import { setStageLuminanceChannel } from '../../core/services/stage-luminance.ts';
+import {
+  FLASH_CALM_ENTER_SCALE,
+  FLASH_CALM_EXIT_SCALE,
+  setStageFlashCalm,
+  setStageLuminanceChannel,
+} from '../../core/services/stage-luminance.ts';
 
 /**
  * Runs the WCAG flash governor over whatever the stage is currently showing.
@@ -66,20 +70,42 @@ export function useFlashSafety(
       attached.controller = null;
       controllerRef.current = null;
       attached.canvas = null;
+      setStageFlashCalm(stage, false);
 
       if (!(canvas instanceof HTMLCanvasElement)) return;
       attached.canvas = canvas;
+      const calm = { active: false };
+      const readComposited = createStageCompositedScale(stage);
       const controller = createFlashSafetyController({
         canvas,
-        applyLuminanceScale: createStageLuminanceApplier(stage),
+        applyLuminanceScale: (scale) => {
+          // Below the readable floor, brightness dimming would turn dark
+          // content black. Switch to the fixed contrast-compressed view
+          // instead: it keeps the picture visible and cannot flash.
+          if (scale < FLASH_CALM_ENTER_SCALE) {
+            if (!calm.active) {
+              calm.active = true;
+              setStageFlashCalm(stage, true);
+            }
+            setStageLuminanceChannel(stage, 'governor', 1);
+            return;
+          }
+          if (calm.active && scale >= FLASH_CALM_EXIT_SCALE) {
+            calm.active = false;
+            setStageFlashCalm(stage, false);
+          }
+          setStageLuminanceChannel(stage, 'governor', calm.active ? 1 : scale);
+        },
         // The governor's own channel plus the blackout, not the visitor's
         // comfort ceiling. A recording carries the governor and the blackout
         // but omits the ceiling, so the governor must decide against that
         // same content; feeding it the ceiling too would let a swing the
         // ceiling made sub-threshold through at full strength in the file.
         // Over-clamping the live view while a ceiling is active is the safe
-        // direction; under-clamping the recording is not.
-        compositedScale: createStageCompositedScale(stage),
+        // direction; under-clamping the recording is not. In the calm view
+        // the raw canvas is judged unmodified so the governor keeps sampling
+        // the real strobe until the content calms down.
+        compositedScale: () => (calm.active ? 1 : readComposited()),
       });
       attached.controller = controller;
       controllerRef.current = controller;
@@ -120,6 +146,7 @@ export function useFlashSafety(
       resizeObserver?.disconnect();
       attached.controller?.stop();
       controllerRef.current = null;
+      setStageFlashCalm(stage, false);
     };
   }, [stageRef]);
 

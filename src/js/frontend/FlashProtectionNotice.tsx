@@ -13,6 +13,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import styles from '../../css/FlashProtectionNotice.module.css';
 import {
+  isFlashCalmView,
   isFlashGovernorDimming,
   subscribeToFlashGovernorDimming,
 } from '../core/services/stage-luminance.ts';
@@ -29,6 +30,11 @@ export function FlashProtectionNotice({
   const dimming = useSyncExternalStore(
     subscribeToFlashGovernorDimming,
     isFlashGovernorDimming,
+    () => false,
+  );
+  const calm = useSyncExternalStore(
+    subscribeToFlashGovernorDimming,
+    isFlashCalmView,
     () => false,
   );
   const [shown, setShown] = useState(dimming);
@@ -62,7 +68,7 @@ export function FlashProtectionNotice({
           name="sun"
           className={`stims-icon-slot stims-icon-slot--sm ${styles.icon}`}
         />
-        Dimming flashes
+        {calm ? 'Flash-safe view' : 'Dimming flashes'}
         <span className={styles.link}>Settings</span>
       </button>
     </div>
