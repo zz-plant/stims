@@ -221,6 +221,30 @@
   background: var(--stims-on-stage-accent, #ffb21a);
 }
 
+/* The flash label sits where "Playing" does, and steps up a line on the card
+   that is playing. */
+.stims-preset-grid__flash {
+  position: absolute;
+  top: 0;
+  left: var(--space-xs, 4px);
+  z-index: 1;
+  margin-top: calc(75% - 24px);
+}
+
+.stims-preset-grid__item[data-active="true"] .stims-preset-grid__flash {
+  margin-top: calc(75% - 46px);
+}
+
+.stims-preset-grid__flash .stims-preset-signals {
+  margin-left: 0;
+}
+
+.stims-preset-grid__flash .stims-preset-signals__chip--flash {
+  background: var(--stims-on-stage-panel, rgba(15, 15, 14, 0.9));
+  color: var(--stims-on-stage-accent, #ffb21a);
+  border-color: currentColor;
+}
+
 .stims-preset-grid__item .stims-shell__preset-art {
   width: 100%;
   aspect-ratio: 4 / 3;

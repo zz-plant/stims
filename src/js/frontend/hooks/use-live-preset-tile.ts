@@ -7,7 +7,12 @@
 // here would drag the engine into the initial React graph and stall first
 // paint.
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import {
+  getActiveAccessibilityPreference,
+  subscribeToAccessibilityPreference,
+} from '../../core/accessibility-preferences.ts';
+import { hiddenByFlashPreference } from '../../core/sensory-profile.ts';
 import { isAgentMode, parseURLParams } from '../../core/url-params.ts';
 import type {
   MilkdropLiveTileHandle,
@@ -118,9 +123,18 @@ export function useLivePresetTile(
   // `audition` activates one tile on demand (grid hover/focus) without the
   // global ?liveTiles flag. Deactivating unmounts the effect, which releases
   // the pool handle — so a single hovered tile is the steady-state cost.
+  //
+  // The flash governor reads and dims the stage only, so with Reduce flashing
+  // on, a preset measured over the limit keeps its still picture instead.
+  const reduceFlashing = useSyncExternalStore(
+    subscribeToAccessibilityPreference,
+    () => getActiveAccessibilityPreference().reduceFlashing,
+    () => true,
+  );
   const enabled =
-    canRenderLiveTile(entry) ||
-    (options.audition === true && canAuditionLiveTile(entry));
+    !(reduceFlashing && hiddenByFlashPreference(entry.sensoryProfile)) &&
+    (canRenderLiveTile(entry) ||
+      (options.audition === true && canAuditionLiveTile(entry)));
 
   useEffect(() => {
     if (!enabled || !entry.file) {

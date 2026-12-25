@@ -15,10 +15,12 @@ import { act, createElement, createRef } from 'react';
 import {
   getActiveAccessibilityPreference,
   resetAccessibilityPreferenceState,
+  setAccessibilityPreference,
 } from '../../src/js/core/accessibility-preferences.ts';
 import { saveLastSession } from '../../src/js/core/state/last-session-store.ts';
 import { AudioSourcePanel } from '../../src/js/frontend/AudioSourcePanel.tsx';
 import { BrowseSheetPanel } from '../../src/js/frontend/BrowseSheetPanel.tsx';
+import { setFlashingPresetsShown } from '../../src/js/frontend/browse-flash-reveal.ts';
 import { CreditsDialog } from '../../src/js/frontend/CreditsDialog.tsx';
 import type { SessionRouteState } from '../../src/js/frontend/contracts.ts';
 import { ManageSetsDialog } from '../../src/js/frontend/ManageSetsDialog.tsx';
@@ -86,6 +88,7 @@ afterAll(() => {
 });
 afterEach(() => {
   localStorage.clear();
+  setFlashingPresetsShown(false);
   resetAccessibilityPreferenceState();
 });
 
@@ -171,24 +174,74 @@ describe('Browse', () => {
     }
   });
 
-  test('the flash notice says its button turns the protection off, and it does', () => {
-    const flashing = makePresetEntry({
-      id: 'strobe',
-      title: 'strobe',
-      sensoryProfile: { flashRiskLevel: 'high' },
-    } as Parameters<typeof makePresetEntry>[0]);
+  const strobe = makePresetEntry({
+    id: 'strobe',
+    title: 'strobe',
+    file: '/milkdrop-presets/strobe.milk',
+    sensoryProfile: { flashRiskLevel: 'high' },
+  } as Parameters<typeof makePresetEntry>[0]);
+  const strobeCard = (container: HTMLElement) =>
+    container.querySelector<HTMLAnchorElement>('a[href="/?preset=strobe"]');
+
+  test('Show them lists the flashing presets and leaves Reduce flashing on', () => {
     const { rendered } = mountBrowse({
       audioActive: true,
-      entries: [...catalog, flashing],
+      entries: [...catalog, strobe],
     });
     try {
-      expect(getActiveAccessibilityPreference().reduceFlashing).toBe(true);
-      expect(rendered.text()).toContain('stops the stage dimming flashes');
-      expect(buttonByText(rendered.container, 'Show them')).toBeNull();
-      rendered.click(
-        buttonByText(rendered.container, 'Turn off Reduce flashing'),
+      expect(rendered.text()).toContain('1 flashing preset hidden');
+      expect(strobeCard(rendered.container)).toBeNull();
+
+      rendered.click(buttonByText(rendered.container, 'Show them'));
+      expect(strobeCard(rendered.container)?.textContent).toContain('Flashing');
+      expect(strobeCard(rendered.container)?.getAttribute('aria-label')).toBe(
+        'strobe, flashing',
       );
-      expect(getActiveAccessibilityPreference().reduceFlashing).toBe(false);
+      expect(rendered.text()).toContain('1 flashing preset shown');
+      expect(getActiveAccessibilityPreference().reduceFlashing).toBe(true);
+
+      rendered.click(buttonByText(rendered.container, 'Hide them again'));
+      expect(strobeCard(rendered.container)).toBeNull();
+      expect(rendered.text()).toContain('1 flashing preset hidden');
+    } finally {
+      rendered.dispose();
+    }
+  });
+
+  test('flashing presets stay listed after Browse closes, until Reduce flashing is switched off', () => {
+    const entries = [...catalog, strobe];
+    const first = mountBrowse({ audioActive: true, entries });
+    first.rendered.click(buttonByText(first.rendered.container, 'Show them'));
+    first.rendered.dispose();
+
+    const second = mountBrowse({ audioActive: true, entries });
+    expect(strobeCard(second.rendered.container)).not.toBeNull();
+    second.rendered.dispose();
+
+    setAccessibilityPreference({ reduceFlashing: false });
+    setAccessibilityPreference({ reduceFlashing: true });
+    const third = mountBrowse({ audioActive: true, entries });
+    try {
+      expect(strobeCard(third.rendered.container)).toBeNull();
+    } finally {
+      third.rendered.dispose();
+    }
+  });
+
+  test('the random button never starts a flashing preset the list is showing', () => {
+    const { rendered, started } = mountBrowse({
+      audioActive: false,
+      entries: [strobe, catalog[0] as (typeof catalog)[number]],
+    });
+    try {
+      rendered.click(buttonByText(rendered.container, 'Show them'));
+      expect(strobeCard(rendered.container)).not.toBeNull();
+      for (let press = 0; press < 20; press += 1) {
+        rendered.click(rendered.byLabel('Play a random preset'));
+      }
+      expect(new Set(started.map((start) => start.presetId))).toEqual(
+        new Set(['glowsticks']),
+      );
     } finally {
       rendered.dispose();
     }
