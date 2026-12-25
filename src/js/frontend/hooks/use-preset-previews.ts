@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { readAfterNextFrameDrawn } from '../../core/frame-drawn.ts';
 import type { MilkdropPresetRenderPreview } from '../../milkdrop/preset-preview.ts';
 import { encodePresetPreviewImage } from '../../milkdrop/preset-preview.ts';
 import type { EngineSnapshot } from '../engine/engine-snapshot.ts';
@@ -8,6 +9,31 @@ import { createLazyFactory } from '../use-lazy-factory.ts';
 // hook (#1540).
 const loadPresetPreviewServiceModule = () =>
   import('../../milkdrop/runtime/preset-preview-service.ts');
+
+const STAGE_CAPTURE_ATTEMPTS = 8;
+const STAGE_CAPTURE_RETRY_MS = 250;
+
+/**
+ * Reads the stage in the same task as a drawn frame, the only time it holds a
+ * picture. The idle loop ticks before its renderer is ready and many presets
+ * open on black, so an empty read tries again for about two seconds.
+ */
+export async function captureStagePicture(
+  canvas: HTMLCanvasElement,
+  retryMs = STAGE_CAPTURE_RETRY_MS,
+): Promise<string | null> {
+  for (let attempt = 0; attempt < STAGE_CAPTURE_ATTEMPTS; attempt += 1) {
+    if (attempt > 0) {
+      await new Promise((resolve) => setTimeout(resolve, retryMs));
+    }
+    const imageUrl = await readAfterNextFrameDrawn(
+      () => encodePresetPreviewImage(canvas, { requirePainted: true }),
+      retryMs,
+    );
+    if (imageUrl) return imageUrl;
+  }
+  return null;
+}
 
 type PreviewControlEngine = {
   pausePreview: () => void;
@@ -76,8 +102,15 @@ export function usePresetPreviews({
               throw new Error('Preview canvas was not available.');
             }
 
+            // No picture leaves the thumbnail as it was.
+            const imageUrl = await captureStagePicture(canvas);
+            if (!imageUrl) {
+              engine.pausePreview();
+              throw new Error('The stage had no picture to capture.');
+            }
+
             const result = {
-              imageUrl: encodePresetPreviewImage(canvas),
+              imageUrl,
               actualBackend: engineSnapshot?.backend ?? null,
               updatedAt: Date.now(),
               error: null,

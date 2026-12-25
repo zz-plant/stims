@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 137 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 138 changes in progress.
 
 ## Highlights
 
@@ -151,6 +151,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 
 #### Fixed
 
+- A link that opens straight into Browse, such as `?panel=browse`, no longer leaves the stage black in browsers that draw with WebGPU. Browse photographed the playing preset for its card before the stage had drawn anything, and that locked the canvas to WebGL (#1966).
 - 107 presets that came up blank draw their picture again, among them the Fractaldrop, Lorenz Chaser and Warpcraft families, Magma Pool and Fishies. The faults were in the player: shape outlines, custom waves, motion lines, `mod()` and the order things are drawn in now follow MilkDrop. Many presets that already worked look a little different too, and in a sample most of those moved closer to Butterchurn's picture (#1938 to #1951).
 - A preset's main waveform is drawn from the smoothed sound, one stereo channel against the other, as in MilkDrop. It used to follow the raw samples, so the line came out jagged and too tall, and bright enough in Swirlie 1, Swirlie 2 and Ghast (Quarter Past Ghast Mix) to flash. The flash ratings are measured again to match: six presets drop under the limit, and Casino goes over it, so Dark Heart takes its place on the start page (#1953).
 - The blurred picture, the noise textures and the drifting tint that preset shaders read (`sampler_blur1` to `3`, `sampler_noise_*`, `sampler_noisevol_*` and `hue_shader`) are made the way MilkDrop makes them. About 970 presets read at least one, so many look different: colored noise where it was gray, softer glows, and a slow change of color across the screen. Twelve presets that stayed black look like the original again, among them City of Shadows, which had lost part of its code. Three rated presets drop under the flash limit and one goes over it (#1962).
