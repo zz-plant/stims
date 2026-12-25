@@ -1,4 +1,5 @@
 import { WebGLRenderer } from 'three';
+import { markWebGLCanvas } from './webgl-canvas-registry.ts';
 
 export type WebGLRendererConfig = {
   canvas?: HTMLCanvasElement;
@@ -28,6 +29,7 @@ export function createWebGLRenderer({
     stencil,
     preserveDrawingBuffer,
   });
+  markWebGLCanvas(renderer.domElement);
   renderer.debug.onShaderError = (gl, program, vs, fs) => {
     const vsLog = gl.getShaderInfoLog(vs);
     const fsLog = gl.getShaderInfoLog(fs);

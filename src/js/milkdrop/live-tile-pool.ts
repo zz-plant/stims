@@ -11,6 +11,7 @@ import {
   type PostprocessingPipeline,
   shouldRenderMilkdropPostprocessing,
 } from '../core/postprocessing.ts';
+import { markWebGLCanvas } from '../core/webgl-canvas-registry.ts';
 import { createMilkdropRendererAdapter } from './renderer-adapter-factory.ts';
 import { createMilkdropSignalTracker } from './runtime-signals.ts';
 import type { MilkdropRuntimeSignals } from './types.ts';
@@ -132,6 +133,7 @@ export function createMilkdropDefaultTileEngine(init: {
     antialias: false,
     powerPreference: 'low-power',
   });
+  markWebGLCanvas(init.canvas);
   renderer.setSize(init.tileSize, init.tileSize, false);
   renderer.setPixelRatio(1);
   const scene = new Scene();
