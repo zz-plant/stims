@@ -13,6 +13,7 @@ import { AgentControlBanner } from './AgentControlBanner.tsx';
 import { getArrivalPresetId } from './arrival-url.ts';
 import { CueMonitor } from './CueMonitor.tsx';
 import { FlashProtectionNotice } from './FlashProtectionNotice.tsx';
+import { FlashRiskGate } from './FlashRiskGate.tsx';
 import { usePresetTransition } from './hooks/usePresetTransition.ts';
 import { PacedBreathingLayer } from './PacedBreathingLayer.tsx';
 import { PerformSurface } from './PerformSurface.tsx';
@@ -174,6 +175,7 @@ export function WorkspaceStagePanel({
         {/* Toasts are chrome too, and one landed on the guide's label. */}
         {breathing || hideOverlays ? null : <WorkspaceToast toast={ui.toast} />}
         {roomMode || hideOverlays ? null : <AgentControlBanner />}
+        {roomMode || hideOverlays ? null : <FlashRiskGate />}
         {strudelLabEnabled && !hideOverlays ? <StrudelLabPanel /> : null}
       </StimsStageFrame>
     </section>
