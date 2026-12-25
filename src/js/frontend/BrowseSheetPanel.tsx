@@ -16,7 +16,6 @@ import {
 } from 'react';
 import {
   getActiveAccessibilityPreference,
-  setAccessibilityPreference,
   subscribeToAccessibilityPreference,
 } from '../core/accessibility-preferences.ts';
 import {
@@ -30,6 +29,10 @@ import { isMobileDevice } from '../utils/browser/device-detect.ts';
 import { currentFoldLayout } from '../utils/foldable-viewport.ts';
 import { AestheticCompassPad } from './AestheticCompassPad.tsx';
 import { BrowsePresetList } from './BrowsePresetList.tsx';
+import {
+  setFlashingPresetsShown,
+  useFlashingPresetsShown,
+} from './browse-flash-reveal.ts';
 import type { AudioSource, PresetCatalogEntry } from './contracts.ts';
 import { useListKeyboardNav } from './hooks/use-list-keyboard-nav.ts';
 import { useScrollerOverflow } from './hooks/use-scroller-overflow.ts';
@@ -527,6 +530,9 @@ export function BrowseSheetPanel({
     [visualResult, normalizedSearch],
   );
 
+  const flashingShown = useFlashingPresetsShown();
+  const hideFlashing = reduceFlashing && !flashingShown;
+
   const browseEntries = useMemo(() => {
     const matcher = deferredSearch
       ? createFieldMatcher(deferredSearch, { allowSubsequence: false })
@@ -544,7 +550,7 @@ export function BrowseSheetPanel({
         return false;
       }
       return (
-        passesFlashPreference(entry, reduceFlashing) &&
+        passesFlashPreference(entry, hideFlashing) &&
         (matcher
           ? matchesPreset(entry, matcher) ||
             matchesVisualQuery(entry.id, visualScores)
@@ -558,11 +564,12 @@ export function BrowseSheetPanel({
     deferredSearch,
     visualScores,
     authorFilter,
-    reduceFlashing,
+    hideFlashing,
   ]);
 
-  // Presets the flash preference hides from the list. The compass must skip
-  // them too, or Reduce flashing would still route a visitor to a strobe.
+  // Presets measured over the flash limit while Reduce flashing is on. The
+  // compass and the random button skip them even when the list shows them:
+  // nobody chose the preset those two land on.
   const hiddenByFlash = useMemo(() => {
     const hidden = new Set<string>();
     if (!reduceFlashing) return hidden;
@@ -671,35 +678,25 @@ export function BrowseSheetPanel({
   }, [gridView, sorted]);
 
   /**
-   * How many presets "Reduce flashing" is holding back.
-   *
-   * This preference defaults to ON whenever the OS reports reduced-motion,
-   * so it is routinely on without ever having been chosen — and unlike the
-   * search and author filters it is invisible here, has no chip, and is not
-   * touched by "Clear filters". The result was a library quietly missing
-   * presets with nothing on screen accounting for them.
-   */
-  /**
    * Live, the engine's weighted shuffle picks. Before any audio has
    * started there is nothing for it to switch, so pick from the list on
-   * screen (which already leaves out what Reduce flashing hides) and start
-   * it like a card click.
+   * screen and start it like a card click. Like that shuffle, it leaves out
+   * the flashing presets even while the list shows them, and falls back to
+   * the whole catalog when nothing else is listed.
    */
   const playRandomPreset = () => {
     if (engine.audioActive) {
       engine.handleShufflePreset();
       return;
     }
-    const pool = sorted.filter((entry) => entry.id !== currentPresetId);
-    const pick = pool[Math.floor(Math.random() * pool.length)] ?? sorted[0];
+    const allowed = (entries: PresetCatalogEntry[]) =>
+      entries.filter((entry) => !hiddenByFlash.has(entry.id));
+    const listed = allowed(sorted);
+    const candidates = listed.length > 0 ? listed : allowed(catalog);
+    const pool = candidates.filter((entry) => entry.id !== currentPresetId);
+    const pick = pool[Math.floor(Math.random() * pool.length)] ?? candidates[0];
     if (pick) selectPreset(pick.id);
   };
-
-  const flashHiddenCount = useMemo(() => {
-    if (!reduceFlashing) return 0;
-    return catalog.filter((entry) => !passesFlashPreference(entry, true))
-      .length;
-  }, [catalog, reduceFlashing]);
 
   useListKeyboardNav(recentRailRef, {
     itemSelector: '.ctl-recent-rail__item',
@@ -764,7 +761,7 @@ export function BrowseSheetPanel({
     browseScrollMemory.list = 0;
     browseScrollMemory.grid = 0;
     setFilterEpoch((epoch) => epoch + 1);
-  }, [searchQuery, routeState.collectionTag, authorFilter]);
+  }, [searchQuery, routeState.collectionTag, authorFilter, hideFlashing]);
 
   const railEntries = held ? held.recent : recentEntries;
   const lineagePresetId = held ? held.presetId : currentPresetId;
@@ -1138,27 +1135,27 @@ export function BrowseSheetPanel({
           </p>
         </div>
 
-        {flashHiddenCount > 0 ? (
+        {/* A list filter only: Reduce flashing stays on, so the stage keeps
+            dimming whatever is picked from here. The setting itself is in
+            Settings, Comfort. */}
+        {hiddenByFlash.size > 0 ? (
           <details className="ctl-disclosure">
             <summary>
-              {flashHiddenCount.toLocaleString()} hidden · Reduce flashing on
+              {`${hiddenByFlash.size.toLocaleString()} flashing preset${
+                hiddenByFlash.size === 1 ? '' : 's'
+              } ${flashingShown ? 'shown' : 'hidden'}`}
             </summary>
             <span>
-              {`Reduce flashing is hiding ${flashHiddenCount.toLocaleString()} preset${
-                flashHiddenCount === 1 ? '' : 's'
-              }. Turning it off also stops the stage dimming flashes.`}
+              {flashingShown
+                ? 'Each is labelled ⚡ Flashing, and Curated first puts them far down the list. Shuffle and autoplay still skip them, and Stims still dims flashes after the first one or two.'
+                : 'Reduce flashing hides presets that flash too much. If you show them, Stims still dims the flashes, but only after the first one or two.'}
             </span>
-            {/* This switches the saved setting off everywhere, live dimming
-                included. It used to read "Show them", which sounded like a
-                list filter. */}
             <button
               type="button"
               className="ctl-btn ctl-btn--quiet"
-              onClick={() =>
-                setAccessibilityPreference({ reduceFlashing: false })
-              }
+              onClick={() => setFlashingPresetsShown(!flashingShown)}
             >
-              Turn off Reduce flashing
+              {flashingShown ? 'Hide them again' : 'Show them'}
             </button>
           </details>
         ) : null}

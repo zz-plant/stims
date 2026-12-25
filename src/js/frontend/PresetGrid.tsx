@@ -13,9 +13,11 @@ import {
   useRef,
   useState,
 } from 'react';
+import { warnsForPhotosensitivity } from '../core/sensory-profile.ts';
 import type { MilkdropPresetRenderPreview } from '../milkdrop/preset-preview.ts';
 import type { AudioSource, PresetCatalogEntry } from './contracts.ts';
 import { PresetIdentity } from './PresetIdentity.tsx';
+import { PresetSignals } from './PresetSignals.tsx';
 import { openPresetInPlace, presetPageHref } from './preset-link.ts';
 import {
   clearQuickSelectEntries,
@@ -101,6 +103,10 @@ const GridTile = memo(function GridTile({
   /** The digit that plays this card from the keyboard, or null. */
   quickSelectKey: string | null;
 }) {
+  // In the name as well as on the card: the link's aria-label replaces what
+  // is inside it, so a chip alone would never be read out.
+  const flashing = warnsForPhotosensitivity(entry.sensoryProfile);
+  const spokenName = `${entry.title || entry.id}${flashing ? ', flashing' : ''}`;
   return (
     // List semantics, matching the list view, rather than listbox/option.
     // A tile carries three controls — open, save and queue — and a listbox
@@ -129,8 +135,8 @@ const GridTile = memo(function GridTile({
         tabIndex={tabbable ? 0 : -1}
         aria-label={
           variants > 0
-            ? `${entry.title || entry.id} (+${variants} near-identical variant${variants === 1 ? '' : 's'})`
-            : entry.title || entry.id
+            ? `${spokenName} (+${variants} near-identical variant${variants === 1 ? '' : 's'})`
+            : spokenName
         }
         aria-keyshortcuts={quickSelectKey ?? undefined}
         // The caption clips long names; hovering shows the whole one, and
@@ -152,6 +158,11 @@ const GridTile = memo(function GridTile({
         onClick={(event) => openPresetInPlace(event, () => onOpen(entry.id))}
       >
         <PresetIdentity entry={entry} preview={preview} audition={audition} />
+        {flashing ? (
+          <span className="stims-preset-grid__flash">
+            <PresetSignals entry={entry} showReactivity={false} />
+          </span>
+        ) : null}
         {active ? (
           // Said in words as well as the amber border: against bright art
           // a 1px ring alone was easy to miss. aria-current carries it for

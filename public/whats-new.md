@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 136 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 137 changes in progress.
 
 ## Highlights
 
@@ -96,6 +96,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 
 #### Changed
 
+- **Show them** in Browse lists the presets Reduce flashing hides and leaves the setting on, so the stage still dims flashes. The button there used to turn Reduce flashing off. Shuffle, autoplay and the random button still skip these presets, their cards now carry the ⚡ Flashing label in the grid as well as the list, and hovering one no longer plays it undimmed in its card (#1965).
 - 1,750 of the 1,790 presets now have a flash rating, up from 125, and 611 of them measured above the WCAG limit. Reduce flashing hides those from Browse, shuffle and autoplay, and `?stream=1` has 993 presets to play from. The ratings use a test sound, so music can make a preset flash more. The other 40 stay blank with that sound and have no rating (#1964).
 - The cuttlefish in the controls bar is larger and its skin is easier to see move: it shows the middle of the picture, dark bands sweep from head to tail, its fin ripples more, and its eye has a ring so it shows on pale presets. The bands stay too faint to count as flashing, and still mode and reduced motion leave them and the fin ripple out (#1870).
 - Five things close in one step. Live sliders: Escape closes the picker, and one × hides every slider at once (the pins stay, and **Add live sliders** brings them back). Inspect the stage: Escape or the card's × leaves the mode. The variable watch readout, the **Publish a video link** dialog and the shared preset set dialog each have a × in their header, and the video dialog also closes from its backdrop, except while uploading (#1868).

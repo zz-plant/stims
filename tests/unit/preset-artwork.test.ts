@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
+import {
+  resetAccessibilityPreferenceState,
+  setAccessibilityPreference,
+} from '../../src/js/core/accessibility-preferences.ts';
 import type { PresetCatalogEntry } from '../../src/js/frontend/contracts.ts';
 import { PresetArtwork } from '../../src/js/frontend/PresetArtwork.tsx';
 import {
@@ -247,6 +251,33 @@ describe('PresetArtwork', () => {
 
     rendered.dispose();
     dispose();
+  });
+
+  test('a flashing preset keeps its still picture while Reduce flashing is on', async () => {
+    // The flash governor dims the stage, not these tiles.
+    const entry = {
+      ...makeEntry('strobe', '/presets/strobe.milk'),
+      sensoryProfile: { flashRiskLevel: 'high' },
+    } as ReturnType<typeof makeEntry>;
+    const { container, dispose } = createToyContainer('artwork-strobe');
+    const rendered = await renderArtwork(container, {
+      entry,
+      preview: null,
+      audition: true,
+    });
+    try {
+      expect(container.querySelector('[data-live-tile]')).toBeNull();
+      await act(async () => {
+        setAccessibilityPreference({ reduceFlashing: false });
+      });
+      expect(
+        container.querySelector('[data-live-tile="strobe"]'),
+      ).not.toBeNull();
+    } finally {
+      rendered.dispose();
+      dispose();
+      resetAccessibilityPreferenceState();
+    }
   });
 
   test('a preset whose engine failed says so rather than showing anything', async () => {
