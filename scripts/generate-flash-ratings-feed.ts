@@ -178,6 +178,7 @@ const CAVEATS = [
   'A rating flags content for review. It is not a medical determination, and no rating, including "none", means a preset is safe for any person.',
   'A preset absent from this feed has not been measured. Treat it as unknown, not as calm.',
   "Ratings describe Stims' render, which has not been certified against MilkDrop's for most presets. Another player's render of the same preset can differ.",
+  'Ratings are read on WebGL. Stims draws some presets differently on WebGPU, which Chrome uses: of 132 checked on both, 6 flashed over the limit only on WebGPU.',
   'Every rating used a synthetic audio signal, not real music. Music with stronger transients can make a preset flash more.',
   'A rating describes how Stims drew the preset on its measuredAt date. Copies of this feed from before 2026-12-24 rate several flashing presets as none, because the audit was reading the wrong buffer.',
 ];

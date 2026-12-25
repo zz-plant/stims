@@ -81,7 +81,7 @@ Ceilings apply last, after every parameter and modulator. A manifest's `maxBrigh
 
 If a ceiling is lower than a scene can go, the evaluator reports it rather than implying the ceiling holds.
 
-These ceilings are on top of the app's own: the stage brightness ceiling and the live flash governor still apply to the rendered output. Neither the governor nor these ceilings is a guarantee; the reference scenes are still [unmeasured](REFERENCE_EXPERIENCES.md#flash-contrast-and-motion).
+These ceilings are on top of the app's own: the stage brightness ceiling and the live flash governor still apply to the rendered output. Neither the governor nor these ceilings is a guarantee; the reference scenes are [measured only in software](REFERENCE_EXPERIENCES.md#flash-contrast-and-motion).
 
 ## Initial state, not a captured frame
 

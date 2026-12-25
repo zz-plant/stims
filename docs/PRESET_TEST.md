@@ -163,4 +163,4 @@ An early version of the test let the last preset's picture leak into the next on
 
 ## A fault this turned up in the flash ratings
 
-The flash audit was reading a blur buffer and not the screen on presets that use blur, 847 of them, among them 30 of the 105 that had a flash rating. That is fixed, and every rated preset was measured again on 2026-12-24 (#1935). [Sensory accessibility](./SENSORY_ACCESSIBILITY.md#layer-0--safety-first-sample-run-complete) has the details. The test on this page always read the screen itself, so its results are not affected.
+The flash audit was reading a blur buffer and not the screen on presets that use blur, 847 of them, among them 30 of the 105 that had a flash rating. That is fixed, and every rated preset was measured again on 2026-12-24 (#1935). [Sensory accessibility](./SENSORY_ACCESSIBILITY.md#layer-0--safety-whole-catalog-measured) has the details. The test on this page always read the screen itself, so its results are not affected.

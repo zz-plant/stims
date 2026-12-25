@@ -18,6 +18,7 @@ Command and gate advice is in [`AGENTS.md`](../../AGENTS.md); this page is for t
 - **A capture that sets `startTime` restarts the preset.** Values a preset accumulates, such as a phase, begin at their initial value again.
 - **Agent mode skips the shader warm-up before a preset switch.** Visitors get it. Time switches without `?agent=true`, as the [daily check](../DAILY_CHECK.md) does.
 - **WebGPU in software cannot draw to a canvas.** Chromium with SwiftShader loses the device when the canvas is configured. It can draw to a texture: `scripts/daily-check-browser.ts` swaps one in and reads it back.
+- **lavapipe is for WebGL only, at its default vector width.** `STIMS_LAVAPIPE=1` is about four times faster than SwiftShader, but Chromium won't offer it for WebGPU, and with `LP_NATIVE_VECTOR_WIDTH=512` the WebGL context is lost partway. `readPixels` then leaves the last frame in place, which reads as a preset that never flashes; the flash audit now stops instead.
 - **Editing `src/` reloads a page that is being captured.** Vite's hot reload does it, and the capture carries on with a half-loaded page. Run a long capture from its own worktree and leave that one alone.
 
 ## The app
