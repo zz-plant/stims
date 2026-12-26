@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New flash-safe calm view helpers: `flashCalmFilter`, `FLASH_CALM_CONTRAST`,
+  `FLASH_CALM_BRIGHTNESS`, `FLASH_CALM_ENTER_SCALE` and
+  `FLASH_CALM_EXIT_SCALE`. Below the enter scale, a stage can switch from
+  near-black brightness dimming to `contrast(0.05) brightness(1.2)`, which
+  maps every RGB input into a 0.285–0.355 luminance band (max swing 0.070)
+  with no saturated red and a readable mean of ~0.32. Stims uses it for its
+  calm view and recordings.
 - `createFlashController` judges in the sampler's worker when it can. At 6x
   CPU throttle, conversion and judging on the main thread took about 9ms per
   capture and held 60fps down to 40-50 on presets with 8ms of frame work. The

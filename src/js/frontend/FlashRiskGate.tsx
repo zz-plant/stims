@@ -36,13 +36,15 @@ export function FlashRiskGate() {
     ? engine.catalog.find((candidate) => candidate.id === activeId)
     : undefined;
   const risk = entry?.sensoryProfile?.flashRiskLevel;
+  // High is the WCAG-exceeding band; medium sits below the threshold and is
+  // left to the live governor so Next/autoplay never stops for a dialog.
   const gated =
     reduceFlashing &&
     !ui.routeState.agentMode &&
     activeId !== null &&
     acknowledgedId !== activeId &&
     !acknowledged.has(activeId) &&
-    (risk === 'high' || risk === 'medium');
+    risk === 'high';
 
   useEffect(() => {
     if (!gated) return;

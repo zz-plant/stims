@@ -33,11 +33,10 @@
  * where the room did. Decided 2026-10-13.
  */
 
+import { flashCalmFilter } from 'flash-guard';
 import { isFreezeFrameActive } from '../accessibility-preferences.ts';
 import { subscribeToFrameDrawn } from '../frame-drawn.ts';
 import {
-  FLASH_CALM_BRIGHTNESS,
-  FLASH_CALM_CONTRAST,
   isStageFlashCalm,
   type StageLuminanceChannel,
   stageLuminanceScale,
@@ -224,9 +223,8 @@ export function createPresentedStageCanvas({
       return;
     }
     if (calm) {
-      // Mirror contrast() + brightness(): the stage's calm filter is
-      // contrast first, then the brightness multiplier.
-      output.filter = `contrast(${FLASH_CALM_CONTRAST}) brightness(${(FLASH_CALM_BRIGHTNESS * Math.max(0, luminance)).toFixed(3)})`;
+      // Mirror the stage's calm filter: contrast first, then brightness.
+      output.filter = flashCalmFilter(luminance);
       output.drawImage(held, 0, 0);
       output.filter = 'none';
       return;
