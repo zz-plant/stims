@@ -782,6 +782,17 @@ reinterpreted look is wanted, since the parity captures are sRGB and cannot judg
 it. Re-run `lab:flash-audit` too, because P3 red has a higher luminance coefficient
 than sRGB red (0.2289 against 0.2126) and the flash limits are calibrated on sRGB.
 
+### 2026-12-26 platform probe re-check (Chromium 159)
+
+Chromium 159.0.8154.6 (Playwright headless shell) on the same M1 Max reports the
+same platform picture as 156: adapter `apple` / `metal-3`, not a fallback,
+`transientAttachmentFlag: true`, transient colour clear+discard accepted and
+sampling rejected, and all `srgb-linear` / `display-p3-linear` canvas
+configurations accepted on `bgra8unorm` and `rgba16float`. A timing pass was not
+recorded as evidence because the host's load average was 13–16, above the
+under-6 rule above; it showed the same ordering as 156 (compute VM 0.7–3.3 ms
+against 0.05–0.72 µs CPU JIT). No decision changes: nothing in #1541 is adopted.
+
 ## 2026-11-11 Frame-variable overlays snapshotted the VM every frame
 
 Since #1685 the predictability dial wraps the frame's `variables` in a Proxy
