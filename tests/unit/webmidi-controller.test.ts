@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   isLoopbackMidiPort,
   VIRTUAL_CLAUDE_DEVICE_ID,
+  VIRTUAL_EMBODIED_DEVICE_ID,
   VIRTUAL_GAMEPAD_DEVICE_ID,
   WebMidiControllerService,
 } from '../../src/js/core/services/webmidi-controller.ts';
@@ -54,6 +55,14 @@ describe('WebMIDI Hardware Controller Service', () => {
       {
         id: VIRTUAL_GAMEPAD_DEVICE_ID,
         name: 'Gamepad',
+        manufacturer: 'Browser',
+        kind: 'virtual',
+        state: 'connected',
+        enabled: true,
+      },
+      {
+        id: VIRTUAL_EMBODIED_DEVICE_ID,
+        name: 'Pen, Touch & Tilt',
         manufacturer: 'Browser',
         kind: 'virtual',
         state: 'connected',

@@ -154,6 +154,11 @@ export const VIRTUAL_CLAUDE_DEVICE_ID = 'virtual:claude';
  * bindings all work on it without a second mapping system. */
 export const VIRTUAL_GAMEPAD_DEVICE_ID = 'virtual:gamepad';
 
+/** Pen pressure, touch contact area, and opt-in phone tilt share the same
+ * virtual-device bridge so MIDI Learn, binding persistence, and disconnect
+ * handling work without a parallel mapping system. */
+export const VIRTUAL_EMBODIED_DEVICE_ID = 'virtual:embodied';
+
 const VIRTUAL_DEVICES: ReadonlyArray<{
   id: string;
   name: string;
@@ -165,6 +170,11 @@ const VIRTUAL_DEVICES: ReadonlyArray<{
     manufacturer: 'Anthropic',
   },
   { id: VIRTUAL_GAMEPAD_DEVICE_ID, name: 'Gamepad', manufacturer: 'Browser' },
+  {
+    id: VIRTUAL_EMBODIED_DEVICE_ID,
+    name: 'Pen, Touch & Tilt',
+    manufacturer: 'Browser',
+  },
 ];
 
 interface DeviceRecord {
@@ -332,6 +342,10 @@ export class WebMidiControllerService {
   private readonly deviceListeners = new Set<DevicesChangedListener>();
   private readonly deviceRecords = new Map<string, DeviceRecord>();
   private readonly hardwareDevices = new Map<string, MidiDeviceInfo>();
+  private readonly virtualDeviceStates = new Map<
+    string,
+    'connected' | 'disconnected'
+  >();
   private learnTarget: string | null = null;
   /** Target the next pad/key press binds to, while a note learn is armed. */
   private noteLearnTarget: string | null = null;
@@ -481,10 +495,19 @@ export class WebMidiControllerService {
     const virtual: MidiDeviceInfo[] = VIRTUAL_DEVICES.map((device) => ({
       ...device,
       kind: 'virtual' as const,
-      state: 'connected' as const,
+      state: this.virtualDeviceStates.get(device.id) ?? 'connected',
       enabled: this.deviceRecords.get(device.id)?.enabled ?? true,
     }));
     return [...virtual, ...this.hardwareDevices.values()];
+  }
+
+  public setVirtualDeviceState(
+    deviceId: string,
+    state: 'connected' | 'disconnected',
+  ): void {
+    if (this.virtualDeviceStates.get(deviceId) === state) return;
+    this.virtualDeviceStates.set(deviceId, state);
+    this.notifyDevicesChanged();
   }
 
   public onDevicesChanged(listener: DevicesChangedListener): () => void {
@@ -754,6 +777,22 @@ export class WebMidiControllerService {
     const rec = this.deviceRecords.get(deviceId);
     if (!rec || !(ccNumber in rec.bindings)) return;
     delete rec.bindings[ccNumber];
+    this.persist();
+    this.notifyDevicesChanged();
+  }
+
+  public clearDeviceBindings(deviceId: string): void {
+    const rec = this.deviceRecords.get(deviceId);
+    if (!rec) return;
+    const hadBindings =
+      Object.keys(rec.bindings).length > 0 ||
+      Object.keys(rec.noteBindings).length > 0;
+    if (!hadBindings) return;
+    rec.bindings = {};
+    rec.noteBindings = {};
+    for (const key of [...this.noteToggleState.keys()]) {
+      if (key.startsWith(`${deviceId}:`)) this.noteToggleState.delete(key);
+    }
     this.persist();
     this.notifyDevicesChanged();
   }

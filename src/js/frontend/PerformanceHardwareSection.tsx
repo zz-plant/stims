@@ -13,6 +13,10 @@
  * controller keeps working after this panel closes.
  */
 import { useEffect, useRef, useState } from 'react';
+import {
+  type EmbodiedSourceSnapshot,
+  embodiedPerformanceSource,
+} from '../core/services/embodied-performance-source.ts';
 import type {
   GlobalLearnState,
   MidiBindingMap,
@@ -20,6 +24,7 @@ import type {
   MidiNoteBindingMap,
 } from '../core/services/webmidi-controller.ts';
 import {
+  VIRTUAL_EMBODIED_DEVICE_ID,
   VIRTUAL_GAMEPAD_DEVICE_ID,
   webMidiService,
 } from '../core/services/webmidi-controller.ts';
@@ -96,9 +101,13 @@ export function PerformanceHardwareSection({
   const [globalLearn, setGlobalLearn] = useState<GlobalLearnState>(() =>
     webMidiService.getGlobalLearnState(),
   );
+  const [embodiedState, setEmbodiedState] = useState<EmbodiedSourceSnapshot>(
+    () => embodiedPerformanceSource.getSnapshot(),
+  );
   const pendingLearnLabelRef = useRef('');
 
   useEffect(() => webMidiService.onGlobalLearnChanged(setGlobalLearn), []);
+  useEffect(() => embodiedPerformanceSource.subscribe(setEmbodiedState), []);
 
   useEffect(() => {
     // Reused as a general "MIDI state changed" signal (device connect,
@@ -234,6 +243,83 @@ export function PerformanceHardwareSection({
         {midiMessage ? (
           <span className="ctl-readout" role="status">
             {midiMessage}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="ctl-row ctl-row--stack">
+        <span className="ctl-row__text">
+          <span className="ctl-row__label">Pen, touch &amp; phone tilt</span>
+          <span className="ctl-row__hint">
+            Bind pen pressure (CC0), touch contact area (CC1), pen tilt
+            (CC2/CC3), or opt-in phone tilt (CC4/CC5) through MIDI Learn. Swipe,
+            pinch, and twirl stay untouched outside performance mode.
+          </span>
+        </span>
+        <div className="ctl-midi-learn-row">
+          {embodiedState.enabled ? (
+            <button
+              type="button"
+              className="ctl-btn"
+              data-action="embodied-disable"
+              onClick={() =>
+                embodiedPerformanceSource.disable({ releaseBindings: true })
+              }
+            >
+              Disable pen &amp; touch controls
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="ctl-btn"
+              data-action="embodied-enable"
+              onClick={() => embodiedPerformanceSource.enable()}
+            >
+              Enable pen &amp; touch controls
+            </button>
+          )}
+          {embodiedState.tiltStatus === 'active' ? (
+            <>
+              <button
+                type="button"
+                className="ctl-btn"
+                data-action="embodied-tilt-recenter"
+                onClick={() => embodiedPerformanceSource.recenterDeviceTilt()}
+              >
+                Recenter tilt
+              </button>
+              <button
+                type="button"
+                className="ctl-btn"
+                data-action="embodied-tilt-disable"
+                onClick={() => embodiedPerformanceSource.disableDeviceTilt()}
+              >
+                Disable tilt
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="ctl-btn"
+              data-action="embodied-tilt-enable"
+              onClick={() => void embodiedPerformanceSource.enableDeviceTilt()}
+            >
+              Enable phone tilt
+            </button>
+          )}
+        </div>
+        {embodiedState.tiltStatus === 'denied' ? (
+          <span className="ctl-readout" role="status">
+            Motion permission was denied. On-screen sliders remain available.
+          </span>
+        ) : embodiedState.tiltStatus === 'unavailable' ? (
+          <span className="ctl-readout" role="status">
+            Device tilt sensor is unavailable here. On-screen sliders remain
+            available.
+          </span>
+        ) : embodiedState.tiltStatus === 'active' ? (
+          <span className="ctl-readout" role="status">
+            Phone tilt active (CC4/CC5). Raw sensor values stay local.
           </span>
         ) : null}
       </div>
@@ -447,11 +533,15 @@ function MidiDeviceRow({
                 with no controller at all that they had one. */}
             {device.id === VIRTUAL_GAMEPAD_DEVICE_ID
               ? 'Game controller sticks and triggers, mapped like a MIDI device. Plug one in and move a stick to use it.'
-              : device.kind === 'virtual'
-                ? 'Driven by an MCP session, not physical hardware.'
-                : device.state === 'connected'
-                  ? 'Connected'
-                  : 'Disconnected. Plug it back in to carry on.'}
+              : device.id === VIRTUAL_EMBODIED_DEVICE_ID
+                ? device.state === 'connected'
+                  ? 'Pen pressure, touch area, and opt-in phone tilt exposed through MIDI Learn.'
+                  : 'Disabled. Re-enable Pen, touch & phone tilt above to carry on.'
+                : device.kind === 'virtual'
+                  ? 'Driven by an MCP session, not physical hardware.'
+                  : device.state === 'connected'
+                    ? 'Connected'
+                    : 'Disconnected. Plug it back in to carry on.'}
           </span>
         </span>
         <input
