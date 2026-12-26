@@ -14,6 +14,7 @@
  * first paint and can safely wait until the browser is idle.
  */
 import { type RefObject, useEffect } from 'react';
+import { embodiedPerformanceSource } from '../../core/services/embodied-performance-source.ts';
 import {
   VIRTUAL_CLAUDE_DEVICE_ID,
   webMidiService,
@@ -140,6 +141,11 @@ export function usePerformanceHardware({
         stopGamepad = mod.startGamepadPerformanceSource(webMidiService);
       });
 
+      // Pen pressure and touch area observe pointer contact passively and only
+      // emit CCs in explicit performance mode or while MIDI Learn is armed.
+      // Device tilt stays opt-in and never requests permission on mount.
+      embodiedPerformanceSource.enable();
+
       // Neither of the two lines above used to say anything, so the only way
       // to find out a controller was live was to move one and watch.
       const stopHardwareWatch = watchPerformanceHardware({
@@ -159,6 +165,7 @@ export function usePerformanceHardware({
         controls.dispose();
         webMidiService.setLearnRangeResolver(null);
         stopGamepad?.();
+        embodiedPerformanceSource.dispose();
         stopHardwareWatch();
         stopClockFollow();
       };
