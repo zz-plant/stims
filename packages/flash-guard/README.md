@@ -42,6 +42,24 @@ flowchart LR
 
 Magnitude is decided per pixel before any spatial aggregation. Averaging luminance over a tile first scales every swing down by the flashing region's coverage, and on sparse bright-on-black content that pushed real flashes two orders of magnitude under the threshold.
 
+## Flash-safe calm view
+
+Brightness scaling is the right mitigation for most strobes, but a solve that
+goes below ~0.25 turns dark content black. `flashCalmFilter()` returns a fixed
+CSS filter that keeps the picture readable instead:
+
+```ts
+import { flashCalmFilter } from 'flash-guard';
+
+stage.style.filter = flashCalmFilter(); // contrast(0.05) brightness(1.200)
+```
+
+Every RGB input maps into relative luminance 0.285–0.355 (max swing 0.070,
+below the 0.1 WCAG delta) and no channel combination can produce a saturated
+red, so the view cannot flash. Pass a 0–1 multiplier to compose it with your
+own ceiling or blackout. `FLASH_CALM_ENTER_SCALE` (0.25) and
+`FLASH_CALM_EXIT_SCALE` (0.35) give the switch hysteresis.
+
 ## Install
 
 ```sh

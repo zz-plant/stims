@@ -16,6 +16,13 @@ export {
   flashSwing,
 } from './analysis.ts';
 export {
+  FLASH_CALM_BRIGHTNESS,
+  FLASH_CALM_CONTRAST,
+  FLASH_CALM_ENTER_SCALE,
+  FLASH_CALM_EXIT_SCALE,
+  flashCalmFilter,
+} from './calm.ts';
+export {
   createBrightnessFilterApplier,
   createFlashController,
   type FlashController,

@@ -16,24 +16,26 @@
  * no other channel can talk the stage back up while it is engaged.
  */
 
+import {
+  FLASH_CALM_BRIGHTNESS,
+  FLASH_CALM_CONTRAST,
+  FLASH_CALM_ENTER_SCALE,
+  FLASH_CALM_EXIT_SCALE,
+  flashCalmFilter,
+} from 'flash-guard';
+
+export {
+  FLASH_CALM_BRIGHTNESS,
+  FLASH_CALM_CONTRAST,
+  FLASH_CALM_ENTER_SCALE,
+  FLASH_CALM_EXIT_SCALE,
+} from 'flash-guard';
+
 export type StageLuminanceChannel =
   | 'governor'
   | 'ceiling'
   | 'presentation'
   | 'sensory';
-
-/**
- * The flash-safe calm view: a fixed contrast/brightness transform that maps
- * every RGB input into a luminance band narrower than the WCAG 0.1 flash
- * delta (0.285–0.355 for contrast 0.05 + brightness 1.2), so a strobe cannot
- * flash while the picture stays readable instead of going near-black.
- */
-export const FLASH_CALM_CONTRAST = 0.05;
-export const FLASH_CALM_BRIGHTNESS = 1.2;
-/** Governor scales below this switch from dimming to the calm view. */
-export const FLASH_CALM_ENTER_SCALE = 0.25;
-/** Hysteresis: the calm view releases only once the solve is back above this. */
-export const FLASH_CALM_EXIT_SCALE = 0.35;
 
 type Channels = {
   governor: number;
@@ -129,12 +131,9 @@ function publishDimming(next: boolean) {
 
 function applyStageFilter(stage: HTMLElement, channels: Channels) {
   if (channels.calm) {
-    const brightness =
-      FLASH_CALM_BRIGHTNESS *
-      channels.ceiling *
-      channels.presentation *
-      channels.sensory;
-    stage.style.filter = `contrast(${FLASH_CALM_CONTRAST}) brightness(${brightness.toFixed(3)})`;
+    stage.style.filter = flashCalmFilter(
+      channels.ceiling * channels.presentation * channels.sensory,
+    );
     return;
   }
   const composed =
