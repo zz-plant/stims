@@ -562,6 +562,7 @@ export function createEditorView({
   onQuickFixDiagnostic,
   onEscapeBlur,
   onJumpToVariable,
+  onFormatPreset,
   onToggleAbSnapshot,
 }: {
   parent: HTMLElement;
@@ -579,6 +580,8 @@ export function createEditorView({
   onEscapeBlur: () => void;
   /** Opens the panel's "Jump to variable" popover (Cmd/Ctrl+J). */
   onJumpToVariable: () => void;
+  /** Formats the current preset source in place (Shift+Alt+F). */
+  onFormatPreset?: () => void;
   /** Toggles A/B snapshot comparison (Cmd/Ctrl+Shift+B). */
   onToggleAbSnapshot?: () => void;
 }) {
@@ -682,6 +685,13 @@ export function createEditorView({
             run: () => flushDocChange(),
           },
           { key: 'Mod-/', run: toggleComment },
+          {
+            key: 'Shift-Alt-f',
+            run: () => {
+              onFormatPreset?.();
+              return Boolean(onFormatPreset);
+            },
+          },
           {
             key: 'Mod-j',
             run: () => {

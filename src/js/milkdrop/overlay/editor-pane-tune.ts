@@ -91,6 +91,8 @@ export class TunePane implements TuneControlHost {
   private readonly disposeMidiListener: () => void;
   private lastControlFlushAt = 0;
   private controlFlushTimer: number | null = null;
+  private filterInput: HTMLInputElement | null = null;
+  private drivenToggle: HTMLInputElement | null = null;
 
   constructor(
     host: EditorPaneHost,
@@ -180,6 +182,25 @@ export class TunePane implements TuneControlHost {
     const panel = document.createElement('div');
     panel.setAttribute('role', 'group');
     panel.setAttribute('aria-label', 'Parameter sliders');
+
+    const filterBar = document.createElement('div');
+    filterBar.className = 'stims-editor__tune-filter';
+    const filterInput = document.createElement('input');
+    filterInput.type = 'search';
+    filterInput.className = 'stims-editor__tune-filter-input';
+    filterInput.placeholder = 'Filter controls';
+    filterInput.setAttribute('aria-label', 'Filter Tune controls');
+    filterInput.addEventListener('input', () => this.applyFilter());
+    const drivenLabel = document.createElement('label');
+    drivenLabel.className = 'stims-editor__tune-filter-toggle';
+    const drivenToggle = document.createElement('input');
+    drivenToggle.type = 'checkbox';
+    drivenToggle.addEventListener('change', () => this.applyFilter());
+    drivenLabel.append(drivenToggle, ' Driven by audio only');
+    filterBar.append(filterInput, drivenLabel);
+    panel.appendChild(filterBar);
+    this.filterInput = filterInput;
+    this.drivenToggle = drivenToggle;
 
     // Controls lead. With the intro paragraph and the wave-or-shape picker
     // above them, Tune's first control started at the bottom edge of a
@@ -503,6 +524,10 @@ export class TunePane implements TuneControlHost {
               : 'eq ⚠';
       // Only the equation states have somewhere to jump to.
       cell.chip.disabled = driven.length === 0;
+      const row = cell.chip.closest<HTMLElement>(
+        '.stims-editor__slider, .stims-editor__toggle-wrap, .stims-editor__enum, .stims-editor__range, .stims-editor__color',
+      );
+      if (row) row.dataset.tuneKeys = cell.keys.join(' ');
       cell.chip.title =
         state === 'static'
           ? `${cell.label} is a fixed value in this preset, so this control sets it.`
@@ -526,6 +551,40 @@ export class TunePane implements TuneControlHost {
     this.scalars.refreshLearnButtons();
     this.scalars.refreshLiveTicks(doc, dataflow, this.visible);
     this.refreshLiveHints();
+    this.applyFilter();
+  }
+
+  /** Filter Tune rows by label/key/audio and optionally to audio-driven ones. */
+  private applyFilter(): void {
+    const query = (this.filterInput?.value ?? '').trim().toLowerCase();
+    const drivenOnly = this.drivenToggle?.checked ?? false;
+    const rowSelector =
+      '.stims-editor__slider, .stims-editor__toggle-wrap, .stims-editor__enum, .stims-editor__range, .stims-editor__color';
+    for (const row of this.element.querySelectorAll<HTMLElement>(rowSelector)) {
+      const label =
+        row
+          .querySelector('.stims-editor__slider-label')
+          ?.textContent?.toLowerCase() ?? '';
+      const chip = row.querySelector<HTMLElement>('.stims-editor__state-chip');
+      const chipText = chip?.textContent?.toLowerCase() ?? '';
+      const state = chip?.dataset.state ?? 'static';
+      const keys = row.dataset.tuneKeys?.toLowerCase() ?? '';
+      const matchesQuery =
+        query === '' ||
+        label.includes(query) ||
+        chipText.includes(query) ||
+        keys.includes(query);
+      const matchesDriven =
+        !drivenOnly || state === 'driven' || state === 'shadowed';
+      row.hidden = !(matchesQuery && matchesDriven);
+    }
+    for (const section of this.element.querySelectorAll<HTMLElement>(
+      '.stims-editor__section',
+    )) {
+      const rows = section.querySelectorAll<HTMLElement>(rowSelector);
+      if (rows.length === 0) continue;
+      section.hidden = ![...rows].some((row) => !row.hidden);
+    }
   }
 
   /**

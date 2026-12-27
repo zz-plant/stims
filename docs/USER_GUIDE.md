@@ -27,9 +27,9 @@ A moving stage does not prove that external audio reached it. Check the audio st
 ## Edit a preset
 
 1. Choose **Edit this preset** to open the studio.
-2. On a first edit, use **Add a slow spin**, or change the source directly. The button adds one rotation line: to the per-pixel equations when they set `rot`, and to the per-frame equations otherwise. A preset whose warp shader ignores the warp cannot show a spin, so it does not offer one. The code opens at the first line whose field follows the audio, and each such line ends with the sounds that drive it (`zoom=… ← bass, mid, treb`). Press Esc to leave the code; Tab inside it indents.
+2. On a first edit, use **Add a slow spin**, or change the source directly. The button adds one rotation line: to the per-pixel equations when they set `rot`, and to the per-frame equations otherwise. A preset whose warp shader ignores the warp cannot show a spin, so it does not offer one. The code opens at the first line whose field follows the audio, and each such line ends with the sounds that drive it (`zoom=… ← bass, mid, treb`). Press Esc to leave the code; Tab inside it indents. The **⋯** menu also holds Find in code, Go to line, Next/Previous problem, Format preset and Toggle line comment.
 3. Use the tabs under the code. **Understand**, **Write** and **Advanced** each open a second row:
-   - **Tune**: sliders, switches and colours for each field. A field the equations recompute names the audio that reaches it.
+   - **Tune**: sliders, switches and colours for each field. A field the equations recompute names the audio that reaches it. Filter the controls by name or key, or check **Driven by audio only** to show just the fields the equations drive.
    - **Understand**
      - **Outline**: the preset's parts with their line ranges, and solo or mute for each wave, shape and layer.
      - **Links**: which sounds move which controls, with a switch to hold one at rest.
