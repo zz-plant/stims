@@ -965,9 +965,10 @@ Detect exported symbols with zero importers — the "remove dead code" pattern t
 A full-corpus grep has too many false positives (dynamic imports, runtime
 refs, barrel re-exports), so this check is **diff-scoped**: it only flags
 *new* named exports introduced in the current uncommitted change (via
-`git diff`) that have no reference anywhere in src, tests, scripts, or
-index.html. This catches the codex pattern — a new export nothing
-imports — without flagging the existing codebase.
+`git diff`) that have no reference anywhere in the scanned source roots
+(src, tests, scripts, functions, packages, index.html). This catches the
+codex pattern — a new export nothing imports — without flagging the
+existing codebase.
 
 Type-only exports (`export type`, `export interface`) are skipped —
 they're often consumed indirectly and erased at compile time.
