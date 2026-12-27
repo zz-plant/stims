@@ -21,12 +21,7 @@
  * are orders of magnitude, not ulps.
  */
 
-import type {
-  MilkdropCompiledStatement,
-  MilkdropProgramBlock,
-} from 'milkdrop-toolchain/src/common-types.ts';
 import { compileProgramToWgsl } from 'milkdrop-toolchain/src/compiler/wgsl-generator.ts';
-import { parseMilkdropStatement } from 'milkdrop-toolchain/src/expression.ts';
 import {
   compileMilkdropProgram,
   MILKDROP_GMEGABUF_SIZE,
@@ -35,6 +30,7 @@ import {
 import { MILKDROP_WGSL_SIGNAL_FIELDS } from 'milkdrop-toolchain/src/wgsl-signal-layout.ts';
 import { chromium } from 'playwright';
 import { ensureDevServer } from './dev-server.ts';
+import { parseProgram } from './lib/eel-program.ts';
 import { mulberry32 } from './lib/random.ts';
 
 const PORT = 5196;
@@ -134,17 +130,6 @@ function genProgram(rnd: () => number): string[] {
     lines.push(`${target} = ${genExpr(rnd, 3)}`);
   }
   return lines;
-}
-
-function parseProgram(lines: string[]): MilkdropProgramBlock | null {
-  const statements: MilkdropCompiledStatement[] = [];
-  for (const [i, line] of lines.entries()) {
-    const parsed = parseMilkdropStatement(line, i + 1);
-    if (!parsed.value) return null;
-    if (parsed.diagnostics.some((d) => d.severity === 'error')) return null;
-    statements.push(parsed.value);
-  }
-  return { statements, sourceLines: lines };
 }
 
 type GpuJob = {

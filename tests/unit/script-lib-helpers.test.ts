@@ -7,6 +7,7 @@ import {
   readJsonl,
   repoRootFromScript,
 } from '../../scripts/lib/cli.ts';
+import { parseProgram } from '../../scripts/lib/eel-program.ts';
 import { mulberry32 } from '../../scripts/lib/random.ts';
 import { walkFiles } from '../../scripts/lib/walk.ts';
 
@@ -81,6 +82,13 @@ describe('walkFiles', () => {
       walkFiles(path.join(root, 'does-not-exist'), { ignoreErrors: true }),
     ).toEqual([]);
     expect(() => walkFiles(path.join(root, 'does-not-exist'))).toThrow();
+  });
+});
+
+describe('shared EEL program parser', () => {
+  test('parses valid lines and returns null on errors', () => {
+    expect(parseProgram(['q1 = 1', 'q2 = q1 + 1'])?.statements).toHaveLength(2);
+    expect(parseProgram(['q1 = '])).toBeNull();
   });
 });
 
