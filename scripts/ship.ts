@@ -142,6 +142,12 @@ const FAILING = new Set([
 export function summarizeChecks(items: RollupItem[]): CheckSummary {
   const nameOf = (item: RollupItem) =>
     item.name ?? item.context ?? 'unnamed check';
+  const names = (list: RollupItem[], limit = 4) => {
+    const all = list.map(nameOf);
+    return all.length <= limit
+      ? all.join(', ')
+      : `${all.slice(0, limit).join(', ')} +${all.length - limit} more`;
+  };
   const failed = items.filter((item) => {
     const result = (item.conclusion ?? item.state ?? '').toUpperCase();
     return FAILING.has(result);
@@ -149,7 +155,7 @@ export function summarizeChecks(items: RollupItem[]): CheckSummary {
   if (failed.length > 0) {
     return {
       state: 'failed',
-      detail: failed.map(nameOf).join(', '),
+      detail: names(failed, failed.length),
     };
   }
   const pending = items.filter((item) => {
@@ -166,10 +172,7 @@ export function summarizeChecks(items: RollupItem[]): CheckSummary {
   if (pending.length > 0 || !ciPassed) {
     return {
       state: 'running',
-      detail:
-        pending.length > 0
-          ? pending.map(nameOf).join(', ')
-          : 'waiting for CI Status',
+      detail: pending.length > 0 ? names(pending) : 'waiting for CI Status',
     };
   }
   return { state: 'passed', detail: `${items.length} checks passed` };
@@ -221,7 +224,7 @@ async function waitForChecks(
   number: number,
   headSha: string,
   timeoutMinutes: number,
-) {
+): Promise<{ merged: boolean; mergeSha?: string }> {
   const deadline = Date.now() + timeoutMinutes * 60_000;
   let lastDetail = '';
   while (Date.now() < deadline) {
@@ -229,13 +232,19 @@ async function waitForChecks(
       headRefOid: string;
       state: string;
       statusCheckRollup: RollupItem[] | null;
+      mergeCommit: { oid: string } | null;
     }>(
       'pr',
       'view',
       String(number),
       '--json',
-      'headRefOid,state,statusCheckRollup',
+      'headRefOid,state,statusCheckRollup,mergeCommit',
     );
+    // Auto-merge (small fixes, docs-only) can merge while we wait; that is
+    // success, not a failure to merge ourselves.
+    if (pr.state === 'MERGED' && pr.mergeCommit?.oid) {
+      return { merged: true, mergeSha: pr.mergeCommit.oid };
+    }
     if (pr.state !== 'OPEN') {
       throw new Error(`PR #${number} is ${pr.state}, not open.`);
     }
@@ -245,7 +254,7 @@ async function waitForChecks(
       );
     }
     const summary = summarizeChecks(pr.statusCheckRollup ?? []);
-    if (summary.state === 'passed') return;
+    if (summary.state === 'passed') return { merged: false };
     if (summary.state === 'failed') {
       throw new Error(`Checks failed: ${summary.detail}`);
     }
@@ -319,7 +328,26 @@ async function waitForDeploy(
   );
 }
 
+const USAGE = `Usage: bun run ship -- --title "<conventional title>" --body-file <path> [options]
+
+Validates the PR title/body, pushes, opens or reuses the PR, waits for checks,
+squash-merges the checked commit, and waits for the production deploy.
+
+Options:
+  --no-merge                 Stop after checks pass
+  --dry-run                  Validate and print the plan without changing anything
+  --base <branch>            Base branch (default main)
+  --remote <name>            Git remote (default origin)
+  --site-url <url>           Site to read deploy-manifest.json from
+  --timeout-minutes <n>      Check timeout (default 30)
+  --deploy-timeout-minutes <n>  Deploy timeout (default 10)
+  --help                     Show this help`;
+
 async function main(argv: string[]) {
+  if (argv.includes('--help') || argv.includes('-h')) {
+    console.log(USAGE);
+    return;
+  }
   const options = parseShipArgs(argv);
   if (!existsSync(options.bodyFile)) {
     throw new Error(`Body file not found: ${options.bodyFile}`);
@@ -393,31 +421,40 @@ async function main(argv: string[]) {
   }
   if (!prInfo) throw new Error('Could not resolve the pull request.');
 
-  await waitForChecks(prInfo.number, headSha, options.timeoutMinutes);
-  console.log(`Checks passed for PR #${prInfo.number}.`);
-  if (options.noMerge) return;
-
-  gh(
-    'pr',
-    'merge',
-    String(prInfo.number),
-    '--squash',
-    '--subject',
-    squashSubject(options.title, prInfo.number),
-    '--body-file',
-    options.bodyFile,
-    '--match-head-commit',
+  const checks = await waitForChecks(
+    prInfo.number,
     headSha,
+    options.timeoutMinutes,
   );
-  const merged = ghJson<{
-    state: string;
-    mergeCommit: { oid: string } | null;
-  }>('pr', 'view', String(prInfo.number), '--json', 'state,mergeCommit');
-  if (merged.state !== 'MERGED' || !merged.mergeCommit?.oid) {
-    throw new Error(`PR #${prInfo.number} did not merge (${merged.state}).`);
+  let mergeSha = checks.mergeSha ?? '';
+  if (checks.merged) {
+    console.log(`PR #${prInfo.number} was already merged as ${mergeSha}.`);
+    if (options.noMerge) return;
+  } else {
+    console.log(`Checks passed for PR #${prInfo.number}.`);
+    if (options.noMerge) return;
+    gh(
+      'pr',
+      'merge',
+      String(prInfo.number),
+      '--squash',
+      '--subject',
+      squashSubject(options.title, prInfo.number),
+      '--body-file',
+      options.bodyFile,
+      '--match-head-commit',
+      headSha,
+    );
+    const merged = ghJson<{
+      state: string;
+      mergeCommit: { oid: string } | null;
+    }>('pr', 'view', String(prInfo.number), '--json', 'state,mergeCommit');
+    if (merged.state !== 'MERGED' || !merged.mergeCommit?.oid) {
+      throw new Error(`PR #${prInfo.number} did not merge (${merged.state}).`);
+    }
+    mergeSha = merged.mergeCommit.oid;
+    console.log(`Merged PR #${prInfo.number} as ${mergeSha}.`);
   }
-  const mergeSha = merged.mergeCommit.oid;
-  console.log(`Merged PR #${prInfo.number} as ${mergeSha}.`);
 
   const repo = ghJson<{ nameWithOwner: string }>(
     'repo',

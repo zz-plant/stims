@@ -78,13 +78,19 @@ describe('ship check summary', () => {
     ).toBe('passed');
   });
 
-  test('reports pending checks as running', () => {
+  test('reports pending checks as running and truncates long lists', () => {
     const summary = summarizeChecks([
       run('CI Status', 'COMPLETED', 'SUCCESS'),
       run('Gate test suite', 'IN_PROGRESS'),
+      run('Parity corpus', 'IN_PROGRESS'),
+      run('Browser A', 'IN_PROGRESS'),
+      run('Browser B', 'IN_PROGRESS'),
+      run('Browser C', 'IN_PROGRESS'),
+      run('Browser D', 'IN_PROGRESS'),
     ]);
     expect(summary.state).toBe('running');
     expect(summary.detail).toContain('Gate test suite');
+    expect(summary.detail).toContain('+2 more');
   });
 
   test('does not pass before CI Status exists', () => {
