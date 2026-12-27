@@ -128,7 +128,7 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-function smoothLevel(
+export function smoothLevel(
   current: number,
   next: number,
   deltaMs: number,

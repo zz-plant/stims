@@ -20,6 +20,7 @@
  * This module is dependency-free (no frontend imports) so it can be used by
  * scripts and tests as well as the app.
  */
+import { requestToPromise, transactionDone } from '../state/indexeddb.ts';
 
 /** Bump when the episode schema or eviction policy changes incompatibly. */
 export const LEARNING_LOOP_SCHEMA_VERSION = 1 as const;
@@ -197,21 +198,6 @@ export function evictToBudget(
     kept = kept.slice(1);
   }
   return { kept, evicted };
-}
-
-function requestToPromise<T>(request: IDBRequest<T>) {
-  return new Promise<T>((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function transactionDone(transaction: IDBTransaction) {
-  return new Promise<void>((resolve, reject) => {
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
-  });
 }
 
 function openDb(name: string, version: number) {
