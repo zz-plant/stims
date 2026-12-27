@@ -102,14 +102,9 @@ export async function onRequest(context: { request: Request; env: Env }) {
   if (rejected) return rejected;
 
   if (!env.AI) {
-    return new Response(
-      JSON.stringify({
-        error: 'Model inference is not available on this deployment.',
-      }),
-      {
-        status: 503,
-        headers: { 'Content-Type': 'application/json' },
-      },
+    return json(
+      { error: 'Model inference is not available on this deployment.' },
+      503,
     );
   }
 
