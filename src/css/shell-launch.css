@@ -276,6 +276,35 @@
       --launch-window: 42dvh;
     }
 
+    /* Attract mode is gated off on phones, low-power devices and reduced
+       motion. Reserving a window then left an empty band above the sheet;
+       let the sheet rise to the top and keep the first view for the promise. */
+    .stims-shell__stage-frame[data-attract-preview="false"],
+    .stims-shell__stage-frame[data-attract-preview="false"]:has(
+        .stims-shell__launch-center[data-variant="resume"]
+      ) {
+      --launch-window: 0px;
+    }
+
+    .stims-shell__stage-frame[data-attract-preview="false"]
+      .stims-shell__stage-root
+      > canvas {
+      transform: none;
+    }
+
+    .stims-shell__stage-frame[data-attract-preview="false"]
+      .stims-shell__aperture-rim {
+      display: none;
+    }
+
+    .stims-shell__stage-frame[data-attract-preview="false"]
+      .stims-shell__launch-center,
+    .stims-shell__stage-frame[data-attract-preview="false"]
+      .stims-shell__launch-center[data-variant="resume"] {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
     .stims-shell__stage-frame:is(
         [data-mode="home"],
         [data-mode="live"]:where([data-launch-aperture])
@@ -374,6 +403,19 @@
 
     .stims-shell__launch-secondary {
       padding-inline: 8px;
+    }
+
+    /* A narrow phone cannot fit "Edit the preset behind this page" in half a
+       row: it wrapped to two lines beside Browse. Give every launch action
+       the full width below 480px. */
+    @media (max-width: 480px) {
+      .stims-shell__launch-actions-minimal {
+        grid-template-columns: 1fr;
+      }
+
+      .stims-shell__launch-actions-minimal > * {
+        grid-column: 1 / -1;
+      }
     }
 
     .stims-shell__launch-center
