@@ -42,6 +42,7 @@ import { generateGlslFromShaderStatements } from 'milkdrop-toolchain/src/compile
 import { isMilkdropShaderProgramBackendExecutable } from 'milkdrop-toolchain/src/compiler/shader-execution-classification.ts';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import { assembleMilkdropDirectFragmentShaders } from '../src/js/milkdrop/feedback-manager-shared.ts';
+import { repoRootFromScript } from './lib/cli.ts';
 import { loadCatalogEntries } from './preset-lab-reactivity.ts';
 
 const BASELINE_PATH = 'performance/glsl-corpus-scan-baseline.json';
@@ -61,10 +62,6 @@ type BaselineFile = {
   validatorVersion: string;
   failures: Array<{ id: string; stage: ShaderStage; detail: string }>;
 };
-
-function repoRootFromScript() {
-  return path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-}
 
 function getValidatorVersion(): string | null {
   const result = spawnSync(VALIDATOR_BIN, ['--version'], { encoding: 'utf8' });

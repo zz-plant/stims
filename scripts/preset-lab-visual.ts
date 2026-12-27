@@ -29,6 +29,7 @@ import { chromium, type Page } from 'playwright';
 import sharp, { type OverlayOptions } from 'sharp';
 import { DEFAULT_VIEWPORT } from '../src/viewport-config.ts';
 import { ensureDevServer } from './dev-server.ts';
+import { readArg, repoRootFromScript } from './lib/cli.ts';
 import {
   compareMetricRecords,
   computeChangedPixelRatio,
@@ -161,10 +162,6 @@ export type PresetVisualReport = {
     comparisonImage: string | null;
   };
 };
-
-function repoRootFromScript() {
-  return path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-}
 
 /**
  * The workspace mounts the visualizer canvas inside a stage frame. The frame's
@@ -904,11 +901,6 @@ type CliOptions = {
   compare: boolean;
   json: boolean;
 };
-
-function readArg(argv: string[], name: string, fallback: string) {
-  const index = argv.indexOf(name);
-  return index >= 0 ? (argv[index + 1] ?? fallback) : fallback;
-}
 
 function parseViewport(raw: string | undefined) {
   if (raw === undefined) return DEFAULT_VIEWPORT;

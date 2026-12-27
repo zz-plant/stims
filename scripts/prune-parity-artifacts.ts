@@ -13,7 +13,9 @@
  *   bun run parity:prune -- --apply      # delete
  *   bun run parity:prune -- --keep 1 --apply
  */
+
 import path from 'node:path';
+import { readArg } from './lib/cli.ts';
 import {
   DEFAULT_KEEP_PER_PRESET,
   loadParityArtifactManifest,
@@ -25,11 +27,6 @@ import {
 
 function readFlag(argv: string[], name: string) {
   return argv.includes(name);
-}
-
-function readArg(argv: string[], name: string, fallback: string) {
-  const index = argv.indexOf(name);
-  return index >= 0 ? (argv[index + 1] ?? fallback) : fallback;
 }
 
 const argv = process.argv.slice(2);

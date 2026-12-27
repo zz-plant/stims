@@ -35,6 +35,7 @@ import { dirname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { warnIfSoftwareRendering } from './browser-launch.ts';
 import { ensureDevServer, ensureProductionServer } from './dev-server.ts';
+import { readArg } from './lib/cli.ts';
 
 const DEFAULT_PORT = 5198;
 const WARMUP_MS = 4000;
@@ -78,11 +79,6 @@ type BaselineFile = {
     }
   >;
 };
-
-function readArg(argv: string[], name: string, fallback: string) {
-  const index = argv.indexOf(name);
-  return index >= 0 ? (argv[index + 1] ?? fallback) : fallback;
-}
 
 function readMultiArg(argv: string[], name: string) {
   const values: string[] = [];

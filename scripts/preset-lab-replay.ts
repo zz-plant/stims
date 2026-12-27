@@ -52,6 +52,7 @@ import {
 } from '../src/js/milkdrop/webgpu-optimization-flags.ts';
 import { buildAudioFileInputs, decodeWav } from './audio-file-inputs.ts';
 import { ensureDevServer } from './dev-server.ts';
+import { repoRootFromScript } from './lib/cli.ts';
 import {
   fillScenarioSpectrum,
   fillScenarioWaveform,
@@ -65,10 +66,6 @@ const FPS = 60;
 const GPU_REPLAY_PORT = 5198;
 
 export type { FrameCapture, FrameInputs, TraceFile };
-
-function repoRootFromScript() {
-  return path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-}
 
 export type ReplayVmOptions = {
   /** Backend semantics to replay under; a WebGPU-recorded trace has empty

@@ -70,6 +70,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { readJsonl } from './lib/cli.ts';
 import { decodeNpy } from './preset-lab-map.ts';
 import {
   BOUNDED_MEMORY,
@@ -368,14 +369,6 @@ function median(values: number[]): number {
   return sorted.length % 2
     ? (sorted[middle] as number)
     : ((sorted[middle - 1] as number) + (sorted[middle] as number)) / 2;
-}
-
-function readJsonl<T>(file: string): T[] {
-  return fs
-    .readFileSync(file, 'utf8')
-    .split('\n')
-    .filter((line) => line.trim())
-    .map((line) => JSON.parse(line) as T);
 }
 
 /** A jump larger than this share of a column's range is a change event. */

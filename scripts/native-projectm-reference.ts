@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { readArg } from './lib/cli.ts';
 import { hashFileSha256 } from './parity-artifacts.ts';
 import type { VisualReferencePresetEntry } from './visual-reference-manifest.ts';
 
@@ -246,17 +247,9 @@ export function parseProjectMGlMetadata(log: string) {
   return { vendor, renderer, version };
 }
 
-function readArg(argv: string[], name: string, fallback?: string) {
-  const index = argv.indexOf(name);
-  if (index === -1 || index + 1 >= argv.length) {
-    return fallback;
-  }
-  return argv[index + 1];
-}
-
 function readPositiveInteger(argv: string[], name: string, fallback: number) {
   const raw = readArg(argv, name);
-  if (raw === undefined) {
+  if (raw === null) {
     return fallback;
   }
   const value = Number.parseInt(raw, 10);

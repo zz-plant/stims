@@ -42,6 +42,7 @@
 import { readFileSync } from 'node:fs';
 import { type Browser, chromium } from 'playwright';
 import { ensureDevServer } from './dev-server.ts';
+import { withDeadline as raceDeadline } from './lib/cli.ts';
 
 const DEFAULT_PORT = 5191;
 const DEFAULT_SAMPLE = 8;
@@ -90,22 +91,12 @@ class StepTimeout extends Error {
   }
 }
 
-async function withDeadline<T>(
+function withDeadline<T>(
   work: Promise<T>,
   ms: number,
   label: string,
 ): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      work,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new StepTimeout(label, ms)), ms);
-      }),
-    ]);
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+  return raceDeadline(work, ms, () => new StepTimeout(label, ms));
 }
 
 function normalize(title: string): string {

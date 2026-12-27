@@ -1,4 +1,12 @@
 #!/usr/bin/env bun
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { deflateRawSync } from 'node:zlib';
+import {
+  buildPresetCodeHash,
+  MAX_REMIX_URL_LENGTH,
+} from '../src/js/frontend/url-state.ts';
 /**
  * Preset lab — share-link reach over the bundled catalog (no browser).
  *
@@ -18,14 +26,7 @@
  * shipping it, and re-running keeps the shipped budget honest as the
  * catalog grows.
  */
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { deflateRawSync } from 'node:zlib';
-import {
-  buildPresetCodeHash,
-  MAX_REMIX_URL_LENGTH,
-} from '../src/js/frontend/url-state.ts';
+import { repoRootFromScript } from './lib/cli.ts';
 import { loadCatalogEntries } from './preset-lab-reactivity.ts';
 
 const DEFAULT_OUTPUT_DIR = './scratch/preset-lab';
@@ -86,10 +87,6 @@ export type LinkReachReport = {
   >;
   presets: PresetReach[];
 };
-
-function repoRootFromScript() {
-  return path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-}
 
 /** Nearest-rank percentile over a sorted list. */
 function percentile(sorted: number[], fraction: number): number {

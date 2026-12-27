@@ -24,6 +24,7 @@ import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts'
 import { formatMilkdropPreset } from 'milkdrop-toolchain/src/formatter.ts';
 import { exportMilkdrop2Preset } from 'milkdrop-toolchain/src/milkdrop2-export.ts';
 import { ensureShaderBody } from 'milkdrop-toolchain/src/shader-source.ts';
+import { walkFiles } from './lib/walk.ts';
 
 const normalizeLines = (lines: readonly string[]) =>
   lines.map((line) => line.replace(/\s+/gu, ' ').trim()).filter(Boolean);
@@ -101,24 +102,13 @@ export function roundTripDiff(
     .sort();
 }
 
-function walk(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const full = join(dir, name);
-    return statSync(full).isDirectory()
-      ? walk(full)
-      : name.endsWith('.milk')
-        ? [full]
-        : [];
-  });
-}
-
 function main() {
   const args = process.argv.slice(2);
   const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : '';
   const json = args.includes('--json');
-  const files = walk('public/milkdrop-presets').filter((f) =>
-    only ? f.includes(only) : true,
-  );
+  const files = walkFiles('public/milkdrop-presets', {
+    extensions: ['.milk'],
+  }).filter((f) => (only ? f.includes(only) : true));
 
   const byKey = new Map<string, string[]>();
   const errors: Array<{ file: string; error: string }> = [];

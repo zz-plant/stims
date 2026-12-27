@@ -10,32 +10,29 @@
  * A usage is considered safe when the property is defined anywhere in the CSS,
  * set from JS via setProperty, or the `var()` supplies a fallback.
  */
+
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { walkFiles } from './lib/walk.ts';
 
 const CSS_ROOTS = ['src/css'];
 const JS_ROOTS = ['src/js'];
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist']);
 
-function walk(dir: string, exts: string[], out: string[] = []): string[] {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return out;
-  }
-  for (const entry of entries) {
-    if (SKIP_DIRS.has(entry)) continue;
-    const full = join(dir, entry);
-    const stat = statSync(full);
-    if (stat.isDirectory()) walk(full, exts, out);
-    else if (exts.includes(extname(full))) out.push(full);
-  }
-  return out;
-}
-
-const cssFiles = CSS_ROOTS.flatMap((r) => walk(r, ['.css']));
-const jsFiles = JS_ROOTS.flatMap((r) => walk(r, ['.ts', '.tsx', '.js']));
+const cssFiles = CSS_ROOTS.flatMap((r) =>
+  walkFiles(r, {
+    skipDirs: SKIP_DIRS,
+    extensions: ['.css'],
+    ignoreErrors: true,
+  }),
+);
+const jsFiles = JS_ROOTS.flatMap((r) =>
+  walkFiles(r, {
+    skipDirs: SKIP_DIRS,
+    extensions: ['.ts', '.tsx', '.js'],
+    ignoreErrors: true,
+  }),
+);
 
 /** Properties declared in CSS: `--name:` */
 const defined = new Set<string>();
