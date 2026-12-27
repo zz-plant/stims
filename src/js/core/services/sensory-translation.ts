@@ -28,7 +28,10 @@
  * override, or raise luminance above the governor's active clamp.
  */
 
-import { MIN_STAGE_BRIGHTNESS } from '../accessibility-preferences.ts';
+import {
+  getMotionScale,
+  MIN_STAGE_BRIGHTNESS,
+} from '../accessibility-preferences.ts';
 import { readStored, writeStored } from '../state/browser-storage.ts';
 
 export const SENSORY_MOOD_KNOBS_STORAGE_KEY = 'stims:sensory-mood-knobs';
@@ -563,6 +566,17 @@ export function resetSensoryTranslationServiceStateForTests(
  */
 export function getSensoryMotionDampener(): number {
   return getSensoryTranslationService().translate(0, 1.0).motionDampener;
+}
+
+/**
+ * The motion scale the live frame loop applies: the accessibility motion
+ * preference composed with the sensory overload dampener. One helper so the
+ * runtime and its measurement read the same composition.
+ */
+export function getEffectiveMotionScale(): number {
+  const base = getMotionScale();
+  const dampener = getSensoryMotionDampener();
+  return base * (Number.isFinite(dampener) ? dampener : 1);
 }
 
 /**

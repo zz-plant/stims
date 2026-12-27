@@ -1,4 +1,9 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { createElement } from 'react';
+import {
+  resetAccessibilityPreferenceState,
+  setAccessibilityPreference,
+} from '../../src/js/core/accessibility-preferences.ts';
 import {
   measureSequence,
   type PerceptualCapture,
@@ -8,14 +13,28 @@ import {
 import {
   calculateBreathingLFO,
   DEFAULT_BREATHING_LFO_AMPLITUDE,
-  translateOverloadCeiling,
+  getEffectiveMotionScale,
+  resetSensoryTranslationServiceStateForTests,
+  setSensoryMoodKnobs,
 } from '../../src/js/core/services/sensory-translation.ts';
-import { applyBreathingExpansion } from '../../src/js/milkdrop/runtime/motion-dampener.ts';
+import {
+  resetStageLuminance,
+  stageLuminanceScale,
+} from '../../src/js/core/services/stage-luminance.ts';
+import { useStageSensoryBrightness } from '../../src/js/frontend/hooks/use-flash-safety.ts';
+import {
+  applyBreathingExpansion,
+  applyMotionDampening,
+} from '../../src/js/milkdrop/runtime/motion-dampener.ts';
+import type { MilkdropFrameState } from '../../src/js/milkdrop/types.ts';
+import {
+  type RenderedWorkspace,
+  renderWorkspace,
+} from '../frontend-harness.tsx';
 
 const SIZE = 96;
 const FPS = 30;
 const FRAMES = 60;
-const DRIFT_SPEED = 0.1;
 
 function texture(x: number, y: number): number {
   return (
@@ -26,21 +45,99 @@ function texture(x: number, y: number): number {
   );
 }
 
-function capture(brightness: number, motionScale: number): PerceptualCapture {
+function clamp01(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+/**
+ * Mounts the production stage-brightness hook through the workspace harness,
+ * the same way the workspace does. The stage element it returns is the one the
+ * hook writes `style.filter` on, so the measurement below reads the brightness
+ * the app actually applies rather than a value copied from the dial.
+ */
+function StageProbe({
+  stageRef,
+}: {
+  stageRef: { current: HTMLDivElement | null };
+}) {
+  useStageSensoryBrightness(stageRef);
+  return createElement('div', { ref: stageRef });
+}
+
+/**
+ * The raw per-frame transform a moving preset hands the runtime: a slowly
+ * rotating, panning and zooming view. `applyMotionDampening` is what turns
+ * these controls into the dampened ones the renderer receives.
+ */
+function movingFrameState(t: number): MilkdropFrameState {
+  return {
+    warpField: null,
+    variables: { zoom: 1, rot: 0, dx: 0, dy: 0 },
+    gpuGeometry: {},
+    post: {
+      warp: 0,
+      shaderControls: {
+        zoom: 1.25,
+        rotation: 0.9 * t,
+        offsetX: 0.22 * Math.sin(2 * Math.PI * 0.4 * t),
+        offsetY: 0.16 * Math.cos(2 * Math.PI * 0.4 * t),
+        warpScale: 0,
+      },
+    },
+  } as unknown as MilkdropFrameState;
+}
+
+/**
+ * The brightness the workspace harness's stage filter applies to the presented
+ * canvas. `stage-luminance` clears the filter at identity instead of writing
+ * `brightness(1)`.
+ */
+function appliedStageBrightness(stage: HTMLElement): number {
+  const filter = stage.style.filter;
+  if (!filter) return 1;
+  const match = /brightness\(([0-9.]+)\)/.exec(filter);
+  if (!match) {
+    throw new Error(`unexpected stage filter: ${filter}`);
+  }
+  return Number(match[1]);
+}
+
+/**
+ * Renders the moving synthetic scene the way the player does for a frame:
+ * the frame state passes through the production motion dampener with the
+ * production effective motion scale, and the pixels are presented through the
+ * stage's actual CSS brightness filter.
+ */
+function renderThroughProduction(
+  stage: HTMLElement,
+  rawFrameState: (t: number) => MilkdropFrameState,
+): PerceptualCapture {
   const deltaMs = 1000 / FPS;
+  const brightness = appliedStageBrightness(stage);
   const frames: Uint8ClampedArray[] = [];
   for (let frame = 0; frame < FRAMES; frame += 1) {
     const t = (frame * deltaMs) / 1000;
+    const frameState = applyMotionDampening(
+      rawFrameState(t),
+      getEffectiveMotionScale(),
+    );
+    const controls = frameState.post.shaderControls;
+    const zoom = controls.zoom;
+    const rotation = controls.rotation;
+    const offsetX = controls.offsetX;
+    const offsetY = controls.offsetY;
+    const cos = Math.cos(-rotation);
+    const sin = Math.sin(-rotation);
     const pixels = new Uint8ClampedArray(SIZE * SIZE * 4);
     for (let y = 0; y < SIZE; y += 1) {
       for (let x = 0; x < SIZE; x += 1) {
-        const value = Math.min(
-          1,
-          Math.max(
-            0,
-            texture(x - DRIFT_SPEED * SIZE * t * motionScale, y) * brightness,
-          ),
-        );
+        const centeredX = (x + 0.5) / SIZE - 0.5;
+        const centeredY = (y + 0.5) / SIZE - 0.5;
+        const rotatedX = centeredX * cos - centeredY * sin;
+        const rotatedY = centeredX * sin + centeredY * cos;
+        const sampleX = (rotatedX / zoom + 0.5 + offsetX) * SIZE;
+        const sampleY = (rotatedY / zoom + 0.5 + offsetY) * SIZE;
+        const value = clamp01(texture(sampleX, sampleY) * brightness);
         const index = (y * SIZE + x) * 4;
         const byte = Math.round(value * 255);
         pixels[index] = byte;
@@ -68,11 +165,47 @@ function measured(result: {
 }
 
 describe('sensory dial measurements (#1681)', () => {
-  test('lowering the overload ceiling reduces optical flow and contrast variance', () => {
-    const full = toAnalysisSequence(capture(1, 1));
-    const overloaded = translateOverloadCeiling(0.5);
+  let rendered: RenderedWorkspace | null = null;
+  let stage: HTMLDivElement | null = null;
+
+  beforeEach(() => {
+    localStorage.clear();
+    resetAccessibilityPreferenceState();
+    setAccessibilityPreference({ motionScale: 1 });
+    resetSensoryTranslationServiceStateForTests({ overloadCeiling: 1 });
+    const stageRef = { current: null as HTMLDivElement | null };
+    rendered = renderWorkspace(createElement(StageProbe, { stageRef }));
+    stage = stageRef.current;
+  });
+
+  afterEach(() => {
+    rendered?.dispose();
+    rendered = null;
+    if (stage) resetStageLuminance(stage);
+    stage = null;
+    resetSensoryTranslationServiceStateForTests();
+    resetAccessibilityPreferenceState();
+    localStorage.clear();
+  });
+
+  test('lowering the overload ceiling reduces optical flow and contrast variance through the workspace stage', () => {
+    const activeStage = stage as HTMLDivElement;
+    const full = toAnalysisSequence(
+      renderThroughProduction(activeStage, movingFrameState),
+    );
+
+    setSensoryMoodKnobs({ overloadCeiling: 0.5 });
+
+    // The production stage-brightness pipeline must have applied the dial's
+    // ceiling to the stage element before anything is measured.
+    expect(activeStage.style.filter).toBe('brightness(0.650)');
+    expect(stageLuminanceScale(activeStage)).toBeCloseTo(0.65, 3);
+    expect(appliedStageBrightness(activeStage)).toBeCloseTo(0.65, 3);
+    // The production motion path must be carrying the dial's dampener.
+    expect(getEffectiveMotionScale()).toBeCloseTo(0.5, 6);
+
     const reduced = toAnalysisSequence(
-      capture(overloaded.brightnessCeiling, overloaded.motionDampener),
+      renderThroughProduction(activeStage, movingFrameState),
     );
     const fullMetrics = measureSequence(full);
     const reducedMetrics = measureSequence(reduced);
