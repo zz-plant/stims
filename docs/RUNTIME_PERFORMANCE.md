@@ -154,7 +154,11 @@ No items remain from the 2026-10-13 optimization queue. Both were resolved on
   [2026-12-27 reusable blend-state buffers](#2026-12-27-reusable-blend-state-buffers).
 
 The residual switch frame is recorded in the re-measurement section as a
-follow-up; it is not one of the original queue items.
+follow-up; it is not one of the original queue items. Pre-warming the JIT
+before the subscriber applies a switch, and skipping yields for already
+compiled blocks, further cut the median WebGPU switch gaps to 35.5/22/27 ms
+and the WebGL heavy switch gap from 233 ms to 138 ms in the same harness. The
+remaining heavy→heavy frame is still above the 8.3 ms frame budget.
 
 ## Deliberate boundaries
 
@@ -850,6 +854,21 @@ What this does not establish: headed-tab cadence (the harness runs headless
 Chrome with hardware WebGPU), other GPUs, or other presets. The remaining
 ~40 ms first-switch frame on heavy→heavy blends is the follow-up named in
 [Open](#open).
+
+### Follow-up: prewarm before subscriber apply
+
+The session subscriber applied a new preset as soon as the pipeline warm-up
+resolved, before the navigation controller's `prewarmMilkdropPrograms` ran, so
+the first frame compiled uncompiled JIT blocks synchronously. The subscriber
+now awaits `prewarmMilkdropPrograms` (re-checking that the switch is still
+current) before starting the transition, and prewarm skips the timer yield for
+blocks whose two RNG modes are already cached. Eight WebGPU runs of the same
+three-switch harness measured medians of 35.5 / 22 / 27 ms (ranges 28–47,
+20–33, 17–39), versus 45 / 30 / 26 ms before. On WebGL the first heavy switch's
+longest gap fell from 233 ms to 138 ms in one run each, with the other pairs
+unchanged or slightly better. Caveat: the harness is the same headless Chrome
+on one M1 Max; the remaining ~27 ms heavy→heavy frame is still above one
+120 Hz frame budget.
 
 ## 2026-12-27 reusable blend-state buffers
 

@@ -144,7 +144,7 @@ export function scheduleMilkdropPresetSwitchThroughWarmup({
   isSwitchStillCurrent: () => boolean;
   /** Everything the switch does once it proceeds: blend decision, apply,
    * catalog side effects. */
-  apply: () => void;
+  apply: () => void | Promise<void>;
 }): void {
   const warmed = gate(compiled);
   if (warmed === null) {
