@@ -37,6 +37,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readArg } from './lib/cli.ts';
 import {
   buildTasks,
   diagnoseStage,
@@ -325,10 +326,7 @@ function readJsonl<T>(file: string): T[] {
 
 async function main() {
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
   const bench = get('--bench') as Bench | undefined;
   const tasksPath = get('--tasks');
   const model = get('--model');

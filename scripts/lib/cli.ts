@@ -12,29 +12,32 @@ export function repoRootFromScript(): string {
 
 /**
  * Read a CLI option given as either `--name value` or `--name=value`.
- * Returns `fallback` when absent or null when no fallback was supplied.
+ * Returns `fallback` when absent, or undefined when no fallback was supplied.
  */
 export function readArg(
   argv: readonly string[],
   name: string,
   fallback: string,
 ): string;
-export function readArg(argv: readonly string[], name: string): string | null;
+export function readArg(
+  argv: readonly string[],
+  name: string,
+): string | undefined;
 export function readArg(
   argv: readonly string[],
   name: string,
   fallback?: string,
-): string | null {
+): string | undefined {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === name) {
-      return argv[index + 1] ?? fallback ?? null;
+      return argv[index + 1] ?? fallback;
     }
     if (arg?.startsWith(`${name}=`)) {
       return arg.slice(name.length + 1);
     }
   }
-  return fallback ?? null;
+  return fallback;
 }
 
 /** Read a JSON-lines file, ignoring blank lines. */

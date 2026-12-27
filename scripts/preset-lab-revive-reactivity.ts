@@ -19,6 +19,7 @@ import {
   type PresetDataflow,
 } from 'milkdrop-toolchain/src/preset-dataflow.ts';
 import { applyRecipe } from '../src/js/milkdrop/cookbook.ts';
+import { readArg } from './lib/cli.ts';
 import { loadPresetSource } from './preset-lab-reactivity.ts';
 
 const repoRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -116,10 +117,7 @@ function printPreset(presetId: string) {
 
 function main() {
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
   const preset = get('--preset');
   const write = args.includes('--write');
   if (!preset) {

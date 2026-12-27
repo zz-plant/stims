@@ -19,6 +19,7 @@ import {
 } from 'milkdrop-toolchain/src/preset-arithmetic.ts';
 import { createMilkdropSignalTracker } from '../src/js/milkdrop/runtime-signals.ts';
 import { createMilkdropVM } from '../src/js/milkdrop/vm.ts';
+import { readArg } from './lib/cli.ts';
 import {
   fillScenarioSpectrum,
   fillScenarioWaveform,
@@ -80,10 +81,7 @@ function verifyNonNanSteps(
 
 function main() {
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
 
   let baseId = get('--base');
   let styleId = get('--style');

@@ -54,6 +54,7 @@ import {
   PRESET_MUTATION_STYLES,
   type PresetMutationStyle,
 } from '../src/js/milkdrop/preset-mutations.ts';
+import { readArg } from './lib/cli.ts';
 import { labelPresetAudio } from './preset-lab-dataflow.ts';
 import {
   assignFamilySplits,
@@ -599,10 +600,7 @@ export function buildTasks(
 }
 
 function parseArgs(argv: string[]) {
-  const get = (flag: string) => {
-    const index = argv.indexOf(flag);
-    return index >= 0 ? argv[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(argv, `--${flag}`);
   const split = (get('--split') ?? 'test') as DatasetSplit | 'all';
   if (!['train', 'val', 'test', 'all'].includes(split)) {
     throw new Error('--split takes train, val, test or all');

@@ -70,7 +70,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { readJsonl } from './lib/cli.ts';
+import { readArg, readJsonl } from './lib/cli.ts';
 import { decodeNpy } from './preset-lab-map.ts';
 import {
   BOUNDED_MEMORY,
@@ -545,10 +545,7 @@ export function summariseMemory(cells: readonly Cell[]) {
 
 function main() {
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
   const datasetDir = get('--dataset');
   if (!datasetDir) {
     throw new Error(

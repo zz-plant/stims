@@ -40,7 +40,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { readJsonl } from './lib/cli.ts';
+import { readArg, readJsonl } from './lib/cli.ts';
 import { mulberry32 } from './lib/random.ts';
 import { encodeNpy } from './preset-lab-dataset.ts';
 
@@ -556,10 +556,7 @@ type IndexRow = {
 
 function main() {
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
   const datasetDir = get('--dataset');
   if (!datasetDir) {
     throw new Error(

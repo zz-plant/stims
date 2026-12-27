@@ -249,7 +249,7 @@ export function parseProjectMGlMetadata(log: string) {
 
 function readPositiveInteger(argv: string[], name: string, fallback: number) {
   const raw = readArg(argv, name);
-  if (raw === null) {
+  if (raw === undefined) {
     return fallback;
   }
   const value = Number.parseInt(raw, 10);

@@ -52,7 +52,7 @@ import {
 } from '../src/js/milkdrop/webgpu-optimization-flags.ts';
 import { buildAudioFileInputs, decodeWav } from './audio-file-inputs.ts';
 import { ensureDevServer } from './dev-server.ts';
-import { repoRootFromScript } from './lib/cli.ts';
+import { readArg, repoRootFromScript } from './lib/cli.ts';
 import {
   fillScenarioSpectrum,
   fillScenarioWaveform,
@@ -593,10 +593,7 @@ function compactFrames(frames: FrameCapture[]): FrameCapture[] {
 async function main() {
   const repoRoot = repoRootFromScript();
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
   const presetId = get('--preset');
   const recordPath = get('--record');
   const replayPath = get('--replay');

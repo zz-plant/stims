@@ -114,6 +114,7 @@ import { analyzeFlashEvents, type FlashAnalysis } from 'flash-guard';
 import { UI_PREFS_KEY } from '../src/js/milkdrop/runtime/persistence.ts';
 import { ensureDevServer } from './dev-server.ts';
 import { launchLabChromium, READ_WEBGL_RENDERER } from './lab-browser.ts';
+import { readArg } from './lib/cli.ts';
 
 const DEFAULT_COUNT = 50;
 const DEFAULT_PORT = 5199;
@@ -288,12 +289,7 @@ export function parseArgs(argv: string[]) {
   const swapTimeoutArg = argv
     .find((a) => a.startsWith('--swap-timeout='))
     ?.split('=')[1];
-  const get = (flag: string) =>
-    argv
-      .find((a) => a.startsWith(`--${flag}=`))
-      ?.split('=')
-      .slice(1)
-      .join('=');
+  const get = (flag: string) => readArg(argv, `--${flag}`);
   return {
     count: Number(get('count') ?? DEFAULT_COUNT),
     all: argv.includes('--all'),

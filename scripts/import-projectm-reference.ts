@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { readArg } from './lib/cli.ts';
 import {
   appendParityArtifactEntry,
   buildParityArtifactStem,
@@ -32,13 +33,8 @@ function usage() {
 }
 
 function parseArgs(argv: string[]): ImportProjectMReferenceOptions | null {
-  const getArg = (name: string, fallback?: string) => {
-    const index = argv.indexOf(name);
-    if (index === -1 || index + 1 >= argv.length) {
-      return fallback;
-    }
-    return argv[index + 1];
-  };
+  const getArg = (name: string, fallback?: string) =>
+    readArg(argv, name) ?? fallback;
 
   const presetId = getArg('--preset');
   const imagePath = getArg('--image');

@@ -24,7 +24,7 @@ describe('script CLI helpers', () => {
     expect(readArg(argv, '--preset', 'none')).toBe('alpha');
     expect(readArg(argv, '--port', '1')).toBe('8080');
     expect(readArg(argv, '--missing', 'fallback')).toBe('fallback');
-    expect(readArg(argv, '--missing')).toBeNull();
+    expect(readArg(argv, '--missing')).toBeUndefined();
     expect(readArg(argv, '--flag', 'fallback')).toBe('fallback');
   });
 
