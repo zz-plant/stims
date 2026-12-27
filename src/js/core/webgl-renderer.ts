@@ -1,4 +1,4 @@
-import { WebGLRenderer } from 'three';
+import { WebGLRenderer } from 'three/src/renderers/WebGLRenderer.js';
 import { markWebGLCanvas } from './webgl-canvas-registry.ts';
 
 export type WebGLRendererConfig = {

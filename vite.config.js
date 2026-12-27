@@ -83,6 +83,58 @@ function deferAppShellStylesheets() {
   };
 }
 
+// Most modules only need three's core classes (Scene, Vector2, materials),
+// which live in build/three.core.js. The package's `three` entry re-exports
+// that same file but also carries WebGLRenderer, so every importer of `three`
+// kept the WebGL renderer in the shared vendor-three chunk even on WebGPU
+// sessions. Point `three` at the core file and let only the WebGL renderer's
+// importers resolve the full module. Both files import the same
+// build/three.core.js, so rolldown dedupes the core instead of duplicating it.
+function collectThreeCoreSources(threeDir) {
+  const srcDir = path.join(threeDir, 'src');
+  const entry = path.join(srcDir, 'Three.Core.js');
+  const seen = new Set();
+  const pending = [entry];
+  while (pending.length > 0) {
+    const file = pending.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const text = fs.readFileSync(file, 'utf8');
+    for (const match of text.matchAll(/from\s+['"](\.{1,2}\/[^'"]+)['"]/g)) {
+      const dep = path.resolve(path.dirname(file), match[1]);
+      if (dep.startsWith(`${srcDir}${path.sep}`) && fs.existsSync(dep)) {
+        pending.push(dep);
+      }
+    }
+  }
+  return seen;
+}
+
+function threeCoreEntry() {
+  const threeDir = fs.realpathSync(path.resolve(rootDir, 'node_modules/three'));
+  const corePath = path.join(threeDir, 'build/three.core.js');
+  const coreSources = collectThreeCoreSources(threeDir);
+  return {
+    name: 'three-core-entry',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (source === 'three') return corePath;
+      if (!importer) return null;
+      const cleanImporter = importer.split('?')[0];
+      let resolved = null;
+      if (source.startsWith('.')) {
+        resolved = path.resolve(path.dirname(cleanImporter), source);
+      } else if (source.startsWith('three/src/')) {
+        resolved = path.resolve(threeDir, source.slice('three/'.length));
+      }
+      if (resolved && coreSources.has(resolved)) {
+        return corePath;
+      }
+      return null;
+    },
+  };
+}
+
 function copyPublicExceptPreviews() {
   return {
     name: 'copy-public-except-previews',
@@ -113,6 +165,7 @@ export default defineConfig({
     // left unchanged, so this is opt-in per component, not a rewrite.
     react({ compiler: true }),
     audioWorkletTransform(),
+    threeCoreEntry(),
     deferAppShellStylesheets(),
     copyPublicExceptPreviews(),
     // Dev server only: relays an agent's commands to the visible tab and
@@ -173,6 +226,15 @@ export default defineConfig({
               id.includes('three.webgpu')
             )
               return 'vendor-three-webgpu';
+            // WebGLRenderer and its webgl/ helpers are the WebGL half of
+            // three. Let them follow their importer (the lazily loaded WebGL
+            // renderer) instead of riding in the shared core chunk that
+            // WebGPU sessions also load.
+            if (
+              id.endsWith('/three/build/three.module.js') ||
+              id.includes('/three/src/')
+            )
+              return null;
             if (id.includes('/three/')) return 'vendor-three';
             // CodeMirror's own dependencies travel with it. Left in
             // vendor-other, they made that eagerly fetched chunk import
