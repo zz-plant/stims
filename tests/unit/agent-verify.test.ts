@@ -15,6 +15,22 @@ test.each([
 
 test('a docs change runs its guards and no tests', () => {
   const plan = collect(['docs/TESTING.md']);
-  expect(plan.guards).toEqual(['check:doc-references', 'check:readme-claims']);
+  expect(plan.guards).toEqual([
+    'check:doc-references',
+    'check:readme-claims',
+    'check:guardrails-doc',
+    'check:stale-paths',
+  ]);
   expect(plan.tests).toEqual([]);
+});
+
+test('a learn page change also checks the generated SEO surface', () => {
+  const plan = collect(['docs/learn/01-what-is-milkdrop.md']);
+  expect(plan.guards).toContain('check:seo');
+  expect(plan.tests).toEqual([]);
+});
+
+test('an authoring reference change checks the generated reference', () => {
+  const plan = collect(['docs/authoring/reference.md']);
+  expect(plan.guards).toContain('check:authoring-docs');
 });
