@@ -6,6 +6,8 @@ test('defaults to screenshots/ui-shots and a local server', () => {
   expect(parseShotsArgs([])).toEqual({
     outDir: './screenshots/ui-shots',
     baseUrl: null,
+    only: null,
+    theme: 'both',
   });
 });
 
@@ -20,7 +22,20 @@ test('parses --out and --base-url forms and trims trailing slashes', () => {
   ).toEqual({
     outDir: './scratch/shots',
     baseUrl: 'http://127.0.0.1:5173',
+    only: null,
+    theme: 'both',
   });
+});
+
+test('parses --only and --theme filters', () => {
+  expect(
+    parseShotsArgs(['--only=home,editor', '--theme', 'dark']),
+  ).toMatchObject({
+    only: ['home', 'editor'],
+    theme: 'dark',
+  });
+  expect(() => parseShotsArgs(['--only=home,wat'])).toThrow('--only accepts');
+  expect(() => parseShotsArgs(['--theme=sepia'])).toThrow('--theme must be');
 });
 
 test('rejects missing values and unknown flags', () => {
