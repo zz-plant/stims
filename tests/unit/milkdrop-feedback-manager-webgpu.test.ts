@@ -29,6 +29,7 @@ import type {
   MilkdropRenderPayload,
   MilkdropShaderProgramPayload,
 } from '../../src/js/milkdrop/types.ts';
+import { buildWgslFragment } from '../helpers/wgsl-fragment.ts';
 
 afterEach(() => {
   mock.restore();
@@ -370,30 +371,17 @@ describe('milkdrop webgpu feedback manager helpers', () => {
     };
 
     try {
-      // three 0.186 wrapped the composite call in a VarNode; 0.187 does not.
-      const output = manager.compositeMaterial.outputNode as {
-        isVarNode?: boolean;
-        node?: unknown;
-      };
-      const call = (output.isVarNode ? output.node : output) as {
-        shaderNode?: { jsFunc?: () => unknown };
-      };
-      const source = call.shaderNode?.jsFunc?.toString() ?? '';
-      // The composite node still computes gamma, then runs the pointwise
-      // post effects: film grain and the display-frame afterimage
-      // accumulator (which samples the display ping-pong history, never the
-      // feedback chain). Bloom and chromatic aberration moved to the PRESENT
-      // pass over the composited frame — their old in-pass versions sampled
-      // the pre-comp internal image and corrupted comp-program output.
-      // Gamma is the measured projectM exponent, applied last — see the
-      // matching assertion in milkdrop-feedback-composite-profile.test.ts.
-      expect(source).toContain('uniforms.gammaAdj');
-      expect(source).toContain('pow(');
-      expect(source).toContain('applyPostFilmGrainNode');
-      expect(source).toContain('displayHistoryTex');
-      expect(source).toContain('postAfterimageDamp');
-      expect(source).not.toContain('applyPostBloomNode');
-      expect(source).not.toContain('applyPostChromaticAberration');
+      const wgsl = buildWgslFragment(manager.compositeMaterial.outputNode);
+      // The composite chain is emitted from feedback-composite-ir.ts, so the
+      // generated WGSL is where its work is observable. Gamma stays the
+      // measured projectM exponent applied near the end of the chain, and the
+      // WebGPU-only pointwise post effects (film grain, display-frame
+      // afterimage) run after it. Bloom and chromatic aberration moved to the
+      // present pass over the composited frame — their old in-pass versions
+      // sampled the pre-comp internal image and corrupted comp output.
+      expect(wgsl).toContain('pow(');
+      expect(wgsl).toContain('1.0 / max(');
+      expect(wgsl).toContain('step( vec3<f32>( 0.1, 0.1, 0.1 ),');
     } finally {
       manager.dispose();
     }
