@@ -128,6 +128,12 @@ export function analyzeWorktrees(
 
   const skip = protectedPaths(cwd);
   const base = `${options.remote}/${options.base}`;
+  // Squash merges and cherry-picks put the branch's content on main without
+  // making its tip an ancestor. A branch whose tree already equals a commit on
+  // main has nothing left to merge, so treat it as merged too.
+  const mainTrees = new Set(
+    git(cwd, 'log', '--format=%T', base).out.split('\n').filter(Boolean),
+  );
   const entries: WorktreeEntry[] = [];
 
   for (const raw of parseWorktreePorcelain(listed.out)) {
@@ -136,7 +142,10 @@ export function analyzeWorktrees(
 
     const merged =
       raw.branch !== null &&
-      git(cwd, 'merge-base', '--is-ancestor', raw.branch, base).ok;
+      (git(cwd, 'merge-base', '--is-ancestor', raw.branch, base).ok ||
+        mainTrees.has(
+          git(cwd, 'rev-parse', `${raw.branch}^{tree}`).out.trim(),
+        ));
     // A `status` walk over every worktree is the slow part of a default run,
     // and an unmerged branch is kept regardless. Only `--all` needs it.
     const dirty =
