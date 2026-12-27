@@ -61,6 +61,7 @@ bun run dev
 ```
 
 **Verification checks**:
+0. Capture the canonical desktop (dark/light) and mobile states with `bun run ui:shots` (writes to `screenshots/ui-shots/` by default).
 1. Open `http://localhost:5173/` and exercise both launch and live-session UI on the same route.
 2. Resize the browser to test responsive behavior:
    - Desktop: 1920px+ width
