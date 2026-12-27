@@ -126,7 +126,7 @@ import {
   isInBreathingCalmSet,
   isInSelectionScope,
 } from './runtime/selection-scope.ts';
-import { cloneBlendState, evaluateBlendGate } from './runtime/session';
+import { createBlendStateCloner, evaluateBlendGate } from './runtime/session';
 import type { MilkdropPresetSelectionReason } from './runtime/startup.ts';
 import {
   awaitStartupForEdit,
@@ -829,6 +829,8 @@ export function createMilkdropExperience({
    * frames a 120Hz hardware tab measured at blend start. Bounded and
    * fallback-safe by construction — see runtime/preset-switch-warmup.ts.
    */
+  const cloneBlendStateForTransition = createBlendStateCloner();
+
   const warmIncomingPresetPipelines = createMilkdropPresetPipelineWarmupGate({
     getAdapter: () => adapter,
     getBackend: () => activeBackend,
@@ -883,7 +885,15 @@ export function createMilkdropExperience({
     const wantsBlend =
       (manual || transitionMode === 'blend') && (manual || blendDuration > 0);
     const canBlend = wantsBlend && gate.canBlend;
-    const nextBlendState = canBlend ? cloneBlendState(currentFrameState) : null;
+    // A switch during a hand-driven fade is ignored by the transition
+    // controller; skip the clone so it does not consume a buffer slot the
+    // active manual fade is still using.
+    const ignoredByManualFade =
+      !manual && transitionController.getPhase() === 'manual';
+    const nextBlendState =
+      canBlend && !ignoredByManualFade
+        ? cloneBlendStateForTransition(currentFrameState)
+        : null;
     if (manual && nextBlendState) {
       transitionController.beginManual(nextBlendState);
     } else {
