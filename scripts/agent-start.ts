@@ -21,7 +21,7 @@ import {
   overlapping,
   repoFromRemote,
 } from './github-prs.ts';
-import { parseWorktreePorcelain } from './worktree-prune.ts';
+import { analyzeWorktrees, parseWorktreePorcelain } from './worktree-prune.ts';
 
 export type SessionSummary = {
   cwd: string;
@@ -70,19 +70,15 @@ function collectSession(cwd: string, offline: boolean): SessionSummary {
 
   const listed = git(cwd, 'worktree', 'list', '--porcelain').out;
   const entries = parseWorktreePorcelain(listed);
-  const merged = new Set(
-    git(cwd, 'branch', '--merged', 'origin/main', '--format=%(refname:short)')
-      .out.split('\n')
-      .filter(Boolean),
-  );
-  const protectedBranches = new Set(['main', branch]);
-  const mergedWorktrees = entries.filter(
-    (entry) =>
-      entry.branch !== null &&
-      merged.has(entry.branch) &&
-      !protectedBranches.has(entry.branch) &&
-      resolve(entry.path) !== resolve(top) &&
-      resolve(entry.path) !== resolve(main),
+  // Reuse the squash-aware analysis so a branch whose tree is already on main
+  // counts as pruneable even though its tip is not an ancestor.
+  const mergedWorktrees = analyzeWorktrees(
+    cwd,
+    { base: 'main', remote: 'origin' },
+    false,
+    true,
+  ).filter(
+    (entry) => entry.merged && entry.branch !== null && entry.branch !== branch,
   ).length;
 
   const changed = [
