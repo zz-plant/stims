@@ -24,6 +24,7 @@
  * No record makes a claim about comfort or calm. The dimensions describe
  * the image; how a combination feels differs between people.
  */
+
 import {
   analyzeRgbaFrames,
   classifyFlashRisk,
@@ -39,6 +40,7 @@ import {
   type PerceptualDimension,
   toAnalysisSequence,
 } from './perceptual-metrics.ts';
+import { isFiniteNumber, isPlainObject, unknownKeys } from './validation.ts';
 
 export const PERCEPTUAL_EVIDENCE_VERSION = 1;
 /** Bump whenever any metric's definition changes. */
@@ -263,27 +265,14 @@ const PRESET_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._~-]{0,199}$/u;
 const MAX_LIMITATIONS = 32;
 const MAX_TEXT = 400;
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.getPrototypeOf(value) === Object.prototype
-  );
-}
-
-const isFiniteNumber = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value);
-
 function onlyKeys(
   value: Record<string, unknown>,
   allowed: readonly string[],
   where: string,
   errors: string[],
 ) {
-  for (const key of Object.keys(value)) {
-    if (!allowed.includes(key))
-      errors.push(`${where} has an unknown field "${key}".`);
+  for (const key of unknownKeys(value, allowed)) {
+    errors.push(`${where} has an unknown field "${key}".`);
   }
 }
 

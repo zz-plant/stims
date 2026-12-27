@@ -19,6 +19,11 @@
  * `checkStimulusSetReadiness`, can't be started.
  */
 
+import {
+  isPlainObject,
+  isTextWithin,
+  unknownKeys,
+} from '../core/validation.ts';
 import type { ResearchStore, ResearchWriteResult } from './research-store.ts';
 import {
   checkStimulusSetReadiness,
@@ -106,19 +111,8 @@ const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/u;
 const SET_ID_PATTERN = /^set-[0-9a-f]{16}$/u;
 const MAX_TEXT = 280;
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.getPrototypeOf(value) === Object.prototype
-  );
-}
-
 const isText = (value: unknown): value is string =>
-  typeof value === 'string' &&
-  value.trim().length > 0 &&
-  Array.from(value).length <= MAX_TEXT;
+  isTextWithin(value, MAX_TEXT);
 
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && ID_PATTERN.test(value);
@@ -129,7 +123,7 @@ function checkKeys(
   where: string,
   errors: string[],
 ) {
-  const extra = Object.keys(raw).filter((key) => !allowed.includes(key));
+  const extra = unknownKeys(raw, allowed);
   if (extra.length > 0) {
     errors.push(`${where} has unknown fields: ${extra.join(', ')}.`);
   }
