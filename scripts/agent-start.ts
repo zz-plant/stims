@@ -31,6 +31,8 @@ export type SessionSummary = {
   dirty: string[];
   worktrees: number;
   mergedWorktrees: number;
+  /** Commits on this branch ahead of origin/main. */
+  ahead: number;
   /** Files this branch changes, committed or not. */
   changed: string[];
   /** Null when `--offline`; an error says why GitHub could not be read. */
@@ -87,6 +89,10 @@ function collectSession(cwd: string, offline: boolean): SessionSummary {
       .filter(Boolean),
     ...dirty.map((line) => line.trim().replace(/^\S+\s+/, '')),
   ];
+  const aheadRaw = Number(
+    git(cwd, 'rev-list', '--count', 'origin/main..HEAD').out,
+  );
+  const ahead = Number.isFinite(aheadRaw) ? aheadRaw : 0;
   const repo = repoFromRemote(git(cwd, 'remote', 'get-url', 'origin').out);
 
   return {
@@ -97,6 +103,7 @@ function collectSession(cwd: string, offline: boolean): SessionSummary {
     dirty,
     worktrees: entries.length,
     mergedWorktrees,
+    ahead,
     changed: [...new Set(changed)],
     openPulls: offline || !repo ? null : listOpenPullRequests(repo),
   };
@@ -152,6 +159,11 @@ export function formatSession(summary: SessionSummary): string[] {
     '  bun run check:quick              fast gate while editing',
     '  bun run worktree:new -- <branch> start a change away from this checkout',
   );
+  if (summary.ahead > 0) {
+    lines.push(
+      '  bun run ship -- --title "<title>" --body-file <file>  ship this branch',
+    );
+  }
   if (summary.mergedWorktrees > 0) {
     lines.push(
       '  bun run worktree:prune           size the merged worktrees (dry run)',

@@ -12,6 +12,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   analyzeWorktrees,
+  parsePruneArgs,
+  removeBranch,
   removeWorktree,
   selectWorktrees,
 } from '../../scripts/worktree-prune.ts';
@@ -127,7 +129,14 @@ test('--all and --force widen the selection', () => {
   ).toHaveLength(4);
 });
 
-test('removing a clean worktree deletes its checkout', () => {
+test('parses the delete-branches flag', () => {
+  expect(parsePruneArgs([]).deleteBranches).toBe(false);
+  expect(parsePruneArgs(['--apply', '--delete-branches']).deleteBranches).toBe(
+    true,
+  );
+});
+
+test('removing a clean worktree deletes its checkout and optional branch', () => {
   const entries = analyzeWorktrees(repo, { base: 'main', remote: 'origin' });
   const merged = entries.find(
     (entry) => entry.path === realpathSync(mergedPath),
@@ -136,4 +145,8 @@ test('removing a clean worktree deletes its checkout', () => {
   expect(merged).toBeDefined();
   expect(removeWorktree(repo, merged!, false)).toBeNull();
   expect(existsSync(mergedPath)).toBe(false);
+  expect(removeBranch(repo, merged!)).toBeNull();
+  expect(git('branch', '--format=%(refname:short)')).not.toContain(
+    'feat/merged',
+  );
 });

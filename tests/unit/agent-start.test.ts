@@ -10,6 +10,7 @@ test('warns when the shared main checkout has uncommitted work', () => {
     dirty: [' M src/a.ts', '?? src/b.ts'],
     worktrees: 66,
     mergedWorktrees: 9,
+    ahead: 2,
     changed: [],
     openPulls: null,
   }).join('\n');
@@ -18,6 +19,7 @@ test('warns when the shared main checkout has uncommitted work', () => {
   expect(text).toContain('dirty:  2 file(s)');
   expect(text).toContain('9 merged and pruneable');
   expect(text).toContain('worktree:new');
+  expect(text).toContain('bun run ship');
   expect(text).toContain('⚠ This is the main checkout');
 });
 
@@ -30,6 +32,7 @@ test('does not warn in a clean worktree', () => {
     dirty: [],
     worktrees: 66,
     mergedWorktrees: 0,
+    ahead: 0,
     changed: [],
     openPulls: { error: 'gh is not installed' },
   }).join('\n');
@@ -39,6 +42,7 @@ test('does not warn in a clean worktree', () => {
   expect(text).toContain('could not read them (gh is not installed)');
   expect(text).not.toContain('⚠');
   expect(text).not.toContain('worktree:prune');
+  expect(text).not.toContain('bun run ship');
 });
 
 test('lists open pull requests and marks one that edits the same file', () => {
@@ -55,6 +59,7 @@ test('lists open pull requests and marks one that edits the same file', () => {
     dirty: [],
     worktrees: 1,
     mergedWorktrees: 0,
+    ahead: 1,
     changed: ['src/a.ts', 'src/b.ts'],
     openPulls: {
       pulls: [

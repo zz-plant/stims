@@ -636,7 +636,8 @@ export default defineConfig({
   prBody: {
     docPath:
       /^(docs\/|README\.md$|CONTRIBUTING\.md$|AGENTS\.md$|\.claude\/|\.agent\/|\.github\/AGENTS\.md$)/,
-    testPath: /^tests\/.*\.test\.(?:ts|tsx|js|jsx)$/,
+    testPath:
+      /^(?:tests\/.*|packages\/[^/]+\/tests\/.*)\.test\.(?:ts|tsx|js|jsx)$/,
     ciRuleSource: '.github/workflows/pr-automation.yml',
   },
   commitMsg: {
