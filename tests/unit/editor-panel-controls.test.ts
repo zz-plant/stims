@@ -83,6 +83,45 @@ describe('editor panel colour groups and value-source chips', () => {
     ) as HTMLButtonElement | null;
   };
 
+  test('Tune filters controls by label, key and audio-driven state', () => {
+    const panel = new EditorPanel(createMockCallbacks());
+    panel.setSessionState(
+      stateFor('zoom=1.0\nper_frame_1=zoom=1+bass;\nrot=0.0\n'),
+    );
+    const filter = panel.element.querySelector<HTMLInputElement>(
+      '[aria-label="Filter Tune controls"]',
+    );
+    const driven = panel.element.querySelector<HTMLInputElement>(
+      '.stims-editor__tune-filter-toggle input',
+    );
+    const row = (label: string) =>
+      Array.from(
+        panel.element.querySelectorAll<HTMLElement>('.stims-editor__slider'),
+      ).find(
+        (candidate) =>
+          candidate.querySelector('.stims-editor__slider-label')
+            ?.textContent === label,
+      );
+    if (!filter || !driven) throw new Error('Expected Tune filters to render.');
+
+    filter.value = 'zoom';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(row('Zoom')?.hidden).toBe(false);
+    expect(row('Rot')?.hidden).toBe(true);
+
+    filter.value = '';
+    filter.dispatchEvent(new Event('input', { bubbles: true }));
+    driven.checked = true;
+    driven.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(row('Zoom')?.hidden).toBe(false);
+    expect(row('Rot')?.hidden).toBe(true);
+
+    driven.checked = false;
+    driven.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(row('Rot')?.hidden).toBe(false);
+    panel.dispose();
+  });
+
   test('a swatch reflects the preset it was handed, through alias spellings', () => {
     const panel = new EditorPanel(createMockCallbacks());
     panel.setSessionState(
