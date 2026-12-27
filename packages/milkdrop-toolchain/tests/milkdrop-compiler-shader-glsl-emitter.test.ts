@@ -167,33 +167,39 @@ describe('milkdrop compiler shader GLSL emitter — unary operators', () => {
 // ─── Sampler / Texture Call Emission ───────────────────────────────
 
 describe('milkdrop compiler shader GLSL emitter — sampler calls', () => {
-  test('tex2d(sampler_noise, uv).rgb emits aux noise sample', () => {
+  test('tex2d(sampler_noise, uv).rgb emits a direct noiseTex sample', () => {
     const glsl = emitShaderExpression('ret = tex2d(sampler_noise, uv).rgb');
-    expect(glsl).toContain('sampleAuxTexture(');
-    expect(glsl).toContain('1.0'); // noise → source ID 1
+    expect(glsl).toContain(
+      'presetAuxSample(noiseTex, sampleUv(uv, textureWrap))',
+    );
   });
 
-  test('tex3d(sampler_simplex, vec3(uv, z)).rgb emits aux 3D sample', () => {
+  test('tex3d(sampler_simplex, vec3(uv, z)).rgb emits the simplex atlas lookup', () => {
     const glsl = emitShaderExpression(
       'ret = tex3d(sampler_simplex, vec3(uv, time * 0.1)).rgb',
     );
-    expect(glsl).toContain('sampleAuxTexture(');
-    expect(glsl).toContain('2.0'); // simplex → source ID 2
+    expect(glsl).toContain(
+      'sampleAuxTextureAtlas(simplexTex, sampleUv(uv, textureWrap)',
+    );
     expect(glsl).toContain('sampleUv(');
   });
 
-  test('tex3d(sampler_simplex, vec3(uv, z)).rgb uses 3D lookup (sampleDim = 1.0)', () => {
+  test('tex3d(sampler_simplex, vec3(uv, z)).rgb uses the atlas lookup with the z slice', () => {
     const glsl = emitShaderExpression(
       'ret = tex3d(sampler_simplex, vec3(uv, 0.5)).rgb',
     );
-    expect(glsl).toContain('sampleAuxTexture(vec4(2.0, 0, 0, 0).x, 1.0,');
+    expect(glsl).toContain(
+      'sampleAuxTextureAtlas(simplexTex, sampleUv(uv, textureWrap), 0.5000000000)',
+    );
   });
 
   test('tex3d(sampler_noise, vec3(uv, z)).rgb uses the bundled volume lookup', () => {
     const glsl = emitShaderExpression(
       'ret = tex3d(sampler_noise, vec3(uv, 0.5)).rgb',
     );
-    expect(glsl).toContain('sampleAuxTexture(vec4(1.0, 0, 0, 0).x, 1.0,');
+    expect(glsl).toContain(
+      'sampleAuxTextureAtlas(noiseTex, sampleUv(uv, textureWrap), 0.5000000000)',
+    );
   });
 
   test('texture2d alias normalizes to tex2d', () => {
@@ -210,7 +216,7 @@ describe('milkdrop compiler shader GLSL emitter — sampler calls', () => {
     const glsl = emitShaderExpression(
       'ret = texture3D(sampler_simplex, vec3(uv, 0.5)).rgb',
     );
-    expect(glsl).toContain('sampleAuxTexture(');
+    expect(glsl).toContain('sampleAuxTextureAtlas(');
   });
 
   test('tex3D(sampler, float3(uv, z)) does not over-pad the coordinate to 4 components', () => {
@@ -227,12 +233,14 @@ describe('milkdrop compiler shader GLSL emitter — sampler calls', () => {
     );
     expect(glsl).not.toContain('uv, (signalTime / 10.0), 0.0');
     expect(glsl).toContain('sampleUv(uv, textureWrap)');
-    expect(glsl).toContain('sampleAuxTexture(');
+    expect(glsl).toContain('sampleAuxTextureAtlas(');
   });
 
   test('unknown sampler routes through the aux texture fallback', () => {
     const glsl = emitShaderExpression('ret = tex2d(sampler_gizmo, uv).rgb');
-    expect(glsl).toContain('sampleAuxTexture(');
+    expect(glsl).toContain(
+      'presetAuxSample(noiseTex, sampleUv(uv, textureWrap))',
+    );
   });
 });
 
@@ -634,7 +642,7 @@ describe('milkdrop compiler shader GLSL emitter — round-trip', () => {
     const glsl = emitShaderExpression(source);
     // Should contain both main and noise samples
     expect(glsl).toContain('currentTex');
-    expect(glsl).toContain('sampleAuxTexture');
+    expect(glsl).toContain('presetAuxSample(noiseTex');
     expect(glsl).toContain('milkdropLerp(');
     expect(glsl).toContain('signalBass');
   });
@@ -750,16 +758,16 @@ describe('milkdrop compiler shader GLSL emitter — extended intrinsics', () => 
     );
   });
 
-  test('routes perlin/glyph/organic aux samplers to their own source ids', () => {
+  test('routes perlin to its own sampler and keeps glyph/organic on the neutral fallback', () => {
     expect(
       emitShaderExpression('ret = tex2d(sampler_perlin, uv).rgb'),
-    ).toContain('sampleAuxTexture(vec4(9.0, 0, 0, 0).x');
-    expect(
-      emitShaderExpression('ret = tex2d(sampler_glyph, uv).rgb'),
-    ).toContain('sampleAuxTexture(vec4(12.0, 0, 0, 0).x');
-    expect(
-      emitShaderExpression('ret = tex2d(sampler_organic, uv).rgb'),
-    ).toContain('sampleAuxTexture(vec4(13.0, 0, 0, 0).x');
+    ).toContain('presetAuxSample(perlinTex, sampleUv(uv, textureWrap))');
+    // glyph and organic have no WebGL sampler binding; the old shared switch
+    // returned neutral grey for them, and the direct emitter must too.
+    for (const name of ['glyph', 'organic']) {
+      const glsl = emitShaderExpression(`ret = tex2d(sampler_${name}, uv).rgb`);
+      expect(glsl).toContain('vec4(0.5, 0.5, 0.5, 1.0)');
+    }
   });
 
   test('keeps blur samplers on their dedicated blur textures', () => {

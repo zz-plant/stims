@@ -3,10 +3,7 @@
  * into valid, high-performance GLSL 3.00 ES shader source with auxiliary samplers and noise textures.
  */
 
-import {
-  getMilkdropShaderAuxTextureSourceId,
-  isMilkdropVolumeShaderSamplerName,
-} from '../shader-samplers.ts';
+import { isMilkdropVolumeShaderSamplerName } from '../shader-samplers.ts';
 import type {
   MilkdropShaderExpressionNode,
   MilkdropShaderStatement,
@@ -20,6 +17,30 @@ import {
   MILKDROP_TEXSIZE_SUBSTITUTE_GLSL,
   normalizeShaderSamplerName,
 } from './shader-analysis-helpers.ts';
+
+/**
+ * WebGL sampler uniforms for the aux textures a preset body may name.
+ * Emitting the uniform directly (rather than a source id through one shared
+ * switch) lets the GLSL compiler keep only the samplers this preset actually
+ * uses; ANGLE's Metal backend caps a fragment shader at 16 texture units, and
+ * the shared switch kept all eleven aux samplers active for every preset.
+ *
+ * glyph and organic have no WebGL binding and keep the neutral fallback the
+ * switch returned for them.
+ */
+const MILKDROP_GLSL_AUX_SAMPLER_UNIFORMS: Readonly<Record<string, string>> = {
+  noise: 'noiseTex',
+  simplex: 'simplexTex',
+  voronoi: 'voronoiTex',
+  aura: 'auraTex',
+  caustics: 'causticsTex',
+  pattern: 'patternTex',
+  fractal: 'fractalTex',
+  video: 'videoTex',
+  perlin: 'perlinTex',
+  noise_lq: 'noiseLqTex',
+  noisevol: 'noisevolTex',
+};
 
 type GlslEmitter = {
   emitIdentifier: (name: string) => string;
@@ -344,7 +365,7 @@ export function createCompositeGlslEmitter(
         // video texture sampling - maps to videoTex
         const coord = args[1] ?? args[0];
         return coord
-          ? `sampleAuxTexture(8.0, 0.0, sampleUv(${coord}, textureWrap), 0.0).rgb`
+          ? `presetAuxSample(videoTex, sampleUv(${coord}, textureWrap)).rgb`
           : null;
       }
 
@@ -520,7 +541,7 @@ export function createCompositeGlslEmitter(
       if (lower === 'noise') {
         // Simple noise approximation
         const coord = args[0] ?? 'vUv';
-        return `sampleAuxTexture(1.0, 0.0, sampleUv(${coord}, textureWrap), 0.0).r`;
+        return `presetAuxSample(noiseTex, sampleUv(${coord}, textureWrap)).r`;
       }
 
       // vec2/vec3/vec4 constructors (half* aliases lower to the same forms)
@@ -691,10 +712,15 @@ function emitTextureSample(
   }
 
   if (isAuxShaderSamplerName(normalizedName)) {
-    const sourceId = getAuxTextureSourceId(normalizedName);
+    const uniformName = MILKDROP_GLSL_AUX_SAMPLER_UNIFORMS[normalizedName];
+    if (!uniformName) {
+      return 'vec4(0.5, 0.5, 0.5, 1.0).rgb';
+    }
     const isVolume = isMilkdropVolumeShaderSamplerName(normalizedName);
-    const sampleDim = dimension === '3d' && isVolume ? '1.0' : '0.0';
-    return `sampleAuxTexture(vec4(${sourceId}, 0, 0, 0).x, ${sampleDim}, sampleUv(${coordArg}, textureWrap), ${dimension === '3d' && isVolume ? zSlice : '0.0'}).rgb`;
+    if (dimension === '3d' && isVolume) {
+      return `sampleAuxTextureAtlas(${uniformName}, sampleUv(${coordArg}, textureWrap), ${zSlice}).rgb`;
+    }
+    return `presetAuxSample(${uniformName}, sampleUv(${coordArg}, textureWrap)).rgb`;
   }
 
   return `texture2D(currentTex, sampleUv(${coordArg}, textureWrap)).rgb`;
@@ -807,13 +833,6 @@ function emitLodTextureSample(
     return `textureLod(${texName}, sampleUv(${uv}, textureWrap), ${amount}).rgb`;
   }
   return `texture(${texName}, sampleUv(${uv}, textureWrap), ${amount}).rgb`;
-}
-
-/**
- * Returns the numeric source ID for an aux texture name.
- */
-function getAuxTextureSourceId(name: string): string {
-  return `${getMilkdropShaderAuxTextureSourceId(name)}.0`;
 }
 
 /**
