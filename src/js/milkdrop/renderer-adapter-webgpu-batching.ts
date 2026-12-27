@@ -27,8 +27,13 @@ import { disposeGeometry, disposeMaterial } from '../utils/three/three-dispose';
 import type { MilkdropRendererBatcher } from './renderer-adapter.ts';
 import {
   buildMilkdropCustomWavePoint,
+  computeSegmentJoinExtension,
+  createPolylineScratch,
   createSegmentQuadGeometry,
+  ensureCompactSegmentUploadCapacity,
+  ensureFloat32Capacity,
   ensureInstancedAttribute,
+  ensurePolylineScratchCapacity,
   getMilkdropLayerRenderOrder,
   getUnitPolygonVertices,
   normalizeMilkdropPolygonSides,
@@ -336,54 +341,23 @@ function getBatchedTargetRenderOrder(key: string) {
   }
 }
 
-function computeScalarJoinExtension(
-  previousX: number,
-  previousY: number,
-  nextX: number,
-  nextY: number,
-) {
-  const bisectorX = previousX + nextX;
-  const bisectorY = previousY + nextY;
-  const bisectorLength = Math.hypot(bisectorX, bisectorY);
-  if (bisectorLength <= 0.000001) {
-    return 1;
-  }
-
-  const normalizedBisectorX = bisectorX / bisectorLength;
-  const normalizedBisectorY = bisectorY / bisectorLength;
-  const projection = normalizedBisectorX * nextX + normalizedBisectorY * nextY;
-  return Math.min(2.5, Math.max(1, 1 / Math.max(0.35, projection)));
-}
-
-let scratchWebGpuDirectionX = new Float64Array(0);
-let scratchWebGpuDirectionY = new Float64Array(0);
-let scratchWebGpuJoinExtension = new Float64Array(0);
-
-function ensureWebGpuScratchCapacity(length: number) {
-  if (scratchWebGpuDirectionX.length >= length) {
-    return;
-  }
-  const next = Math.max(length, 256);
-  scratchWebGpuDirectionX = new Float64Array(next);
-  scratchWebGpuDirectionY = new Float64Array(next);
-  scratchWebGpuJoinExtension = new Float64Array(next);
-}
+const polylineScratch = createPolylineScratch();
 
 let scratchProceduralPositions = new Float32Array(0);
 
 function ensureProceduralPositions(count: number): Float32Array {
-  if (scratchProceduralPositions.length >= count) {
-    return scratchProceduralPositions;
-  }
-  scratchProceduralPositions = new Float32Array(Math.max(count, 1024));
+  scratchProceduralPositions = ensureFloat32Capacity(
+    scratchProceduralPositions,
+    Math.max(count, 1024),
+  );
   return scratchProceduralPositions;
 }
 
 class CompactSegmentUploadBuffer {
-  private lineData: Float32Array<ArrayBufferLike>;
-  private styleData: Float32Array<ArrayBufferLike>;
-  private controlData: Float32Array<ArrayBufferLike>;
-  private joinData: Float32Array<ArrayBufferLike>;
+  lineData: Float32Array<ArrayBufferLike>;
+  styleData: Float32Array<ArrayBufferLike>;
+  controlData: Float32Array<ArrayBufferLike>;
+  joinData: Float32Array<ArrayBufferLike>;
   private lineCapacity = 0;
   private styleCapacity = 0;
   private controlCapacity = 0;
@@ -444,7 +418,7 @@ class CompactSegmentUploadBuffer {
       endCap?: number;
     } = {},
   ) {
-    this.ensureCapacity(this.count + 1);
+    ensureCompactSegmentUploadCapacity(this, this.count + 1);
     const lineOffset = this.count * 4;
     this.lineData[lineOffset] = startX;
     this.lineData[lineOffset + 1] = startY;
@@ -491,10 +465,10 @@ class CompactSegmentUploadBuffer {
     }
 
     const directionCount = closeLoop ? pointCount : pointCount - 1;
-    ensureWebGpuScratchCapacity(directionCount);
-    const directionX = scratchWebGpuDirectionX;
-    const directionY = scratchWebGpuDirectionY;
-    const joinExtension = scratchWebGpuJoinExtension;
+    ensurePolylineScratchCapacity(polylineScratch, directionCount);
+    const directionX = polylineScratch.directionX;
+    const directionY = polylineScratch.directionY;
+    const joinExtension = polylineScratch.joinExtension;
 
     for (let index = 0; index < directionCount; index += 1) {
       const nextIndex = closeLoop ? (index + 1) % pointCount : index + 1;
@@ -512,7 +486,7 @@ class CompactSegmentUploadBuffer {
     }
 
     joinExtension[0] = closeLoop
-      ? computeScalarJoinExtension(
+      ? computeSegmentJoinExtension(
           directionX[directionCount - 1] as number,
           directionY[directionCount - 1] as number,
           directionX[0] as number,
@@ -520,7 +494,7 @@ class CompactSegmentUploadBuffer {
         )
       : 1;
     for (let index = 1; index < segmentCount; index += 1) {
-      joinExtension[index] = computeScalarJoinExtension(
+      joinExtension[index] = computeSegmentJoinExtension(
         directionX[index - 1] as number,
         directionY[index - 1] as number,
         directionX[index] as number,
@@ -528,7 +502,7 @@ class CompactSegmentUploadBuffer {
       );
     }
 
-    this.ensureCapacity(this.count + segmentCount);
+    ensureCompactSegmentUploadCapacity(this, this.count + segmentCount);
     const lineData = this.lineData;
     const styleData = this.styleData;
     const controlData = this.controlData;
@@ -657,26 +631,6 @@ class CompactSegmentUploadBuffer {
       width,
     );
   }
-
-  private ensureCapacity(count: number) {
-    this.lineData = ensureFloat32Capacity(this.lineData, count * 4);
-    this.styleData = ensureFloat32Capacity(this.styleData, count * 4);
-    this.controlData = ensureFloat32Capacity(this.controlData, count * 3);
-    this.joinData = ensureFloat32Capacity(this.joinData, count * 4);
-  }
-}
-
-function ensureFloat32Capacity(
-  source: Float32Array<ArrayBufferLike>,
-  requiredLength: number,
-) {
-  if (source.length >= requiredLength) {
-    return source;
-  }
-  const nextLength = Math.max(requiredLength, Math.max(4, source.length * 2));
-  const resized = new Float32Array(nextLength);
-  resized.set(source);
-  return resized;
 }
 
 function buildProceduralWavePoint(

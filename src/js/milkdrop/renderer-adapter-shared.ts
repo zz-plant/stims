@@ -516,6 +516,92 @@ export type SegmentUploadBufferLike = {
   getJoinData(): Float32Array;
 };
 
+/**
+ * Miter extension at a joint, in half-width units. Takes the two directions as
+ * scalars rather than `{x, y}` pairs so the hot polyline path stays
+ * allocation-free.
+ */
+export function computeSegmentJoinExtension(
+  previousX: number,
+  previousY: number,
+  nextX: number,
+  nextY: number,
+): number {
+  const bisectorX = previousX + nextX;
+  const bisectorY = previousY + nextY;
+  const bisectorLength = Math.hypot(bisectorX, bisectorY);
+  if (bisectorLength <= 0.000001) {
+    return 1;
+  }
+
+  const normalizedBisectorX = bisectorX / bisectorLength;
+  const normalizedBisectorY = bisectorY / bisectorLength;
+  const projection = normalizedBisectorX * nextX + normalizedBisectorY * nextY;
+  return Math.min(2.5, Math.max(1, 1 / Math.max(0.35, projection)));
+}
+
+/** Grow a Float32Array to hold at least `requiredLength` values. */
+export function ensureFloat32Capacity<T extends Float32Array<ArrayBufferLike>>(
+  source: T,
+  requiredLength: number,
+): T {
+  if (source.length >= requiredLength) {
+    return source;
+  }
+  const nextLength = Math.max(requiredLength, Math.max(4, source.length * 2));
+  const resized = new Float32Array(nextLength);
+  resized.set(source);
+  return resized as T;
+}
+
+export type PolylineScratch = {
+  directionX: Float64Array;
+  directionY: Float64Array;
+  joinExtension: Float64Array;
+};
+
+/** Per-batcher scratch arrays for one polyline's directions and joins. */
+export function createPolylineScratch(): PolylineScratch {
+  return {
+    directionX: new Float64Array(0),
+    directionY: new Float64Array(0),
+    joinExtension: new Float64Array(0),
+  };
+}
+
+/** Grow the scratch arrays together; reuse them between calls. */
+export function ensurePolylineScratchCapacity(
+  scratch: PolylineScratch,
+  length: number,
+): PolylineScratch {
+  if (scratch.directionX.length >= length) {
+    return scratch;
+  }
+  const next = Math.max(length, 256);
+  scratch.directionX = new Float64Array(next);
+  scratch.directionY = new Float64Array(next);
+  scratch.joinExtension = new Float64Array(next);
+  return scratch;
+}
+
+export type CompactSegmentUploadBuffers = {
+  lineData: Float32Array<ArrayBufferLike>;
+  styleData: Float32Array<ArrayBufferLike>;
+  controlData: Float32Array<ArrayBufferLike>;
+  joinData: Float32Array<ArrayBufferLike>;
+};
+
+/** Reserve room for `count` segments in all four compact upload arrays. */
+export function ensureCompactSegmentUploadCapacity(
+  buffers: CompactSegmentUploadBuffers,
+  count: number,
+): void {
+  buffers.lineData = ensureFloat32Capacity(buffers.lineData, count * 4);
+  buffers.styleData = ensureFloat32Capacity(buffers.styleData, count * 4);
+  buffers.controlData = ensureFloat32Capacity(buffers.controlData, count * 3);
+  buffers.joinData = ensureFloat32Capacity(buffers.joinData, count * 4);
+}
+
 export function createSegmentQuadGeometry() {
   const geometry = new InstancedBufferGeometry();
   geometry.setAttribute(
