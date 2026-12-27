@@ -10,7 +10,7 @@
  *
  *   bun run scripts/untested-changes.ts <changed file...>
  */
-import { existsSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
 const SOURCE = /^(?:src|scripts|functions|packages\/[^/]+\/src)\/.*\.tsx?$/;
@@ -50,12 +50,16 @@ export async function findUntestedChanges(
   changed: string[],
   root = process.cwd(),
 ): Promise<string[]> {
+  // On macOS `tmpdir()` is under /var, a symlink to /private/var, while
+  // Bun.resolveSync returns real paths. Normalize once so the graph walk and
+  // the changed-file names compare the same paths.
+  const resolvedRoot = existsSync(root) ? realpathSync(root) : root;
   const wanted = new Set(
     changed.filter(
       (file) =>
         SOURCE.test(file) &&
         !file.endsWith('.d.ts') &&
-        existsSync(path.join(root, file)),
+        existsSync(path.join(resolvedRoot, file)),
     ),
   );
   if (wanted.size === 0) return [];
@@ -63,8 +67,10 @@ export async function findUntestedChanges(
   const queue: string[] = [];
   const isTestFile = new Set<string>();
   for (const pattern of TEST_GLOBS) {
-    for await (const file of new Bun.Glob(pattern).scan({ cwd: root })) {
-      const absolute = path.join(root, file);
+    for await (const file of new Bun.Glob(pattern).scan({
+      cwd: resolvedRoot,
+    })) {
+      const absolute = path.join(resolvedRoot, file);
       queue.push(absolute);
       isTestFile.add(absolute);
     }
@@ -73,7 +79,7 @@ export async function findUntestedChanges(
   const seen = new Set(queue);
   while (queue.length > 0 && wanted.size > 0) {
     const file = queue.pop() as string;
-    wanted.delete(path.relative(root, file));
+    wanted.delete(path.relative(resolvedRoot, file));
     const source = await Bun.file(file)
       .text()
       .catch(() => '');
