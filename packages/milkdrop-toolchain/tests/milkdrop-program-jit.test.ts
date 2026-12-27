@@ -17,6 +17,7 @@ import {
   MILKDROP_GMEGABUF_SIZE,
   MILKDROP_MEGABUF_SIZE,
   type MilkdropLoopBudget,
+  prewarmMilkdropPrograms,
 } from '../src/expression-jit.ts';
 
 type Scope = Record<string, number>;
@@ -994,6 +995,29 @@ describe('local promotion', () => {
 
     expect(watched.i).toBe(12);
     expect(reads.get('q1')).toBe(1);
+  });
+
+  test('prewarm yields only for blocks it actually compiles', async () => {
+    const block = parsedBlock(['a = 1', 'b = a + 2']);
+    const ir = {
+      programs: { init: block, perFrame: block, perPixel: block },
+      customWaves: [],
+      customShapes: [],
+    };
+    const originalSetTimeout = globalThis.setTimeout;
+    let timeouts = 0;
+    globalThis.setTimeout = ((...args: Parameters<typeof setTimeout>) => {
+      timeouts += 1;
+      return originalSetTimeout(...args);
+    }) as typeof setTimeout;
+    try {
+      await prewarmMilkdropPrograms(ir);
+      expect(timeouts).toBe(1);
+      await prewarmMilkdropPrograms(ir);
+      expect(timeouts).toBe(1);
+    } finally {
+      globalThis.setTimeout = originalSetTimeout;
+    }
   });
 
   test('a nested assignment prevents hoisting an earlier read of its target', () => {

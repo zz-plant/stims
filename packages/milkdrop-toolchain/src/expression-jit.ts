@@ -1374,8 +1374,12 @@ export async function prewarmMilkdropPrograms(
     // Both RNG modes: production runs the inline variant, the conformance
     // and differential harnesses the closure variant. Warming one leaves the
     // other's parse/compile on the first rendered frame.
-    compileMilkdropProgram(block);
-    compileMilkdropProgram(block, { rng: 'inline' });
+    const cached = compiledPrograms.get(block);
+    if (cached?.closure && cached?.inline) {
+      continue;
+    }
+    if (!cached?.closure) compileMilkdropProgram(block);
+    if (!cached?.inline) compileMilkdropProgram(block, { rng: 'inline' });
     await yieldToEventLoop();
   }
 }

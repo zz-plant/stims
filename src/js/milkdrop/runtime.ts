@@ -21,6 +21,7 @@
 import type { AudioCut } from 'milkdrop-toolchain/src/audio-cuts.ts';
 import { setShaderBranchDesugarEnabled } from 'milkdrop-toolchain/src/compiler/shader-branch-desugar.ts';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
+import { prewarmMilkdropPrograms } from 'milkdrop-toolchain/src/expression-jit.ts';
 import { resolveShaderExecutionMode } from 'milkdrop-toolchain/src/shader-execution-mode.ts';
 import {
   getActiveAccessibilityPreference,
@@ -1194,7 +1195,19 @@ export function createMilkdropExperience({
         isSwitchStillCurrent: () =>
           lifetime.isActive() &&
           session.getState().activeCompiled === nextCompiled,
-        apply: () => {
+        apply: async () => {
+          await prewarmMilkdropPrograms(
+            nextCompiled.ir,
+            () =>
+              !lifetime.isActive() ||
+              session.getState().activeCompiled !== nextCompiled,
+          );
+          if (
+            !lifetime.isActive() ||
+            session.getState().activeCompiled !== nextCompiled
+          ) {
+            return;
+          }
           applyPresetPerformanceOverride(nextCompiled.source.id);
           beginPresetTransition();
           if (!previewMode) {
