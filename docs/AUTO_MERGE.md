@@ -1,6 +1,6 @@
 # Pull requests that merge themselves
 
-Two kinds of pull request merge without anyone pressing the button: small fixes, and routine library updates. Everything else waits for the owner. The "Auto-merge" line among a pull request's checks says which it is and why, from the moment it opens.
+Three kinds of pull request merge without anyone pressing the button: small fixes, docs-only changes, and routine library updates. Everything else waits for the owner. The "Auto-merge" line among a pull request's checks says which it is and why, from the moment it opens.
 
 The rules are in [`scripts/auto-merge.ts`](../scripts/auto-merge.ts), run by [`.github/workflows/auto-merge.yml`](../.github/workflows/auto-merge.yml).
 
@@ -33,6 +33,16 @@ These wait even when they are small:
 | `scripts/`, `.github/`, `package.json`, Wrangler and agent files | They decide what gets tested, merged and released |
 
 GitHub cannot tell whether the owner asked for a fix, or whether a fix is right. The title is the author's word for it, so a small redesign titled `fix` would merge.
+
+## Docs-only changes
+
+A docs-only change merges when it comes from this repository, was opened by the owner's account, and:
+
+- its title starts with `docs:` or `docs(scope):`;
+- every changed file is Markdown (`.md`) or under `docs/`;
+- it touches no code, tests, scripts, packages, workflows or config files.
+
+It follows the same `hold` label, draft and checks rules as a small fix. A docs PR that also changes a script or source file waits for the owner.
 
 ## Library updates
 

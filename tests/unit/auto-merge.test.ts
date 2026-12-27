@@ -112,6 +112,89 @@ describe('small fixes', () => {
   });
 });
 
+describe('docs-only changes', () => {
+  const DOCS = [file('docs/RUNTIME_PERFORMANCE.md', 20), file('README.md', 4)];
+  const docs = (
+    files: ChangedFile[] = DOCS,
+    changes: Partial<PullRequest> = {},
+  ) =>
+    judged(files, {
+      title: 'docs(perf): record the latest measurements',
+      ...changes,
+    });
+
+  test('lets a docs-only PR through', () => {
+    expect(docs()).toEqual({ merge: true, why: 'docs-only' });
+  });
+
+  test('allows docs assets and renamed Markdown files', () => {
+    const moved = {
+      ...file('docs/guides/new-name.md', 0, 'renamed'),
+      previous_filename: 'docs/guides/old-name.md',
+    };
+    expect(docs([...DOCS, file('docs/assets/clip.png', 0), moved]).merge).toBe(
+      true,
+    );
+  });
+
+  test.each<[string, ChangedFile[], Partial<PullRequest>, string]>([
+    [
+      'code beside the docs',
+      [...DOCS, file('src/js/frontend/App.tsx', 2)],
+      {},
+      'src/js/frontend/App.tsx',
+    ],
+    [
+      'a script change',
+      [...DOCS, file('scripts/ship.ts', 10)],
+      {},
+      'scripts/ship.ts',
+    ],
+    [
+      'a config change',
+      [...DOCS, file('.github/workflows/ci.yml', 1)],
+      {},
+      '.github/workflows/ci.yml',
+    ],
+    [
+      'a test change',
+      [...DOCS, file('tests/unit/auto-merge.test.ts', 1)],
+      {},
+      'tests/unit/auto-merge.test.ts',
+    ],
+    [
+      'a file moved out of docs',
+      [
+        ...DOCS,
+        {
+          ...file('src/js/frontend/guide.ts', 0, 'renamed'),
+          previous_filename: 'docs/guide.md',
+        },
+      ],
+      {},
+      'src/js/frontend/guide.ts',
+    ],
+    [
+      'a non-docs title',
+      DOCS,
+      { title: 'feat(docs): rewrite the guide' },
+      'title',
+    ],
+    ['the hold label', DOCS, { labels: [{ name: 'hold' }] }, 'hold'],
+    ['a draft', DOCS, { draft: true }, 'draft'],
+    [
+      'another account',
+      DOCS,
+      { user: { login: 'someone' } },
+      'someone opened it',
+    ],
+  ])('holds back %s', (_, files, changes, why) => {
+    const verdict = docs(files, changes);
+    expect(verdict.merge).toBe(false);
+    expect(verdict.why).toContain(why);
+  });
+});
+
 const entry = (name: string, size?: string) =>
   `- dependency-name: "${name}"\n  dependency-version: 1.2.3\n` +
   '  dependency-type: direct:development\n' +
