@@ -507,46 +507,6 @@ export const MILKDROP_AUX_SAMPLING_HELPERS = `
           return zoomValue < 0.0 ? min(zoomValue, -0.0001) : max(zoomValue, 0.0001);
         }
 
-        vec4 sampleAuxTexture2d(float source, vec2 uv) {
-          if (source < 0.5) {
-            return vec4(0.5, 0.5, 0.5, 1.0);
-          }
-          if (source < 1.5) {
-            return texture2D(noiseTex, uv);
-          }
-          if (source < 2.5) {
-            return texture2D(simplexTex, uv);
-          }
-          if (source < 3.5) {
-            return texture2D(voronoiTex, uv);
-          }
-          if (source < 4.5) {
-            return texture2D(auraTex, uv);
-          }
-          if (source < 5.5) {
-            return texture2D(causticsTex, uv);
-          }
-          if (source < 6.5) {
-            return texture2D(patternTex, uv);
-          }
-          if (source < 7.5) {
-            return texture2D(fractalTex, uv);
-          }
-          if (source < 8.5) {
-            return texture2D(videoTex, uv);
-          }
-          if (source < 9.5) {
-            return texture2D(perlinTex, uv);
-          }
-          if (source < 10.5) {
-            return texture2D(noiseLqTex, uv);
-          }
-          if (source < 11.5) {
-            return texture2D(noisevolTex, uv);
-          }
-          return vec4(0.5, 0.5, 0.5, 1.0);
-        }
-
         vec2 atlasSliceUv(vec2 uv, float sliceIndex) {
           vec2 localUv = mix(vec2(0.01), vec2(0.99), fract(uv));
           float gridSize = ${AUX_TEXTURE_ATLAS_GRID_SIZE.toFixed(1)};
@@ -556,11 +516,8 @@ export const MILKDROP_AUX_SAMPLING_HELPERS = `
           return (vec2(column, row) + localUv) * tileSize;
         }
 
-        vec4 sampleAuxTexture(float source, float sampleDimension, vec2 uv, float sliceZ) {
+        vec4 sampleAuxTextureAtlas(sampler2D tex, vec2 uv, float sliceZ) {
           vec2 wrappedUv = fract(uv);
-          if (sampleDimension < 0.5) {
-            return sampleAuxTexture2d(source, wrappedUv);
-          }
           float sliceCount = ${AUX_TEXTURE_ATLAS_SLICE_COUNT.toFixed(1)};
           float wrappedSliceZ = fract(sliceZ);
           float scaledSlice = wrappedSliceZ * sliceCount;
@@ -569,14 +526,24 @@ export const MILKDROP_AUX_SAMPLING_HELPERS = `
           float sliceBlend = fract(scaledSlice);
           float edgeMargin = 0.02;
           if (sliceBlend < edgeMargin) {
-            return sampleAuxTexture2d(source, atlasSliceUv(wrappedUv, sliceIndexA));
+            return texture2D(tex, atlasSliceUv(wrappedUv, sliceIndexA));
           }
           if (sliceBlend > 1.0 - edgeMargin) {
-            return sampleAuxTexture2d(source, atlasSliceUv(wrappedUv, sliceIndexB));
+            return texture2D(tex, atlasSliceUv(wrappedUv, sliceIndexB));
           }
-          vec4 sliceA = sampleAuxTexture2d(source, atlasSliceUv(wrappedUv, sliceIndexA));
-          vec4 sliceB = sampleAuxTexture2d(source, atlasSliceUv(wrappedUv, sliceIndexB));
+          vec4 sliceA = texture2D(tex, atlasSliceUv(wrappedUv, sliceIndexA));
+          vec4 sliceB = texture2D(tex, atlasSliceUv(wrappedUv, sliceIndexB));
           return mix(sliceA, sliceB, sliceBlend);
+        }
+
+        vec4 sampleBoundAuxTexture(sampler2D tex, float source, float sampleDimension, vec2 uv, float sliceZ) {
+          if (source < 0.5 || source >= 11.5) {
+            return vec4(0.5, 0.5, 0.5, 1.0);
+          }
+          if (sampleDimension < 0.5) {
+            return texture2D(tex, fract(uv));
+          }
+          return sampleAuxTextureAtlas(tex, uv, sliceZ);
         }
 ${MILKDROP_HLSL_PROMOTION_HELPERS}
 `;
@@ -769,10 +736,10 @@ export const MILKDROP_PRESET_TEXTURE_HELPERS = `
         vec4 presetTextureGrad(sampler2D source, vec2 coord, vec2 dx, vec2 dy) {
           return textureGrad(source, flipPresetV(coord), dx, dy);
         }
-        vec4 presetAuxTexture(float source, float dimension, vec2 coord, float sliceZ) {
-          // Noise volumes have no top row to agree about.
-          vec2 rowDown = dimension > 0.5 ? coord : flipPresetV(coord);
-          return sampleAuxTexture(source, dimension, rowDown, sliceZ);
+        vec4 presetAuxSample(sampler2D tex, vec2 coord) {
+          // Aux textures repeat regardless of textureWrap, as the old shared
+          // switch did with fract() before sampling.
+          return texture2D(tex, fract(flipPresetV(coord)));
         }
 `;
 
@@ -837,6 +804,7 @@ ${HUE_SHADER_GLSL}        uniform float currentFrameBoost;
         uniform vec2 overlayTextureScale;
         uniform vec2 overlayTextureOffset;
         uniform float overlayTextureVolumeSliceZ;
+        uniform sampler2D overlayTex;
         uniform float warpTextureSource;
         uniform float warpTextureSampleDimension;
         uniform float warpTextureAmount;
@@ -981,7 +949,8 @@ ${MILKDROP_PRESET_TEXTURE_HELPERS}        vec4 sampleCompFrame(vec2 sampleCoord)
           bool overlayBlend = overlayTextureMode >= 1.5 && overlayTextureAmount > 0.0001;
           if (overlayTextureSource > 0.5 && (overlayReplace || overlayBlend)) {
             vec2 overlayUv = vUv * overlayTextureScale + overlayTextureOffset;
-            vec3 overlayColor = sampleAuxTexture(
+            vec3 overlayColor = sampleBoundAuxTexture(
+              overlayTex,
               overlayTextureSource,
               overlayTextureSampleDimension,
               overlayUv,
@@ -1117,6 +1086,7 @@ ${HUE_SHADER_GLSL}        uniform float textureWrap;
         uniform float warpTextureVolumeSliceZ;
         uniform float hasDirectWarp;
         uniform sampler2D warpUvTex;
+        uniform sampler2D warpSampleTex;
         uniform float hasWarpUvField;
         uniform float signalBass;
         uniform float signalMid;
@@ -1222,7 +1192,8 @@ ${MILKDROP_PRESET_TEXTURE_HELPERS}        vec4 sampleWarpSource(vec2 sampleCoord
           if (warpTextureSource > 0.5 && warpTextureAmount > 0.0001) {
             vec2 warpUv = currentUv * warpTextureScale + warpTextureOffset;
             vec2 warpVector =
-              sampleAuxTexture(
+              sampleBoundAuxTexture(
+                warpSampleTex,
                 warpTextureSource,
                 warpTextureSampleDimension,
                 warpUv,
