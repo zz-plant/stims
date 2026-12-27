@@ -6,7 +6,9 @@
  * sliders never trigger React re-renders or React Compiler bailouts, and drives
  * `window.__stims_live` directly.
  */
+
 import { createDialKit, createDialRoot } from 'dialkit/vanilla';
+import { readStored } from '../core/state/browser-storage.ts';
 import 'dialkit/vanilla/styles.css';
 
 const DIALKIT_STORAGE_KEY = 'stims:dialkit';
@@ -22,7 +24,7 @@ function isDialKitOptedIn(): boolean {
     const param = params.get('dialkit');
     if (param === '1' || param === 'true') return true;
     if (param === '0' || param === 'false') return false;
-    return window.localStorage?.getItem(DIALKIT_STORAGE_KEY) === '1';
+    return readStored(DIALKIT_STORAGE_KEY) === '1';
   } catch {
     return false;
   }

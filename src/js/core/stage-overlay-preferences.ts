@@ -18,6 +18,7 @@
  * performer projecting to a room may want the stage free of any text; a
  * stored '0' is the only way it reads as off.
  */
+import { readStored, writeStored } from './state/browser-storage.ts';
 
 export type StageOverlayPreferences = {
   strudelLab: boolean;
@@ -34,41 +35,20 @@ const TITLE_CARD_KEY = 'stims:overlay:title-card';
 const subscribers = new Set<StageOverlaySubscriber>();
 let activePreference: StageOverlayPreferences | null = null;
 
-function getStorage(): Storage | null {
-  try {
-    return typeof localStorage !== 'undefined' ? localStorage : null;
-  } catch {
-    return null;
-  }
-}
-
 function readFromStorage(): StageOverlayPreferences {
-  try {
-    const storage = getStorage();
-    const isOn = (value: string | null | undefined) =>
-      value === '1' || value === 'true';
-    const isOff = (value: string | null | undefined) =>
-      value === '0' || value === 'false';
-    return {
-      strudelLab: isOn(storage?.getItem(STRUDEL_KEY)),
-      debugHud: isOn(storage?.getItem(DEBUG_HUD_KEY)),
-      presetTitleCard: !isOff(storage?.getItem(TITLE_CARD_KEY)),
-    };
-  } catch {
-    return { strudelLab: false, debugHud: false, presetTitleCard: true };
-  }
+  const isOn = (value: string | null) => value === '1' || value === 'true';
+  const isOff = (value: string | null) => value === '0' || value === 'false';
+  return {
+    strudelLab: isOn(readStored(STRUDEL_KEY)),
+    debugHud: isOn(readStored(DEBUG_HUD_KEY)),
+    presetTitleCard: !isOff(readStored(TITLE_CARD_KEY)),
+  };
 }
 
 function persistToStorage(preference: StageOverlayPreferences) {
-  const storage = getStorage();
-  if (!storage) return;
-  try {
-    storage.setItem(STRUDEL_KEY, preference.strudelLab ? '1' : '0');
-    storage.setItem(DEBUG_HUD_KEY, preference.debugHud ? '1' : '0');
-    storage.setItem(TITLE_CARD_KEY, preference.presetTitleCard ? '1' : '0');
-  } catch {
-    // Best-effort persistence; a blocked storage cannot hold the UI hostage.
-  }
+  writeStored(STRUDEL_KEY, preference.strudelLab ? '1' : '0');
+  writeStored(DEBUG_HUD_KEY, preference.debugHud ? '1' : '0');
+  writeStored(TITLE_CARD_KEY, preference.presetTitleCard ? '1' : '0');
 }
 
 export function getStageOverlayPreference(): StageOverlayPreferences {

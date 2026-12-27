@@ -1,19 +1,18 @@
+import { readStored } from './state/browser-storage.ts';
+
 const DEBUG_KEY = 'stims:debug';
 
 function isDebugEnabled(): boolean {
-  try {
-    return localStorage.getItem(DEBUG_KEY) === 'true';
-  } catch {
-    return false;
-  }
+  return readStored(DEBUG_KEY) === 'true';
 }
 
 export function createLogger(namespace: string) {
   const enabled = isDebugEnabled();
+  const writeLog = console.log.bind(console);
 
   function log(...args: unknown[]) {
     if (enabled) {
-      console.log(`[${namespace}]`, ...args);
+      writeLog(`[${namespace}]`, ...args);
     }
   }
 

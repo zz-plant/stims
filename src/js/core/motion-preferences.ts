@@ -1,3 +1,4 @@
+import { readStored, writeStored } from './state/browser-storage.ts';
 export type MotionPreference = {
   enabled: boolean;
 };
@@ -11,37 +12,14 @@ const MOTION_PREFERENCE_KEY = 'stims:motion-enabled';
 const subscribers = new Set<MotionPreferenceSubscriber>();
 let activePreference: MotionPreference | null = null;
 
-function getStorage(): Storage | null {
-  try {
-    return typeof localStorage !== 'undefined' ? localStorage : null;
-  } catch (error) {
-    console.debug('localStorage unavailable', error);
-    return null;
-  }
-}
-
 function readFromStorage(): MotionPreference {
-  try {
-    const raw = getStorage()?.getItem(MOTION_PREFERENCE_KEY);
-    if (raw === null || raw === undefined) return { enabled: true };
-    return { enabled: raw !== 'false' };
-  } catch (error) {
-    console.debug('Unable to read motion preference', error);
-    return { enabled: true };
-  }
+  const raw = readStored(MOTION_PREFERENCE_KEY);
+  if (raw === null) return { enabled: true };
+  return { enabled: raw !== 'false' };
 }
 
 function persistToStorage(preference: MotionPreference) {
-  const storage = getStorage();
-  if (!storage) return;
-  try {
-    storage.setItem(
-      MOTION_PREFERENCE_KEY,
-      preference.enabled ? 'true' : 'false',
-    );
-  } catch (error) {
-    console.debug('Unable to persist motion preference', error);
-  }
+  writeStored(MOTION_PREFERENCE_KEY, preference.enabled ? 'true' : 'false');
 }
 
 export function getActiveMotionPreference() {

@@ -4,6 +4,7 @@ import {
   isSmartTvDevice,
 } from '../utils/browser/device-detect';
 import { getWeakGpuClass } from './gpu-name.ts';
+import { getBrowserSessionStorage } from './state/browser-storage.ts';
 
 export type DevicePerformanceProfile = {
   lowPower: boolean;
@@ -242,6 +243,8 @@ export const DEVICE_TIER_QUALITY_PRESET_IDS: Record<DeviceTier, string> = {
  * copy — the preset WebGL-fallback flow reloads the page, which wipes the
  * global mid-session.
  */
+export const WEBGPU_PERFORMANCE_TIER_KEY = 'stims:webgpu-performance-tier';
+
 function readVerifiedWebGpuTier(): string | null {
   if (typeof window === 'undefined') {
     return null;
@@ -254,13 +257,9 @@ function readVerifiedWebGpuTier(): string | null {
   if (typeof fromWindow === 'string') {
     return fromWindow;
   }
-  try {
-    return (
-      window.sessionStorage?.getItem('stims:webgpu-performance-tier') ?? null
-    );
-  } catch {
-    return null;
-  }
+  return (
+    getBrowserSessionStorage()?.getItem(WEBGPU_PERFORMANCE_TIER_KEY) ?? null
+  );
 }
 
 /**

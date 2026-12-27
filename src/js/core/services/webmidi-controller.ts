@@ -8,6 +8,7 @@
  * physical controller keeps its learned mapping across reloads and doesn't
  * collide with another controller's mapping for the same CC number.
  */
+import { readStored, writeStored } from '../state/browser-storage.ts';
 
 const MIDI_STATUS_NOTE_OFF = 0x80;
 const MIDI_STATUS_NOTE_ON = 0x90;
@@ -236,10 +237,9 @@ export type GlobalLearnState =
 type GlobalLearnListener = (state: GlobalLearnState) => void;
 
 function readStorage(): PersistedState {
+  const raw = readStored(STORAGE_KEY);
+  if (!raw) return {};
   try {
-    if (typeof localStorage === 'undefined') return {};
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (
       parsed === null ||
@@ -1306,17 +1306,11 @@ export class WebMidiControllerService {
 
   // ── Persistence ──────────────────────────────────────────────────
   private persist(): void {
-    try {
-      if (typeof localStorage === 'undefined') return;
-      const out: PersistedState = {};
-      for (const [id, rec] of this.deviceRecords) {
-        out[id] = rec;
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
-    } catch {
-      // Storage quota exceeded or disabled — bindings just won't survive
-      // a reload this session, which is a fine degradation.
+    const out: PersistedState = {};
+    for (const [id, rec] of this.deviceRecords) {
+      out[id] = rec;
     }
+    writeStored(STORAGE_KEY, JSON.stringify(out));
   }
 }
 

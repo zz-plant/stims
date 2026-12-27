@@ -3,6 +3,11 @@ import { getDevicePerformanceProfile } from '../device-profile.ts';
 import type { TelemetryEvent } from '../edge-contracts.ts';
 import { createLogger } from '../logger.ts';
 import {
+  readStored,
+  removeStored,
+  writeStored,
+} from '../state/browser-storage.ts';
+import {
   readTelemetryContext,
   resolveTelemetryEndpoint,
 } from './telemetry-context.ts';
@@ -296,27 +301,20 @@ export function flushCrashTelemetryReport(): CrashTelemetryReport {
 }
 
 function persistReport() {
-  try {
-    const payload = JSON.stringify(entries.slice(-50));
-    localStorage.setItem(STORAGE_KEY, payload);
-  } catch {
-    // Ignore storage failures (e.g., private mode).
-  }
+  writeStored(STORAGE_KEY, JSON.stringify(entries.slice(-50)));
 }
 
 function restoreReport() {
+  const raw = readStored(STORAGE_KEY);
+  if (!raw) return;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return;
-    }
     const parsed = JSON.parse(raw) as CrashTelemetryEntry[];
     if (!Array.isArray(parsed)) {
       return;
     }
     entries.push(...parsed.slice(-MAX_ENTRIES));
   } catch {
-    // Ignore parse/storage failures.
+    // Ignore parse failures.
   }
 }
 
@@ -325,11 +323,7 @@ export function resetCrashTelemetryForTests() {
   entries.length = 0;
   transmittedCount = 0;
   activePresetId = null;
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Ignore storage failures.
-  }
+  removeStored(STORAGE_KEY);
 }
 
 export function installCrashTelemetry() {

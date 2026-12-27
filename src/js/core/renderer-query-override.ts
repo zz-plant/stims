@@ -2,7 +2,7 @@ import { getBrowserSessionStorage } from './state/browser-storage.ts';
 import { presetNeedsWebgl } from './state/preset-webgl-fallback.ts';
 import { getRequestedRenderer, parseURLParams } from './url-params.ts';
 
-const WEBGPU_COMPATIBILITY_OVERRIDE_KEY = 'stims:webgpu-compat-override';
+export const WEBGPU_COMPATIBILITY_OVERRIDE_KEY = 'stims:webgpu-compat-override';
 
 /**
  * Minimum Chrome major version that ships a stable WebGPU implementation.

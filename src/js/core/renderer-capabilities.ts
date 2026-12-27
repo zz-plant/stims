@@ -23,7 +23,10 @@ import {
   getDeviceEnvironmentProfile,
   isMobileDevice,
 } from '../utils/browser/device-detect.ts';
-import { getDevicePerformanceProfile } from './device-profile.ts';
+import {
+  getDevicePerformanceProfile,
+  WEBGPU_PERFORMANCE_TIER_KEY,
+} from './device-profile.ts';
 import {
   resolveGpuPowerPreference,
   whenBatteryStateSettled,
@@ -50,6 +53,7 @@ import {
   recordRendererRetrySuccess,
   resetRendererRetryPolicy,
 } from './renderer-retry-policy.ts';
+import { writeSessionStored } from './state/browser-storage.ts';
 import { isCompatibilityModeEnabled } from './state/render-preference-store.ts';
 
 export type RendererBackend = 'webgl' | 'webgpu';
@@ -490,14 +494,7 @@ function summarizeWebGPUCapabilities(
     // Also persist per-tab: the preset WebGL-fallback flow reloads the page,
     // which wipes the window global — and with it the high-end verification
     // that first-run quality election depends on.
-    try {
-      window.sessionStorage?.setItem(
-        'stims:webgpu-performance-tier',
-        performanceTier,
-      );
-    } catch {
-      // Storage unavailable (private mode, quota): window global still works.
-    }
+    writeSessionStored(WEBGPU_PERFORMANCE_TIER_KEY, performanceTier);
   }
 
   return {

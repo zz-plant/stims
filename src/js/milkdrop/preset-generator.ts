@@ -4,6 +4,7 @@
  */
 
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
+import { writeSessionStored } from '../core/state/browser-storage.ts';
 import { buildGeneratePrompt } from './preset-prompt.ts';
 import {
   probePresetReactivityIsolated,
@@ -592,14 +593,7 @@ export function scoreGenerationCandidate(
 
 function stashTournament(entries: Array<Record<string, unknown>>): void {
   if (typeof window === 'undefined') return;
-  try {
-    window.sessionStorage.setItem(
-      'stims:generation-tournament',
-      JSON.stringify(entries),
-    );
-  } catch {
-    // Stash is diagnostics-only; storage being full or denied is fine.
-  }
+  writeSessionStored('stims:generation-tournament', JSON.stringify(entries));
 }
 
 /**

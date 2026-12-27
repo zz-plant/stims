@@ -2,7 +2,7 @@ import {
   FALLBACK_QUALITY_PRESET_ID,
   getRecommendedQualityPresetId,
 } from '../device-profile.ts';
-import { getBrowserStorage } from './browser-storage.ts';
+import { readStored, writeStored } from './browser-storage.ts';
 
 export type QualityPreset = {
   id: string;
@@ -103,7 +103,7 @@ function getStoredPresetId(storageKey: string) {
   if (cached !== undefined) {
     return cached;
   }
-  const stored = getBrowserStorage()?.getItem(storageKey) ?? null;
+  const stored = readStored(storageKey);
   storedPresetIdCache.set(storageKey, stored);
   return stored;
 }
@@ -213,7 +213,7 @@ export function setQualityPresetById(
     return null;
   }
 
-  getBrowserStorage()?.setItem(storageKey, preset.id);
+  writeStored(storageKey, preset.id);
   storedPresetIdCache.set(storageKey, preset.id);
   activeQualityPreset = preset;
   activeQualityPresetStorageKey = storageKey;

@@ -16,6 +16,7 @@
  * the two agree, because they cannot share code — one runs before any module
  * is fetched.
  */
+import { readStored, writeStored } from './state/browser-storage.ts';
 export type ThemeChoice = 'light' | 'dark' | 'system';
 
 export type ThemePreference = {
@@ -31,15 +32,6 @@ let activePreference: ThemePreference | null = null;
 let systemQuery: MediaQueryList | null = null;
 let systemListener: ((event: MediaQueryListEvent) => void) | null = null;
 
-function getStorage(): Storage | null {
-  try {
-    return typeof localStorage !== 'undefined' ? localStorage : null;
-  } catch (error) {
-    console.debug('localStorage unavailable', error);
-    return null;
-  }
-}
-
 function normalizeChoice(raw: string | null | undefined): ThemeChoice {
   if (raw === 'light' || raw === 'dark') return raw;
   // Covers both 'system' and anything unrecognized, including absent.
@@ -47,24 +39,11 @@ function normalizeChoice(raw: string | null | undefined): ThemeChoice {
 }
 
 function readFromStorage(): ThemePreference {
-  try {
-    return {
-      theme: normalizeChoice(getStorage()?.getItem(THEME_PREFERENCE_KEY)),
-    };
-  } catch (error) {
-    console.debug('Unable to read theme preference', error);
-    return { theme: 'system' };
-  }
+  return { theme: normalizeChoice(readStored(THEME_PREFERENCE_KEY)) };
 }
 
 function persistToStorage(preference: ThemePreference) {
-  const storage = getStorage();
-  if (!storage) return;
-  try {
-    storage.setItem(THEME_PREFERENCE_KEY, preference.theme);
-  } catch (error) {
-    console.debug('Unable to persist theme preference', error);
-  }
+  writeStored(THEME_PREFERENCE_KEY, preference.theme);
 }
 
 export function getActiveThemePreference(): ThemePreference {

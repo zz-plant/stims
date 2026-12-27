@@ -12,6 +12,7 @@
  * and an explicit accept or reject. Accepted references are offered again so
  * the workflow exercises reuse of an accepted episode.
  */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import styles from '../../css/ReferenceFinderPanel.module.css';
 import {
@@ -24,6 +25,11 @@ import {
 } from '../core/services/learning-loop-store.ts';
 import { resolveOptionalApiUrl } from '../core/services/optional-api.ts';
 import {
+  readSessionStored,
+  removeSessionStored,
+  writeSessionStored,
+} from '../core/state/browser-storage.ts';
+import {
   chooseReferenceWithClef,
   type ReferenceShortlist,
   retrieveReferenceCandidates,
@@ -35,20 +41,12 @@ const RECENT_REFERENCES_LIMIT = 5;
 const ACTIVE_EPISODE_KEY = 'stims:active-reference-episode';
 
 function readActiveEpisodeId(): string | null {
-  try {
-    return sessionStorage.getItem(ACTIVE_EPISODE_KEY);
-  } catch {
-    return null;
-  }
+  return readSessionStored(ACTIVE_EPISODE_KEY);
 }
 
 function writeActiveEpisodeId(id: string | null): void {
-  try {
-    if (id) sessionStorage.setItem(ACTIVE_EPISODE_KEY, id);
-    else sessionStorage.removeItem(ACTIVE_EPISODE_KEY);
-  } catch {
-    // Storage unavailable: the outcome buttons just stay tied to this mount.
-  }
+  if (id) writeSessionStored(ACTIVE_EPISODE_KEY, id);
+  else removeSessionStored(ACTIVE_EPISODE_KEY);
 }
 
 function fileToBase64(file: File): Promise<string> {

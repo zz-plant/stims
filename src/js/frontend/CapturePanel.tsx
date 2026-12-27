@@ -17,6 +17,16 @@ import {
   subscribeToAccessibilityPreference,
 } from '../core/accessibility-preferences.ts';
 import { noteGrowthEvent } from '../core/services/preset-telemetry.ts';
+import {
+  readSessionStored,
+  readStored,
+  removeSessionStored,
+  writeStored,
+} from '../core/state/browser-storage.ts';
+import {
+  CAPTURE_AUTOSTART_STORAGE_KEY,
+  CAPTURE_FORMAT_STORAGE_KEY,
+} from './capture-storage.ts';
 import { createStageVideoExporter } from './engine/stage-video-exporter.ts';
 import { useLatestRef } from './hooks/use-latest-ref.ts';
 import { RepositorySupport } from './RepositorySupport.tsx';
@@ -31,16 +41,10 @@ const CAPTURE_FORMATS = [
   'youtube-shorts',
 ] as const;
 
-const CAPTURE_FORMAT_STORAGE_KEY = 'stims:capture-format';
-
 function initialCaptureFormat(): (typeof CAPTURE_FORMATS)[number] {
-  try {
-    const stored = localStorage.getItem(CAPTURE_FORMAT_STORAGE_KEY);
-    const match = CAPTURE_FORMATS.find((format) => format === stored);
-    return match ?? 'spotify-canvas';
-  } catch {
-    return 'spotify-canvas';
-  }
+  const stored = readStored(CAPTURE_FORMAT_STORAGE_KEY);
+  const match = CAPTURE_FORMATS.find((format) => format === stored);
+  return match ?? 'spotify-canvas';
 }
 
 function getFilename(preset: ExportPresetTarget, mimeType: string) {
@@ -169,20 +173,9 @@ export function CapturePanel() {
     // Wait for the exporter's support probe: consuming the flag before it
     // resolves would drop the auto-start on the floor.
     if (!support?.supported || recording) return;
-    let flagged = false;
-    try {
-      flagged = sessionStorage.getItem('stims:capture-autostart') === '1';
-    } catch {
-      // Storage can be blocked (private mode); the flag stays unset and the
-      // panel shows the form, which is the pre-flag behavior.
-    }
-    if (!flagged) return;
+    if (readSessionStored(CAPTURE_AUTOSTART_STORAGE_KEY) !== '1') return;
     autoStartConsumedRef.current = true;
-    try {
-      sessionStorage.removeItem('stims:capture-autostart');
-    } catch {
-      // Best-effort cleanup; the in-memory guard above already consumed it.
-    }
+    removeSessionStored(CAPTURE_AUTOSTART_STORAGE_KEY);
     startRecording();
   }, [support, recording, startRecording]);
 
@@ -235,12 +228,7 @@ export function CapturePanel() {
                 checked={preset === format}
                 onChange={() => {
                   setPreset(format);
-                  try {
-                    localStorage.setItem(CAPTURE_FORMAT_STORAGE_KEY, format);
-                  } catch {
-                    // A blocked localStorage keeps the choice for this visit
-                    // only; remembering it is a nicety, not a requirement.
-                  }
+                  writeStored(CAPTURE_FORMAT_STORAGE_KEY, format);
                 }}
               />
               <span>
