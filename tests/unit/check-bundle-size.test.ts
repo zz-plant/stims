@@ -35,6 +35,9 @@ const CLEAN_BUILD: Record<string, string> = {
   'assets/renderer-adapter-webgpu-g7.js':
     'import{W}from"./vendor-three-webgpu-h8.js";',
   'assets/vendor-three-webgpu-h8.js': 'export const W=1;',
+  'assets/webgl-renderer-i9.js': 'import{G}from"./three.module-j0.js";',
+  'assets/three.module-j0.js': 'export const G=1;',
+  'assets/WebGLRenderer-k1.js': 'export const R=1;',
 };
 
 describe('check:bundle-size boot-path rules', () => {
@@ -79,6 +82,33 @@ describe('check:bundle-size boot-path rules', () => {
     const leaks = findBootPathLeaks(INDEX_HTML, assetPaths, read);
     expect(leaks).toHaveLength(1);
     expect(leaks[0]).toContain('vendor-three is in the eager load set');
+  });
+
+  test('flags the WebGL renderer reached statically from the runtime', () => {
+    const { read, assetPaths } = build({
+      ...CLEAN_BUILD,
+      'assets/runtime-e5.js':
+        'import{t}from"./vendor-three-f6.js";import"./webgl-renderer-i9.js";',
+    });
+    const leaks = findBootPathLeaks(INDEX_HTML, assetPaths, read);
+    expect(leaks).toHaveLength(2);
+    expect(leaks.join('\n')).toContain(
+      'webgl-renderer is in the runtime load set',
+    );
+    expect(leaks.join('\n')).toContain(
+      'three.module is in the runtime load set',
+    );
+  });
+
+  test('flags the WebGLRenderer chunk reached statically from the runtime', () => {
+    const { read, assetPaths } = build({
+      ...CLEAN_BUILD,
+      'assets/runtime-e5.js':
+        'import{t}from"./vendor-three-f6.js";import"./WebGLRenderer-k1.js";',
+    });
+    const leaks = findBootPathLeaks(INDEX_HTML, assetPaths, read);
+    expect(leaks).toHaveLength(1);
+    expect(leaks[0]).toContain('WebGLRenderer is in the runtime load set');
   });
 
   test('flags three/webgpu in the runtime closure WebGL sessions load', () => {

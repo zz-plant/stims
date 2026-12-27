@@ -99,6 +99,36 @@ export const BOOT_PATH_RULES: ReadonlyArray<{
     set: 'runtime',
     why: 'the engine does not need the editor to render',
   },
+  {
+    forbidden: 'webgl-renderer',
+    set: 'eager',
+    why: 'the WebGL renderer loads on demand; WebGPU sessions must not fetch it',
+  },
+  {
+    forbidden: 'webgl-renderer',
+    set: 'runtime',
+    why: 'the WebGL renderer loads on demand; WebGPU sessions must not fetch it',
+  },
+  {
+    forbidden: 'three.module',
+    set: 'eager',
+    why: 'three.module.js is the WebGL renderer half of three; WebGPU sessions only need three.core.js',
+  },
+  {
+    forbidden: 'three.module',
+    set: 'runtime',
+    why: 'three.module.js is the WebGL renderer half of three; WebGPU sessions only need three.core.js',
+  },
+  {
+    forbidden: 'WebGLRenderer',
+    set: 'eager',
+    why: 'the WebGL renderer chunk loads on demand; WebGPU sessions must not fetch it',
+  },
+  {
+    forbidden: 'WebGLRenderer',
+    set: 'runtime',
+    why: 'the WebGL renderer chunk loads on demand; WebGPU sessions must not fetch it',
+  },
 ];
 
 /** Asset paths index.html loads up front: module scripts and modulepreloads. */

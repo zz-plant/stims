@@ -4,7 +4,8 @@
  */
 
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
-import { Scene, WebGLRenderer } from 'three';
+import { Scene } from 'three';
+import { WebGLRenderer } from 'three/src/renderers/WebGLRenderer.js';
 import { initCamera } from '../core/camera-setup.ts';
 import {
   createMilkdropPostprocessingComposer,

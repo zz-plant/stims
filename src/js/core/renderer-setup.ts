@@ -30,8 +30,12 @@ import { getRendererBackendMaxPixelRatioCap } from './renderer-settings.ts';
 import { createRenderScale, type RenderScale } from './renderer-types.ts';
 import { isAgentMode } from './url-params.ts';
 import { ensureWebGL } from './webgl-check';
-import { createWebGLRenderer } from './webgl-renderer';
 import type { WebGPURenderer } from './webgpu-renderer.ts';
+
+async function loadWebGLRenderer() {
+  const module = await import('./webgl-renderer');
+  return module.createWebGLRenderer;
+}
 
 export type RendererInitResult = {
   renderer: WebGLRenderer | WebGPURenderer;
@@ -209,7 +213,7 @@ export async function initRenderer(
     return replacement;
   };
 
-  const fallbackToWebGL = (
+  const fallbackToWebGL = async (
     reason: string,
     error?: unknown,
     { shouldRetryWebGPU = true } = {},
@@ -223,6 +227,7 @@ export async function initRenderer(
       backend: 'webgl',
     });
 
+    const createWebGLRenderer = await loadWebGLRenderer();
     const renderer = createWebGLRenderer({
       canvas: resolveFallbackCanvas(),
       antialias,
