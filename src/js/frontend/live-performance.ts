@@ -24,6 +24,7 @@ import {
   applyPerformanceFrame,
   markPerformanceMutation,
 } from '../core/performance-revision.ts';
+import { readStored, writeStored } from '../core/state/browser-storage.ts';
 import { parseURLParams } from '../core/url-params.ts';
 import { getAgentTelemetry } from './agent-bridge.ts';
 import {
@@ -537,23 +538,19 @@ const scenes = new Map<string, Scene>();
  * is worth a degraded feature, not a thrown error mid-performance.
  */
 function persist(): void {
-  try {
-    window.localStorage?.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        macros: [...macros.values()],
-        scenes: [...scenes.values()],
-      }),
-    );
-  } catch {
-    // Non-fatal, see above.
-  }
+  writeStored(
+    STORAGE_KEY,
+    JSON.stringify({
+      macros: [...macros.values()],
+      scenes: [...scenes.values()],
+    }),
+  );
 }
 
 function restore(): void {
+  const raw = readStored(STORAGE_KEY);
+  if (!raw) return;
   try {
-    const raw = window.localStorage?.getItem(STORAGE_KEY);
-    if (!raw) return;
     const parsed = JSON.parse(raw) as { macros?: Macro[]; scenes?: Scene[] };
     for (const macro of parsed.macros ?? []) {
       if (macro?.name && Array.isArray(macro.steps))

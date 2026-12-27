@@ -6,8 +6,7 @@
  */
 // Wiring (all in App.tsx, no changes needed here):
 //
-//   import { CommandPalette, useCommandPaletteHotkey } from './CommandPalette.tsx';
-//   import type { CommandAction } from './command-palette-registry.ts';
+//   //   import type { CommandAction } from './command-palette-registry.ts';
 //
 //   const [paletteOpen, setPaletteOpen] = useState(false);
 //   useCommandPaletteHotkey(() => setPaletteOpen(true));   // binds Cmd/Ctrl+K
@@ -36,6 +35,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import styles from '../../css/CommandPalette.module.css';
 import { noteActionUse } from '../core/services/action-telemetry.ts';
+import { readStored, writeStored } from '../core/state/browser-storage.ts';
 import {
   buildPaletteResults,
   type CommandAction,
@@ -77,9 +77,9 @@ const USE_COUNT_STORAGE_KEY = 'stims:palette-frecency:v1';
 const USE_COUNT_LIMIT = 200;
 
 function readPaletteUseCounts(): Record<string, number> {
+  const raw = readStored(USE_COUNT_STORAGE_KEY);
+  if (!raw) return {};
   try {
-    const raw = window.localStorage.getItem(USE_COUNT_STORAGE_KEY);
-    if (!raw) return {};
     const parsed = JSON.parse(raw);
     return typeof parsed === 'object' && parsed !== null
       ? (parsed as Record<string, number>)
@@ -90,21 +90,17 @@ function readPaletteUseCounts(): Record<string, number> {
 }
 
 function recordPaletteUse(resultId: string): void {
-  try {
-    const counts = readPaletteUseCounts();
-    counts[resultId] = (counts[resultId] ?? 0) + 1;
-    // Bounded: keep the most-used entries so the blob can't grow forever
-    // (preset ids alone number in the thousands).
-    const entries = Object.entries(counts)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, USE_COUNT_LIMIT);
-    window.localStorage.setItem(
-      USE_COUNT_STORAGE_KEY,
-      JSON.stringify(Object.fromEntries(entries)),
-    );
-  } catch {
-    // Private mode / quota — frecency just doesn't accumulate.
-  }
+  const counts = readPaletteUseCounts();
+  counts[resultId] = (counts[resultId] ?? 0) + 1;
+  // Bounded: keep the most-used entries so the blob can't grow forever
+  // (preset ids alone number in the thousands).
+  const entries = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, USE_COUNT_LIMIT);
+  writeStored(
+    USE_COUNT_STORAGE_KEY,
+    JSON.stringify(Object.fromEntries(entries)),
+  );
 }
 
 function optionDomId(index: number) {

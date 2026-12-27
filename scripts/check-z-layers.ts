@@ -21,8 +21,10 @@
  * var(--z-stage-root) there would assert kinship with the stage from inside a
  * browse panel; that is how the misleading ones got written.
  */
+
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { walkFiles } from './lib/walk.ts';
 
 /**
  * Roots to scan. Defaults to the app source; a caller may pass roots as
@@ -55,17 +57,6 @@ type Offence = {
   context: string;
 };
 
-function walk(dir: string): string[] {
-  let out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry.startsWith('.')) continue;
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) out = out.concat(walk(full));
-    else if (SCANNED.has(extname(full))) out.push(full);
-  }
-  return out;
-}
-
 /**
  * Every spelling a layer gets declared in: `z-index: 40` in CSS and in inline
  * style strings, `zIndex: 40` in a JSX style prop or style object, and
@@ -94,7 +85,11 @@ function resolveLayer(raw: string): number {
 const offences: Offence[] = [];
 
 for (const root of ROOTS) {
-  for (const file of walk(root)) {
+  for (const file of walkFiles(root, {
+    skipDirs: new Set(['node_modules']),
+    skipHidden: true,
+    extensions: [...SCANNED],
+  })) {
     const lines = readFileSync(file, 'utf8').split('\n');
     lines.forEach((line, index) => {
       // A line that only talks about z-index in prose is not a declaration.

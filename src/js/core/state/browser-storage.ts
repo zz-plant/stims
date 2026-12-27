@@ -73,3 +73,36 @@ export function removeStored(key: string): boolean {
     return false;
   }
 }
+
+/** The session-stored value, or null when absent or storage is denied. */
+export function readSessionStored(key: string): string | null {
+  try {
+    return getBrowserSessionStorage()?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Returns false (instead of throwing) when the value could not persist. */
+export function writeSessionStored(key: string, value: string): boolean {
+  const storage = getBrowserSessionStorage();
+  if (!storage) return false;
+  try {
+    storage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Returns false (instead of throwing) when the key could not be removed. */
+export function removeSessionStored(key: string): boolean {
+  const storage = getBrowserSessionStorage();
+  if (!storage) return false;
+  try {
+    storage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}

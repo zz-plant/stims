@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { MilkdropProgramBlock } from '../src/common-types.ts';
 import {
   advanceEelRng,
@@ -1122,4 +1124,83 @@ describe('shared loop budget', () => {
       expect(budget.remaining).toBe(2_097_152);
     });
   }
+});
+
+describe('bundled preset programs', () => {
+  test('match the interpreter across bundled preset programs', () => {
+    const presetDir = join(
+      import.meta.dir,
+      '../../../public/milkdrop-presets/butterchurn',
+    );
+    const fixtures = [
+      'martin-butterflies.milk',
+      'flexi-what-is-the-matrix.milk',
+      'martin-stormy-sea-2009.milk',
+    ];
+
+    let checkedBlocks = 0;
+    for (const fixture of fixtures) {
+      const preset = compileMilkdropPresetSource(
+        readFileSync(join(presetDir, fixture), 'latin1'),
+        { id: fixture },
+      );
+      const blocks: [MilkdropProgramBlock, boolean][] = [
+        [preset.ir.programs.init, false],
+        [preset.ir.programs.perFrame, false],
+        [preset.ir.programs.perPixel, true],
+        ...preset.ir.customWaves.flatMap(
+          (wave) =>
+            [
+              [wave.programs.perFrame, true],
+              [wave.programs.perPoint, true],
+            ] as [MilkdropProgramBlock, boolean][],
+        ),
+        ...preset.ir.customShapes.map(
+          (shape) =>
+            [shape.programs.perFrame, true] as [MilkdropProgramBlock, boolean],
+        ),
+      ];
+
+      for (const [block, withLocals] of blocks) {
+        if (block.statements.length === 0) {
+          continue;
+        }
+        checkedBlocks += 1;
+        expectSameScopes(
+          runCompiled(block, makeScopes(withLocals)),
+          runInterpreted(block, makeScopes(withLocals)),
+        );
+        expectSameScopes(
+          runCompiledInline(block, makeScopes(withLocals), { s: 12345 }),
+          runInterpreted(block, makeScopes(withLocals)),
+        );
+      }
+    }
+
+    expect(checkedBlocks).toBeGreaterThan(3);
+  });
+
+  test('compiles and runs a butterchurn preset that uses while()', () => {
+    const preset = compileMilkdropPresetSource(
+      readFileSync(
+        join(
+          import.meta.dir,
+          '../../../public/milkdrop-presets/butterchurn/flexi-impulse-drive.milk',
+        ),
+        'latin1',
+      ),
+      { id: 'flexi-impulse-drive' },
+    );
+
+    expect(preset.diagnostics.filter((d) => d.severity === 'error')).toEqual(
+      [],
+    );
+
+    const init = preset.ir.programs.init;
+    const hasLoop = init.statements.some((statement) => statement.control);
+    expect(hasLoop).toBe(true);
+
+    const scopes = makeScopes(false);
+    expect(() => runCompiled(init, scopes)).not.toThrow();
+  });
 });

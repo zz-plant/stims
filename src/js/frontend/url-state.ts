@@ -17,6 +17,12 @@ import {
   type VisualDriverParam,
 } from '../core/url-params.ts';
 import type { MilkdropPresetLineageRef } from '../milkdrop/types.ts';
+import {
+  base64ToBytes,
+  base64UrlFromBase64,
+  base64UrlToBase64,
+  bytesToBase64,
+} from '../utils/base64.ts';
 import { boundedInflate } from '../utils/bounded-inflate.ts';
 import type {
   AudioSource,
@@ -368,14 +374,6 @@ const MAX_SHARED_PRESET_SOURCE_BYTES = 1 << 20;
  * and a large payload would otherwise hit the argument limit of a single
  * spread call.
  */
-function bytesToBase64(bytes: Uint8Array): string {
-  const CHUNK = 0x8000;
-  let binary = '';
-  for (let offset = 0; offset < bytes.length; offset += CHUNK) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + CHUNK));
-  }
-  return btoa(binary);
-}
 
 /**
  * Base64 for arbitrary text, via UTF-8.
@@ -399,10 +397,9 @@ function encodeTextToBase64(text: string): string {
  */
 function decodeBase64ToText(payload: string): string {
   if (payload.startsWith(PRESET_CODE_COMPRESSED_PREFIX)) {
-    const compressed = atob(
+    const bytes = base64ToBytes(
       base64UrlToBase64(payload.slice(PRESET_CODE_COMPRESSED_PREFIX.length)),
     );
-    const bytes = Uint8Array.from(compressed, (c) => c.charCodeAt(0));
     // This runs on the first render of the page, and a hostile payload
     // inflates to ~1000x its length. buildRemixShareUrl never writes a
     // compressed link past the sharing budget, so a longer one did not come
@@ -419,8 +416,7 @@ function decodeBase64ToText(payload: string): string {
   if (!payload.startsWith(PRESET_CODE_UTF8_PREFIX)) {
     return atob(payload);
   }
-  const binary = atob(payload.slice(PRESET_CODE_UTF8_PREFIX.length));
-  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+  const bytes = base64ToBytes(payload.slice(PRESET_CODE_UTF8_PREFIX.length));
   return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 }
 
@@ -435,14 +431,6 @@ export function buildPresetCodeHash(milkSource: string): string {
 
 /** URL-safe base64: every character survives `encodeURIComponent`
  * untouched, so a `z1~` payload never grows when the hash is written. */
-function base64UrlFromBase64(base64: string): string {
-  return base64.replace(/\+/gu, '-').replace(/\//gu, '_').replace(/=+$/u, '');
-}
-
-function base64UrlToBase64(base64Url: string): string {
-  const bare = base64Url.replace(/-/gu, '+').replace(/_/gu, '/');
-  return `${bare}${'='.repeat((4 - (bare.length % 4)) % 4)}`;
-}
 
 /** The share hash for a deflate-raw-compressed source, or '' when the
  * payload cannot be built. Mirrors `buildPresetCodeHash`'s contract. */

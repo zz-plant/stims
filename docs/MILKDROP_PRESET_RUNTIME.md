@@ -135,5 +135,5 @@ Use both layers:
 - Fast logic coverage in unit tests for compiler/runtime helpers, rollout-flag gating, and representative descriptor fixtures.
 - Browser-backed interaction coverage in `tests/e2e/agent-integration.test.ts` for the shipped visualizer flow.
 - JIT/interpreter differential coverage plus the aliased-scope write-count
-  regression in `tests/unit/milkdrop-program-jit.test.ts`.
+  regression in `packages/milkdrop-toolchain/tests/milkdrop-program-jit.test.ts`.
 - For compatibility-specific sweeps, run `bun run test -- --profile compat` so the descriptor rollout fixtures and guard tests execute with the broader corpus checks.

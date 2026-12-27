@@ -14,35 +14,21 @@
  * of the global `fade-in`. Duplicates *within* a single file are still
  * caught (two `@keyframes spin` in the same file is always a mistake).
  */
+
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { walkFiles } from './lib/walk.ts';
 
 const CSS_ROOTS = ['src/css'];
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist']);
 
-function walk(dir: string, out: string[] = []): string[] {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return out;
-  }
-  for (const entry of entries) {
-    if (SKIP_DIRS.has(entry)) continue;
-    const full = join(dir, entry);
-    let stat: ReturnType<typeof statSync>;
-    try {
-      stat = statSync(full);
-    } catch {
-      continue;
-    }
-    if (stat.isDirectory()) walk(full, out);
-    else if (extname(full) === '.css') out.push(full);
-  }
-  return out;
-}
-
-const cssFiles = CSS_ROOTS.flatMap((r) => walk(r));
+const cssFiles = CSS_ROOTS.flatMap((r) =>
+  walkFiles(r, {
+    skipDirs: SKIP_DIRS,
+    extensions: ['.css'],
+    ignoreErrors: true,
+  }),
+);
 const offenders: string[] = [];
 
 /* 1: duplicate @keyframes names — cross-file for global CSS, always within-file */

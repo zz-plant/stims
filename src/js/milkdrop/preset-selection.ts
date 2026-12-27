@@ -1,3 +1,9 @@
+import {
+  readSessionStored,
+  removeSessionStored,
+  writeSessionStored,
+} from '../core/state/browser-storage.ts';
+
 const REQUESTED_PRESET_KEY = 'stims:milkdrop:requested-preset';
 export const MILKDROP_PRESET_SELECTION_EVENT = 'stims:milkdrop:select-preset';
 
@@ -11,11 +17,7 @@ export function requestMilkdropPresetSelection(presetId: string) {
     return;
   }
 
-  try {
-    window.sessionStorage.setItem(REQUESTED_PRESET_KEY, normalizedPresetId);
-  } catch {
-    // Ignore storage failures and rely on the live event when possible.
-  }
+  writeSessionStored(REQUESTED_PRESET_KEY, normalizedPresetId);
 
   if (typeof window === 'undefined') {
     return;
@@ -34,16 +36,8 @@ export function requestMilkdropPresetSelection(presetId: string) {
 }
 
 export function consumeRequestedMilkdropPresetSelection() {
-  try {
-    const presetId = window.sessionStorage
-      .getItem(REQUESTED_PRESET_KEY)
-      ?.trim();
-    if (!presetId) {
-      return null;
-    }
-    window.sessionStorage.removeItem(REQUESTED_PRESET_KEY);
-    return presetId;
-  } catch {
-    return null;
-  }
+  const presetId = readSessionStored(REQUESTED_PRESET_KEY)?.trim();
+  if (!presetId) return null;
+  removeSessionStored(REQUESTED_PRESET_KEY);
+  return presetId;
 }

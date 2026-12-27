@@ -21,12 +21,7 @@
  * are orders of magnitude, not ulps.
  */
 
-import type {
-  MilkdropCompiledStatement,
-  MilkdropProgramBlock,
-} from 'milkdrop-toolchain/src/common-types.ts';
 import { compileProgramToWgsl } from 'milkdrop-toolchain/src/compiler/wgsl-generator.ts';
-import { parseMilkdropStatement } from 'milkdrop-toolchain/src/expression.ts';
 import {
   compileMilkdropProgram,
   MILKDROP_GMEGABUF_SIZE,
@@ -35,20 +30,11 @@ import {
 import { MILKDROP_WGSL_SIGNAL_FIELDS } from 'milkdrop-toolchain/src/wgsl-signal-layout.ts';
 import { chromium } from 'playwright';
 import { ensureDevServer } from './dev-server.ts';
+import { parseProgram } from './lib/eel-program.ts';
+import { mulberry32 } from './lib/random.ts';
 
 const PORT = 5196;
 const DEFAULT_PROGRAM_COUNT = 200;
-
-function mulberry32(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const VARS = ['a', 'b', 'c', 'd', 'x', 'y', 'zoom', 'rot'];
 const SIGNALS = ['bass', 'mid', 'treb', 'vol', 'time'];
@@ -144,17 +130,6 @@ function genProgram(rnd: () => number): string[] {
     lines.push(`${target} = ${genExpr(rnd, 3)}`);
   }
   return lines;
-}
-
-function parseProgram(lines: string[]): MilkdropProgramBlock | null {
-  const statements: MilkdropCompiledStatement[] = [];
-  for (const [i, line] of lines.entries()) {
-    const parsed = parseMilkdropStatement(line, i + 1);
-    if (!parsed.value) return null;
-    if (parsed.diagnostics.some((d) => d.severity === 'error')) return null;
-    statements.push(parsed.value);
-  }
-  return { statements, sourceLines: lines };
 }
 
 type GpuJob = {

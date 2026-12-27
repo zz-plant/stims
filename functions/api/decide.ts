@@ -8,21 +8,11 @@ import {
   readDecisionBody,
   runDecision,
 } from './_decision-model.ts';
-import { corsPreflight } from './_http.ts';
+import { corsPreflight, jsonNoStore } from './_http.ts';
 
 interface Env {
   AI?: WorkersAI;
   AI_RATE_LIMITER?: RateLimiter;
-}
-function json(value: unknown, status = 200): Response {
-  return new Response(JSON.stringify(value), {
-    status,
-    headers: {
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'no-store',
-    },
-  });
 }
 export async function onRequest(context: {
   request: Request;
@@ -31,9 +21,9 @@ export async function onRequest(context: {
   const { request, env } = context;
   if (request.method === 'OPTIONS') return corsPreflight('POST');
   if (request.method !== 'POST')
-    return json({ error: 'Method not allowed. Use POST.' }, 405);
+    return jsonNoStore({ error: 'Method not allowed. Use POST.' }, 405);
   if (!env.AI)
-    return json(
+    return jsonNoStore(
       { error: 'Model inference is not available on this deployment.' },
       503,
     );
@@ -41,13 +31,13 @@ export async function onRequest(context: {
   if (limited) return limited;
   try {
     const input = parseDecisionRequest(await readDecisionBody(request));
-    return json(await runDecision(env.AI, input));
+    return jsonNoStore(await runDecision(env.AI, input));
   } catch (error) {
     if (
       error instanceof DecisionValidationError ||
       error instanceof DecisionProviderError
     )
-      return json({ error: error.message }, error.status);
-    return json({ error: 'Decision evaluation failed.' }, 502);
+      return jsonNoStore({ error: error.message }, error.status);
+    return jsonNoStore({ error: 'Decision evaluation failed.' }, 502);
   }
 }

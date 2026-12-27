@@ -1,3 +1,9 @@
+import {
+  readSessionStored,
+  removeSessionStored,
+  writeSessionStored,
+} from '../core/state/browser-storage.ts';
+
 const REQUESTED_COLLECTION_KEY = 'stims:milkdrop:requested-collection';
 
 function normalizeCollectionTag(collectionTag: string | null | undefined) {
@@ -17,27 +23,14 @@ export function requestMilkdropCollectionSelection(collectionTag: string) {
     return;
   }
 
-  try {
-    window.sessionStorage.setItem(
-      REQUESTED_COLLECTION_KEY,
-      normalizedCollectionTag,
-    );
-  } catch {
-    // Ignore storage failures.
-  }
+  writeSessionStored(REQUESTED_COLLECTION_KEY, normalizedCollectionTag);
 }
 
 export function consumeRequestedMilkdropCollectionSelection() {
-  try {
-    const collectionTag = normalizeCollectionTag(
-      window.sessionStorage.getItem(REQUESTED_COLLECTION_KEY),
-    );
-    if (!collectionTag) {
-      return null;
-    }
-    window.sessionStorage.removeItem(REQUESTED_COLLECTION_KEY);
-    return collectionTag;
-  } catch {
-    return null;
-  }
+  const collectionTag = normalizeCollectionTag(
+    readSessionStored(REQUESTED_COLLECTION_KEY),
+  );
+  if (!collectionTag) return null;
+  removeSessionStored(REQUESTED_COLLECTION_KEY);
+  return collectionTag;
 }

@@ -9,9 +9,7 @@
  * Only a line where the directive *opens* the comment counts. Matching the
  * bare substring meant prose describing the rule tripped it: a docblock
  * explaining what this guard bans read as a violation of it. That kind of
- * false positive teaches people to reach for --no-verify, and the codebase had
- * already started working around it by splicing the string
- * ('@ts-' + 'nocheck') wherever it needed to be named.
+ * false positive teaches people to reach for --no-verify.
  */
 import { Glob } from 'bun';
 
@@ -20,7 +18,7 @@ const patterns = ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'];
 
 const matches: string[] = [];
 
-const targetDirective = '@ts-' + 'nocheck';
+const targetDirective = '@ts-nocheck';
 
 /**
  * True when `line` actually suppresses type checking, rather than mentioning
@@ -28,7 +26,7 @@ const targetDirective = '@ts-' + 'nocheck';
  *
  * TypeScript only honors the directive when it leads a comment, so that is
  * the test: strip the comment opener and any leading `*` of a block comment,
- * and require the directive to be what follows. "The @ts-''nocheck rule" does
+ * and require the directive to be what follows. "The @ts-nocheck rule" does
  * not lead, and is prose.
  */
 function isSuppressionDirective(line: string, directive: string): boolean {

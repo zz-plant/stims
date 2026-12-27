@@ -5,23 +5,14 @@
 
 import { createBeatTracker } from 'audio-reactive';
 import type { FrequencyAnalyser } from '../core/audio-handler';
-import { createMilkdropAudioSignalProcessor } from './audio-signal-processor';
+import {
+  createMilkdropAudioSignalProcessor,
+  smoothLevel,
+} from './audio-signal-processor';
 import type { MilkdropRuntimeSignals } from './types';
 import { defaultSignalEnv } from './vm/frame-generation';
 
 const SPECTRAL_ANALYSIS_FRAME_INTERVAL = 4;
-
-function smoothLevel(
-  current: number,
-  next: number,
-  deltaMs: number,
-  attackMs: number,
-  releaseMs: number,
-) {
-  const timeConstantMs = next > current ? attackMs : releaseMs;
-  const coefficient = Math.exp(-Math.max(0, deltaMs) / timeConstantMs);
-  return current * coefficient + next * (1 - coefficient);
-}
 
 export function createMilkdropSignalTracker(options?: {
   beatDetectionMode?: 'default' | 'projectM';

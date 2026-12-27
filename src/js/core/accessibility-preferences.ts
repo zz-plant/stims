@@ -1,4 +1,5 @@
 import { isRoomModeRequested } from './room-mode.ts';
+import { readStored, writeStored } from './state/browser-storage.ts';
 import {
   type ComfortURLParams,
   isReduceFlashingRequested,
@@ -71,14 +72,6 @@ let motionScaleFlag = 1;
 // and they are what is saved, so a shared screen's link never rewrites the
 // settings on that device.
 let savedPreference: AccessibilityPreference | null = null;
-
-function getStorage(): Storage | null {
-  try {
-    return typeof localStorage !== 'undefined' ? localStorage : null;
-  } catch {
-    return null;
-  }
-}
 
 // Until the user makes an explicit in-app choice, honor the motion
 // preference they already expressed at the OS level.
@@ -156,8 +149,7 @@ function defaultMotionScale(): number {
 }
 
 function readFromStorage(): AccessibilityPreference {
-  const storage = getStorage();
-  const raw = storage?.getItem(ACCESSIBILITY_PREFERENCE_KEY);
+  const raw = readStored(ACCESSIBILITY_PREFERENCE_KEY);
   if (!raw) {
     return {
       textScale: 1,
@@ -204,9 +196,7 @@ function clampTextScale(value: unknown): TextScale {
 }
 
 function persistToStorage(preference: AccessibilityPreference) {
-  const storage = getStorage();
-  if (!storage) return;
-  storage.setItem(ACCESSIBILITY_PREFERENCE_KEY, JSON.stringify(preference));
+  writeStored(ACCESSIBILITY_PREFERENCE_KEY, JSON.stringify(preference));
 }
 
 export function getActiveAccessibilityPreference(): AccessibilityPreference {

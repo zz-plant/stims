@@ -1011,7 +1011,7 @@ bun run lab:vm-tier-bench -- \
 
 ## Regression coverage
 
-- `tests/unit/milkdrop-program-jit.test.ts` asserts that aliased environment
+- `packages/milkdrop-toolchain/tests/milkdrop-program-jit.test.ts` asserts that aliased environment
   and local scopes receive one ordinary property write, while the bundled
   program differential tests retain interpreter/JIT equivalence.
 - `packages/milkdrop-toolchain/tests/milkdrop-program-jit.test.ts` runs each

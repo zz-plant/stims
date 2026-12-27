@@ -39,6 +39,7 @@ import {
   analyzePresetDataflow,
   type VariableDataflow,
 } from 'milkdrop-toolchain/src/preset-dataflow.ts';
+import { readArg } from './lib/cli.ts';
 import { CANONICAL_VARIABLES } from './preset-lab-dataset.ts';
 import { decodeNpy } from './preset-lab-map.ts';
 import { loadCatalogEntries } from './preset-lab-reactivity.ts';
@@ -497,10 +498,7 @@ function checkDataset(datasetDir: string, outPath: string | undefined) {
 
 function main() {
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
   const preset = get('--preset');
   const dataset = get('--dataset');
   if (preset) printPreset(preset);

@@ -1,3 +1,4 @@
+import { readStored, writeStored } from '../../core/state/browser-storage.ts';
 export const UI_PREFS_KEY = 'stims:milkdrop:ui';
 
 export type UiPrefs = {
@@ -9,24 +10,23 @@ export type UiPrefs = {
 };
 
 export function readUiPrefs(): UiPrefs {
+  const raw = readStored(UI_PREFS_KEY);
+  if (!raw) return {};
   try {
-    const raw = localStorage.getItem(UI_PREFS_KEY);
-    return raw ? (JSON.parse(raw) as UiPrefs) : {};
+    return JSON.parse(raw) as UiPrefs;
   } catch {
     return {};
   }
 }
 
 export function writeUiPrefs(update: Partial<UiPrefs>) {
-  const next = {
-    ...readUiPrefs(),
-    ...update,
-  };
-  try {
-    localStorage.setItem(UI_PREFS_KEY, JSON.stringify(next));
-  } catch {
-    return;
-  }
+  writeStored(
+    UI_PREFS_KEY,
+    JSON.stringify({
+      ...readUiPrefs(),
+      ...update,
+    }),
+  );
 }
 
 export function downloadPresetFile(name: string, contents: string) {

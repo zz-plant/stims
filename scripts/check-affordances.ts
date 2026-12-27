@@ -34,8 +34,10 @@
  * Roots default to src; a caller may pass roots as arguments, which is how
  * the test suite runs this against fixtures.
  */
+
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, sep } from 'node:path';
+import { walkFiles } from './lib/walk.ts';
 
 const ARG_ROOTS = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 const ROOTS = ARG_ROOTS.length > 0 ? ARG_ROOTS : ['src'];
@@ -46,17 +48,6 @@ const UI_DIR = `frontend${sep}ui${sep}`;
 const HINT_CSS = `css${sep}ButtonHint.module.css`;
 
 type Offence = { file: string; line: number; rule: string; text: string };
-
-function walk(dir: string): string[] {
-  let out: string[] = [];
-  for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry.startsWith('.')) continue;
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) out = out.concat(walk(full));
-    else if (['.css', '.ts', '.tsx'].includes(extname(full))) out.push(full);
-  }
-  return out;
-}
 
 const TOUCH_SIZE =
   /^\s*(?:min-|max-)?(?:height|width|block-size|inline-size)\s*:\s*(?:44px|2\.75rem)\s*(?:!important\s*)?;/;
@@ -172,7 +163,11 @@ function checkScript(file: string, source: string) {
 }
 
 for (const root of ROOTS) {
-  for (const file of walk(root)) {
+  for (const file of walkFiles(root, {
+    skipDirs: new Set(['node_modules']),
+    skipHidden: true,
+    extensions: ['.css', '.ts', '.tsx'],
+  })) {
     const source = readFileSync(file, 'utf8');
     if (file.endsWith('.css')) checkCss(file, source);
     else checkScript(file, source);

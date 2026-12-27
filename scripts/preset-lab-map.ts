@@ -40,6 +40,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { readArg, readJsonl } from './lib/cli.ts';
+import { mulberry32 } from './lib/random.ts';
 import { encodeNpy } from './preset-lab-dataset.ts';
 
 type NpyArray = { shape: number[]; data: Float32Array | Uint8Array };
@@ -221,17 +223,6 @@ export function standardize(
     for (const row of out) row[i] = (row[i] as number) - mean;
   }
   return out;
-}
-
-function mulberry32(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /**
@@ -563,20 +554,9 @@ type IndexRow = {
   file: string | null;
 };
 
-function readJsonl<T>(file: string): T[] {
-  return fs
-    .readFileSync(file, 'utf8')
-    .split('\n')
-    .filter((line) => line.trim())
-    .map((line) => JSON.parse(line) as T);
-}
-
 function main() {
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
   const datasetDir = get('--dataset');
   if (!datasetDir) {
     throw new Error(

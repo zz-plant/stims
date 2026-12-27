@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import { createMilkdropSignalTracker } from '../src/js/milkdrop/runtime-signals.ts';
 import { createMilkdropVM } from '../src/js/milkdrop/vm.ts';
+import { readArg, repoRootFromScript } from './lib/cli.ts';
 import {
   AUDIO_DRIVEN_SCENARIOS,
   assessVariableReactivity,
@@ -140,10 +141,6 @@ export type PresetReactivityReport = {
     fullMixInfluence: number;
   };
 };
-
-function repoRootFromScript() {
-  return path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-}
 
 export function loadCatalogEntries(repoRoot: string) {
   const publicRoot = path.join(repoRoot, 'public');
@@ -662,11 +659,6 @@ type CliOptions = {
   compare: boolean;
   json: boolean;
 };
-
-function readArg(argv: string[], name: string, fallback: string) {
-  const index = argv.indexOf(name);
-  return index >= 0 ? (argv[index + 1] ?? fallback) : fallback;
-}
 
 function parseArgs(argv: string[]): CliOptions {
   return {

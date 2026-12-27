@@ -15,6 +15,7 @@
  * (default 5192), `--settle-ms`, `--frame-sample-ms`, `--concurrency` and
  * `--no-headless`.
  */
+
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,6 +26,7 @@ import { chromium, type Page } from 'playwright';
 import sharp from 'sharp';
 import { DEFAULT_VIEWPORT } from '../src/viewport-config.ts';
 import { ensureDevServer } from './dev-server.ts';
+import { readArg } from './lib/cli.ts';
 
 const DEFAULT_PORT = 5192;
 const DEFAULT_SETTLE_MS = 900;
@@ -778,11 +780,6 @@ export async function runLoopPresetVisualSweep(options: SweepOptions) {
   fs.writeFileSync(summaryPath, `${JSON.stringify(summary, null, 2)}\n`);
   const reportPath = writeHtmlReport(options.outputDir, ranked);
   return { summary, summaryPath, reportPath };
-}
-
-function readArg(argv: string[], name: string, fallback: string) {
-  const index = argv.indexOf(name);
-  return index >= 0 ? (argv[index + 1] ?? fallback) : fallback;
 }
 
 function parseArgs(argv: string[]): SweepOptions {

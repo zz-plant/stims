@@ -607,7 +607,7 @@ export const buildManifestScreenshotSvg = ({
   <rect x="56" y="56" width="${coverW}" height="${coverH}" rx="6" fill="#0f0f0e" />
   <circle cx="80" cy="80" r="7" fill="#0a0a09" stroke="rgba(236,236,231,0.2)" stroke-width="1" />
   <text x="${copyX}" y="130" font-size="28" font-weight="700" fill="#f6f6f2" font-family="Pathway Extreme Condensed, sans-serif">Stims</text>
-  <text x="${copyX}" y="${copyTitleY}" font-size="${isWide ? 58 : 58}" font-weight="700" fill="#f6f6f2" font-family="Pathway Extreme Condensed, sans-serif">${escapeHtml(title)}</text>
+  <text x="${copyX}" y="${copyTitleY}" font-size="58" font-weight="700" fill="#f6f6f2" font-family="Pathway Extreme Condensed, sans-serif">${escapeHtml(title)}</text>
   <text x="${copyX}" y="${copySubtitleY}" font-size="${isWide ? 26 : 28}" font-weight="500" fill="#ecece7" font-family="Pathway Extreme, sans-serif">${escapeHtml(subtitle)}</text>
   <text x="${copyX}" y="${copyBodyY}" font-size="${isWide ? 24 : 22}" fill="#a3a29c" font-family="Pathway Extreme, sans-serif"><tspan x="${copyX}">Demo audio first, presets ready,</tspan><tspan x="${copyX}" dy="1.4em">and your own music when you want it.</tspan></text>
   <rect x="${screenX}" y="${screenY}" width="${screenWidth}" height="${screenHeight}" rx="6" fill="#000000" stroke="rgba(236,236,231,0.14)" />

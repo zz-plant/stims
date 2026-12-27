@@ -14,6 +14,7 @@
  * Run parity:suite first; parity:sync-catalog afterwards to push the new
  * fidelity class into the shipped catalog.
  */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import type {
@@ -22,6 +23,7 @@ import type {
   MilkdropParityToleranceProfile,
   MilkdropRenderBackend,
 } from 'milkdrop-toolchain/src/common-types.ts';
+import { readArg } from './lib/cli.ts';
 import {
   type MeasuredVisualPresetResult,
   upsertMeasuredVisualPresetResult,
@@ -61,13 +63,8 @@ function usage() {
 }
 
 function parseArgs(argv: string[]): PromoteParitySuiteResultOptions | null {
-  const getArg = (name: string, fallback?: string) => {
-    const index = argv.indexOf(name);
-    if (index === -1 || index + 1 >= argv.length) {
-      return fallback;
-    }
-    return argv[index + 1];
-  };
+  const getArg = (name: string, fallback?: string) =>
+    readArg(argv, name) ?? fallback;
 
   const presetId = getArg('--preset');
   if (!presetId) {

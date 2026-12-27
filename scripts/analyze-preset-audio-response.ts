@@ -55,6 +55,7 @@ import {
   pearsonCorrelation,
 } from './audio-visual-transfer.ts';
 import { ensureDevServer } from './dev-server.ts';
+import { readArg } from './lib/cli.ts';
 
 const DEFAULT_COUNT = 5;
 const DEFAULT_PORT = 5198; // distinct from analyze-preset-flash.ts's 5199
@@ -85,12 +86,7 @@ interface CaptureResult {
 }
 
 function parseArgs(argv: string[]) {
-  const get = (flag: string) =>
-    argv
-      .find((a) => a.startsWith(`--${flag}=`))
-      ?.split('=')
-      .slice(1)
-      .join('=');
+  const get = (flag: string) => readArg(argv, `--${flag}`);
   return {
     count: Number(get('count') ?? DEFAULT_COUNT),
     ids:

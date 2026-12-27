@@ -5,6 +5,10 @@
 // useSyncExternalStore.
 
 import { SyncRoomCreateResponseSchema } from '../core/edge-contracts.ts';
+import {
+  readSessionStored,
+  writeSessionStored,
+} from '../core/state/browser-storage.ts';
 
 const SYNC_BASE = 'https://stims-sync.kanavj.workers.dev';
 const HOST_KEY_STORAGE_PREFIX = 'stims-sync-host-key:';
@@ -78,11 +82,7 @@ export function getLastSyncedPresetId(): string | null {
 }
 
 function storedHostKey(room: string): string | null {
-  try {
-    return sessionStorage.getItem(`${HOST_KEY_STORAGE_PREFIX}${room}`);
-  } catch {
-    return null;
-  }
+  return readSessionStored(`${HOST_KEY_STORAGE_PREFIX}${room}`);
 }
 
 function connect(room: string, hostKey: string | null): void {
@@ -166,11 +166,7 @@ export async function startHostSession(): Promise<string> {
     throw new Error('Room creation returned an unexpected response body');
   }
   const { room, hostKey } = parsed.data;
-  try {
-    sessionStorage.setItem(`${HOST_KEY_STORAGE_PREFIX}${room}`, hostKey);
-  } catch {
-    // Session storage unavailable; the session still works until reload.
-  }
+  writeSessionStored(`${HOST_KEY_STORAGE_PREFIX}${room}`, hostKey);
   connect(room, hostKey);
   return room;
 }

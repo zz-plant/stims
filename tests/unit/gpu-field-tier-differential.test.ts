@@ -9,25 +9,12 @@
  * sqrt/asin/acos, int() as floor vs trunc, a tenfold close-factor gap, and
  * no per-statement finite clamp on the GPU side.
  */
-import { describe, expect, test } from 'bun:test';
-import type {
-  MilkdropCompiledStatement,
-  MilkdropProgramBlock,
-} from 'milkdrop-toolchain/src/common-types.ts';
-import { lowerGpuFieldProgram } from 'milkdrop-toolchain/src/compiler/gpu-field-planner.ts';
-import { parseMilkdropStatement } from 'milkdrop-toolchain/src/expression.ts';
-import { compileMilkdropProgram } from 'milkdrop-toolchain/src/expression-jit.ts';
 
-function mulberry32(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { describe, expect, test } from 'bun:test';
+import { lowerGpuFieldProgram } from 'milkdrop-toolchain/src/compiler/gpu-field-planner.ts';
+import { compileMilkdropProgram } from 'milkdrop-toolchain/src/expression-jit.ts';
+import { parseProgram } from '../../scripts/lib/eel-program.ts';
+import { mulberry32 } from '../../scripts/lib/random.ts';
 
 const STATE_VARS = [
   'x',
@@ -124,17 +111,6 @@ function genProgram(rnd: () => number): string[] {
     lines.push(`${VARS[Math.floor(rnd() * VARS.length)]} = ${genExpr(rnd, 3)}`);
   }
   return lines;
-}
-
-function parseProgram(lines: string[]): MilkdropProgramBlock | null {
-  const statements: MilkdropCompiledStatement[] = [];
-  for (const [i, line] of lines.entries()) {
-    const parsed = parseMilkdropStatement(line, i + 1);
-    if (!parsed.value) return null;
-    if (parsed.diagnostics.some((d) => d.severity === 'error')) return null;
-    statements.push(parsed.value);
-  }
-  return { statements, sourceLines: lines };
 }
 
 // --- Reference evaluation of the descriptor, WGSL-emitter semantics ------

@@ -11,6 +11,11 @@
  * browser storage (blocked, full, corrupt JSON, another schema) degrades to
  * "no versions" or "could not save" instead of throwing into the editor.
  */
+import {
+  getBrowserStorage,
+  removeStored,
+  writeStored,
+} from '../core/state/browser-storage.ts';
 
 export type NamedVersion = {
   id: string;
@@ -123,15 +128,11 @@ export function createVersionStore(
 
 /** `localStorage` if this browser lets us touch it, otherwise nothing. */
 export function browserVersionStorage(): VersionStorage | null {
-  try {
-    const storage = globalThis.localStorage;
-    if (!storage) return null;
-    // Some private modes expose the object but throw on first write.
-    const probe = `${KEY_PREFIX}probe`;
-    storage.setItem(probe, '1');
-    storage.removeItem(probe);
-    return storage;
-  } catch {
-    return null;
-  }
+  const storage = getBrowserStorage();
+  if (!storage) return null;
+  // Some private modes expose the object but throw on first write.
+  const probe = `${KEY_PREFIX}probe`;
+  if (!writeStored(probe, '1')) return null;
+  removeStored(probe);
+  return storage;
 }

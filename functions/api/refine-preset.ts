@@ -2,6 +2,7 @@ import {
   AI_CALL,
   allowedModelOrNull,
   enforceAiRateLimit,
+  extractMilkSource,
   generatedText,
 } from './_ai-guard.ts';
 import { json, methodGuard } from './_http.ts';
@@ -33,9 +34,7 @@ export async function onRequest(context: { request: Request; env: Env }) {
       };
 
     if (!currentSource || !instruction) {
-      return new Response('Missing currentSource or instruction', {
-        status: 400,
-      });
+      return json({ error: 'Missing currentSource or instruction' }, 400);
     }
 
     if (
@@ -52,18 +51,10 @@ export async function onRequest(context: { request: Request; env: Env }) {
           },
           AI_CALL,
         );
-        return new Response(
-          JSON.stringify({
-            explanation: generatedText(result) ?? '',
-            milkSource: currentSource,
-          }),
-          {
-            headers: {
-              'Content-Type': 'application/json',
-              'Access-Control-Allow-Origin': '*',
-            },
-          },
-        );
+        return json({
+          explanation: generatedText(result) ?? '',
+          milkSource: currentSource,
+        });
       }
     }
 
@@ -102,44 +93,20 @@ Return the complete modified preset. Keep all unchanged fields identical.`;
       );
       const rawResponse = generatedText(result);
       if (!rawResponse) {
-        return new Response(
-          JSON.stringify({ error: 'Model returned no output.' }),
-          {
-            status: 502,
-            headers: { 'Content-Type': 'application/json' },
-          },
-        );
+        return json({ error: 'Model returned no output.' }, 502);
       }
-      milkSource = extractMilkSection(rawResponse);
+      milkSource = extractMilkSource(rawResponse, {
+        addHeaderWhenMissing: false,
+      });
     } else {
-      return new Response(
-        JSON.stringify({ error: 'AI binding not available' }),
-        { status: 500 },
-      );
+      return json({ error: 'AI binding not available' }, 500);
     }
 
     return json({ milkSource });
   } catch (error) {
-    return new Response(
-      JSON.stringify({
-        error: error instanceof Error ? error.message : 'Refinement failed',
-      }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      },
+    return json(
+      { error: error instanceof Error ? error.message : 'Refinement failed' },
+      500,
     );
   }
-}
-
-function extractMilkSection(response: string): string {
-  const cleaned = response
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
-    .replace(/```[\w]*\n?/g, '')
-    .trim();
-
-  const start = cleaned.indexOf('[preset00]');
-  if (start < 0) return cleaned;
-
-  return cleaned.slice(start).trim();
 }

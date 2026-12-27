@@ -5,6 +5,7 @@
 // Discord, and iMessage all refuse SVG in link previews. `?format=svg`
 // returns the source SVG for debugging the template.
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
+import { edgeCache } from '../shared/edge-cache.ts';
 import { encodeJpegWithin } from '../shared/jpeg-encoder.ts';
 import { loadPresetMeta } from '../shared/preset-meta.ts';
 import { presentTitle } from '../shared/preset-title.ts';
@@ -456,12 +457,6 @@ async function readStoredCard(
   } catch {
     return null;
   }
-}
-
-function edgeCache(): Cache | null {
-  const store = (globalThis as { caches?: { default?: Cache } & CacheStorage })
-    .caches;
-  return store?.default ?? null;
 }
 
 // The generic static card ships in every deploy; serving it on render

@@ -1,3 +1,4 @@
+import { readStored, writeStored } from '../core/state/browser-storage.ts';
 export interface YouTubeVideo {
   id: string;
   title: string;
@@ -98,11 +99,9 @@ type YouTubeVideoMetadata = {
 };
 
 function readMetadataStore(): Record<string, YouTubeVideoMetadata> {
+  const stored = readStored(YOUTUBE_METADATA_STORAGE_KEY);
+  if (!stored) return {};
   try {
-    const stored = localStorage.getItem(YOUTUBE_METADATA_STORAGE_KEY);
-    if (!stored) {
-      return {};
-    }
     const parsed = JSON.parse(stored) as unknown;
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
       ? (parsed as Record<string, YouTubeVideoMetadata>)
@@ -118,19 +117,15 @@ function readStoredVideoMetadata(id: string): YouTubeVideoMetadata | null {
 }
 
 function writeStoredVideoMetadata(id: string, metadata: YouTubeVideoMetadata) {
-  try {
-    const store = readMetadataStore();
-    store[id] = metadata;
-    const ids = Object.keys(store);
-    if (ids.length > METADATA_CACHE_LIMIT) {
-      for (const stale of ids.slice(0, ids.length - METADATA_CACHE_LIMIT)) {
-        delete store[stale];
-      }
+  const store = readMetadataStore();
+  store[id] = metadata;
+  const ids = Object.keys(store);
+  if (ids.length > METADATA_CACHE_LIMIT) {
+    for (const stale of ids.slice(0, ids.length - METADATA_CACHE_LIMIT)) {
+      delete store[stale];
     }
-    localStorage.setItem(YOUTUBE_METADATA_STORAGE_KEY, JSON.stringify(store));
-  } catch {
-    // Ignore storage errors — the in-memory cache still applies this session.
   }
+  writeStored(YOUTUBE_METADATA_STORAGE_KEY, JSON.stringify(store));
 }
 
 function normalizeYouTubeUrl(url: string): string | null {
@@ -251,9 +246,10 @@ export function parseYouTubeVideoReference(
 }
 
 export function readStoredRecentYouTubeVideos(): YouTubeVideo[] {
+  const stored = readStored(YOUTUBE_RECENT_STORAGE_KEY);
+  if (!stored) return [];
   try {
-    const stored = localStorage.getItem(YOUTUBE_RECENT_STORAGE_KEY);
-    return stored ? (JSON.parse(stored) as YouTubeVideo[]) : [];
+    return JSON.parse(stored) as YouTubeVideo[];
   } catch {
     return [];
   }
@@ -488,11 +484,7 @@ export class YouTubeController {
       ...(metadata.author ? { author: metadata.author } : {}),
     });
     recent = recent.slice(0, YouTubeController.MAX_RECENT);
-    try {
-      localStorage.setItem(YOUTUBE_RECENT_STORAGE_KEY, JSON.stringify(recent));
-    } catch {
-      // Ignore storage errors.
-    }
+    writeStored(YOUTUBE_RECENT_STORAGE_KEY, JSON.stringify(recent));
   }
 
   private async getVideoMetadata(

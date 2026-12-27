@@ -67,6 +67,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from 'playwright';
 import { DEFAULT_VIEWPORT } from '../src/viewport-config.ts';
 import { ensureDevServer } from './dev-server.ts';
+import { readArg, repoRootFromScript } from './lib/cli.ts';
 import {
   resolveLoopSweepChromiumArgs,
   SWEEP_CHROMIUM_CHANNEL,
@@ -408,15 +409,6 @@ function formatFlashRiskReportText(report: FlashRiskReport): string {
     lines.push(`- console errors: ${report.consoleErrors.length}`);
   }
   return lines.join('\n');
-}
-
-function repoRootFromScript() {
-  return path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-}
-
-function readArg(argv: string[], name: string, fallback: string) {
-  const index = argv.indexOf(name);
-  return index >= 0 ? (argv[index + 1] ?? fallback) : fallback;
 }
 
 type CliOptions = {

@@ -24,11 +24,17 @@
  * Off by default. The preference is kept in localStorage on this device
  * only, and turning it off stops the next report.
  */
+
 import type {
   TELEMETRY_GPU_VENDORS,
   TelemetryEvent,
 } from '../edge-contracts.ts';
 import { classifyGpuName, getGpuName } from '../gpu-name.ts';
+import {
+  readStored,
+  removeStored,
+  writeStored,
+} from '../state/browser-storage.ts';
 
 const STORAGE_KEY = 'stims:field-reports';
 export const FIELD_REPORT_EVENT = 'field-report';
@@ -48,11 +54,7 @@ let hydrated = false;
 function hydrate() {
   if (hydrated) return;
   hydrated = true;
-  try {
-    enabled = globalThis.localStorage?.getItem(STORAGE_KEY) === 'on';
-  } catch {
-    enabled = false;
-  }
+  enabled = readStored(STORAGE_KEY) === 'on';
   if (enabled) void loadBuild();
 }
 
@@ -65,12 +67,8 @@ export function isFieldReportsEnabled(): boolean {
 export function setFieldReportsEnabled(next: boolean): void {
   hydrate();
   enabled = next;
-  try {
-    if (next) globalThis.localStorage?.setItem(STORAGE_KEY, 'on');
-    else globalThis.localStorage?.removeItem(STORAGE_KEY);
-  } catch {
-    // The choice still holds for this visit.
-  }
+  if (next) writeStored(STORAGE_KEY, 'on');
+  else removeStored(STORAGE_KEY);
   if (next) void loadBuild();
   for (const listener of listeners) listener(next);
 }

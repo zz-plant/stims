@@ -1,4 +1,9 @@
-import { AI_CALL, enforceAiRateLimit, type RateLimiter } from './_ai-guard.ts';
+import {
+  AI_CALL,
+  enforceAiRateLimit,
+  extractMilkSource,
+  type RateLimiter,
+} from './_ai-guard.ts';
 import { json, methodGuard } from './_http.ts';
 
 interface Env {
@@ -63,7 +68,7 @@ export async function onRequest(context: { request: Request; env: Env }) {
       const responses = await Promise.all(promises);
       results.push(
         ...responses.map((r: { response: string }) =>
-          cleanMilkSource(r.response),
+          extractMilkSource(r.response),
         ),
       );
     }
@@ -75,13 +80,4 @@ export async function onRequest(context: { request: Request; env: Env }) {
       500,
     );
   }
-}
-
-function cleanMilkSource(raw: string): string {
-  let s = raw
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
-    .replace(/```[\w]*\n?/g, '')
-    .trim();
-  if (!s.includes('[preset00]')) s = `[preset00]\n${s}`;
-  return s;
 }

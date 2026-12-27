@@ -31,7 +31,9 @@
  * its pattern in the frame buffer, which no manifest carries, so a restored
  * configuration starts the same way rather than resuming the same frame.
  */
+
 import { deflateSync, strFromU8, strToU8 } from 'fflate';
+import { isPlainObject, unknownKeys } from '../core/validation.ts';
 import {
   type AutonomousDriver,
   isAutonomousDriver,
@@ -128,22 +130,6 @@ export function sourceRevisionOf(source: string): string {
     hash = (hash * FNV_PRIME) & MASK_64;
   }
   return `fnv1a64-${hash.toString(16).padStart(16, '0')}`;
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.getPrototypeOf(value) === Object.prototype
-  );
-}
-
-function unknownKeys(
-  value: Record<string, unknown>,
-  allowed: readonly string[],
-): string[] {
-  return Object.keys(value).filter((key) => !allowed.includes(key));
 }
 
 /**

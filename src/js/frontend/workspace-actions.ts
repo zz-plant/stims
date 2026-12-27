@@ -24,12 +24,20 @@ import {
   openProjectorWindow,
   placeOnScreen,
 } from '../core/services/projector-window-service.ts';
+import {
+  readStored,
+  writeSessionStored,
+} from '../core/state/browser-storage.ts';
 import { splitPresetDisplay } from '../milkdrop/preset-credit.ts';
 import type { MilkdropPresetLineageRef } from '../milkdrop/types.ts';
 import {
   copyTextToClipboard,
   shareOrCopyLink,
 } from '../utils/media/share-link.ts';
+import {
+  CAPTURE_AUTOSTART_STORAGE_KEY,
+  CAPTURE_FORMAT_STORAGE_KEY,
+} from './capture-storage.ts';
 import type {
   AudioSource,
   PanelState,
@@ -102,15 +110,9 @@ export function playbackToggleLabel(
 
 export const SOUND_KEEPS_PLAYING = 'Sound keeps playing.';
 
-const CAPTURE_FORMAT_KEY = 'stims:capture-format';
-
 /** True once a recording format was chosen: Record then starts at once. */
 export function hasRememberedCaptureFormat(): boolean {
-  try {
-    return Boolean(localStorage.getItem(CAPTURE_FORMAT_KEY));
-  } catch {
-    return false;
-  }
+  return Boolean(readStored(CAPTURE_FORMAT_STORAGE_KEY));
 }
 
 /**
@@ -141,13 +143,8 @@ export function openRecordPanel(surface: PanelSurface): void {
     surface.updatePanel(null);
     return;
   }
-  try {
-    if (hasRememberedCaptureFormat()) {
-      sessionStorage.setItem('stims:capture-autostart', '1');
-    }
-  } catch {
-    // Storage is unavailable (private mode, quota): the capture panel still
-    // opens, it just will not auto-start with the remembered format.
+  if (hasRememberedCaptureFormat()) {
+    writeSessionStored(CAPTURE_AUTOSTART_STORAGE_KEY, '1');
   }
   surface.updatePanel('capture');
 }

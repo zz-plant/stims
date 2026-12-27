@@ -12,8 +12,10 @@
  * examined it, so rewriting their paths would misrepresent the record. The
  * guard covers material that is meant to be acted on today.
  */
+
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { walkFiles } from './lib/walk.ts';
 
 const ROOTS = ['.agent', 'docs', '.github', 'src', 'scripts', 'tests'];
 /**
@@ -50,31 +52,14 @@ function isHistoricalRecord(file: string): boolean {
   return file.startsWith('docs/') && HISTORICAL_RECORD.test(name);
 }
 
-function walk(dir: string, out: string[] = []): string[] {
-  let entries: string[];
-  try {
-    entries = readdirSync(dir);
-  } catch {
-    return out;
-  }
-  for (const entry of entries) {
-    if (SKIP_DIRS.has(entry)) continue;
-    const full = join(dir, entry);
-    let stat: ReturnType<typeof statSync>;
-    try {
-      stat = statSync(full);
-    } catch {
-      continue;
-    }
-    if (stat.isDirectory()) walk(full, out);
-    else out.push(full);
-  }
-  return out;
-}
-
 const offenders: Array<{ file: string; line: number; text: string }> = [];
 
-for (const file of [...ROOTS.flatMap((r) => walk(r)), ...EXTRA_FILES]) {
+for (const file of [
+  ...ROOTS.flatMap((r) =>
+    walkFiles(r, { skipDirs: SKIP_DIRS, ignoreErrors: true }),
+  ),
+  ...EXTRA_FILES,
+]) {
   if (isHistoricalRecord(file)) continue;
   let text: string;
   try {

@@ -1,5 +1,11 @@
 import { deflateSync, strFromU8, strToU8 } from 'fflate';
 import { readStored, writeStored } from '../core/state/browser-storage.ts';
+import {
+  base64ToBytes,
+  base64UrlFromBase64,
+  base64UrlToBase64,
+  bytesToBase64,
+} from '../utils/base64.ts';
 import { boundedInflate } from '../utils/bounded-inflate.ts';
 
 export const PRESET_SETS_STORAGE_KEY = 'stims:preset-sets:v1';
@@ -26,29 +32,6 @@ export interface SharedPresetSetPayload {
 export type PresetSetDecodeResult =
   | { ok: true; set: SharedPresetSetPayload }
   | { ok: false; error: string };
-
-function base64UrlFromBase64(base64: string): string {
-  return base64.replace(/\+/gu, '-').replace(/\//gu, '_').replace(/=+$/u, '');
-}
-
-function base64UrlToBase64(base64Url: string): string {
-  const bare = base64Url.replace(/-/gu, '+').replace(/_/gu, '/');
-  return `${bare}${'='.repeat((4 - (bare.length % 4)) % 4)}`;
-}
-
-function bytesToBase64(bytes: Uint8Array): string {
-  const CHUNK = 0x8000;
-  let binary = '';
-  for (let offset = 0; offset < bytes.length; offset += CHUNK) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + CHUNK));
-  }
-  return btoa(binary);
-}
-
-function base64ToBytes(base64: string): Uint8Array {
-  const binary = atob(base64);
-  return Uint8Array.from(binary, (c) => c.charCodeAt(0));
-}
 
 export function sanitizeSetTitle(rawTitle: string): string {
   const trimmed = rawTitle.trim();

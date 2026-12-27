@@ -9,10 +9,16 @@ import type {
   MilkdropWebGpuDescriptorPlan,
 } from './types';
 import {
+  MILKDROP_WEBGPU_OPTIMIZATION_STORAGE_KEYS,
+  parseOptionalBooleanFlag,
+} from './webgpu-flags.ts';
+import {
   type MilkdropWebGpuFeatureRouting,
   resolveMilkdropWebGpuFeatureRouting,
   shouldUseSafeMilkdropWebGpuPath,
 } from './webgpu-query-override.ts';
+
+export { MILKDROP_WEBGPU_OPTIMIZATION_STORAGE_KEYS } from './webgpu-flags.ts';
 
 export const MILKDROP_WEBGPU_OPTIMIZATION_SEARCH_PARAMS = {
   proceduralMainWave: 'milkdrop-webgpu-main-wave',
@@ -24,18 +30,6 @@ export const MILKDROP_WEBGPU_OPTIMIZATION_SEARCH_PARAMS = {
   gpuComputeVM: 'milkdrop-webgpu-compute-vm',
   renderBundles: 'milkdrop-webgpu-render-bundles',
   shaderBranchDesugar: 'milkdrop-webgpu-branch-desugar',
-} as const;
-
-export const MILKDROP_WEBGPU_OPTIMIZATION_STORAGE_KEYS = {
-  proceduralMainWave: 'stims:experiments:milkdrop-webgpu-main-wave',
-  proceduralCustomWaves: 'stims:experiments:milkdrop-webgpu-custom-waves',
-  proceduralMesh: 'stims:experiments:milkdrop-webgpu-mesh',
-  proceduralMotionVectors: 'stims:experiments:milkdrop-webgpu-motion-vectors',
-  directFeedbackShaders: 'stims:experiments:milkdrop-webgpu-feedback',
-  descriptorFallbackToWebgl: 'stims:experiments:milkdrop-webgpu-fallback',
-  gpuComputeVM: 'stims:experiments:milkdrop-webgpu-compute-vm',
-  renderBundles: 'stims:experiments:milkdrop-webgpu-render-bundles',
-  shaderBranchDesugar: 'stims:experiments:milkdrop-webgpu-branch-desugar',
 } as const;
 
 export type MilkdropWebGpuOptimizationFlags = {
@@ -148,24 +142,6 @@ export function resolveMilkdropWebGpuOptimizationFlagsForBackend(
   return backend === 'webgpu'
     ? applyNativeWebGpuMaterialCompatibilityFlags(flags)
     : { ...flags };
-}
-
-const ENABLED_FLAG_VALUES = new Set(['1', 'true', 'on', 'yes', 'enabled']);
-const DISABLED_FLAG_VALUES = new Set(['0', 'false', 'off', 'no', 'disabled']);
-
-function parseOptionalBooleanFlag(value: string | null | undefined) {
-  if (!value) {
-    return null;
-  }
-
-  const normalized = value.trim().toLowerCase();
-  if (ENABLED_FLAG_VALUES.has(normalized)) {
-    return true;
-  }
-  if (DISABLED_FLAG_VALUES.has(normalized)) {
-    return false;
-  }
-  return null;
 }
 
 function getSearchFlag(

@@ -17,6 +17,7 @@
  * the preset root used for provenance checks, and `--title`/`--label` override
  * the recorded title and provenance label.
  */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -24,6 +25,7 @@ import {
   DEFAULT_MIN_SIGNAL_HEADROOM,
   scoreReferenceSignal,
 } from './check-parity-reference-signal.ts';
+import { readArg } from './lib/cli.ts';
 import {
   hashNativeProjectMHarness,
   NATIVE_PROJECTM_HARNESS_PATH,
@@ -85,13 +87,8 @@ function usage() {
 }
 
 function parseArgs(argv: string[]): PromoteProjectMReferenceOptions | null {
-  const getArg = (name: string, fallback?: string) => {
-    const index = argv.indexOf(name);
-    if (index === -1 || index + 1 >= argv.length) {
-      return fallback;
-    }
-    return argv[index + 1];
-  };
+  const getArg = (name: string, fallback?: string) =>
+    readArg(argv, name) ?? fallback;
 
   const presetId = getArg('--preset');
   const projectmId = getArg('--projectm-id');

@@ -1,4 +1,9 @@
-import { AI_CALL, enforceAiRateLimit, type RateLimiter } from './_ai-guard.ts';
+import {
+  AI_CALL,
+  enforceAiRateLimit,
+  extractMilkSource,
+  type RateLimiter,
+} from './_ai-guard.ts';
 import { json, methodGuard } from './_http.ts';
 
 interface Env {
@@ -67,7 +72,7 @@ Instruction: ${defaultInstruction}`,
         AI_CALL,
       );
 
-      return json({ milkSource: cleanSource(result.response) });
+      return json({ milkSource: extractMilkSource(result.response) });
     }
 
     return json({ error: 'AI binding not available' }, 500);
@@ -77,13 +82,4 @@ Instruction: ${defaultInstruction}`,
       500,
     );
   }
-}
-
-function cleanSource(raw: string): string {
-  let s = raw
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
-    .replace(/```[\w]*\n?/g, '')
-    .trim();
-  if (!s.includes('[preset00]')) s = `[preset00]\n${s}`;
-  return s;
 }

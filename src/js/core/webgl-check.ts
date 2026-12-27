@@ -6,6 +6,9 @@ import {
 } from './modal-utils.ts';
 import type { RenderingSupport } from './renderer-capabilities.ts';
 import { getRenderingSupport } from './renderer-capabilities.ts';
+import { WEBGPU_COMPATIBILITY_OVERRIDE_KEY } from './renderer-query-override.ts';
+import { removeSessionStored, writeStored } from './state/browser-storage.ts';
+import { COMPATIBILITY_MODE_KEY } from './state/render-preference-store.ts';
 
 const OVERLAY_ID = 'rendering-capability-overlay';
 const MODAL_PARAM = 'modal';
@@ -123,12 +126,8 @@ function buildOverlay(content: OverlayContent) {
   compatButton.className = 'rendering-overlay__button';
   compatButton.textContent = 'Try compatibility mode';
   compatButton.addEventListener('click', () => {
-    try {
-      window.sessionStorage.removeItem('stims:webgpu-compat-override');
-    } catch {}
-    try {
-      window.localStorage.setItem('stims:compatibility-mode', 'true');
-    } catch {}
+    removeSessionStored(WEBGPU_COMPATIBILITY_OVERRIDE_KEY);
+    writeStored(COMPATIBILITY_MODE_KEY, 'true');
     window.location.reload();
   });
   actions.appendChild(compatButton);

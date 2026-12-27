@@ -24,6 +24,7 @@
  * Records arrive from files, so parsing is strict: unknown fields, bad
  * values and unknown format versions are rejected with a plain reason.
  */
+
 import {
   type MetricEvidence,
   type PerceptualEvidenceRecord,
@@ -33,6 +34,12 @@ import {
   PERCEPTUAL_DIMENSIONS,
   type PerceptualDimension,
 } from '../core/perceptual-metrics.ts';
+import {
+  isFiniteNumber,
+  isPlainObject,
+  isTextWithin,
+  unknownKeys,
+} from '../core/validation.ts';
 import {
   type ExperienceManifest,
   parseExperienceManifest,
@@ -171,22 +178,8 @@ const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/u;
 const CLIP_HASH_PATTERN = /^fnv1a64-[0-9a-f]{16}$/u;
 const MAX_TEXT = 200;
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.getPrototypeOf(value) === Object.prototype
-  );
-}
-
-const isFiniteNumber = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value);
-
 const isText = (value: unknown): value is string =>
-  typeof value === 'string' &&
-  value.trim().length > 0 &&
-  Array.from(value).length <= MAX_TEXT;
+  isTextWithin(value, MAX_TEXT);
 
 function checkKeys(
   raw: Record<string, unknown>,
@@ -194,7 +187,7 @@ function checkKeys(
   where: string,
   errors: string[],
 ) {
-  const extra = Object.keys(raw).filter((key) => !allowed.includes(key));
+  const extra = unknownKeys(raw, allowed);
   if (extra.length > 0) {
     errors.push(`${where} has unknown fields: ${extra.join(', ')}.`);
   }

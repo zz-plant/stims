@@ -1,3 +1,4 @@
+import { requestToPromise, transactionDone } from '../core/state/indexeddb.ts';
 import type { MilkdropPresetSource } from './types';
 
 export type StoredPresetRecord = MilkdropPresetSource;
@@ -13,21 +14,6 @@ export type StoredMetaRecord = {
 
 const DB_VERSION = 2;
 const DB_OPEN_TIMEOUT_MS = 300;
-
-function requestToPromise<T>(request: IDBRequest<T>) {
-  return new Promise<T>((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function transactionDone(transaction: IDBTransaction) {
-  return new Promise<void>((resolve, reject) => {
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
-  });
-}
 
 function migrateStoreToV2(
   db: IDBDatabase,

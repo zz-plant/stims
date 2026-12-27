@@ -10,8 +10,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// Spliced so this file does not trip the guard it tests.
-const DIRECTIVE = '@ts-' + 'nocheck';
+const DIRECTIVE = '@ts-nocheck';
 const GUARD = join(
   import.meta.dir,
   '..',

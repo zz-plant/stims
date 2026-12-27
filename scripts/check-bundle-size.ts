@@ -28,9 +28,10 @@
  * Usage: bun run scripts/check-bundle-size.ts [--dist=dist]
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { walkFiles } from './lib/walk.ts';
 
 const DIST =
   process.argv.find((a) => a.startsWith('--dist='))?.slice('--dist='.length) ??
@@ -193,22 +194,6 @@ export function findBootPathLeaks(
   return leaks;
 }
 
-function walk(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir)) {
-    const full = path.join(dir, entry);
-    const stats = statSync(full);
-    if (stats.isDirectory()) {
-      // Skip preset payloads and worker bundles — the budget guards the
-      // app's own code, not bundled content corpora.
-      if (entry === 'milkdrop-presets' || entry === '_worker.js') continue;
-      walk(full, out);
-    } else {
-      out.push(full);
-    }
-  }
-  return out;
-}
-
 function fmt(bytes: number): string {
   return `${(bytes / 1024).toFixed(0)} KB`;
 }
@@ -216,7 +201,10 @@ function fmt(bytes: number): string {
 function main(): boolean {
   let files: string[];
   try {
-    files = walk(DIST);
+    files = walkFiles(DIST, {
+      skipEntries: (entry) =>
+        entry === 'milkdrop-presets' || entry === '_worker.js',
+    });
   } catch {
     console.error(
       `[ERROR] ${DIST}/ not found — run \`bun run build\` before the bundle-size check.`,
