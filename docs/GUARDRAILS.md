@@ -648,9 +648,7 @@ and prints each offending file, line number, and line before exiting 1.
 Only a line where the directive *opens* the comment counts. Matching the
 bare substring meant prose describing the rule tripped it: a docblock
 explaining what this guard bans read as a violation of it. That kind of
-false positive teaches people to reach for --no-verify, and the codebase had
-already started working around it by splicing the string
-('@ts-' + 'nocheck') wherever it needed to be named.
+false positive teaches people to reach for --no-verify.
 
 Run it directly: `bun run check:no-ts-nocheck`
 

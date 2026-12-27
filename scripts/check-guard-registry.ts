@@ -23,7 +23,7 @@ function logInfo(msg: string) {
   console.log(`\x1b[32m[INFO]\x1b[0m ${msg}`);
 }
 
-function getChangedFiles(): string[] {
+function getChangedFiles(): string[] | null {
   try {
     // Get staged files first
     let stdout = execSync('git diff --cached --name-only --diff-filter=d', {
@@ -37,16 +37,16 @@ function getChangedFiles(): string[] {
     }
     return stdout ? stdout.split('\n') : [];
   } catch (error) {
-    console.warn(
-      'Failed to query git for changed files, checking all repository files instead.',
-      error,
+    logError(
+      `Failed to query git for changed files: ${(error as Error).message}. Refusing to pass without scanning anything.`,
     );
-    return [];
+    return null;
   }
 }
 
 export function checkGuardRegistry(): boolean {
   const files = getChangedFiles();
+  if (files === null) return false;
   if (files.length === 0) {
     logInfo('No changed files found to check.');
     return true;
@@ -169,7 +169,7 @@ export function checkGuardRegistry(): boolean {
       .replace(/(^|[^:])\/\/.*$/gm, '$10');
 
     // 1. Guard against type checking bypasses
-    const tsNoCheckLabel = '@ts-' + 'nocheck';
+    const tsNoCheckLabel = '@ts-nocheck';
     if (content.includes(tsNoCheckLabel)) {
       logError(
         `File "${relPath}" contains forbidden "${tsNoCheckLabel}". Please resolve the type issues.`,
