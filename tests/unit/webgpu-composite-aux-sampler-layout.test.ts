@@ -16,77 +16,16 @@
  */
 import { describe, expect, test } from 'bun:test';
 import { installDomEnvironment } from '../environment/dom.ts';
+import { buildWgslFragment } from '../helpers/wgsl-fragment.ts';
 
 installDomEnvironment();
 
-const {
-  Data3DTexture,
-  DataTexture,
-  Mesh,
-  NodeMaterial,
-  OrthographicCamera,
-  PlaneGeometry,
-  RGBAFormat,
-  Scene,
-  StandardNodeLibrary,
-  UnsignedByteType,
-  WGSLNodeBuilder,
-} = await import('three/webgpu');
-const { context, float, texture, texture3D, uv } = await import('three/tsl');
+const { Data3DTexture, DataTexture, RGBAFormat, UnsignedByteType } =
+  await import('three/webgpu');
+const { float, texture, texture3D, uv } = await import('three/tsl');
 const { createSampleAuxTextureNode } = await import(
   '../../src/js/milkdrop/feedback-manager-webgpu-composite.ts'
 );
-
-// One backend for the process, as in a real renderer: the stale-code cache
-// three keeps in NodeBuilder.buildFunctionNode is keyed on it.
-const BACKEND = {
-  utils: {
-    getTextureSampleData: () => ({
-      primarySamples: 1,
-      samples: 1,
-      isMSAA: false,
-    }),
-  },
-};
-
-/** Generates a fragment shader for `outputNode` with a fresh NodeBuilder. */
-function buildFragment(outputNode: unknown): string {
-  const material = new NodeMaterial();
-  material.outputNode = outputNode as typeof material.outputNode;
-  const mesh = new Mesh(new PlaneGeometry(), material);
-  const renderer = {
-    backend: BACKEND,
-    contextNode: context({}),
-    library: new StandardNodeLibrary(),
-    nodes: {},
-    getMRT: () => null,
-    getRenderTarget: () => null,
-    hasFeature: () => true,
-    toneMapping: 0,
-    outputColorSpace: 'srgb',
-    currentToneMapping: 0,
-    currentColorSpace: 'srgb',
-    xr: {},
-    shadowMap: {},
-    capabilities: {},
-    info: {},
-    // A real renderer's default (three 0.186 reads it while registering
-    // each declaration).
-    debug: { diagnostics: { keywords: false } },
-  };
-  // The typings stop at the public node API; `build()` and the two scene
-  // fields are what the renderer's own Nodes.getForRender sets and calls.
-  const builder = new WGSLNodeBuilder(mesh, renderer as never) as unknown as {
-    camera: unknown;
-    scene: unknown;
-    build: () => void;
-    fragmentShader: string;
-  };
-  builder.camera = new OrthographicCamera();
-  builder.scene = new Scene();
-  builder.build();
-  return builder.fragmentShader;
-}
 
 function flatTexture() {
   return texture(
@@ -157,11 +96,11 @@ describe('composite aux-texture sampler layout function', () => {
     const sample = () => sampler.dynamic(float(0), float(0), uv(), float(0));
 
     // The warm-up: a throwaway material builds the nodes first.
-    const warm = buildFragment(sample());
+    const warm = buildWgslFragment(sample());
     // The live material: the same nodes, a fresh builder whose uniform
     // table starts at a different index because it registers more before
     // reaching the function (here: one extra uniform ahead of the sample).
-    const live = buildFragment(sample().add(float(0.25).toVar()));
+    const live = buildWgslFragment(sample().add(float(0.25).toVar()));
 
     for (const shader of [warm, live]) {
       const declared = declaredBindings(shader);
@@ -176,7 +115,7 @@ describe('composite aux-texture sampler layout function', () => {
     const twice = sampler
       .dynamic(float(0), float(0), uv(), float(0))
       .add(sampler.dynamic(float(1), float(0), uv(), float(0)));
-    const shader = buildFragment(twice);
+    const shader = buildWgslFragment(twice);
     expect(shader.match(/fn milkdropSampleAuxTexture2d/g)).toHaveLength(1);
     expect(
       shader.match(/milkdropSampleAuxTexture2d\(/g)?.length,
