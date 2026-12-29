@@ -49,7 +49,9 @@ test('bundled catalog loader appends certification-only presets when the certifi
     }
 
     if (
-      url.endsWith('/milkdrop-presets/libraries/projectm-upstream/catalog.json')
+      url.endsWith(
+        '/milkdrop-presets/libraries/projectm-cream-of-the-crop/catalog.json',
+      )
     ) {
       return Promise.resolve(
         new Response(
@@ -58,7 +60,7 @@ test('bundled catalog loader appends certification-only presets when the certifi
               {
                 id: '250-wavecode',
                 title: '250 Wavecode',
-                file: '/milkdrop-presets/libraries/projectm-upstream/250-wavecode.milk',
+                file: '/milkdrop-presets/libraries/projectm-cream-of-the-crop/250-wavecode.milk',
                 tags: ['collection:vendored-projectm'],
                 order: 1000,
                 certification: 'exploratory',
@@ -115,7 +117,7 @@ test('bundled catalog loader appends certification-only presets when the certifi
   ]);
   expect(entries[1]).toMatchObject({
     id: '250-wavecode',
-    file: '/milkdrop-presets/libraries/projectm-upstream/250-wavecode.milk',
+    file: '/milkdrop-presets/libraries/projectm-cream-of-the-crop/250-wavecode.milk',
     certification: 'exploratory',
     corpusTier: 'exploratory',
   });

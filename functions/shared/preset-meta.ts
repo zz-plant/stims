@@ -23,7 +23,6 @@ export const PRESET_FILE_DIRS = [
   '/milkdrop-presets/',
   '/milkdrop-presets/butterchurn/',
   '/milkdrop-presets/libraries/projectm-cream-of-the-crop/',
-  '/milkdrop-presets/libraries/projectm-upstream/',
 ] as const;
 
 /** The `indexing` value of a preset page that carries `noindex`. */

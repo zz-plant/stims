@@ -11,6 +11,10 @@ On 2026-12-23 and 24 all 1,790 catalog presets were rendered with music and agai
 
 Every preset got a result, so none is listed as unmeasured. The result for each preset is in [preset-test-2026-12-23.csv](./evidence/preset-test-2026-12-23.csv).
 
+## Taken out since
+
+In December 2026 (#PRNUM) 324 presets left the catalogs and 297 better ones came in. The ones that left were repeats of another preset, or were still black, washed out or unmoved by the music after the fixes below and an eight-second warm-up, or were projectM test files. The lists here and the CSV still name them.
+
 ## Fixed since
 
 On 2026-12-24 the causes of the blank presets were traced and fourteen of them fixed (#1938 to #1951). The 132 blank presets were tested again with all the fixes in: 107 draw and 25 do not. The table above, the lists below and the CSV still show the test as it was before the fixes.

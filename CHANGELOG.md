@@ -48,6 +48,7 @@ _Latest release: **v1.5.0**._
 
 ### Changed
 
+- Browse trades 324 weak presets for 297 better ones from Cream of the Crop. Out went repeats of the same preset, ones that stay black, wash out to white or ignore the music, and 37 projectM test files. Every new one draws, moves with the music and measured under the flash limit. An old link to a removed Cream of the Crop copy plays the original (#PRNUM).
 - **Inspect the stage** knows a custom wave from the background: a click on a wave the preset draws names that wave, and Edit code opens its per-point line. A click on the warp centre names `cx` and `cy`. Anywhere else the card lists the per-pixel equations as before. On WebGPU, a wave the GPU draws from its own program is not recognised yet, so a click on it gets the per-pixel list.
 
 - **Show them** in Browse lists the presets Reduce flashing hides and leaves the setting on, so the stage still dims flashes. The button there used to turn Reduce flashing off. Shuffle, autoplay and the random button still skip these presets, their cards now carry the ⚡ Flashing label in the grid as well as the list, and hovering one no longer plays it undimmed in its card (#1965).

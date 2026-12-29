@@ -959,12 +959,6 @@ export async function readUniqueCatalogPresets(rootDir = repoRoot) {
 }
 
 /**
- * The tag on the vendored projectM test presets ("000 Empty", "001 Line"):
- * fixtures for the engine, not presets anyone searches for.
- */
-const PROJECTM_FIXTURE_TAG = 'projectm-fixture';
-
-/**
  * A title with no letter in it, such as "11" or "124", is the preset's file
  * name, not a name. 53 presets have one, and no catalog field (author, tags,
  * description) names them either: the generated descriptions read "dominant
@@ -1056,10 +1050,9 @@ export async function buildPresetSitemapEntries(
  *
  * Each entry records its title and author, where its .milk file is served,
  * which topic hubs list it (by Browse's own filter, presetTopicMask), and
- * whether its page is indexed: fixtures and nameless presets carry noindex,
- * and a preset with the same name and credit as an earlier indexable one
- * names that one as canonical. 72 library presets repeat a root preset that
- * way: the same preset, re-encoded with a version header.
+ * whether its page is indexed: nameless presets carry noindex, and a preset
+ * with the same name and credit as an earlier indexable one names that one as
+ * canonical.
  */
 export async function buildPresetMetaMap(
   rootDir = repoRoot,
@@ -1109,10 +1102,7 @@ export async function buildPresetMetaMap(
       let indexing = '';
       if (blankLandings.has(preset.id)) {
         indexing = NOINDEX;
-      } else if (
-        preset.tags?.includes(PROJECTM_FIXTURE_TAG) ||
-        isNamelessPresetTitle(preset.title)
-      ) {
+      } else if (isNamelessPresetTitle(preset.title)) {
         indexing = NOINDEX;
       } else {
         const key = `${nameKey(presentTitle(preset.title, author || undefined))}|${nameKey(author)}`;

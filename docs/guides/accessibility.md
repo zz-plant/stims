@@ -17,7 +17,7 @@ You decide how much is happening on screen, how it changes, and when it stops.
 
 ## Flash labels, and what has not been measured
 
-Presets measured above Stims' flash limit carry a ⚡ **Flashing** label in Browse. The limit is about twice as strict as WCAG 2.3.1's. 1,750 of the 1,790 presets have been measured, with a test sound and not with music, so a preset without the label can still flash with a louder or sharper track. The other 40 stayed blank with the test sound. Nothing in Browse marks them, and Reduce flashing leaves them in the list. The [sensory accessibility notes](../SENSORY_ACCESSIBILITY.md#layer-0--safety-whole-catalog-measured) record what has been measured and how.
+Presets measured above Stims' flash limit carry a ⚡ **Flashing** label in Browse. The limit is about twice as strict as WCAG 2.3.1's. 1,652 of the 1,673 presets in the main catalog have been measured, with a test sound and not with music, so a preset without the label can still flash with a louder or sharper track. The other 21 stayed blank with the test sound. Nothing in Browse marks them, and Reduce flashing leaves them in the list. The [sensory accessibility notes](../SENSORY_ACCESSIBILITY.md#layer-0--safety-whole-catalog-measured) record what has been measured and how.
 
 ## Why the controls are built this way
 

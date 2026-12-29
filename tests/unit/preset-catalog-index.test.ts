@@ -49,7 +49,6 @@ function loadMergedCatalog(): PresetCatalogEntry[] {
   for (const file of [
     'public/milkdrop-presets/catalog.json',
     'public/milkdrop-presets/libraries/projectm-cream-of-the-crop/catalog.json',
-    'public/milkdrop-presets/libraries/projectm-upstream/catalog.json',
   ]) {
     const { presets } = JSON.parse(
       readFileSync(join(repoRoot, file), 'utf8'),
@@ -133,9 +132,9 @@ describe('the sitemap and /presets/ come from one catalog table', () => {
     expect([...inSitemap].some((id) => id.startsWith('cotc-'))).toBe(true);
   });
 
-  test('nameless presets and projectM fixtures carry noindex and stay out', () => {
+  test('nameless presets carry noindex and stay out', () => {
     const inSitemap = new Set(sitemapIds);
-    for (const id of ['11', '124', 'cotc-101', '000-empty', '200-wave']) {
+    for (const id of ['11', '124', 'cotc-101']) {
       expect(presetIndexing(table[id] ?? ['', '']).kind).toBe('noindex');
       expect(inSitemap.has(id)).toBe(false);
     }

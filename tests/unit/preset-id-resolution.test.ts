@@ -48,6 +48,26 @@ describe('preset id resolution', () => {
     );
   });
 
+  test('a link to a removed library copy plays the original', () => {
+    expect(resolvePresetId(catalog, 'cotc-rovastar-parallel-universe')).toBe(
+      'rovastar-parallel-universe',
+    );
+    expect(resolvePresetId(catalog, 'cotc-never-shipped')).toBe(null);
+  });
+
+  test('a library copy that still ships wins over the original', () => {
+    const withCopy = [
+      ...catalog,
+      {
+        id: 'cotc-rovastar-parallel-universe',
+        title: 'Rovastar - Parallel Universe (copy)',
+      },
+    ];
+    expect(resolvePresetId(withCopy, 'cotc-rovastar-parallel-universe')).toBe(
+      'cotc-rovastar-parallel-universe',
+    );
+  });
+
   test('returns null when a slug alias is ambiguous', () => {
     const ambiguousCatalog = [
       ...catalog,

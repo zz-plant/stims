@@ -366,7 +366,7 @@ describe('milkdrop catalog store', () => {
 
       if (
         url.endsWith(
-          '/milkdrop-presets/libraries/projectm-upstream/catalog.json',
+          '/milkdrop-presets/libraries/projectm-cream-of-the-crop/catalog.json',
         )
       ) {
         return {
@@ -376,7 +376,7 @@ describe('milkdrop catalog store', () => {
               {
                 id: '250-wavecode',
                 title: '250 Wavecode',
-                file: '/milkdrop-presets/libraries/projectm-upstream/250-wavecode.milk',
+                file: '/milkdrop-presets/libraries/projectm-cream-of-the-crop/250-wavecode.milk',
                 order: 1000,
                 tags: ['collection:vendored-projectm', 'vendored-library'],
                 certification: 'exploratory',
@@ -397,7 +397,7 @@ describe('milkdrop catalog store', () => {
 
       if (
         url.endsWith(
-          '/milkdrop-presets/libraries/projectm-upstream/250-wavecode.milk',
+          '/milkdrop-presets/libraries/projectm-cream-of-the-crop/250-wavecode.milk',
         )
       ) {
         return {
@@ -423,7 +423,7 @@ describe('milkdrop catalog store', () => {
     expect(vendored?.corpusTier).toBe('exploratory');
     expect(vendored?.tags).toContain('collection:vendored-projectm');
     expect(vendored?.bundledFile).toBe(
-      '/milkdrop-presets/libraries/projectm-upstream/250-wavecode.milk',
+      '/milkdrop-presets/libraries/projectm-cream-of-the-crop/250-wavecode.milk',
     );
   });
 

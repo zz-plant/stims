@@ -34,7 +34,7 @@ Read these limits before relying on the feed:
 
 - **Absent means unknown.** Only measured presets are listed. A preset that
   is not in the feed has not been checked, and a player must not treat it as
-  calm. 1,750 of the 1,790 presets in Stims' catalog are rated; the other 40
+  calm. 1,652 of the 1,673 presets in Stims' catalog are rated; the other 21
   stay blank under the test signal (`coverage` in the file has the current
   counts).
 - **No rating means safe.** A rating flags content for review. It is not a
@@ -79,7 +79,7 @@ Each entry in `presets`:
 | `id` | string | Stims' preset id. `https://toil.fyi/?preset=<id>` plays it. |
 | `name` | string | The preset's name as Stims shows it. |
 | `matchKey` | string | `name` normalized for matching; see below. |
-| `source` | string | Where Stims got the preset: `butterchurn-presets`, `projectm-cream-of-the-crop`, `projectm-upstream` or `stims-bundled`. |
+| `source` | string | Where Stims got the preset: `butterchurn-presets`, `projectm-cream-of-the-crop` or `stims-bundled`. |
 | `contentSha256` | string | SHA-256 of the rated `.milk` file after normalization; see below. |
 | `file` | URL | The exact `.milk` source that was rated. |
 | `rating` | string | `high`, `medium`, `low` or `none`. Never `unknown`: unknown presets are left out. |
@@ -107,7 +107,7 @@ file's text after this normalization:
    the UTF-8 bytes.
 
 A match means you have the same preset Stims rated. It works for presets
-whose `source` is `projectm-cream-of-the-crop`, `projectm-upstream` or
+whose `source` is `projectm-cream-of-the-crop` or
 `stims-bundled`, which Stims serves as `.milk` files from those packs. It
 does not work for `butterchurn-presets`: Stims rebuilt those `.milk` files
 from Butterchurn's JSON, so their text differs from the original files.
