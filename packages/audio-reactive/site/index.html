@@ -73,7 +73,6 @@
       <a href="#api">API</a>
       <a href="#design">Design notes</a>
       <a href="https://github.com/zz-plant/stims/tree/main/packages/audio-reactive">GitHub</a>
-      <a href="https://www.npmjs.com/package/audio-reactive">npm</a>
     </nav>
   </header>
 
@@ -81,7 +80,7 @@
     <h1>From an <code>AudioNode</code> to numbers a renderer can use.</h1>
     <p class="lead">An <code>AudioWorkletProcessor</code> that computes an FFT, harmonic/percussive separation, spectral features and per-band beat envelopes off the main thread, plus the pure functions behind it for band levels, transients and beat tracking that run anywhere, and a Hermite interpolator that turns 43 Hz packets into a continuous curve for 240 Hz displays. Zero dependencies. The spectrum bytes match <code>AnalyserNode.getByteFrequencyData</code>, so it drops in without retuning anything downstream. Born in Stims, the visualizer at <a href="https://toil.fyi">toil.fyi</a>.</p>
     <div class="row">
-      <span class="install"><span>npm install audio-reactive</span><button class="btn" type="button" data-copy="npm install audio-reactive">copy</button></span>
+      <a class="btn" href="https://github.com/zz-plant/stims/tree/main/packages/audio-reactive#use-from-this-repository">Build it from the Stims repository (it isn't on npm)</a>
       <a class="btn primary" href="#demo">Try the live demo</a>
       <a class="btn" href="./lib/worklet.js">worklet.js</a>
     </div>
