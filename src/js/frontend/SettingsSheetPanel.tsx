@@ -213,7 +213,7 @@ function StageComfortSection() {
       <SwitchRow
         id={REDUCE_FLASHING_SWITCH_ID}
         label="Reduce flashing"
-        hint="Hides presets measured above the WCAG flash threshold and dims strobing as it happens. It can't catch everything: presets that haven't been measured stay in the list."
+        hint="Hides presets measured above Stims' flash limit, stricter than WCAG's, and dims strobing as it happens. It can't catch everything: presets that haven't been measured stay in the list."
         checked={prefs.reduceFlashing}
         onChange={(reduceFlashing) => {
           setAccessibilityPreference({ reduceFlashing });

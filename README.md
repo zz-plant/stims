@@ -26,7 +26,7 @@ Stims runs the original `.milk` presets by Geiss, Rovastar, Flexi, Eo.S., Martin
 - **Share a link.** The address bar is the session: a bundled preset's code, your edits and its remix lineage all fit in the link.
 - **Perform with it.** WebMIDI learn for knobs and faders, a cue monitor that crossfades two presets, and a projector window for a second display.
 - **Embed it** with one iframe, or paste a Stims URL into Notion, Discord or Ghost ([embedding](./docs/EMBED.md)).
-- **Stay comfortable.** Nothing plays until you start audio, one action stops everything, and motion follows your reduce-motion setting. Presets measured as frequent flashers carry a warning, and Settings → Comfort → Reduce flashing hides them; most presets haven't been measured yet ([sensory controls](./docs/guides/accessibility.md)).
+- **Stay comfortable.** Nothing plays until you start audio, one action stops everything, and motion follows your reduce-motion setting. Presets measured as frequent flashers carry a warning, and Settings → Comfort → Reduce flashing hides them; 1,750 of the 1,790 presets have been measured, with a test sound ([sensory controls](./docs/guides/accessibility.md)).
 
 <table>
   <tr>
@@ -90,7 +90,7 @@ node compile.mjs your-preset.milk
 | **What it is**      | A browser app you open                                   | A JS renderer you embed | A native library and player |
 | **Presets**         | `.milk` files, as-is                                     | Converted to JSON first | `.milk` files               |
 | **Editing**         | Live editor with diagnostics and sliders                 | None built in           | None built in               |
-| **Flashing safety** | Flash audit against WCAG 2.3.1 and a live governor       | None built in           | None built in               |
+| **Flashing safety** | Flash audit, stricter than WCAG 2.3.1, and a live governor | None built in           | None built in               |
 | **Finding presets** | Search, collections, previews, favorites, history, links | Up to the host app      | Playlist files              |
 
 **How close to MilkDrop is it?** A CI test compiles all 1,750 presets in the bundled Butterchurn pack (a different set from the catalog above) for both WebGL2 and WebGPU. None is unsupported on either, and 1,578 run with no approximation on both; the other 172 approximate a shader on WebGPU or use a name the expression VM doesn't know ([the test](./tests/corpus/butterchurn-corpus-support.test.ts)). Matching native projectM pixel for pixel is a stricter check, made one preset at a time; it covers 13 reference presets, and most still fail it ([scoreboard](./docs/MILKDROP_PROJECTM_PARITY_PLAN.md#current-scoreboard)). If a preset looks wrong, [report it](#contributing).
@@ -99,10 +99,10 @@ node compile.mjs your-preset.milk
 
 ## What's different
 
-Butterchurn ran presets in a browser first, and MilkDrop 2 had a live editor that Stims brings back. Three things are new ([details](./docs/LINEAGE_AND_CREDITS.md#what-stims-contributes)):
+MilkDrop presets ran in a browser before Stims, in Milkshake (2011) and Butterchurn (2018), and MilkDrop 2 had a live editor that Stims brings back. Stims adds three things ([details](./docs/LINEAGE_AND_CREDITS.md#what-stims-contributes)):
 
 - **Per-pixel equations run on the GPU.** On WebGPU they compile into the shader for 1,094 of the 1,102 catalog presets with per-pixel code, and fuzz tests hold the GPU, JIT and interpreter to the same results.
-- **Differences from native projectM are measured and published.** The last graded run (2026-09-01) passed 1 of 13 reference presets, and most still differ visibly.
+- **Differences from native projectM are measured and published.** The last graded run (2026-12-21) passed 1 of 13 reference presets, and most still differ visibly.
 - **The corpus is analysed as programs.** `bun run lab:dataflow` reads which audio reaches each control from the equations alone, and the editor shows the same reading.
 
 ## How it works

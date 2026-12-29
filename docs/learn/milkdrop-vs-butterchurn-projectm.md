@@ -16,7 +16,7 @@ Butterchurn and projectM are the projects most people arrive from. Both are rend
 
 ## What Stims adds
 
-Butterchurn ran MilkDrop presets in a browser first, and MilkDrop 2 already let you edit a preset while it played; the Stims editor brings that back. Three things underneath are new:
+MilkDrop presets ran in a browser before Stims, in Milkshake (2011) and Butterchurn (2018), and MilkDrop 2 already let you edit a preset while it played; the Stims editor brings that back. Stims adds three things underneath:
 - **The warp runs on the GPU.** On WebGPU, a preset's per-pixel equations run for every point of the warp mesh at once, in all but 8 of the 1,102 catalog presets that have them. Butterchurn and projectM work through the points one at a time on the CPU.
 - **Fidelity is measured, one preset at a time.** Frames are compared with native projectM, and every measured preset's result is published, failures included. Only a few presets have been measured so far.
 - **Stims analyses the equations as well as running them.** Without playing a preset, it can say which parts of the music reach which parts of the picture.
