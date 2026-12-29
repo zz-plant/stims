@@ -324,13 +324,20 @@ async function executeWorkspaceAudioStart({
       },
     });
     replaceFileAudio();
+    // As for the microphone: the route names the source once it plays, and
+    // a start that fails ends the share, or the browser keeps capturing.
+    try {
+      await startAudioSource({
+        source,
+        stream,
+        cropTarget: youtubePreviewRef.current,
+        launchState: nextRouteState,
+      });
+    } catch (error) {
+      stream.getTracks().forEach((track) => track.stop());
+      throw error;
+    }
     commitRoute(nextRouteState);
-    await startAudioSource({
-      source,
-      stream,
-      cropTarget: youtubePreviewRef.current,
-      launchState: nextRouteState,
-    });
     return { ok: true, source };
   } catch (error) {
     const message =

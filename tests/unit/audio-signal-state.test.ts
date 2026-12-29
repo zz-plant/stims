@@ -1,11 +1,27 @@
-import { expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 import {
+  type AudioSignalState,
   classifyAudioSignal,
   describeAudioSignal,
   isInheritedLevel,
   nextSignalMark,
   SILENCE_GRACE_MS,
+  useAudioSignalState,
 } from '../../src/js/frontend/audio-signal-state.ts';
+import { setAudioEnergy } from '../../src/js/frontend/engine-audio-energy-store.ts';
+
+let root: Root | null = null;
+let host: HTMLElement | null = null;
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+  root = null;
+  host = null;
+  setAudioEnergy(0);
+});
 
 test('no source reads as off, whatever the meter last said', () => {
   expect(
@@ -113,4 +129,28 @@ test('a level inherited from the previous source is not believed', () => {
   expect(isInheritedLevel(0, 0.6)).toBe(false);
   // Nothing inherited (a first source in a fresh session) is never withheld.
   expect(isInheritedLevel(0.6, null)).toBe(false);
+});
+
+test('switching from one running source to another restarts the judgement', () => {
+  const seen: AudioSignalState[] = [];
+  function Probe({ source }: { source: string }) {
+    seen.push(useAudioSignalState(true, source));
+    return null;
+  }
+  (
+    globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
+  ).IS_REACT_ACT_ENVIRONMENT = true;
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+
+  act(() => root?.render(createElement(Probe, { source: 'demo' })));
+  act(() => setAudioEnergy(0.5));
+  expect(seen.at(-1)).toBe('live');
+
+  // The demo's last level is still in the store when the microphone starts.
+  // Both are running, so a hook that only watched "is anything running"
+  // carried the demo's verdict over to a microphone that has sent nothing.
+  act(() => root?.render(createElement(Probe, { source: 'microphone' })));
+  expect(seen.at(-1)).toBe('silent');
 });

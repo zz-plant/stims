@@ -122,7 +122,7 @@ export function AudioStatusControl({
   const { ui, engine } = useWorkspace();
   const { engineSnapshot } = useEngineSnapshot();
   const audioSource = engineSnapshot?.audioSource ?? null;
-  const state = useAudioSignalState(Boolean(audioSource));
+  const state = useAudioSignalState(Boolean(audioSource), audioSource);
   const sourceName = audioSource ? (SOURCE_NAMES[audioSource] ?? null) : null;
   const [playlist, setPlaylist] = useState<FilePlaylistSnapshot | null>(() =>
     getActiveFilePlaylist(),

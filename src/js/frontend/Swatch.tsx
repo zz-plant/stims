@@ -20,6 +20,7 @@
 import { useEffect, useRef } from 'react';
 import {
   getAudioBands,
+  getAudioEnergy,
   subscribeAudioEnergy,
 } from './engine-audio-energy-store.ts';
 import { type BandReads, cachedBandReads } from './preset-band-reads.ts';
@@ -55,6 +56,22 @@ export function describeBandReads(reads: BandReads | null): string {
     : 'Not driven by bass, mid or treble';
 }
 
+/**
+ * A band's column height, 0 to 1. The store's bands are MilkDrop's relative
+ * scale: 1.0 is "as loud as this track usually is", silence also reads 1.0,
+ * and hits run to 5. Drawn raw, against a column that tops out at 1, every
+ * bar sat at full height through silence and steady music alike. So the
+ * relative level sets the shape, a beat at 1.8 reaching the top, and the
+ * overall level scales it, which brings silence down to nothing.
+ */
+function scaleBandForMeter(relativeBand: number, energy: number) {
+  if (energy <= 0.005) return 0;
+  return Math.min(
+    1,
+    Math.max(0, (relativeBand / 1.8) * Math.min(1, energy * 1.15)),
+  );
+}
+
 export function SwatchGraph({
   reads = null,
   className,
@@ -77,9 +94,12 @@ export function SwatchGraph({
       const node = graphRef.current;
       if (!node) return;
       const bands = getAudioBands();
-      node.style.setProperty('--band-bass', bands.bass.toFixed(3));
-      node.style.setProperty('--band-mid', bands.mid.toFixed(3));
-      node.style.setProperty('--band-treble', bands.treble.toFixed(3));
+      const energy = getAudioEnergy();
+      const level = (band: number) =>
+        scaleBandForMeter(band, energy).toFixed(3);
+      node.style.setProperty('--band-bass', level(bands.bass));
+      node.style.setProperty('--band-mid', level(bands.mid));
+      node.style.setProperty('--band-treble', level(bands.treble));
     };
     paint();
     return subscribeAudioEnergy(paint);

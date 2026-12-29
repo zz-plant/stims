@@ -56,15 +56,22 @@ type AudioSourcePanelProps = {
 };
 
 /**
- * One device enumeration per page, shared by every mount of this panel.
+ * One device enumeration at a time, shared by every mount of this panel.
  *
  * This panel renders twice concurrently — once in the home hero, which stays
  * mounted for the whole session, and once in Settings — so a per-instance
  * effect asked the browser for the device list twice on every Settings open.
  * enumerateDevices also prompts a permission-state check in some browsers,
  * making the duplicate more than just wasted work.
+ *
+ * The shared list is read again when it can have changed: the browser
+ * reports a device change, or the microphone was just allowed. Until that
+ * permission Chrome lists one unnamed input, so a list kept from page load
+ * never offered the microphone picker or a microphone plugged in later.
  */
 let audioInputsPromise: Promise<MediaDeviceInfo[]> | null = null;
+const audioInputsListeners = new Set<() => void>();
+let watchedMediaDevices: MediaDevices | null = null;
 
 function listAudioInputs(): Promise<MediaDeviceInfo[]> {
   if (!navigator.mediaDevices?.enumerateDevices) return Promise.resolve([]);
@@ -73,6 +80,27 @@ function listAudioInputs(): Promise<MediaDeviceInfo[]> {
     .then((devices) => devices.filter((d) => d.kind === 'audioinput'))
     .catch(() => []);
   return audioInputsPromise;
+}
+
+function refreshAudioInputs() {
+  audioInputsPromise = null;
+  for (const listener of audioInputsListeners) listener();
+}
+
+function subscribeAudioInputs(listener: () => void) {
+  const mediaDevices = navigator.mediaDevices;
+  if (
+    mediaDevices &&
+    mediaDevices !== watchedMediaDevices &&
+    typeof mediaDevices.addEventListener === 'function'
+  ) {
+    watchedMediaDevices = mediaDevices;
+    mediaDevices.addEventListener('devicechange', refreshAudioInputs);
+  }
+  audioInputsListeners.add(listener);
+  return () => {
+    audioInputsListeners.delete(listener);
+  };
 }
 
 /** m:ss, or h:mm:ss once a video runs past an hour. */
@@ -244,21 +272,30 @@ export function AudioSourcePanel({
 
   const [audioDevices, setAudioDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState('');
-  const deviceInitRef = useRef(false);
   const mobileDevice = isMobileDevice();
 
   useEffect(() => {
     if (mobileDevice) return;
     const unmounted = new AbortController();
-    void listAudioInputs().then((inputs) => {
-      if (unmounted.signal.aborted) return;
-      setAudioDevices(inputs);
-      if (!deviceInitRef.current && inputs.length > 0) {
-        deviceInitRef.current = true;
-        setSelectedDeviceId(inputs[0].deviceId);
-      }
-    });
-    return () => unmounted.abort();
+    const load = () => {
+      void listAudioInputs().then((inputs) => {
+        if (unmounted.signal.aborted) return;
+        setAudioDevices(inputs);
+        // Keep the choice while its device is listed. The list read before
+        // permission has no real ids, so a choice from it names nothing.
+        setSelectedDeviceId((current) =>
+          inputs.some((device) => device.deviceId === current)
+            ? current
+            : (inputs[0]?.deviceId ?? ''),
+        );
+      });
+    };
+    load();
+    const unsubscribe = subscribeAudioInputs(load);
+    return () => {
+      unmounted.abort();
+      unsubscribe();
+    };
   }, [mobileDevice]);
 
   const { displayCaptureDropsAudio, canCaptureDisplayAudio } =
@@ -539,10 +576,13 @@ export function AudioSourcePanel({
           disabled={!engineReady}
           aria-describedby={!engineReady ? disabledDescription : undefined}
           onClick={() =>
-            onAudioStart(
+            void onAudioStart(
               'microphone',
               mobileDevice ? undefined : selectedDeviceId || undefined,
-            )
+            ).then((outcome) => {
+              // Allowing the microphone gives the inputs their names and ids.
+              if (outcome.ok && !mobileDevice) refreshAudioInputs();
+            })
           }
         >
           <UiIcon
