@@ -143,6 +143,7 @@ import type {
   MilkdropExperienceController,
   MilkdropExperienceSnapshot,
 } from './runtime-types.ts';
+import { layoutFromFrameState } from './stage-hit-test.ts';
 import type {
   MilkdropCompiledPreset,
   MilkdropFrameState,
@@ -1350,6 +1351,7 @@ export function createMilkdropExperience({
     // passing their values froze them at the boot preset and no renderer.
     getActiveCompiled: () => activeCompiled,
     getActivePresetId: () => activePresetId,
+    getCurrentFrameState: () => currentFrameState,
     getAdapter: () => adapter,
     qualityControl,
     applyQualityPreset,
@@ -1439,6 +1441,9 @@ function buildExperienceController(
     },
     getActiveCompiledPreset() {
       return deps.getActiveCompiled();
+    },
+    getStageLayout() {
+      return layoutFromFrameState(deps.getCurrentFrameState());
     },
     getActivePresetId() {
       return deps.getActivePresetId();

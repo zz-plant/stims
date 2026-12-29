@@ -10,6 +10,7 @@ import type { MilkdropCompiledPreset } from 'milkdrop-toolchain/src/compiler-typ
 import type { MilkdropShaderExecutionMode } from 'milkdrop-toolchain/src/shader-execution-mode.ts';
 import type { AdaptiveQualityState } from '../core/services/adaptive-quality-controller.ts';
 import type { MilkdropCatalogEntry } from './catalog-types.ts';
+import type { StageLayout } from './stage-hit-test.ts';
 
 /**
  * The per-frame signal environment a host feeds to compiled presets. Defined
@@ -190,6 +191,9 @@ export interface MilkdropExperienceController {
   };
   applyFields(updates: unknown): unknown;
   getActiveCompiledPreset(): MilkdropCompiledPreset | null;
+  /** Where the last frame drew its custom waves and warp centre, for the
+   * canvas inspector's click. Null before the first frame. */
+  getStageLayout(): StageLayout | null;
   getActivePresetId(): string | null;
   selectPreset(module: unknown, options?: unknown): Promise<unknown>;
   goBackPreset(): Promise<unknown>;

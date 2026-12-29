@@ -36,6 +36,7 @@ const FORWARDED = {
   setAudioCuts: { fallback: null },
   getFieldLive: { fallback: undefined },
   getBaseFieldLive: { fallback: undefined },
+  getStageLayout: { fallback: null },
   stepPlaybackFrame: { fallback: false },
   applyEditorSourceAwaited: { fallback: null, async: true },
   applyEditorFieldsAwaited: { fallback: null, async: true },

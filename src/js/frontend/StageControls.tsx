@@ -931,6 +931,7 @@ export function StageControls({
             announce: ui.setStatusMessage,
             readBase: (control) => engine.getBaseFieldLive(control),
             setLive: (control, value) => engine.updateFieldLive(control, value),
+            readStage: () => engine.getStageLayout(),
           }),
         ).then(
           (on) =>

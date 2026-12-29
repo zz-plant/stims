@@ -1039,6 +1039,12 @@ export function createMilkdropEngineAdapter() {
       return experience?.getBaseLiveField?.(key);
     },
 
+    /** Where the last frame drew its custom waves and warp centre, for the
+     * canvas inspector's click. */
+    getStageLayout() {
+      return experience?.getStageLayout?.() ?? null;
+    },
+
     /** Read-only debug accessor for the active preset's compiled IR. */
     getActiveCompiledPreset() {
       return experience?.getActiveCompiledPreset() ?? null;

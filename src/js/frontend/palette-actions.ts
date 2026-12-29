@@ -354,6 +354,7 @@ export function buildPaletteActions(
               engineBridgeRef.current.getBaseFieldLive(control),
             setLive: (control, value) =>
               engineBridgeRef.current.updateFieldLive(control, value),
+            readStage: () => engineBridgeRef.current.getStageLayout(),
           }),
         ).then(
           (on) =>
