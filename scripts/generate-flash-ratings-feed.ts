@@ -2,7 +2,8 @@
  * Publish the catalog's flash ratings as a feed other MilkDrop players can import.
  *
  * The WCAG 2.3.1 audit (`lab:flash-audit`, merged by `catalog:merge-flash`)
- * writes a `sensoryProfile` into catalog.json, which only Stims reads. This
+ * writes a `sensoryProfile` into Stims' own preset catalogs, which only Stims
+ * reads. This
  * turns those profiles into `public/milkdrop-presets/flash-ratings.json`, a
  * small, stable file that projectM, Kodi and Butterchurn-based players can
  * fetch to warn on or skip presets measured as flashing.
@@ -29,9 +30,9 @@ import {
   type FlashRiskLevel,
   type PresetSensoryProfile,
 } from '../src/js/core/sensory-profile.ts';
+import { readBrowsablePresets } from './preset-catalogs.ts';
 
 const PUBLIC_DIR = join(import.meta.dir, '..', 'public');
-const CATALOG_PATH = join(PUBLIC_DIR, 'milkdrop-presets', 'catalog.json');
 export const FEED_PATH = join(
   PUBLIC_DIR,
   'milkdrop-presets',
@@ -252,7 +253,7 @@ export function serializeFeed(feed: FlashRatingsFeed): string {
 
 /** The feed as the committed catalog and preset files produce it. */
 export function buildFromRepository(): string {
-  const catalog = JSON.parse(readFileSync(CATALOG_PATH, 'utf8')) as Catalog;
+  const catalog: Catalog = { presets: readBrowsablePresets() };
   const feed = buildFlashRatingsFeed(catalog, (file) =>
     readFileSync(join(PUBLIC_DIR, file), 'utf8'),
   );
@@ -271,11 +272,11 @@ function main() {
   if (check) {
     if (current !== next) {
       console.error(
-        'flash-ratings.json is out of date with catalog.json. Run: bun run generate:flash-ratings',
+        'flash-ratings.json is out of date with the preset catalogs. Run: bun run generate:flash-ratings',
       );
       process.exit(1);
     }
-    console.log('flash-ratings.json matches catalog.json.');
+    console.log('flash-ratings.json matches the preset catalogs.');
     return;
   }
   writeFileSync(FEED_PATH, next);
