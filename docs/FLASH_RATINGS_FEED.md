@@ -18,15 +18,14 @@ Each listed preset was rendered by Stims' engine and tested against the
 size, darkness and area rules of WCAG 2.3.1 (more than three general or red
 flashes in any one second, over a quarter of a 10-degree visual field), using
 the same `flash-guard` classifier Stims uses for its own Reduce flashing
-setting. The count is stricter than WCAG's: every reversal is one flash here,
-and WCAG counts a rise and the fall after it as one, so the rates read about
-twice as high.
+setting. Every reversal counts as a flash, so the rates read about
+twice as high as WCAG's.
 [Sensory accessibility](./SENSORY_ACCESSIBILITY.md#flash-safety-specification)
 has the full specification and how the audit was built.
 
 | `rating` | `label` | Meaning |
 | --- | --- | --- |
-| `high` | Frequent flashing | More than three reversals a second on the general or red channel. `overWcagLimit` is `true`, but a preset with a peak of 4 to 6 is within the limit as WCAG counts it. |
+| `high` | Frequent flashing | More than three reversals a second on the general or red channel. `overWcagLimit` is `true`. A peak of 4 to 6 is within WCAG's own limit. |
 | `medium` | Some flashing | 2 to 3 flashes a second: at the limit or close under it. |
 | `low` | Occasional flashing | Some flashing, under 2 a second. |
 | `none` | No flashing measured | Measured, and no flash found. |

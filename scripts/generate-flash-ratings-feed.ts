@@ -175,7 +175,7 @@ const METHOD =
   'the two; earlier ratings may come from 60 fps alone.';
 
 const CAVEATS = [
-  'Rates count every reversal of luminance. WCAG 2.3.1 counts a rise and the fall after it as one flash, so by its count they are about half, and a preset with a peak of 4 to 6 is within its limit although overWcagLimit is true.',
+  'Rates count every reversal of luminance, so they read about twice as high as WCAG 2.3.1 counts. A peak of 4 to 6 is within its limit, though overWcagLimit is true.',
   'A rating flags content for review. It is not a medical determination, and no rating, including "none", means a preset is safe for any person.',
   'A preset absent from this feed has not been measured. Treat it as unknown, not as calm.',
   "Ratings describe Stims' render, which has not been certified against MilkDrop's for most presets. Another player's render of the same preset can differ.",

@@ -43,8 +43,8 @@
   </header>
 
   <div class="hero">
-    <h1>Count flashes more strictly than WCAG does, and dim them while they happen.</h1>
-    <p class="lead">Luminance changes of 10% or more that reverse the one before, in any 10-degree visual field, more than three times in any second, plus the PEAT/Harding red-flash criterion. WCAG counts a rise and the fall after it as one flash; this counts each reversal, so a steady strobe reads about twice its WCAG rate. The offline half audits frames you already have. The live half watches a canvas, counts the same flashes as they appear, and solves for the brightness that puts the next one under the limit. Pure TypeScript, no dependencies.</p>
+    <h1>Count flashes twice as strictly as WCAG, and dim them while they happen.</h1>
+    <p class="lead">Luminance changes of 10% or more that reverse the one before, in any 10-degree visual field, more than three times in any second, plus the PEAT/Harding red-flash criterion. The offline half audits frames you already have. The live half watches a canvas, counts the same flashes as they appear, and solves for the brightness that puts the next one under the limit. Pure TypeScript, no dependencies.</p>
     <div class="row">
       <span class="install"><span>npm install flash-guard</span><button type="button" class="btn" data-copy="npm install flash-guard">copy</button></span>
       <a class="btn primary" href="#check">Check a video</a>
@@ -126,7 +126,7 @@
         <tr><td>A flash is a pair of opposing changes in relative luminance of 10% or more of maximum</td><td>A tile transition qualifies when the swing is at least 0.1; a flash is counted when a qualifying field-wide transition reverses the previous one</td></tr>
         <tr><td>...where the darker image is below 0.80</td><td>The darker end of the pair must be under 0.8</td></tr>
         <tr><td>The flashing area must exceed 25% of any 10-degree visual field</td><td>A window a third of each axis slides across the tile grid with a summed-area table; the transition counts if any window has 25% qualifying pixels</td></tr>
-        <tr><td>More than three flashes in any one-second period fails</td><td>Peak count of reversals over any sliding 1 s window, compared against 3; WCAG would count each pair once</td></tr>
+        <tr><td>More than three flashes in any one-second period fails</td><td>Peak count of reversals over any sliding 1 s window, compared against 3</td></tr>
         <tr><td>Red flash: a transition to or from a saturated red</td><td>Saturated when R/(R+G+B) is at least 0.8; qualifies when max(0, R-G-B)·320 changes by more than 20</td></tr>
       </tbody>
     </table>
