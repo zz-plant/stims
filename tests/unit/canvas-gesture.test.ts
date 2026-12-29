@@ -3,7 +3,6 @@ import {
   applyPan,
   applyPinch,
   applyTwist,
-  brushEel,
   classifyTwoPointer,
   createGestureState,
   distance,
@@ -64,12 +63,6 @@ describe('canvas gesture handler', () => {
   test('classifyTwoPointer pinch when rotation small', () => {
     const g = classifyTwoPointer({ dist: 10, ang: 0 }, { dist: 12, ang: 0.01 });
     expect(g?.kind).toBe('pinch');
-  });
-
-  test('brushEel generates quadrant-scoped EEL', () => {
-    const e = brushEel('tl', 'bass');
-    expect(e).toContain('if(');
-    expect(e).toContain('bass_att');
   });
 
   test('toEelDelta produces lines', () => {

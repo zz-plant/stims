@@ -26,7 +26,7 @@ import {
   QUALITY_STORAGE_KEY,
   setQualityPresetById,
 } from '../core/settings-panel.ts';
-import { applyRecipe } from '../milkdrop/cookbook.ts';
+import { markEditorUndoStep } from '../milkdrop/overlay/editor-undo-steps.ts';
 import { resolvePresetId } from '../milkdrop/preset-id-resolution.ts';
 import { FIRST_RUN_PRESET_ID } from '../milkdrop/runtime/first-run-preset.ts';
 import { scheduleOnFirstIntent } from '../utils/browser/idle-task.ts';
@@ -43,7 +43,10 @@ import {
 } from './engine-audio-energy-store.ts';
 import { setActiveFileAudioPaused } from './file-audio.ts';
 import { useAudioSourceSync } from './hooks/use-audio-source-sync.ts';
-import { useCanvasGestures } from './hooks/use-canvas-gestures.ts';
+import {
+  gestureCommitSource,
+  useCanvasGestures,
+} from './hooks/use-canvas-gestures.ts';
 import { useCatalogLoading } from './hooks/use-catalog-loading.ts';
 import { useDocumentDatasetSync } from './hooks/use-document-dataset-sync.ts';
 import {
@@ -465,15 +468,10 @@ export function useWorkspaceSessionState({
     const engine = engineRef.current;
     const source = engineSnapshotRef.current?.currentSource;
     if (!engine || !source) return;
-    const lines: string[] = [];
-    if (Math.abs(delta.zoom) > 1e-4) {
-      lines.push(`zoom = zoom + ${delta.zoom.toFixed(4)};`);
-    }
-    if (Math.abs(delta.rot) > 1e-4) {
-      lines.push(`rot = rot + ${delta.rot.toFixed(4)};`);
-    }
-    if (lines.length === 0) return;
-    const next = applyRecipe(source, { code: { perFrame: lines } }).source;
+    const next = gestureCommitSource(source, delta);
+    if (next === null) return;
+    // One gesture, one Undo, even when it follows another closely.
+    markEditorUndoStep(next);
     engine.updateEditorSource(next);
     // The equation now carries the gesture; drop the live preview so the
     // two do not apply twice.
