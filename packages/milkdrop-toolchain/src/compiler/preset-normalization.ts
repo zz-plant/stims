@@ -102,10 +102,17 @@ export function defaultSourceId(rawTitle: string) {
 
 export function normalizeString(rawValue: string) {
   const trimmed = rawValue.trim();
-  if (
-    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-    (trimmed.startsWith("'") && trimmed.endsWith("'"))
-  ) {
+  if (trimmed.length > 1 && trimmed.startsWith('"') && trimmed.endsWith('"')) {
+    // Format writes these with JSON.stringify. Taking only the quotes off
+    // kept its backslashes, so a title with quotes in it gained more of them
+    // each time it was opened.
+    try {
+      return JSON.parse(trimmed) as string;
+    } catch {
+      return trimmed.slice(1, -1);
+    }
+  }
+  if (trimmed.length > 1 && trimmed.startsWith("'") && trimmed.endsWith("'")) {
     return trimmed.slice(1, -1);
   }
   return trimmed;

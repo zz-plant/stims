@@ -83,6 +83,20 @@ per_pixel_1=zoom = zoom + 0.0;
     expect(compiled.formattedSource).toContain('title="Smoke Preset"');
   });
 
+  test.each(['He said "hi" twice', '"Quoted"', 'a//b', '"//', "it's 5\\6"])(
+    'keeps the title %s through Format, however often it is opened',
+    (title) => {
+      let raw = compileMilkdropPresetSource('zoom=1\n', {
+        title,
+      }).formattedSource;
+      for (let open = 0; open < 3; open += 1) {
+        const compiled = compileMilkdropPresetSource(raw, { title: 'other' });
+        expect(compiled.ir.title).toBe(title);
+        raw = compiled.formattedSource;
+      }
+    },
+  );
+
   test('preserves source titles when untitled presets are imported', () => {
     const compiled = compileMilkdropPresetSource('wave_r=1\n', {
       id: 'imported-projectm',
