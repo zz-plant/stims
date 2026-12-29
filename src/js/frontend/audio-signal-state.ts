@@ -160,7 +160,12 @@ export function describeAudioSignal(
  * than derived from the subscription alone; the subscription's job is only to
  * keep the "last time we heard something" mark fresh.
  */
-export function useAudioSignalState(hasSource: boolean): AudioSignalState {
+export function useAudioSignalState(
+  hasSource: boolean,
+  /** Which source is running. A switch between two running sources restarts
+   * the judgement as a start from nothing does. */
+  sourceKey: string | null = null,
+): AudioSignalState {
   const [state, setState] = useState<AudioSignalState>(() =>
     classifyAudioSignal({
       hasSource,
@@ -170,6 +175,7 @@ export function useAudioSignalState(hasSource: boolean): AudioSignalState {
   );
   const lastSignalAtRef = useRef<number | null>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: sourceKey is a change signal, not a value read in the body
   useEffect(() => {
     // A source change restarts the judgement: carrying the previous source's
     // mark forward would report a fresh microphone as live on the strength of
@@ -218,7 +224,7 @@ export function useAudioSignalState(hasSource: boolean): AudioSignalState {
       unsubscribeGate();
       if (timer !== null) clearInterval(timer);
     };
-  }, [hasSource]);
+  }, [hasSource, sourceKey]);
 
   return state;
 }

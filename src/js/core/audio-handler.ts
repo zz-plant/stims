@@ -1666,9 +1666,13 @@ export function getCachedDemoAudioStream() {
       released = true;
       cachedDemoUsers = Math.max(0, cachedDemoUsers - 1);
       if (cachedDemoUsers === 0 && cachedDemoAudio) {
-        setHostAudioSink(null);
-        await cachedDemoAudio.teardown();
+        // Let go of the cache before the async close. A demo started again
+        // while it closed was handed this stopped stream, then lost its own
+        // cache entry when the close finished.
+        const instance = cachedDemoAudio;
         cachedDemoAudio = null;
+        setHostAudioSink(null);
+        await instance.teardown();
       }
     },
   };

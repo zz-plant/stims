@@ -169,6 +169,40 @@ describe('shell orchestration route commits', () => {
       expect(second.ok).toBe(false);
       expect((await first).ok).toBe(true);
     });
+
+    test('a granted tab share that fails to start is ended, and the route left alone', async () => {
+      const stopped: string[] = [];
+      const makeTrack = (kind: string) => ({
+        kind,
+        stop: () => stopped.push(kind),
+        addEventListener: () => {},
+        getSettings: () => ({ displaySurface: 'browser' }),
+      });
+      const tracks = [makeTrack('video'), makeTrack('audio')];
+      const restoreMediaDevices = replaceProperty(navigator, 'mediaDevices', {
+        getDisplayMedia: async () => ({
+          getTracks: () => tracks,
+          getAudioTracks: () => tracks.filter((t) => t.kind === 'audio'),
+          getVideoTracks: () => tracks.filter((t) => t.kind === 'video'),
+        }),
+      });
+      const commit = jest.fn();
+      const api = render(commit, {
+        startAudioSource: async () => {
+          throw new Error('The capture could not start.');
+        },
+      });
+
+      const outcome = await api
+        .handleAudioStart('tab')
+        .finally(restoreMediaDevices);
+
+      expect(outcome.ok).toBe(false);
+      // Otherwise the browser's "sharing this tab" bar stays up with nothing
+      // listening, and the route claims a tab source that never started.
+      expect(stopped.sort()).toEqual(['audio', 'video']);
+      expect(commit).not.toHaveBeenCalled();
+    });
   });
 
   /**

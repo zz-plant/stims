@@ -450,12 +450,15 @@ export async function setMilkdropCapturedVideoStream(
   video.srcObject = stream;
 
   try {
-    const playPromise = video.play().catch(() => {});
+    // Both waits share the 250 ms cap. play() on this detached element can
+    // stay pending for good (Chrome, capturing a background tab), and an
+    // unbounded wait on it held the source switch open, so every later
+    // switch was refused as "still starting".
+    const playPromise = Promise.resolve(video.play()).catch(() => {});
     await Promise.race([
-      waitForCaptureReady(video),
+      Promise.all([playPromise, waitForCaptureReady(video)]),
       new Promise<void>((resolve) => setTimeout(resolve, 250)),
     ]);
-    await playPromise;
   } catch (_error) {
     // Keep the loop alive; some browsers resolve readiness only after play starts.
   }
