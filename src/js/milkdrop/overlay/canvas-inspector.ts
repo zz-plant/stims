@@ -3,10 +3,13 @@
  *
  * Passive at runtime: no work during playback. On a click while inspect mode
  * is active, the clicked pixel is converted to normalized MilkDrop mesh
- * coordinates and the preset's dataflow is consulted to name the per-pixel
- * controls that drive that spot and the audio signals behind them. A small
- * floating card renders the result. Escape, or the card's ×, leaves inspect
- * mode in one step; a click on another spot moves the card there.
+ * coordinates and tested against what the last frame drew there
+ * (stage-hit-test.ts). A click on a custom wave names that wave; a click on
+ * the warp centre names cx and cy; anywhere else, the preset's dataflow names
+ * the per-pixel controls that drive that spot. Each comes with the audio
+ * signals behind it. A small floating card renders the result. Escape, or
+ * the card's ×, leaves inspect mode in one step; a click on another spot
+ * moves the card there.
  *
  * Each control in the card has an Edit code button that opens the editor on
  * the line that assigns it. Where the preset's base value reaches the
@@ -21,10 +24,17 @@ import '../../../css/shell/canvas-inspector.css';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import {
   analyzePresetDataflow,
+  controlAudio,
+  drawnPartAudio,
   type PresetDataflow,
 } from 'milkdrop-toolchain/src/preset-dataflow.ts';
 import { registerEscapeHandler } from '../../core/modal-utils.ts';
 import { baseReachesControl } from '../control-line.ts';
+import {
+  hitTestStage,
+  type StageHit,
+  type StageLayout,
+} from '../stage-hit-test.ts';
 
 export type InspectCoords = {
   /** Normalized 0..1, left-to-right. */
@@ -46,6 +56,8 @@ export type DrivingControl = {
 
 export type InspectResult = {
   coords: InspectCoords;
+  /** The custom wave or warp centre the click landed on, if any. */
+  hit: StageHit | null;
   controls: DrivingControl[];
 };
 
@@ -63,6 +75,8 @@ export interface CanvasInspectorHooks {
   readBase?: (control: string) => number | undefined;
   /** Apply a value to the running preset without recompiling. */
   setLive?: (control: string, value: number) => void;
+  /** Where the last frame drew its custom waves and warp centre. */
+  readStage?: () => StageLayout | null;
 }
 
 /**
@@ -121,23 +135,54 @@ export function drivingControls(
   return out;
 }
 
+/** The controls behind what a click hit: the wave's own code, or cx and cy. */
+export function hitControls(
+  hit: StageHit,
+  dataflow: PresetDataflow | null,
+  partAudio: ReadonlyMap<string, string[]> | null,
+): DrivingControl[] {
+  if (hit.kind === 'wave') {
+    const name = `wave_${hit.slot}`;
+    return [{ name, audio: [...(partAudio?.get(name) ?? [])] }];
+  }
+  return ['cx', 'cy'].map((name) => ({
+    name,
+    audio: dataflow ? [...(controlAudio(dataflow, name) ?? [])] : [],
+  }));
+}
+
 export function buildInspectResult(
   px: number,
   py: number,
   width: number,
   height: number,
   dataflow: PresetDataflow | null,
+  layout: StageLayout | null = null,
+  partAudio: ReadonlyMap<string, string[]> | null = null,
 ): InspectResult {
+  const hit = hitTestStage(layout, px, py, width, height);
   return {
     coords: pixelToCoords(px, py, width, height),
-    controls: drivingControls(dataflow),
+    hit,
+    controls: hit
+      ? hitControls(hit, dataflow, partAudio)
+      : drivingControls(dataflow),
   };
+}
+
+/** The card's line naming what the click landed on. */
+export function hitDescription(hit: StageHit): string {
+  return hit.kind === 'wave'
+    ? `Custom wave ${hit.slot} draws here.`
+    : 'The warp centre is here: rot, sx and sy turn the picture about it.';
 }
 
 class CanvasInspector {
   readonly element: HTMLElement;
   private readonly card: HTMLElement;
   private dataflow: PresetDataflow | null = null;
+  /** The sound reaching each drawn part, keyed `wave_0`, `shape_1`, … */
+  private partAudio: ReadonlyMap<string, string[]> | null = null;
   private source: string | null = null;
   private hooks: CanvasInspectorHooks = {};
   private releaseEscape: (() => void) | null = null;
@@ -162,8 +207,10 @@ class CanvasInspector {
     dataflow: PresetDataflow | null,
     hooks: CanvasInspectorHooks,
     source: string | null,
+    partAudio: ReadonlyMap<string, string[]> | null,
   ) {
     this.dataflow = dataflow;
+    this.partAudio = partAudio;
     this.hooks = hooks;
     this.source = source;
     this.attachedCanvas = canvas;
@@ -179,6 +226,8 @@ class CanvasInspector {
         rect.width,
         rect.height,
         this.dataflow,
+        this.hooks.readStage?.() ?? null,
+        this.partAudio,
       );
       this.renderCard(
         result,
@@ -228,7 +277,7 @@ class CanvasInspector {
     width: number,
     height: number,
   ) {
-    const { coords, controls } = result;
+    const { coords, hit, controls } = result;
     this.card.replaceChildren();
     this.card.hidden = false;
 
@@ -252,6 +301,13 @@ class CanvasInspector {
     where.className = 'stims-canvas-inspector__where';
     where.textContent = `u ${coords.u.toFixed(2)} · v ${coords.v.toFixed(2)} · rad ${coords.rad.toFixed(2)}`;
     this.card.appendChild(where);
+
+    if (hit) {
+      const what = document.createElement('p');
+      what.className = 'stims-canvas-inspector__what';
+      what.textContent = hitDescription(hit);
+      this.card.appendChild(what);
+    }
 
     if (controls.length === 0) {
       const empty = document.createElement('p');
@@ -293,6 +349,11 @@ class CanvasInspector {
       }
       li.appendChild(head);
 
+      // A wave or the warp centre has no neutral value to scale about.
+      if (hit) {
+        list.appendChild(li);
+        continue;
+      }
       const base = this.hooks.readBase?.(c.name);
       const scalable =
         this.source !== null && baseReachesControl(this.source, c.name);
@@ -360,6 +421,7 @@ export function toggleCanvasInspector(
   dataflow: PresetDataflow | null,
   hooks: CanvasInspectorHooks = {},
   source: string | null = null,
+  partAudio: ReadonlyMap<string, string[]> | null = null,
 ): boolean {
   if (inspector) {
     inspector.detach();
@@ -368,7 +430,7 @@ export function toggleCanvasInspector(
   }
   if (!stage || !canvas) return false;
   inspector = new CanvasInspector();
-  inspector.attach(stage, canvas, dataflow, hooks, source);
+  inspector.attach(stage, canvas, dataflow, hooks, source, partAudio);
   return true;
 }
 
@@ -395,16 +457,25 @@ export function toggleCanvasInspectorForSource(
   hooks: CanvasInspectorHooks = {},
 ): boolean {
   let dataflow: PresetDataflow | null = null;
+  let partAudio: ReadonlyMap<string, string[]> | null = null;
   if (source) {
     try {
       const ir = compileMilkdropPresetSource(source, {
         id: presetId ?? 'current',
       }).ir;
       dataflow = analyzePresetDataflow(ir);
+      partAudio = drawnPartAudio(ir, dataflow);
     } catch {
       dataflow = null;
     }
   }
   const canvas = stage?.querySelector('canvas') ?? null;
-  return toggleCanvasInspector(stage, canvas, dataflow, hooks, source ?? null);
+  return toggleCanvasInspector(
+    stage,
+    canvas,
+    dataflow,
+    hooks,
+    source ?? null,
+    partAudio,
+  );
 }

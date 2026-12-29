@@ -523,6 +523,8 @@ export function buildCustomWaves({
       // procedural path still sees every enabled wave. Flagged so a renderer
       // drawing both lists knows not to draw this one twice.
       visualWave.proceduralBacked = useProcedural;
+      // The IR counts slots from 1; the file, from 0.
+      visualWave.slot = wave.index - 1;
       visualWave.alpha = waveAlpha;
       visualWave.thickness = thickness;
       visualWave.drawMode = drawMode;

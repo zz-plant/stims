@@ -79,6 +79,9 @@ export type MilkdropWaveVisual = MilkdropPolyline & {
    * from stale pooled positions.
    */
   proceduralBacked?: boolean;
+  /** A custom wave's number in the file (`wavecode_0_…` is 0), so a click on
+   * it can be traced to its code. Unset on the main wave. */
+  slot?: number;
 };
 
 /**

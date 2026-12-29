@@ -38,11 +38,13 @@ export function buildCanvasInspectorHooks({
   announce,
   readBase,
   setLive,
+  readStage,
 }: {
   openEditor: () => void;
   announce: (message: string) => void;
   readBase: (control: string) => number | undefined;
   setLive: (control: string, value: number) => void;
+  readStage?: CanvasInspectorHooks['readStage'];
 }): CanvasInspectorHooks {
   return {
     editCode: (control) => {
@@ -53,5 +55,6 @@ export function buildCanvasInspectorHooks({
     onStop: () => announce('Stopped inspecting the stage.'),
     readBase,
     setLive,
+    readStage,
   };
 }

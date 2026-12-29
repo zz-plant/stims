@@ -41,6 +41,33 @@ describe('findControlLine', () => {
   });
 });
 
+describe('findControlLine for a custom wave', () => {
+  const WAVES = [
+    'wavecode_0_enabled=1',
+    'wavecode_1_enabled=1',
+    'wave_0_init1=t1 = 0;',
+    'wave_0_per_frame1=r = bass;',
+    'wave_0_per_point1=n = sample*6.28;',
+    'wave_0_per_point2=x = 0.5 + 0.3*sin(n);',
+    'wave_1_per_frame1=',
+    'wave_1_per_frame2=a = mid;',
+  ].join('\n');
+
+  test('lands on the per-point line that places the point', () => {
+    expect(findControlLine(WAVES, 'wave_0')).toBe(6);
+  });
+
+  test('falls back to its code, then the line that switches it on', () => {
+    expect(findControlLine(WAVES, 'wave_1')).toBe(8);
+    expect(findControlLine('wavecode_2_enabled=1', 'wave_2')).toBe(1);
+    expect(findControlLine(WAVES, 'wave_3')).toBeNull();
+  });
+
+  test('wave_1 is not wave_10', () => {
+    expect(findControlLine('wave_10_per_point1=x = 0.5;', 'wave_1')).toBeNull();
+  });
+});
+
 describe('baseReachesControl', () => {
   test('a per-pixel statement that builds on the base lets a slider reach it', () => {
     expect(baseReachesControl('per_pixel_1=rot = rot + 0.1*rad;', 'rot')).toBe(

@@ -44,6 +44,10 @@
   color: var(--stims-on-stage-muted);
 }
 
+.stims-canvas-inspector__what {
+  margin: 0;
+}
+
 .stims-canvas-inspector__controls {
   display: grid;
   gap: 10px;

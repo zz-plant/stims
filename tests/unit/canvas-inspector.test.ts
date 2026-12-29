@@ -214,6 +214,92 @@ describe('canvas inspector card', () => {
     view.stage.remove();
   });
 
+  // A wave of the preset's own, flat across a quarter of the way down a
+  // 200 x 100 canvas, and the warp centre at the right-hand third.
+  const WAVE_PRESET = [
+    PRESET,
+    'wavecode_0_enabled=1',
+    'wave_0_per_point1=x = sample; y = 0.75 + 0.01*bass;',
+  ].join('\n');
+  const STAGE = {
+    waves: [
+      { slot: 0, points: Float32Array.from([0, 0.25, 1, 0.25]), dots: false },
+    ],
+    centre: { u: 0.7, v: 0.6 },
+  };
+  const clickAt = (
+    x: number,
+    y: number,
+    hooks: Parameters<typeof toggleCanvasInspectorForSource>[3],
+  ) => {
+    const stage = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    canvas.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect;
+    stage.appendChild(canvas);
+    document.body.appendChild(stage);
+    toggleCanvasInspectorForSource(stage, WAVE_PRESET, 'hit-card', {
+      readStage: () => STAGE,
+      readBase: () => 1,
+      setLive: () => {},
+      ...hooks,
+    });
+    canvas.dispatchEvent(
+      new window.MouseEvent('click', { clientX: x, clientY: y }),
+    );
+    return {
+      stage,
+      done: () => {
+        toggleCanvasInspectorForSource(stage, null, null);
+        stage.remove();
+      },
+    };
+  };
+
+  test('a click on a custom wave names the wave and its sound', () => {
+    const edited: string[] = [];
+    const view = clickAt(100, 27, {
+      editCode: (control) => edited.push(control),
+    });
+    expect(view.stage.textContent).toContain('Custom wave 0 draws here.');
+    expect(view.stage.textContent).toContain('follows bass');
+    // Not the per-pixel controls, and no slider: a wave has no neutral.
+    expect(
+      view.stage.querySelector('button[aria-label="Edit the code for zoom"]'),
+    ).toBeNull();
+    expect(view.stage.querySelector('input[type="range"]')).toBeNull();
+    view.stage
+      .querySelector<HTMLButtonElement>(
+        'button[aria-label="Edit the code for wave_0"]',
+      )
+      ?.click();
+    expect(edited).toEqual(['wave_0']);
+    view.done();
+  });
+
+  test('a click on the warp centre names cx and cy', () => {
+    const view = clickAt(142, 58, { editCode: () => {} });
+    expect(view.stage.textContent).toContain('The warp centre is here');
+    for (const name of ['cx', 'cy']) {
+      expect(
+        view.stage.querySelector(
+          `button[aria-label="Edit the code for ${name}"]`,
+        ),
+      ).not.toBeNull();
+    }
+    expect(view.stage.querySelector('input[type="range"]')).toBeNull();
+    view.done();
+  });
+
+  test('a click on neither still lists the per-pixel controls', () => {
+    const view = clickAt(20, 80, {});
+    expect(view.stage.textContent).not.toContain('draws here');
+    expect(
+      view.stage.querySelector('input[aria-label="Scale zoom"]'),
+    ).not.toBeNull();
+    view.done();
+  });
+
   test('scaleAboutNeutral keeps identity at 1x', () => {
     expect(scaleAboutNeutral('zoom', 0.97, 1)).toBeCloseTo(0.97, 6);
     expect(scaleAboutNeutral('dx', -0.01, 1)).toBeCloseTo(-0.01, 6);

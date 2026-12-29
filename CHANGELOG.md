@@ -48,6 +48,8 @@ _Latest release: **v1.5.0**._
 
 ### Changed
 
+- **Inspect the stage** knows a custom wave from the background: a click on a wave the preset draws names that wave, and Edit code opens its per-point line. A click on the warp centre names `cx` and `cy`. Anywhere else the card lists the per-pixel equations as before. On WebGPU, a wave the GPU draws from its own program is not recognised yet, so a click on it gets the per-pixel list.
+
 - **Show them** in Browse lists the presets Reduce flashing hides and leaves the setting on, so the stage still dims flashes. The button there used to turn Reduce flashing off. Shuffle, autoplay and the random button still skip these presets, their cards now carry the ⚡ Flashing label in the grid as well as the list, and hovering one no longer plays it undimmed in its card (#1965).
 - 1,750 of the 1,790 presets now have a flash rating, up from 125, and 611 of them measured above the WCAG limit. Reduce flashing hides those from Browse, shuffle and autoplay, and `?stream=1` has 993 presets to play from. The ratings use a test sound, so music can make a preset flash more. The other 40 stay blank with that sound and have no rating (#1964).
 - The cuttlefish in the controls bar is larger and its skin is easier to see move: it shows the middle of the picture, dark bands sweep from head to tail, its fin ripples more, and its eye has a ring so it shows on pale presets. The bands stay too faint to count as flashing, and still mode and reduced motion leave them and the fin ripple out (#1870).
