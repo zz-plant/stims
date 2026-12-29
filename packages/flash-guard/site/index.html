@@ -43,8 +43,8 @@
   </header>
 
   <div class="hero">
-    <h1>Count flashes twice as strictly as WCAG, and dim them while they happen.</h1>
-    <p class="lead">Luminance changes of 10% or more that reverse the one before, in any 10-degree visual field, more than three times in any second, plus the PEAT/Harding red-flash criterion. The offline half audits frames you already have. The live half watches a canvas, counts the same flashes as they appear, and solves for the brightness that puts the next one under the limit. Pure TypeScript, no dependencies.</p>
+    <h1>Checks video frames for flashing, and dims a live canvas when it flashes.</h1>
+    <p class="lead">Luminance changes of 10% or more that reverse the one before, in any 10-degree visual field, more than three times in any second, plus the PEAT/Harding red-flash criterion. Counting every reversal gives about twice as many flashes as WCAG counts. The offline half audits frames you already have. The live half watches a canvas, counts the same flashes as they appear, and solves for the brightness that puts the next one under the limit. Pure TypeScript, no dependencies.</p>
     <div class="row">
       <span class="install"><span>npm install flash-guard</span><button type="button" class="btn" data-copy="npm install flash-guard">copy</button></span>
       <a class="btn primary" href="#check">Check a video</a>
