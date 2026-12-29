@@ -66,6 +66,6 @@ Consent text names what the scenes differ in but never the hypothesis, which wou
 
 ## Not done yet
 
-- Re-rendering an external trial's replayed inputs and checking its state digests match the self trial (H3), and `lab:stimulus-verify` generally.
+- Saving a self trial's input trace from the live screen. Once it is a record's `inputs`, [`lab:stimulus-verify`](STIMULUS_RECORDS.md#verifying-a-set) re-renders it, and its tests check that a replayed trace gives the same state digests as the original (H3).
 - Generating an H1 set by searching parameters until the measurements match, which needs real captures.
-- The screen itself, wiring comfort controls to the live engine, and saving a self trial's input trace for its replay.
+- The screen itself, and wiring comfort controls to the live engine.
