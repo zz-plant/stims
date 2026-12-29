@@ -115,6 +115,7 @@ import { UI_PREFS_KEY } from '../src/js/milkdrop/runtime/persistence.ts';
 import { ensureDevServer } from './dev-server.ts';
 import { launchLabChromium, READ_WEBGL_RENDERER } from './lab-browser.ts';
 import { readArg } from './lib/cli.ts';
+import { readBrowsablePresets } from './preset-catalogs.ts';
 
 const DEFAULT_COUNT = 50;
 const DEFAULT_PORT = 5199;
@@ -334,16 +335,7 @@ function sampleEvenly<T>(items: T[], count: number): T[] {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
 
-  const catalogUrl = new URL(
-    '../public/milkdrop-presets/catalog.json',
-    import.meta.url,
-  );
-  const raw = JSON.parse(await Bun.file(catalogUrl).text()) as
-    | { presets?: PresetEntry[] }
-    | PresetEntry[];
-  const allPresets: PresetEntry[] = Array.isArray(raw)
-    ? raw
-    : (raw.presets ?? []);
+  const allPresets = readBrowsablePresets<PresetEntry>();
 
   const selected = args.ids
     ? allPresets.filter((p) => args.ids?.includes(p.id))

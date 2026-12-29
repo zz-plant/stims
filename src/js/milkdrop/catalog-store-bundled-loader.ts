@@ -12,7 +12,7 @@ import type {
   MilkdropPresetSource,
 } from './types';
 
-const DEFAULT_LIBRARY_MANIFEST_URLS = [
+export const DEFAULT_LIBRARY_MANIFEST_URLS = [
   '/milkdrop-presets/libraries/projectm-cream-of-the-crop/catalog.json',
 ];
 

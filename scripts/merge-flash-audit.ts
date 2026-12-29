@@ -1,5 +1,7 @@
 /**
- * Merge a photosensitivity audit report into the bundled preset catalog.
+ * Merge a photosensitivity audit report into the bundled preset catalogs:
+ * catalog.json and the ones in `libraries/`. A preset in two of them gets the
+ * same rating in both.
  *
  * scripts/analyze-preset-flash.ts measures presets and writes a report; this
  * turns that report into the `sensoryProfile` field the catalog ships and the
@@ -36,21 +38,14 @@
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { relative } from 'node:path';
 import {
   type FlashMeasurement,
   type PresetSensoryProfile,
   toSensoryProfile,
 } from '../src/js/core/sensory-profile.ts';
 import { readArg } from './lib/cli.ts';
-
-const CATALOG_PATH = join(
-  import.meta.dir,
-  '..',
-  'public',
-  'milkdrop-presets',
-  'catalog.json',
-);
+import { presetCatalogPaths, uniquePresets } from './preset-catalogs.ts';
 
 export type FlashReport = {
   /** The audit writes `presetId`; older reports in scratch/ used `id`. */
@@ -197,6 +192,51 @@ export function combineMeasurements(
   };
 }
 
+/**
+ * Write the measured profiles onto every catalog's entries, in place.
+ *
+ * A preset can be in catalog.json and in a library, and both copies get the
+ * rating, so it holds whichever one a reader takes. The counts are of
+ * presets, not of entries.
+ */
+export function mergeProfiles(
+  catalogs: readonly CatalogEntry[][],
+  profiles: ReadonlyMap<string, PresetSensoryProfile>,
+  drop: ReadonlySet<string> = new Set(),
+) {
+  const changed = new Set<string>();
+  const dropped = new Set<string>();
+  const matchedIds = new Set<string>();
+  const dirty = catalogs.map(() => false);
+  for (const [index, presets] of catalogs.entries()) {
+    for (const entry of presets) {
+      if (drop.has(entry.id)) {
+        if (!entry.sensoryProfile) continue;
+        delete entry.sensoryProfile;
+        dropped.add(entry.id);
+        dirty[index] = true;
+        continue;
+      }
+      const profile = profiles.get(entry.id);
+      if (!profile) continue;
+      matchedIds.add(entry.id);
+      if (JSON.stringify(entry.sensoryProfile) === JSON.stringify(profile)) {
+        continue;
+      }
+      entry.sensoryProfile = profile;
+      changed.add(entry.id);
+      dirty[index] = true;
+    }
+  }
+  return {
+    changed: changed.size,
+    unchanged: matchedIds.size - changed.size,
+    dropped: dropped.size,
+    matchedIds,
+    dirty,
+  };
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
 
@@ -248,39 +288,28 @@ function main() {
     );
   }
 
-  const catalogRaw = readFileSync(CATALOG_PATH, 'utf8');
-  const catalog = JSON.parse(catalogRaw) as { presets: CatalogEntry[] };
+  const catalogs = presetCatalogPaths().map((path) => ({
+    path,
+    document: JSON.parse(readFileSync(path, 'utf8')) as {
+      presets: CatalogEntry[];
+    },
+  }));
 
-  let changed = 0;
-  let unchanged = 0;
-  let unmatched = 0;
-  const matchedIds = new Set<string>();
   const drop = args.dropUnusable
     ? unusablePresets(allReports)
     : new Set<string>();
-  let dropped = 0;
-
-  for (const entry of catalog.presets) {
-    if (drop.has(entry.id) && entry.sensoryProfile) {
-      delete entry.sensoryProfile;
-      dropped += 1;
-      continue;
-    }
-    const profile = profiles.get(entry.id);
-    if (!profile) continue;
-    matchedIds.add(entry.id);
-    if (JSON.stringify(entry.sensoryProfile) === JSON.stringify(profile)) {
-      unchanged += 1;
-      continue;
-    }
-    entry.sensoryProfile = profile;
-    changed += 1;
-  }
+  const { changed, unchanged, dropped, matchedIds, dirty } = mergeProfiles(
+    catalogs.map((catalog) => catalog.document.presets),
+    profiles,
+    drop,
+  );
+  let unmatched = 0;
   for (const id of profiles.keys()) {
     if (!matchedIds.has(id)) unmatched += 1;
   }
 
-  const withProfile = catalog.presets.filter((p) => p.sensoryProfile).length;
+  const browsable = uniquePresets(catalogs.map((c) => c.document.presets));
+  const withProfile = browsable.filter((p) => p.sensoryProfile).length;
   const rateNote =
     rates.size > 1
       ? `${partialRates} of them at only some of ${[...rates].sort((a, b) => b - a).join('/')} fps, `
@@ -291,11 +320,11 @@ function main() {
     `${changed} updated, ${unchanged} already current, ` +
     (args.dropUnusable ? `${dropped} dropped, ` : '') +
     `${unmatched} not in catalog. ` +
-    `Coverage now ${withProfile}/${catalog.presets.length} ` +
-    `(${Math.round((100 * withProfile) / catalog.presets.length)}%).`;
+    `Coverage now ${withProfile}/${browsable.length} ` +
+    `(${Math.round((100 * withProfile) / browsable.length)}%).`;
 
   if (args.check) {
-    if (changed + dropped > 0) {
+    if (dirty.some(Boolean)) {
       console.error(`Catalog sensory profiles are stale. ${summary}`);
       console.error('Run: bun run catalog:merge-flash -- --in=<report.json>');
       process.exit(1);
@@ -309,7 +338,11 @@ function main() {
     return;
   }
 
-  writeFileSync(CATALOG_PATH, `${JSON.stringify(catalog, null, 2)}\n`);
+  for (const [index, { path, document }] of catalogs.entries()) {
+    if (!dirty[index]) continue;
+    writeFileSync(path, `${JSON.stringify(document, null, 2)}\n`);
+    console.log(`Wrote ${relative(process.cwd(), path)}`);
+  }
   console.log(summary);
 }
 
