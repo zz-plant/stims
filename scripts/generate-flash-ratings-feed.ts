@@ -48,7 +48,6 @@ const FORMAT_DOC =
 export type FeedSource =
   | 'butterchurn-presets'
   | 'projectm-cream-of-the-crop'
-  | 'projectm-upstream'
   | 'stims-bundled';
 
 /** The rated levels; `unknown` is never written, absence carries it. */
@@ -159,9 +158,6 @@ export function sourceForFile(file: string): FeedSource {
     file.startsWith('/milkdrop-presets/libraries/projectm-cream-of-the-crop/')
   ) {
     return 'projectm-cream-of-the-crop';
-  }
-  if (file.startsWith('/milkdrop-presets/libraries/projectm-upstream/')) {
-    return 'projectm-upstream';
   }
   return 'stims-bundled';
 }

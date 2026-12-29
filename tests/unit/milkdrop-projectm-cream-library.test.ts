@@ -81,7 +81,7 @@ test(
     // backends, which hid the WebGPU gap behind a false equivalence; the
     // verdict now reports it. The count is a baseline: moving down means a gap
     // closed, moving up means a regression.
-    const WEBGPU_APPROXIMATED_BASELINE = 18;
+    const WEBGPU_APPROXIMATED_BASELINE = 14;
     const approximated: string[] = [];
 
     manifest.presets.forEach((entry) => {

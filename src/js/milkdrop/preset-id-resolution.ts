@@ -18,6 +18,8 @@ const LEGACY_PRESET_ID_ALIASES = new Map<string, string>([
   ['signal-bloom', 'eos-glowsticks-v2-03-music'],
 ]);
 
+const LIBRARY_COPY_PREFIX = 'cotc-';
+
 function normalizeExactCandidate(value: string) {
   return value.trim().toLowerCase();
 }
@@ -217,6 +219,21 @@ function resolvePresetCatalogEntryUncached<T extends PresetLookupEntry>(
       ) ?? null;
     if (exactAliasMatch) {
       return exactAliasMatch;
+    }
+  }
+
+  // Cream of the Crop copies of presets that also shipped in the main catalog
+  // had the same id with a `cotc-` prefix, and were removed as repeats. A link
+  // to the copy plays the original.
+  if (normalizedRequestedId.startsWith(LIBRARY_COPY_PREFIX)) {
+    const originalId = normalizedRequestedId.slice(LIBRARY_COPY_PREFIX.length);
+    const original =
+      entries.find(
+        (entry) => normalizeExactCandidate(entry.id) === originalId,
+      ) ?? null;
+    if (original) {
+      log.log(`"${requested}" → original of a removed copy "${original.id}"`);
+      return original;
     }
   }
 

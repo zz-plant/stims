@@ -20,13 +20,13 @@ Stims runs the original `.milk` presets by Geiss, Rovastar, Flexi, Eo.S., Martin
 
 ## Features
 
-- **Play** a 1,790-preset catalog of the originals plus three first-party reference scenes, curated picks first. Presets stay `.milk` files, and export gives you `.milk` back.
+- **Play** a 1,673-preset catalog of the originals plus three first-party reference scenes, curated picks first. Presets stay `.milk` files, and export gives you `.milk` back.
 - **Edit while it plays**, as MilkDrop 2 let you: an editor with completions and compiler diagnostics, and sliders for `zoom`, `warp`, `rot` and `decay` that show which audio drives them (`eq · bass`).
 - **Use any audio:** a browser tab, a YouTube link, your microphone, a local file, or the built-in demo loop.
 - **Share a link.** The address bar is the session: a bundled preset's code, your edits and its remix lineage all fit in the link.
 - **Perform with it.** WebMIDI learn for knobs and faders, a cue monitor that crossfades two presets, and a projector window for a second display.
 - **Embed it** with one iframe, or paste a Stims URL into Notion, Discord or Ghost ([embedding](./docs/EMBED.md)).
-- **Stay comfortable.** Nothing plays until you start audio, one action stops everything, and motion follows your reduce-motion setting. Presets measured as frequent flashers carry a warning, and Settings → Comfort → Reduce flashing hides them; 1,750 of the 1,790 presets have been measured, with a test sound ([sensory controls](./docs/guides/accessibility.md)).
+- **Stay comfortable.** Nothing plays until you start audio, one action stops everything, and motion follows your reduce-motion setting. Presets measured as frequent flashers carry a warning, and Settings → Comfort → Reduce flashing hides them; 1,652 of the 1,673 presets have been measured, with a test sound ([sensory controls](./docs/guides/accessibility.md)).
 
 <table>
   <tr>
@@ -142,7 +142,7 @@ bun run build         # production bundle
 
 ## Acknowledgments
 
-Stims builds on **Ryan Geiss**'s MilkDrop, **Jordan Berg** and the Butterchurn contributors, **Carmelo Piccione, Mischa Spiegelmock** and the projectM maintainers, Nullsoft's Winamp, and the preset authors who wrote 1,787 of the 1,790 catalog presets. It is an independent implementation with no official affiliation. See [Lineage and credits](./docs/LINEAGE_AND_CREDITS.md).
+Stims builds on **Ryan Geiss**'s MilkDrop, **Jordan Berg** and the Butterchurn contributors, **Carmelo Piccione, Mischa Spiegelmock** and the projectM maintainers, Nullsoft's Winamp, and the preset authors who wrote 1,670 of the 1,673 catalog presets. It is an independent implementation with no official affiliation. See [Lineage and credits](./docs/LINEAGE_AND_CREDITS.md).
 
 ## License
 

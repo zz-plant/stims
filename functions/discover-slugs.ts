@@ -405,6 +405,14 @@ export const AUTHOR_ROUTES: readonly SemanticDiscoveryRoute[] = [
     description:
       'MilkDrop presets credited to ShadowHarlequin. Each one plays live in your browser.',
   },
+  {
+    kind: 'author',
+    slug: 'fvese',
+    label: 'Fvese',
+    author: 'Fvese',
+    description:
+      'MilkDrop presets credited to Fvese. Each one plays live in your browser.',
+  },
 ];
 
 /**

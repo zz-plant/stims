@@ -137,7 +137,7 @@ Cloudflare Workers static assets read caching rules from `public/_headers`, whic
 BACKFILL_TOKEN=<token> bun run previews:sync
 ```
 
-Run that after `scripts/generate-thumbnails.ts` regenerates previews; pass specific filenames to sync only what changed. The token is the `stims-embed-backfill` Worker secret. A non-Cloudflare static host would need the previews directory copied into its document root instead.
+Run that after `scripts/generate-thumbnails.ts` regenerates previews; pass specific filenames to sync only what changed. The token is the `stims-embed-backfill` Worker secret. A preset whose PNG is not in the bucket yet is served the small WebP in `public/milkdrop-presets/thumbs/`, when it has one, so presets added in a pull request have a picture from the first deploy. A non-Cloudflare static host would need the previews directory copied into its document root instead.
 
 ### Video link previews
 

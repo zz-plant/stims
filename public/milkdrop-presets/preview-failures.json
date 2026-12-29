@@ -20,10 +20,6 @@
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
-    "presetId": "cotc-367",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
     "presetId": "cotc-414",
     "reason": "black frame (mean=0.0, max=0)"
   },
@@ -52,14 +48,6 @@
     "reason": "black frame (mean=0.4, max=5)"
   },
   {
-    "presetId": "cotc-amandio-c-iterative-squares-1",
-    "reason": "black frame (mean=2.2, max=17)"
-  },
-  {
-    "presetId": "cotc-amandio-c-iterative-squares-4",
-    "reason": "black frame (mean=2.4, max=20)"
-  },
-  {
     "presetId": "cotc-amandio-c-moving-ripple-intraphereonts-pad-urn",
     "reason": "black frame (mean=0.1, max=1)"
   },
@@ -70,10 +58,6 @@
   {
     "presetId": "cotc-amandio-c-orbitin-around-3",
     "reason": "black frame (mean=0.0, max=3)"
-  },
-  {
-    "presetId": "cotc-amandio-c-water-ripples-2d",
-    "reason": "black frame (mean=0.1, max=2)"
   },
   {
     "presetId": "cotc-bdrv-etal-nighthawk-dark-crystal",
@@ -94,10 +78,6 @@
   {
     "presetId": "cotc-by-adam-fx-2-shifter-geiss-neon-pulse-glow-mix-rovastar-orb-mstress-mash0000-prismatic-spec",
     "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-camel-llama",
-    "reason": "black frame (mean=0.6, max=6)"
   },
   {
     "presetId": "cotc-cantstop-adamfx-2-flexi-geiss-fishbrain-swelling-spiral-work-with-lines-deamon-lord-eos-hex",
@@ -128,10 +108,6 @@
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
-    "presetId": "cotc-eos-magnetosphere-04",
-    "reason": "black frame (mean=1.4, max=31)"
-  },
-  {
     "presetId": "cotc-eos-phat-i-v2-gradients",
     "reason": "black frame (mean=3.0, max=25)"
   },
@@ -142,10 +118,6 @@
   {
     "presetId": "cotc-eos-phat-technicolor-f-breather-c",
     "reason": "black frame (mean=0.3, max=12)"
-  },
-  {
-    "presetId": "cotc-eos-phat-technicolor-f-breather-d",
-    "reason": "black frame (mean=0.4, max=9)"
   },
   {
     "presetId": "cotc-eos-phat-technicolor-f-breather-e",
@@ -176,36 +148,8 @@
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
-    "presetId": "cotc-evet-ball-lightning-1-isosceles-edit2",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-eviljim-11-ice-drops",
-    "reason": "black frame (mean=1.1, max=8)"
-  },
-  {
     "presetId": "cotc-eviljim-ice-drops",
     "reason": "black frame (mean=0.8, max=7)"
-  },
-  {
-    "presetId": "cotc-fishbrain-flexi-stitchcraft-n",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-fishbrain-flexi-witchcraft-unleashed-00-the-template",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-fishbrain-geiss-witchcraft-glow-mix",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-fishbrain-witchcraft",
-    "reason": "flat frame (mean=0.6, std=1.7)"
-  },
-  {
-    "presetId": "cotc-fishbrain-witchcraft-alcoholic-remix",
-    "reason": "flat frame (mean=0.5, std=2.3)"
   },
   {
     "presetId": "cotc-fishbrain-witchcraft-metropolish-remix",
@@ -224,72 +168,8 @@
     "reason": "black frame (mean=0.3, max=43)"
   },
   {
-    "presetId": "cotc-fishbrain-witchcraft-necromancer-remix-phat-edit",
-    "reason": "black frame (mean=0.2, max=1)"
-  },
-  {
     "presetId": "cotc-fishbrain-witchcraft-necromancer-remix-phat-edit-v2",
     "reason": "black frame (mean=0.1, max=30)"
-  },
-  {
-    "presetId": "cotc-fishbrain-witchcraft-necromancer-remix-phat-edit-v3",
-    "reason": "black frame (mean=0.3, max=18)"
-  },
-  {
-    "presetId": "cotc-fishbrain-witchcraft-sorcery-remix",
-    "reason": "black frame (mean=0.1, max=21)"
-  },
-  {
-    "presetId": "cotc-fleekus-flokus-violent-and-insane-homicidal-air-molecules-beat-code-experiment2-gss",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-flexi-disruptor-wolfram-s-rule-110-satanic-teleprompter-05",
-    "reason": "black frame (mean=0.4, max=11)"
-  },
-  {
-    "presetId": "cotc-flexi-disruptor-wolfram-s-rule-110-so-call-the-police",
-    "reason": "black frame (mean=0.2, max=7)"
-  },
-  {
-    "presetId": "cotc-flexi-disruptor-wolfram-s-rule-90",
-    "reason": "black frame (mean=0.2, max=6)"
-  },
-  {
-    "presetId": "cotc-flexi-disruptor-wolfram-s-rule-90-satanic-teleprompter",
-    "reason": "black frame (mean=0.4, max=10)"
-  },
-  {
-    "presetId": "cotc-flexi-disruptor-wolfram-s-rule-90-satanic-teleprompter-01",
-    "reason": "black frame (mean=0.2, max=6)"
-  },
-  {
-    "presetId": "cotc-flexi-disruptor-wolfram-s-rule-90-satanic-teleprompter-02",
-    "reason": "black frame (mean=0.2, max=5)"
-  },
-  {
-    "presetId": "cotc-flexi-disruptor-wolfram-s-rule-90-satanic-teleprompter-03",
-    "reason": "black frame (mean=0.3, max=7)"
-  },
-  {
-    "presetId": "cotc-flexi-disruptor-wolfram-s-rule-90-satanic-teleprompter-04",
-    "reason": "black frame (mean=0.2, max=6)"
-  },
-  {
-    "presetId": "cotc-flexi-disruptor-wolfram-s-rule-90-satanic-teleprompter-05",
-    "reason": "black frame (mean=0.2, max=7)"
-  },
-  {
-    "presetId": "cotc-flexi-disruptor-wolfram-s-rule-90-satanic-teleprompter-on",
-    "reason": "black frame (mean=0.2, max=6)"
-  },
-  {
-    "presetId": "cotc-flexi-geiss-bipolar-vs-reaction-diffusion-mirror-scoped-phat-s-reflecto",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-flexi-heartbleeding-emocore-will-get-the-rest-of-you",
-    "reason": "black frame (mean=0.0, max=0)"
   },
   {
     "presetId": "cotc-flexi-identity-killing-petting-colon-gonad-type8",
@@ -308,23 +188,7 @@
     "reason": "black frame (mean=0.2, max=5)"
   },
   {
-    "presetId": "cotc-geiss-and-zylot-reaction-diffusion-3-overload-mix-2",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-geiss-cepia-dither",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-geiss-cosmic-dust-2-laplacian-mix-maalol-mix",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
     "presetId": "cotc-geiss-flexi-stahlregen-thumbdrum-tokamak-crossfiring-aftermath-jelly-mashup-yay3",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-geiss-reaction-diffusion-2",
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
@@ -344,28 +208,8 @@
     "reason": "black frame (mean=0.3, max=3)"
   },
   {
-    "presetId": "cotc-geiss-reaction-diffusion-3-rippling-leopard-skin",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-geiss-reaction-diffusion-simple-squamous-mix",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-geiss-skin-dots-10",
-    "reason": "black frame (mean=0.1, max=2)"
-  },
-  {
     "presetId": "cotc-geiss-skin-dots-10b",
     "reason": "black frame (mean=0.2, max=3)"
-  },
-  {
-    "presetId": "cotc-geiss-skin-dots-10c",
-    "reason": "black frame (mean=0.5, max=13)"
-  },
-  {
-    "presetId": "cotc-geiss-skin-dots-11b",
-    "reason": "black frame (mean=0.3, max=7)"
   },
   {
     "presetId": "cotc-geiss-skin-dots-multi-layer-3-pig-jembe-acid-wretch",
@@ -373,14 +217,6 @@
   },
   {
     "presetId": "cotc-goody-s-portfolio-acid-angel",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-goody-woven-beads",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-goody-woven-beads-ps2-0",
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
@@ -400,10 +236,6 @@
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
-    "presetId": "cotc-hexcollie-zylot-n-phat-it-has-to-be-wrong-to-have-this-much-fun-without-any-talent",
-    "reason": "black frame (mean=0.2, max=4)"
-  },
-  {
     "presetId": "cotc-including-adam-fx-2-flexi-fishbrain-operation-fatcap-fishbrain-and-witchcraft",
     "reason": "black frame (mean=0.0, max=0)"
   },
@@ -420,15 +252,7 @@
     "reason": "black frame (mean=3.3, max=25)"
   },
   {
-    "presetId": "cotc-martin-diabolo",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
     "presetId": "cotc-martin-diabolo-isosceles-edit",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-martin-sphery-tales-slow-version",
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
@@ -464,35 +288,11 @@
     "reason": "black frame (mean=0.0, max=1)"
   },
   {
-    "presetId": "cotc-pieturp-stripes-goingfastmix",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-pieturp-stripes-goingslowmix",
-    "reason": "flat frame (mean=255.0, std=0.0)"
-  },
-  {
-    "presetId": "cotc-pieturp-stripes-hippiestyle",
-    "reason": "black frame (mean=0.2, max=12)"
-  },
-  {
-    "presetId": "cotc-pieturp-stripes-tvstyle",
-    "reason": "black frame (mean=0.3, max=18)"
-  },
-  {
-    "presetId": "cotc-pieturp-sunflare2",
-    "reason": "flat frame (mean=227.6, std=1.5)"
-  },
-  {
     "presetId": "cotc-rovastar-stahlregen-touchdown-on-jelly-planet-bccn-v4",
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
     "presetId": "cotc-royal-mashup-157",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-royal-mashup-160",
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
@@ -504,15 +304,7 @@
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
-    "presetId": "cotc-royal-mashup-29",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
     "presetId": "cotc-royal-mashup-395",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-royal-mashup-444",
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
@@ -524,28 +316,8 @@
     "reason": "flat frame (mean=0.6, std=1.3)"
   },
   {
-    "presetId": "cotc-shifter-flexi-american-pie-artifactory-never-contribute-given-7-inches-to-bath-with",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-shifter-geiss-neon-pulse-glow-mix",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
     "presetId": "cotc-shifter-glassworms-flare-jelly-5-5",
     "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-shifter-neon-pulse-reactive",
-    "reason": "black frame (mean=8.4, max=29)"
-  },
-  {
-    "presetId": "cotc-shifter-yak-yetanotherkaleidoscope-01",
-    "reason": "flat frame (mean=253.1, std=0.4)"
-  },
-  {
-    "presetId": "cotc-stahlregen-boz-eos-phat-rovastar-zylot-machine-code-01010010-01000001-01010111-2",
-    "reason": "black frame (mean=1.7, max=17)"
   },
   {
     "presetId": "cotc-stahlregen-flexi-geiss-liquidity-dynamic-swirls-mess-flout-tessed",
@@ -568,19 +340,11 @@
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
-    "presetId": "cotc-suksma-cuneinformal-basilihistrionix",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
     "presetId": "cotc-suksma-dotes-hostile-undertake-autoclayve-flacc-das-yi-roam",
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
     "presetId": "cotc-suksma-dotes-hostile-undertake-dying-visions2-flacc-roams-thee-big-rip-of-wills",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-suksma-dotes-hostile-undertake-finished-breathing-sir-flacc",
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
@@ -640,14 +404,6 @@
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
-    "presetId": "cotc-suksma-hypnocinagenic-drift",
-    "reason": "black frame (mean=0.3, max=10)"
-  },
-  {
-    "presetId": "cotc-suksma-indecision-about-how-to-die-decision-made",
-    "reason": "black frame (mean=0.3, max=67)"
-  },
-  {
     "presetId": "cotc-suksma-moistened-gills-in-latent-galaxy-raggy",
     "reason": "black frame (mean=0.0, max=0)"
   },
@@ -684,18 +440,6 @@
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
-    "presetId": "cotc-telek-goodoldcollingwoodforever",
-    "reason": "black frame (mean=6.2, max=16)"
-  },
-  {
-    "presetId": "cotc-telek-goodoldcollingwoodforever-isosceles-edit",
-    "reason": "black frame (mean=13.0, max=13)"
-  },
-  {
-    "presetId": "cotc-tonymilkdrop-angels-of-glory-flexi-don-t-play-with-those-kids-multiverse-isosceles-edit",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
     "presetId": "cotc-tonymilkdrop-this-is-a-painting-flexi-let-s-trade-techstyle-isosceles-edit",
     "reason": "black frame (mean=0.0, max=0)"
   },
@@ -709,10 +453,6 @@
   },
   {
     "presetId": "cotc-tonymilkdrop-tricolors-flexi-have-you-listened-anyway-alien-complex-isosceles-edit",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-tonymilkdrop-tricolors-flexi-priming-alien-complex-isosceles-edit",
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
@@ -748,15 +488,7 @@
     "reason": "black frame (mean=0.0, max=0)"
   },
   {
-    "presetId": "cotc-tripgnosis-circular-unlogic",
-    "reason": "black frame (mean=0.2, max=14)"
-  },
-  {
     "presetId": "cotc-tripgnosis-diffused-mana-pattern-2",
-    "reason": "black frame (mean=0.0, max=0)"
-  },
-  {
-    "presetId": "cotc-tripgnosis-neon-algebra",
     "reason": "black frame (mean=0.0, max=0)"
   },
   {

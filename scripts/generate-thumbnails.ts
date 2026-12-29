@@ -155,8 +155,8 @@ function parseArgs() {
 /**
  * Every preset the app can browse, main catalog plus the bundled libraries.
  *
- * The libraries (projectm-cream-of-the-crop, projectm-upstream) carry their
- * own catalog.json and are ~a third of the browsable catalog, but this script
+ * The libraries (projectm-cream-of-the-crop) carry their own
+ * catalog.json and are ~a third of the browsable catalog, but this script
  * only ever read the root catalog — so those presets could never get a
  * preview, and browse rendered them as empty tiles. PresetArtwork resolves
  * preview art by convention (`previews/{id}.png`), so a generated file is all

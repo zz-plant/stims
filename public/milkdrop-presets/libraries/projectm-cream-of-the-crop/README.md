@@ -15,11 +15,12 @@ format. Credit the curation as curation, distinctly from the preset authors; see
 - Retrieved for Stims: `2026-04-11`
 - Selection basis: user-facing showcase picks from the upstream pack, screened
   against Stims' compiler and backend support before promotion so broken or
-  truncated upstream files can be replaced with cleaner exact-support imports;
-  the current 40-preset vendored subset expands that mix across liquid,
-  geometry, orbit, waveform, supernova, feedback, and close-up reaction
-  families while keeping the library curated instead of mirroring the full
-  upstream pack
+  truncated upstream files can be replaced with cleaner exact-support imports
+- December 2026 swap: 297 presets were added after each of 2,751 upstream
+  presets that passed the import check was drawn with music and in silence,
+  the ones that react were compared by eye, and the picks were measured for
+  flashing at 30 and 60 fps. Repeats and presets that stay blank or ignore
+  the music were taken out. The library now has 1022
 - Upstream pack note: the upstream repository describes this as the default
   preset pack in modern projectM releases
 

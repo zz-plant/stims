@@ -14,7 +14,6 @@ import type {
 
 const DEFAULT_LIBRARY_MANIFEST_URLS = [
   '/milkdrop-presets/libraries/projectm-cream-of-the-crop/catalog.json',
-  '/milkdrop-presets/libraries/projectm-upstream/catalog.json',
 ];
 
 const RETRY_DELAY_MS = 500;
