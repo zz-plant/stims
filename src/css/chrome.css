@@ -383,6 +383,12 @@ html.light .stims-shell {
     gap: 8px;
   }
 
+  /* Several buttons in one row wrap rather than set the panel's minimum
+     width: at 320px two of them ran 71px past the edge. */
+  .ctl-midi-learn-row--wrap {
+    flex-wrap: wrap;
+  }
+
   .ctl-midi-learn-input {
     flex: 1;
     min-width: 0;

@@ -3,6 +3,8 @@
  * and gamepad axes into a single unified input stream with gesture recognition.
  */
 
+import { createPointerContactNormalizer } from './embodied-input.ts';
+
 export type InputSource = 'none' | 'pointer' | 'keyboard' | 'gamepad';
 
 export type UnifiedPointer = {
@@ -12,6 +14,18 @@ export type UnifiedPointer = {
   clientY: number;
   normalizedX: number;
   normalizedY: number;
+  /** Optional contact width in CSS pixels (omitted for constant 1x1 fallbacks). */
+  contactWidth?: number;
+  /** Optional contact height in CSS pixels (omitted for constant 1x1 fallbacks). */
+  contactHeight?: number;
+  /** Optional contact area (`contactWidth * contactHeight`), kept distinct from force. */
+  contactArea?: number;
+  /** Optional normalized pen pressure in [0, 1] (omitted for constant fallback values). */
+  pressure?: number;
+  /** Optional normalized pen tilt X in [-1, 1] (omitted for constant 0/0 fallbacks). */
+  tiltX?: number;
+  /** Optional normalized pen tilt Y in [-1, 1] (omitted for constant 0/0 fallbacks). */
+  tiltY?: number;
 };
 
 export type UnifiedInputState = {
@@ -355,6 +369,7 @@ export function createUnifiedInput({
   micProvider,
 }: UnifiedInputOptions) {
   const activePointers = new Map<number, UnifiedPointer>();
+  const contactNormalizer = createPointerContactNormalizer();
   let hoverPointer: UnifiedPointer | null = null;
   const pendingPointerEvents: PointerEvent[] = [];
   const pendingPointerMoveIndexes = new Map<number, number>();
@@ -448,12 +463,38 @@ export function createUnifiedInput({
 
   const updatePointerFromEvent = (event: PointerEvent) => {
     const normalized = normalizePoint(event.clientX, event.clientY, bounds);
+    const isDown =
+      event.type === 'pointerdown' || activePointers.has(event.pointerId);
+    const contact = contactNormalizer.normalize({
+      pointerId: event.pointerId,
+      pointerType: event.pointerType || 'mouse',
+      width: event.width,
+      height: event.height,
+      pressure: event.pressure,
+      tiltX: event.tiltX,
+      tiltY: event.tiltY,
+      isPressed: isDown,
+      timestamp:
+        typeof performance !== 'undefined' ? performance.now() : Date.now(),
+    });
     const pointer: UnifiedPointer = {
       id: event.pointerId,
       pointerType: event.pointerType || 'mouse',
       clientX: event.clientX,
       clientY: event.clientY,
       ...normalized,
+      ...(contact.contactWidth !== undefined
+        ? { contactWidth: contact.contactWidth }
+        : {}),
+      ...(contact.contactHeight !== undefined
+        ? { contactHeight: contact.contactHeight }
+        : {}),
+      ...(contact.contactArea !== undefined
+        ? { contactArea: contact.contactArea }
+        : {}),
+      ...(contact.pressure !== undefined ? { pressure: contact.pressure } : {}),
+      ...(contact.tiltX !== undefined ? { tiltX: contact.tiltX } : {}),
+      ...(contact.tiltY !== undefined ? { tiltY: contact.tiltY } : {}),
     };
 
     if (activePointers.has(event.pointerId)) {
@@ -805,9 +846,16 @@ export function createUnifiedInput({
   const processPointerEvents = () => {
     const events = pendingPointerEvents.splice(0);
     pendingPointerMoveIndexes.clear();
+    const now =
+      typeof performance !== 'undefined' ? performance.now() : Date.now();
     for (const event of events) {
       if (event.type === 'pointerup' || event.type === 'pointercancel') {
         activePointers.delete(event.pointerId);
+        contactNormalizer.releasePointer(
+          event.pointerId,
+          event.type === 'pointercancel' ? 'cancel' : 'release',
+          now,
+        );
         if (hoverPointer && hoverPointer.id === event.pointerId) {
           hoverPointer = null;
         }
@@ -823,6 +871,7 @@ export function createUnifiedInput({
 
       if (event.type === 'lostpointercapture') {
         activePointers.delete(event.pointerId);
+        contactNormalizer.releasePointer(event.pointerId, 'cancel', now);
         continue;
       }
 
@@ -1208,6 +1257,10 @@ export function createUnifiedInput({
     }
     subscribers.clear();
     activePointers.clear();
+    contactNormalizer.resetAll(
+      'disable',
+      typeof performance !== 'undefined' ? performance.now() : Date.now(),
+    );
     pendingPointerEvents.length = 0;
     pendingPointerMoveIndexes.clear();
     keyState.clear();
