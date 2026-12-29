@@ -8,6 +8,7 @@
 | `compat/` | Renderer preference and WebGPU rollout contracts.                                                                                        | `fast`, `gate`, `all`, `compat` |
 | `corpus/` | Whole-corpus and reference checks: compile support across the bundled presets, parity diffs, the certification corpus, flash risk. Slow. | `gate`, `all`, `corpus`         |
 | `e2e/`    | Real Chromium through Playwright against a dev server, one process per file, each file on its own port (`check:e2e-ports`).              | `all`, `e2e`                    |
+| `tear/`   | Model tests (`*.tear.ts`) that try random orders of actions on the real preset switching, storage and sound code.                        | none; `bun run test:tear`       |
 
 `fast` (unit + compat) is what a bare `bun run test` runs. `bun run check` runs `gate`, and `bun run check:all` runs `all`. The `integration` profile is the single file `e2e/agent-integration.test.ts`. A file that imports `browserTest` from `test-helpers.ts` drives a real browser, so the runner moves it to a serial pass in whatever folder it sits, and it skips when Chromium is not installed.
 
@@ -37,6 +38,7 @@ The standalone packages keep their own suites in `packages/*/tests/`; run them w
 | `stimulus-fixtures.ts`                                       | A ready two-condition stimulus set with fixture evidence, for research tests.                                                                           |
 | `grey-canvas.ts`                                             | One-pixel canvases that composite a grey level, for asserting what a copy of the stage shows (picture-in-picture, recording, `stage-presentation`).     |
 | `e2e/*.ts` without `.test`                                   | Dev-server, browser-availability and agent-API helpers for the e2e files.                                                                               |
+| `helpers/fake-indexed-db.ts`                                 | An in-memory IndexedDB with real transaction order and a settable opening delay, for the catalog store.                                                 |
 | `fixtures/`                                                  | `.milk` presets, native projectM reference renders (`fixtures/milkdrop/projectm-reference/`), flash-audit samples, Strudel patterns.                    |
 | `accessibility/`                                             | Lighthouse reports written by `bun run check:accessibility`; no tests.                                                                                  |
 | `manual/`                                                    | Pages opened by hand on the dev server: `tile-lab.html` runs many engine instances at tile size, `probe-scratch-mesh.html` probes render-target shapes. |
