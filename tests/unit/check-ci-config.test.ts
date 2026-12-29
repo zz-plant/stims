@@ -14,7 +14,13 @@ function runCiConfig(): number {
     cwd: process.cwd(),
     encoding: 'utf8',
   });
-  return result.status ?? 0;
+  if (result.error) throw result.error;
+  if (result.status === null) {
+    throw new Error(
+      `check-ci-config terminated by signal ${result.signal ?? 'unknown'}`,
+    );
+  }
+  return result.status;
 }
 
 describe('check-ci-config', () => {

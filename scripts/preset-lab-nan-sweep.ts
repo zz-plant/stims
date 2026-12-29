@@ -35,6 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import { createMilkdropSignalTracker } from '../src/js/milkdrop/runtime-signals.ts';
 import { createMilkdropVM } from '../src/js/milkdrop/vm.ts';
+import { repoRootFromScript } from './lib/cli.ts';
 import {
   fillScenarioSpectrum,
   fillScenarioWaveform,
@@ -78,10 +79,6 @@ type BaselineFile = {
   frames: number;
   failures: Array<{ id: string; kind: FailureKind; detail: string }>;
 };
-
-function repoRootFromScript() {
-  return path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-}
 
 function firstNonFinite(
   values: ArrayLike<number>,

@@ -7,6 +7,12 @@ import { createEditorButton } from './editor-elements.ts';
 
 export function createActionsMenu(actions: {
   onJumpToVariable: () => void;
+  onFind: () => void;
+  onGoToLine: () => void;
+  onNextProblem: () => void;
+  onPreviousProblem: () => void;
+  onFormat: () => void;
+  onToggleComment: () => void;
   onRemix: () => void;
   onKeepAsA: () => void;
   onKeepAsB: () => void;
@@ -77,6 +83,25 @@ export function createActionsMenu(actions: {
     });
     return item;
   };
+  const shortcutItem = (
+    label: string,
+    shortcut: string,
+    keyshortcuts: string,
+    title: string,
+    onClick: () => void,
+    action: string,
+  ): HTMLButtonElement => {
+    const item = menuItem(label, onClick);
+    item.title = title;
+    item.dataset.action = action;
+    item.setAttribute('aria-keyshortcuts', keyshortcuts);
+    const hint = document.createElement('span');
+    hint.className = 'stims-editor__shortcut';
+    hint.textContent = shortcut;
+    hint.setAttribute('aria-hidden', 'true');
+    item.append(hint);
+    return item;
+  };
   // ArrowUp/ArrowDown/Home/End roving focus inside the open menu; the
   // handled keys are consumed so nothing upstream scrolls or navigates.
   menu.addEventListener('keydown', (event) => {
@@ -138,17 +163,62 @@ export function createActionsMenu(actions: {
   deleteButton.hidden = true;
   // A navigation aid, not a preset action, so it leads the menu on its own.
   // It was a toolbar button, which pushed the menu off the panel.
-  const jumpItem = menuItem('Jump to variable…', () =>
-    actions.onJumpToVariable(),
+  const jumpItem = shortcutItem(
+    'Jump to variable…',
+    '⌘/Ctrl+J',
+    'Control+J Meta+J',
+    'Find a variable and move the cursor to it',
+    () => actions.onJumpToVariable(),
+    'editor-jump-variable',
   );
-  jumpItem.dataset.action = 'editor-jump-variable';
-  jumpItem.title = 'Find a variable and move the cursor to it';
-  jumpItem.setAttribute('aria-keyshortcuts', 'Control+J Meta+J');
-  const jumpShortcut = document.createElement('span');
-  jumpShortcut.className = 'stims-editor__shortcut';
-  jumpShortcut.textContent = '⌘/Ctrl+J';
-  jumpShortcut.setAttribute('aria-hidden', 'true');
-  jumpItem.append(jumpShortcut);
+  const findItem = shortcutItem(
+    'Find in code…',
+    '⌘/Ctrl+F',
+    'Control+F Meta+F',
+    'Find or replace text in the preset code',
+    () => actions.onFind(),
+    'editor-find',
+  );
+  const lineItem = shortcutItem(
+    'Go to line…',
+    '⌘/Ctrl+Alt+G',
+    'Control+Alt+G Meta+Alt+G',
+    'Move the cursor to a line number',
+    () => actions.onGoToLine(),
+    'editor-goto-line',
+  );
+  const nextProblemItem = shortcutItem(
+    'Next problem',
+    'F8',
+    'F8',
+    'Move to the next diagnostic',
+    () => actions.onNextProblem(),
+    'editor-next-problem',
+  );
+  const previousProblemItem = shortcutItem(
+    'Previous problem',
+    'Shift+F8',
+    'Shift+F8',
+    'Move to the previous diagnostic',
+    () => actions.onPreviousProblem(),
+    'editor-previous-problem',
+  );
+  const formatItem = shortcutItem(
+    'Format preset',
+    'Shift+Alt+F',
+    'Shift+Alt+F',
+    'Rewrite the preset in canonical field order and spacing',
+    () => actions.onFormat(),
+    'editor-format',
+  );
+  const commentItem = shortcutItem(
+    'Toggle line comment',
+    '⌘/Ctrl+/',
+    'Control+/ Meta+/',
+    'Comment or uncomment the selected lines',
+    () => actions.onToggleComment(),
+    'editor-toggle-comment',
+  );
   const jumpSeparator = document.createElement('div');
   jumpSeparator.className = 'stims-editor__menu-sep';
   // "Remix" leads because the authoring lessons teach it by that name.
@@ -162,7 +232,14 @@ export function createActionsMenu(actions: {
     'Downloads the version on stage as a MilkDrop 2 .milk file';
   menu.append(
     jumpItem,
+    findItem,
+    lineItem,
+    nextProblemItem,
+    previousProblemItem,
     jumpSeparator,
+    formatItem,
+    commentItem,
+    jumpSeparator.cloneNode(true),
     remixItem,
     menuItem('Keep this as A, to compare', () => actions.onKeepAsA()),
     menuItem('Keep this as B, to compare', () => actions.onKeepAsB()),

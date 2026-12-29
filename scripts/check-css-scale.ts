@@ -19,8 +19,10 @@
  * (`var(--radius-md)`) is better still and always passes, since this only
  * inspects literal values.
  */
+
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { walkFiles } from './lib/walk.ts';
 
 /**
  * Directories to scan. Defaults to the app's stylesheets; a caller may pass
@@ -60,15 +62,6 @@ const ALLOWED_OFF_SCALE: { file: string; value: string; why: string }[] = [
   },
 ];
 
-function walk(dir: string, out: string[] = []): string[] {
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (extname(full) === '.css') out.push(full);
-  }
-  return out;
-}
-
 /** Blank out comments while preserving line numbers. */
 function stripComments(text: string): string {
   return text.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
@@ -101,7 +94,9 @@ function nearestOf(value: number, steps: Set<number>, unit: string): string {
   return `${pick}${unit}`;
 }
 
-for (const file of CSS_ROOTS.flatMap((r) => walk(r))) {
+for (const file of CSS_ROOTS.flatMap((r) =>
+  walkFiles(r, { extensions: ['.css'] }),
+)) {
   const lines = stripComments(readFileSync(file, 'utf8')).split('\n');
   lines.forEach((line, i) => {
     // Every pixel literal in the declaration, not just one after the colon.

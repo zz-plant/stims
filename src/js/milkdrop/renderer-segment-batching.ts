@@ -12,7 +12,11 @@ import {
 } from 'three';
 import { disposeGeometry, disposeMaterial } from '../utils/three/three-dispose';
 import {
+  computeSegmentJoinExtension,
+  createPolylineScratch,
   createSegmentQuadGeometry,
+  ensureCompactSegmentUploadCapacity,
+  ensurePolylineScratchCapacity,
   getBlendParameters,
   getMilkdropLayerRenderOrder,
   type MilkdropRendererBatcher,
@@ -35,43 +39,6 @@ export type MilkdropSegmentBatchingOptions = {
 
 const SEGMENT_QUAD_GEOMETRY = createSegmentQuadGeometry();
 
-function ensureFloat32Capacity(
-  source: Float32Array<ArrayBufferLike>,
-  requiredLength: number,
-) {
-  if (source.length >= requiredLength) {
-    return source;
-  }
-  const nextLength = Math.max(requiredLength, Math.max(4, source.length * 2));
-  const resized = new Float32Array(nextLength);
-  resized.set(source);
-  return resized;
-}
-
-/**
- * Miter extension at a joint, in half-width units. Takes the two directions as
- * scalars rather than `{x, y}` pairs so the hot polyline path stays
- * allocation-free.
- */
-function computeJoinExtension(
-  previousX: number,
-  previousY: number,
-  nextX: number,
-  nextY: number,
-) {
-  const bisectorX = previousX + nextX;
-  const bisectorY = previousY + nextY;
-  const bisectorLength = Math.hypot(bisectorX, bisectorY);
-  if (bisectorLength <= 0.000001) {
-    return 1;
-  }
-
-  const normalizedBisectorX = bisectorX / bisectorLength;
-  const normalizedBisectorY = bisectorY / bisectorLength;
-  const projection = normalizedBisectorX * nextX + normalizedBisectorY * nextY;
-  return Math.min(2.5, Math.max(1, 1 / Math.max(0.35, projection)));
-}
-
 /**
  * Scratch buffers reused across every `appendPolyline` call. Polylines are
  * batched synchronously inside a single frame and never re-entrantly, so a
@@ -79,25 +46,13 @@ function computeJoinExtension(
  * Float64 (not Float32) so the cached directions are bit-identical to the
  * values the previous per-segment implementation computed inline.
  */
-let scratchDirectionX = new Float64Array(0);
-let scratchDirectionY = new Float64Array(0);
-let scratchJoinExtension = new Float64Array(0);
-
-function ensureScratchCapacity(length: number) {
-  if (scratchDirectionX.length >= length) {
-    return;
-  }
-  const next = Math.max(length, 256);
-  scratchDirectionX = new Float64Array(next);
-  scratchDirectionY = new Float64Array(next);
-  scratchJoinExtension = new Float64Array(next);
-}
+const polylineScratch = createPolylineScratch();
 
 class CompactSegmentUploadBuffer {
-  private lineData: Float32Array<ArrayBufferLike> = new Float32Array(0);
-  private styleData: Float32Array<ArrayBufferLike> = new Float32Array(0);
-  private controlData: Float32Array<ArrayBufferLike> = new Float32Array(0);
-  private joinData: Float32Array<ArrayBufferLike> = new Float32Array(0);
+  lineData: Float32Array<ArrayBufferLike> = new Float32Array(0);
+  styleData: Float32Array<ArrayBufferLike> = new Float32Array(0);
+  controlData: Float32Array<ArrayBufferLike> = new Float32Array(0);
+  joinData: Float32Array<ArrayBufferLike> = new Float32Array(0);
   count = 0;
 
   reset() {
@@ -162,10 +117,10 @@ class CompactSegmentUploadBuffer {
     // Direction count matches the number of point-pairs the old code could
     // normalize: every point for a closed loop, one fewer for an open strip.
     const directionCount = closeLoop ? pointCount : pointCount - 1;
-    ensureScratchCapacity(directionCount);
-    const directionX = scratchDirectionX;
-    const directionY = scratchDirectionY;
-    const joinExtension = scratchJoinExtension;
+    ensurePolylineScratchCapacity(polylineScratch, directionCount);
+    const directionX = polylineScratch.directionX;
+    const directionY = polylineScratch.directionY;
+    const joinExtension = polylineScratch.joinExtension;
 
     for (let index = 0; index < directionCount; index += 1) {
       const nextIndex = closeLoop ? (index + 1) % pointCount : index + 1;
@@ -185,7 +140,7 @@ class CompactSegmentUploadBuffer {
     // joinExtension[i] is the extension at the joint entering segment i.
     // An open strip has no incoming direction at segment 0, so it stays 1.
     joinExtension[0] = closeLoop
-      ? computeJoinExtension(
+      ? computeSegmentJoinExtension(
           directionX[directionCount - 1] as number,
           directionY[directionCount - 1] as number,
           directionX[0] as number,
@@ -193,7 +148,7 @@ class CompactSegmentUploadBuffer {
         )
       : 1;
     for (let index = 1; index < segmentCount; index += 1) {
-      joinExtension[index] = computeJoinExtension(
+      joinExtension[index] = computeSegmentJoinExtension(
         directionX[index - 1] as number,
         directionY[index - 1] as number,
         directionX[index] as number,
@@ -201,7 +156,7 @@ class CompactSegmentUploadBuffer {
       );
     }
 
-    this.ensureCapacity(this.count + segmentCount);
+    ensureCompactSegmentUploadCapacity(this, this.count + segmentCount);
     const lineData = this.lineData;
     const styleData = this.styleData;
     const controlData = this.controlData;
@@ -276,13 +231,6 @@ class CompactSegmentUploadBuffer {
     }
 
     this.count = cursor;
-  }
-
-  private ensureCapacity(count: number) {
-    this.lineData = ensureFloat32Capacity(this.lineData, count * 4);
-    this.styleData = ensureFloat32Capacity(this.styleData, count * 4);
-    this.controlData = ensureFloat32Capacity(this.controlData, count * 3);
-    this.joinData = ensureFloat32Capacity(this.joinData, count * 4);
   }
 }
 

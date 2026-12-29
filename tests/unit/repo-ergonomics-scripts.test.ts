@@ -10,14 +10,20 @@ function runScript(script: string, ...args: string[]): number {
     cwd: process.cwd(),
     encoding: 'utf8',
   });
-  return result.status ?? 0;
+  if (result.error) throw result.error;
+  if (result.status === null) {
+    throw new Error(
+      `${script} terminated by signal ${result.signal ?? 'unknown'}`,
+    );
+  }
+  return result.status;
 }
 
 /**
  * Smoke test for the unbounded-cache guard. The full logic is diff-scoped and
  * exercised against the live tree; here we verify the script runs clean on the
- * current repo (advisory mode exits 0 even with flags) and that strict mode
- * fails when a growth container without a bound is planted.
+ * current repo in advisory and strict mode. The strict case reads the live git
+ * diff, so this suite checks for false positives, not planted-container hits.
  */
 describe('check-cache-bounds', () => {
   // Each case spawns a fresh `bun` subprocess for a script that takes well

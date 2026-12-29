@@ -45,6 +45,7 @@ import { sourceRevisionOf } from '../src/js/milkdrop/experience-manifest.ts';
 import { REFERENCE_EXPERIENCES } from '../src/js/milkdrop/reference-experiences.ts';
 import { ensureDevServer } from './dev-server.ts';
 import { launchLabChromium, READ_WEBGL_RENDERER } from './lab-browser.ts';
+import { readArg } from './lib/cli.ts';
 
 const DEFAULT_PORT = 5199;
 const DEFAULT_OUT = 'perceptual-capture.json';
@@ -73,12 +74,7 @@ export interface CaptureArgs {
 }
 
 export function parseArgs(argv: string[]): CaptureArgs {
-  const get = (flag: string) =>
-    argv
-      .find((a) => a.startsWith(`--${flag}=`))
-      ?.split('=')
-      .slice(1)
-      .join('=');
+  const get = (flag: string) => readArg(argv, `--${flag}`);
   const number = (flag: string, fallback: number) => {
     const raw = get(flag);
     return raw === undefined ? fallback : Number(raw);

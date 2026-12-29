@@ -21,10 +21,10 @@
 import type { AudioCut } from 'milkdrop-toolchain/src/audio-cuts.ts';
 import { setShaderBranchDesugarEnabled } from 'milkdrop-toolchain/src/compiler/shader-branch-desugar.ts';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
+import { prewarmMilkdropPrograms } from 'milkdrop-toolchain/src/expression-jit.ts';
 import { resolveShaderExecutionMode } from 'milkdrop-toolchain/src/shader-execution-mode.ts';
 import {
   getActiveAccessibilityPreference,
-  getMotionScale,
   isFreezeFrameActive,
 } from '../core/accessibility-preferences.ts';
 import { isAgentMode, setDebugSnapshot } from '../core/agent-api.ts';
@@ -55,7 +55,7 @@ import {
   noteSubstitution,
 } from '../core/services/preset-telemetry.ts';
 import { subscribeToRendererLifecycle } from '../core/services/render-service.ts';
-import { getSensoryMotionDampener } from '../core/services/sensory-translation.ts';
+import { getEffectiveMotionScale } from '../core/services/sensory-translation.ts';
 import {
   type QualityPreset,
   setQualityPresetById,
@@ -126,7 +126,7 @@ import {
   isInBreathingCalmSet,
   isInSelectionScope,
 } from './runtime/selection-scope.ts';
-import { cloneBlendState, evaluateBlendGate } from './runtime/session';
+import { createBlendStateCloner, evaluateBlendGate } from './runtime/session';
 import type { MilkdropPresetSelectionReason } from './runtime/startup.ts';
 import {
   awaitStartupForEdit,
@@ -829,6 +829,8 @@ export function createMilkdropExperience({
    * frames a 120Hz hardware tab measured at blend start. Bounded and
    * fallback-safe by construction — see runtime/preset-switch-warmup.ts.
    */
+  const cloneBlendStateForTransition = createBlendStateCloner();
+
   const warmIncomingPresetPipelines = createMilkdropPresetPipelineWarmupGate({
     getAdapter: () => adapter,
     getBackend: () => activeBackend,
@@ -883,7 +885,15 @@ export function createMilkdropExperience({
     const wantsBlend =
       (manual || transitionMode === 'blend') && (manual || blendDuration > 0);
     const canBlend = wantsBlend && gate.canBlend;
-    const nextBlendState = canBlend ? cloneBlendState(currentFrameState) : null;
+    // A switch during a hand-driven fade is ignored by the transition
+    // controller; skip the clone so it does not consume a buffer slot the
+    // active manual fade is still using.
+    const ignoredByManualFade =
+      !manual && transitionController.getPhase() === 'manual';
+    const nextBlendState =
+      canBlend && !ignoredByManualFade
+        ? cloneBlendStateForTransition(currentFrameState)
+        : null;
     if (manual && nextBlendState) {
       transitionController.beginManual(nextBlendState);
     } else {
@@ -928,7 +938,15 @@ export function createMilkdropExperience({
     session,
     getActivePresetId: () => activePresetId,
     getActiveBackend: () => activeBackend,
-    applyCompiledPreset,
+    applyCompiledPreset: (compiled) => {
+      // The editor shows the preset before the stage does, for up to the
+      // warm-up's deadline, so it can hold an edit by now. Applying the
+      // compile the load started with put the unedited picture back.
+      const latest = session.getState().activeCompiled;
+      applyCompiledPreset(
+        latest?.source.id === compiled.source.id ? latest : compiled,
+      );
+    },
     applyPresetPerformanceOverride,
     beginPresetTransition,
     waitForPresetWarmup: warmIncomingPresetPipelines,
@@ -1110,11 +1128,7 @@ export function createMilkdropExperience({
     },
     capturedVideoOverlay,
     getFreezeFrame: () => isFreezeFrameActive(),
-    getMotionScale: () => {
-      const base = getMotionScale();
-      const dampener = getSensoryMotionDampener();
-      return base * (Number.isFinite(dampener) ? dampener : 1);
-    },
+    getMotionScale: () => getEffectiveMotionScale(),
     traceRecorder,
     liveBlend: {
       getOutgoingVm: () => (outgoingVm ? outgoingDeckVm : null),
@@ -1184,7 +1198,19 @@ export function createMilkdropExperience({
         isSwitchStillCurrent: () =>
           lifetime.isActive() &&
           session.getState().activeCompiled === nextCompiled,
-        apply: () => {
+        apply: async () => {
+          await prewarmMilkdropPrograms(
+            nextCompiled.ir,
+            () =>
+              !lifetime.isActive() ||
+              session.getState().activeCompiled !== nextCompiled,
+          );
+          if (
+            !lifetime.isActive() ||
+            session.getState().activeCompiled !== nextCompiled
+          ) {
+            return;
+          }
           applyPresetPerformanceOverride(nextCompiled.source.id);
           beginPresetTransition();
           if (!previewMode) {
@@ -1198,6 +1224,11 @@ export function createMilkdropExperience({
           // transition.
           applyCompiledPreset(nextCompiled);
           draftSaves.reset();
+          // Unless it was edited while its pipelines warmed: that edit
+          // arrives here, as the switch, and nothing else would save it.
+          if (state.dirty && state.latestCompiled === nextCompiled) {
+            void draftSaves.save(nextCompiled.source.id, state.source);
+          }
           if (!previewMode) {
             const loadedId = nextCompiled.source.id;
             scheduleIdleTask(
@@ -1315,8 +1346,11 @@ export function createMilkdropExperience({
         getStartupPresetId: () => startupTargetPresetId,
       }),
     applyFieldValues,
-    activeCompiled,
-    activePresetId,
+    // Read when asked: these are reassigned after this object is built, and
+    // passing their values froze them at the boot preset and no renderer.
+    getActiveCompiled: () => activeCompiled,
+    getActivePresetId: () => activePresetId,
+    getAdapter: () => adapter,
     qualityControl,
     applyQualityPreset,
     setOverlayStatus,
@@ -1344,12 +1378,9 @@ export function createMilkdropExperience({
     previewService,
     capturedVideoReactivityTracker,
     capturedVideoOverlay,
-    adapter,
     performanceTracker,
     getAdaptiveQualityUnsubscribe: () => adaptiveQualityUnsubscribe,
     unsubscribeLivePerformance,
-    adaptiveQualityController,
-    runtime,
     getDisposeRequestedPresetListener: () => disposeRequestedPresetListener,
     catalogCoordinator,
     disposeRuntimeSignalHub,
@@ -1407,10 +1438,10 @@ function buildExperienceController(
       return deps.applyFieldValues(updates);
     },
     getActiveCompiledPreset() {
-      return deps.activeCompiled;
+      return deps.getActiveCompiled();
     },
     getActivePresetId() {
-      return deps.activePresetId;
+      return deps.getActivePresetId();
     },
     selectPreset: deps.navigation.selectPreset,
     goBackPreset: deps.navigation.goBackPreset,
@@ -1486,7 +1517,7 @@ function buildExperienceController(
     },
     resizeForVideoExport(width: number, height: number) {
       deps.disposePostprocessingPipeline();
-      deps.adapter?.resize(width, height);
+      deps.getAdapter()?.resize(width, height);
     },
     async duplicatePreset() {
       await deps.presetFileActions.duplicatePreset();
@@ -1653,7 +1684,7 @@ function buildExperienceController(
       deps.disposePostprocessingPipeline();
       deps.capturedVideoOverlay?.dispose();
       deps.releaseOutgoingPreset();
-      deps.adapter?.dispose();
+      deps.getAdapter()?.dispose();
       deps.performanceTracker?.reset();
       deps.getAdaptiveQualityUnsubscribe?.()?.();
       deps.unsubscribeLivePerformance?.();

@@ -4,7 +4,9 @@
  * collection primitive; embedding and ranking live in the visual-search
  * services, and sample delivery lives in the engine audio store.
  */
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { readStored, writeStored } from '../core/state/browser-storage.ts';
 // Ships with this lazy chunk: visitors who never open the finder panel never
 // fetch these styles.
 import '../../css/shell/preset-finder.css';
@@ -154,14 +156,10 @@ async function loadOmniMatchHelpers() {
 }
 
 function readStoredFinderMode(): FinderMode | null {
-  try {
-    const stored = localStorage.getItem(FINDER_MODE_STORAGE_KEY);
-    return stored === 'sound' || stored === 'look' || stored === 'reference'
-      ? stored
-      : null;
-  } catch {
-    return null;
-  }
+  const stored = readStored(FINDER_MODE_STORAGE_KEY);
+  return stored === 'sound' || stored === 'look' || stored === 'reference'
+    ? stored
+    : null;
 }
 
 /** Both searches collapse onto this so the results list is written once. */
@@ -476,11 +474,7 @@ export function PresetFinderPanel({
               checked={candidate.id === mode}
               onChange={() => {
                 setMode(candidate.id);
-                try {
-                  localStorage.setItem(FINDER_MODE_STORAGE_KEY, candidate.id);
-                } catch {
-                  console.debug('Unable to persist finder mode');
-                }
+                writeStored(FINDER_MODE_STORAGE_KEY, candidate.id);
               }}
             />
             {candidate.label}

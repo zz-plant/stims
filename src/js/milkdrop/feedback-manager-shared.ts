@@ -407,6 +407,24 @@ function sharedNativeNoiseVolumeTexture(): Texture {
   return nativeNoiseVolumeTexture;
 }
 
+/**
+ * The texture a dynamic aux source id resolves to for the single-sampler
+ * overlay/warp paths. Mirrors the old sampleAuxTexture2d switch's ids 1–11;
+ * id 8 is the captured video, ids 10 and 11 are the native noise textures
+ * (which the switch mapped to noiseLqTex/noisevolTex). Ids outside 1–11 fall
+ * back to noise; the shader returns the neutral grey for them.
+ */
+function resolveAuxTextureForSource(
+  source: number,
+  auxTextures: SharedAuxTextureMap,
+): Texture {
+  if (source >= 7.5 && source < 8.5) return auxTextures.video;
+  if (source >= 9.5 && source < 10.5) return sharedNativeNoiseTexture();
+  if (source >= 10.5 && source < 11.5) return sharedNativeNoiseVolumeTexture();
+  const name = resolveAuxTextureName(source);
+  return name ? auxTextures[name] : auxTextures.noise;
+}
+
 function getSharedAuxTextures(): SharedAuxTextureMap {
   const auxTextures = {} as Record<AuxTextureName, Texture>;
   for (const name of Object.keys(AUX_TEXTURE_SPECS) as AuxTextureName[]) {
@@ -1034,8 +1052,44 @@ function toPresetTextureSpace(body: string): string {
         ? `presetTexture${kind}(`
         : 'presetTexture(',
     )
-    .replace(/\bsampleAuxTexture\s*\(/gu, 'presetAuxTexture(')
     .replace(/\bvUv\b/gu, 'presetScreenUv');
+}
+
+/**
+ * Drops sampler declarations a stage never reads.
+ *
+ * ANGLE's Metal backend counts active texture units, but drivers differ on
+ * whether a declared-but-unused sampler consumes one. Pruning the unused
+ * declarations keeps the shader under the 16-unit WebGL2 minimum either way,
+ * and keeps a preset with custom samplers from tripping the limit on its own
+ * declared header.
+ */
+function pruneUnusedSamplerDeclarations(glsl: string): string {
+  const lines = glsl.split('\n');
+  const declaration =
+    /^\s*uniform\s+sampler(?:2D|3D|Cube)\s+([A-Za-z_]\w*)\s*;\s*$/u;
+  const names = new Map<number, string>();
+  const otherLines: string[] = [];
+  lines.forEach((line, index) => {
+    const match = declaration.exec(line);
+    if (match?.[1]) {
+      names.set(index, match[1]);
+    } else {
+      otherLines.push(line);
+    }
+  });
+  if (names.size === 0) return glsl;
+  const body = otherLines
+    .join('\n')
+    .replace(/\/\/[^\n]*/gu, '')
+    .replace(/\/\*[\s\S]*?\*\//gu, '');
+  return lines
+    .filter((line, index) => {
+      const name = names.get(index);
+      if (!name) return true;
+      return new RegExp(`\\b${name}\\b`, 'u').test(body);
+    })
+    .join('\n');
 }
 
 export function assembleMilkdropDirectFragmentShaders(
@@ -1138,7 +1192,11 @@ export function assembleMilkdropDirectFragmentShaders(
       compGlobals,
     );
 
-  return { warp, composite, perFrameVariables };
+  return {
+    warp: pruneUnusedSamplerDeclarations(warp),
+    composite: pruneUnusedSamplerDeclarations(composite),
+    perFrameVariables,
+  };
 }
 
 class SharedMilkdropFeedbackManager
@@ -1374,6 +1432,7 @@ class SharedMilkdropFeedbackManager
         previousTex: { value: this.targets[0].texture },
         warpTex: { value: this.targets[0].texture },
         warpUvTex: { value: null },
+        warpSampleTex: { value: this.auxTextures.noise },
         hasWarpUvField: { value: 0 },
         blur1Tex: { value: this.blurTargets[0].texture },
         blur2Tex: { value: this.blurTargets[1].texture },
@@ -1560,7 +1619,9 @@ class SharedMilkdropFeedbackManager
           gl_Position = vec4(position.xy, 0.0, 1.0);
         }
       `,
-      fragmentShader: MILKDROP_FEEDBACK_BLEND_FRAGMENT_SHADER,
+      fragmentShader: pruneUnusedSamplerDeclarations(
+        MILKDROP_FEEDBACK_BLEND_FRAGMENT_SHADER,
+      ),
     });
     this.feedbackBlendScene = new Scene();
     this.feedbackBlendScene.add(
@@ -1808,6 +1869,7 @@ class SharedMilkdropFeedbackManager
         perlinTex: { value: this.auxTextures.perlin },
         noiseLqTex: { value: sharedNativeNoiseTexture() },
         noisevolTex: { value: sharedNativeNoiseVolumeTexture() },
+        overlayTex: { value: this.auxTextures.noise },
         ...MILKDROP_NOISE_UNIFORMS,
         audioTex: { value: null },
         warpTex: { value: this.warpTarget.texture },
@@ -2247,6 +2309,10 @@ class SharedMilkdropFeedbackManager
       state.overlayTextureSource,
     );
     const warpTextureName = resolveAuxTextureName(state.warpTextureSource);
+    uniforms.overlayTex.value = resolveAuxTextureForSource(
+      state.overlayTextureSource,
+      this.auxTextures,
+    );
     if (
       overlayTextureName &&
       !['noise', 'perlin', 'simplex'].includes(overlayTextureName)
@@ -2323,6 +2389,10 @@ class SharedMilkdropFeedbackManager
     (wu.tint.value as Color).setRGB(state.tint.r, state.tint.g, state.tint.b);
     wu.textureWrap.value = state.textureWrap;
     wu.warpTextureSource.value = state.warpTextureSource;
+    wu.warpSampleTex.value = resolveAuxTextureForSource(
+      state.warpTextureSource,
+      this.auxTextures,
+    );
     wu.warpTextureSampleDimension.value = state.warpTextureSampleDimension;
     wu.warpTextureAmount.value = state.warpTextureAmount;
     wu.warpTextureScale.value.set(

@@ -12,6 +12,7 @@
  * this page and reports `persisted: false`, so the runner can say the data
  * isn't saved to this device.
  */
+import { getBrowserStorage } from '../core/state/browser-storage.ts';
 
 /** The prefix every research key starts with, and nothing else uses. */
 export const RESEARCH_KEY_PREFIX = 'stims:research:';
@@ -60,13 +61,8 @@ function keyFor(studyId: string): string {
 
 /** Wraps `localStorage`, or returns null where there is none or it throws. */
 export function browserResearchBackend(): ResearchBackend | null {
-  let storage: Storage;
-  try {
-    storage = globalThis.localStorage;
-    if (!storage) return null;
-  } catch {
-    return null;
-  }
+  const storage = getBrowserStorage();
+  if (!storage) return null;
   return {
     getItem: (key) => storage.getItem(key),
     setItem: (key, value) => storage.setItem(key, value),

@@ -89,6 +89,9 @@ export function splitInlineComment(line: string): {
       // "//").
       if (current === quote) {
         quote = null;
+      } else if (current === '\\' && quote === '"') {
+        // Format escapes a quote inside a double-quoted title.
+        index += 1;
       }
       continue;
     }
@@ -108,6 +111,12 @@ export function splitInlineComment(line: string): {
 
   return { code: line, comment: '' };
 }
+
+/** An HLSL attribute on its own line, which is shader text and not a section
+ * header: read as a header, it ended the shader there, and Format then
+ * deleted the rest. */
+const HLSL_ATTRIBUTE =
+  /^\[\s*(?:loop|unroll|branch|flatten|fastopt|call|forcecase)\s*(?:\(\s*\d+\s*\)\s*)?\]$/iu;
 
 function classify(
   text: string,
@@ -135,7 +144,11 @@ function classify(
     return { kind: 'comment', section };
   }
 
-  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+  if (
+    trimmed.startsWith('[') &&
+    trimmed.endsWith(']') &&
+    !(inShader && HLSL_ATTRIBUTE.test(trimmed))
+  ) {
     return {
       kind: 'section',
       section: trimmed.slice(1, -1).trim().toLowerCase(),

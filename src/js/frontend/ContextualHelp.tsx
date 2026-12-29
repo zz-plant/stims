@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import styles from '../../css/ContextualHelp.module.css';
+import { readStored, writeStored } from '../core/state/browser-storage.ts';
 import { isMobileDevice } from '../utils/browser/device-detect.ts';
 import { canRequestFullscreen } from './fullscreen.ts';
 
@@ -103,7 +104,7 @@ const STORAGE_KEY = 'stims:seen-hints';
 
 function getSeenHints(): Set<string> {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readStored(STORAGE_KEY);
     if (!raw) return new Set();
     return new Set(JSON.parse(raw));
   } catch {
@@ -112,13 +113,9 @@ function getSeenHints(): Set<string> {
 }
 
 function markHintSeen(id: string) {
-  try {
-    const seen = getSeenHints();
-    seen.add(id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...seen]));
-  } catch {
-    /* storage unavailable */
-  }
+  const seen = getSeenHints();
+  seen.add(id);
+  writeStored(STORAGE_KEY, JSON.stringify([...seen]));
 }
 
 export function useHelpHints(panelOpen = false) {

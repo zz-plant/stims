@@ -60,6 +60,31 @@ describe('scaffold', () => {
     expect(body).toContain('no test files changed');
   });
 
+  test('lists changed scripts when present', () => {
+    const body = scaffold(['scripts/ship.ts', 'docs/guide.md']);
+    expect(body).toContain('## Scripts touched');
+    expect(body).toContain('- `scripts/ship.ts`');
+    expect(scaffold(['docs/guide.md'])).not.toContain('## Scripts touched');
+  });
+
+  test('honors the configured test path for package tests', () => {
+    const packageRules = resolveConfig({
+      prBody: {
+        docPath: /^docs\//,
+        testPath: /^(?:tests|packages\/[^/]+\/tests)\/.*\.test\.ts$/,
+      },
+    }).prBody;
+    const body = build(
+      {
+        commits: ['test: add'],
+        files: ['packages/agent-ergonomics/tests/pr-body.test.ts'],
+        template: null,
+      },
+      packageRules,
+    );
+    expect(body).toContain('`packages/agent-ergonomics/tests/pr-body.test.ts`');
+  });
+
   test('never ticks a checklist box, even one the template had ticked', () => {
     const body = scaffold(['tests/unit/a.test.ts']);
     expect(body).toContain('- [ ] Null/undefined paths reviewed');

@@ -5,6 +5,7 @@ import { StageSignalField } from './SignalField.tsx';
 export function StimsStageFrame({
   activePresetId,
   activePresetTitle,
+  attractPreview = true,
   children,
   launchAperture = false,
   liveMode,
@@ -13,6 +14,8 @@ export function StimsStageFrame({
 }: {
   activePresetId?: string | null;
   activePresetTitle?: string | null;
+  /** Whether the landing page's attract preview is running behind the cover. */
+  attractPreview?: boolean;
   children: ReactNode;
   launchAperture?: boolean;
   liveMode: boolean;
@@ -27,6 +30,7 @@ export function StimsStageFrame({
       <div
         className="stims-shell__stage-frame"
         data-active-preset-id={activePresetId ?? undefined}
+        data-attract-preview={attractPreview ? 'true' : 'false'}
         data-mode={liveMode ? 'live' : 'home'}
         data-launch-aperture={launchAperture ? 'true' : undefined}
       >

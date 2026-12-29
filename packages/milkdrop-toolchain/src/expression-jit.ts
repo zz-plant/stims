@@ -153,13 +153,17 @@ type CompileContext = {
   /** Iterations between wall-clock deadline checks (see deadlineGuard). */
   deadlineInterval: number;
   /** Env key → JS local for the variables {@link collectPromotedLocals}
-   * proved are written before every read. Empty for the CSP fallback's
-   * consumers and for blocks with nothing to promote. */
+   * keeps in a local for the call. Empty for the CSP fallback's consumers
+   * and for blocks with nothing to promote. */
   promoted: ReadonlyMap<string, string>;
+  /** Read identity → JS local for the reads {@link collectHoistedReads}
+   * proved the block never writes. Initialized once at call entry. */
+  hoisted: ReadonlyMap<string, string>;
 };
 
 const EMPTY_CSE_ELIGIBLE: ReadonlySet<string> = new Set();
 const NO_PROMOTED_LOCALS: ReadonlyMap<string, string> = new Map();
+const NO_HOISTED_READS: ReadonlyMap<string, string> = new Map();
 
 type IdentifierReadInfo = {
   identity: string;
@@ -222,8 +226,23 @@ function storeKeys(target: string): string[] {
   return [target, normalized, aliased];
 }
 
+type PromotedLocal = {
+  key: string;
+  /** Some path can read the variable before this call writes it, so the
+   * local must start from the env value at call entry. */
+  needsInit: boolean;
+};
+
+/** Entry value for a promoted variable that is read before its first write:
+ * the same expression the interpreter's canonical read would produce. */
+function promotedInitRead(key: string) {
+  if (key === 'pi') return '(e["pi"] ?? Math.PI)';
+  if (key === 'e') return '(e["e"] ?? Math.E)';
+  return `(e[${JSON.stringify(key)}] ?? 0)`;
+}
+
 /**
- * Local promotion: the variables of a block that can live in JS `let`
+ * Local promotion: the scalar variables of a block that can live in JS `let`
  * bindings for the length of one call instead of in the env object.
  *
  * Per-point and per-pixel programs run once per wave sample or mesh vertex
@@ -235,19 +254,20 @@ function storeKeys(target: string): string[] {
  *
  * A variable qualifies when no call can observe the difference:
  *
- * - Every read follows a write made earlier in the same call, on every path.
- *   A read before the first write would see the previous vertex's value, the
- *   frame's, or a signal from the env's prototype, and those live in the env.
- *   Writes inside a `loop`/`while` body count only for the rest of that body,
- *   because the body may run zero times; the loop condition and count are
- *   checked against what was written before the loop.
  * - A statement outside any loop writes it, so the local holds a value from
  *   this call when the call ends.
  * - Every read spells it exactly as the store does. A read like `SAM`
  *   checks `e["SAM"]` before `e["sam"]`, which a local cannot reproduce.
  * - No assignment nested inside an expression writes it, under any spelling.
  *   Those store through {@link compileStoreExpression} mid-expression.
- * - It is not a `q`/`t` register or a buffer, which store elsewhere.
+ * - It is not a buffer, which stores elsewhere.
+ *
+ * A variable read before its first write — a host-seeded field like `x`, a
+ * persistent per-point variable like `ar`, or a register another program
+ * writes — is initialized from its env value at call entry. Reads after a
+ * write on every path skip the entry read. `q`/`t` registers store to the
+ * register bank / local scope and are promoted too; their write-back uses the
+ * same routing as a statement store.
  *
  * Each promoted local is stored back once when the call ends, with the
  * statement path's own store, so the env, locals, state and register bank
@@ -256,8 +276,9 @@ function storeKeys(target: string): string[] {
  *
  * Returned in the order of each variable's first write.
  */
-function collectPromotedLocals(block: MilkdropProgramBlock): string[] {
+function collectPromotedLocals(block: MilkdropProgramBlock): PromotedLocal[] {
   const unsafe = new Set<string>();
+  const needsInit = new Set<string>();
   const written = new Set<string>();
   const order: string[] = [];
 
@@ -279,7 +300,7 @@ function collectPromotedLocals(block: MilkdropProgramBlock): string[] {
           if (readKeys.length !== 1 || key === undefined) {
             for (const readKey of readKeys) unsafe.add(readKey);
           } else if (!defined.has(key)) {
-            unsafe.add(key);
+            needsInit.add(key);
           }
           break;
         }
@@ -322,11 +343,7 @@ function collectPromotedLocals(block: MilkdropProgramBlock): string[] {
       checkReads(statement.expression, defined);
       checkReads(statement.targetExpression, defined);
       const target = statement.target;
-      if (
-        target === 'megabuf' ||
-        target === 'gmegabuf' ||
-        REGISTER_PATTERN.test(target.toLowerCase())
-      ) {
+      if (target === 'megabuf' || target === 'gmegabuf') {
         continue;
       }
       // A store reaches the env under the target's other spellings too
@@ -346,7 +363,147 @@ function collectPromotedLocals(block: MilkdropProgramBlock): string[] {
   };
 
   visit(block.statements, new Set(), true);
-  return order.filter((key) => !unsafe.has(key));
+  return order
+    .filter((key) => !unsafe.has(key))
+    .map((key) => ({ key, needsInit: needsInit.has(key) }));
+}
+
+/**
+ * Reads the block never writes, cached in a JS local at call entry.
+ *
+ * Per-point and per-pixel programs run hundreds to thousands of times per
+ * frame against an env object whose prototype chain reaches the signal env and
+ * register bank. Variables the host refreshes per call (`sample`, `x`, `y`,
+ * `rad`, `ang`) and frame constants (`time`, `q`/`t` registers) are read over
+ * and over inside one call but never stored by the block, so every read is a
+ * prototype-chain lookup for a value that cannot change before the call
+ * returns. Hoisting each such read once into a `var` at function entry leaves
+ * the value identical — the host updates the env between calls, and the
+ * function reads it again on entry — while turning the remaining reads into
+ * local variable accesses.
+ *
+ * A read identity is hoisted only when:
+ *
+ * - the block contains no store, statement or nested in an expression, whose
+ *   keys could satisfy any of that read's `readKeys` (so a write in any
+ *   spelling the read observes prevents hoisting);
+ * - it appears at least twice, or inside a loop where one syntactic read runs
+ *   per iteration. A single top-level read is left where it is, since hoisting
+ *   it would not remove a lookup.
+ *
+ * The interpreter reads the env at each use; on plain env objects the hoisted
+ * value is identical. Returned in first-read order.
+ */
+function collectHoistedReads(
+  block: MilkdropProgramBlock,
+): IdentifierReadInfo[] {
+  const written = new Set<string>();
+  const reads = new Map<
+    string,
+    { info: IdentifierReadInfo; count: number; repeated: boolean }
+  >();
+  const order: string[] = [];
+
+  const noteWrite = (name: string) => {
+    for (const key of storeKeys(name)) {
+      written.add(key);
+    }
+  };
+
+  const scanExpression = (
+    root: MilkdropExpressionNode | undefined,
+    repeated: boolean,
+  ) => {
+    if (!root) return;
+    const stack: MilkdropExpressionNode[] = [root];
+    while (stack.length > 0) {
+      const node = stack.pop();
+      if (!node) continue;
+      switch (node.type) {
+        case 'literal':
+          break;
+        case 'identifier': {
+          const info = identifierReadInfo(node);
+          let entry = reads.get(info.identity);
+          if (!entry) {
+            entry = { info, count: 0, repeated: false };
+            reads.set(info.identity, entry);
+            order.push(info.identity);
+          }
+          entry.count += 1;
+          if (repeated) entry.repeated = true;
+          break;
+        }
+        case 'unary':
+          stack.push(node.operand);
+          break;
+        case 'binary':
+          if (node.operator === '=') {
+            if (node.left.type === 'identifier') {
+              noteWrite(node.left.name);
+            } else {
+              if (node.left.type === 'call') {
+                const callName = node.left.name.toLowerCase();
+                if (callName === 'megabuf' || callName === 'gmegabuf') {
+                  noteWrite(node.left.name);
+                }
+              }
+              stack.push(node.left);
+            }
+            stack.push(node.right);
+          } else {
+            stack.push(node.right, node.left);
+          }
+          break;
+        case 'call':
+          for (let index = node.args.length - 1; index >= 0; index -= 1) {
+            const arg = node.args[index];
+            if (arg) stack.push(arg);
+          }
+          break;
+      }
+    }
+  };
+
+  const visit = (
+    statements: readonly MilkdropCompiledStatement[],
+    inLoop: boolean,
+  ) => {
+    for (const statement of statements) {
+      if (!statement) continue;
+      if (statement.control) {
+        const { kind, count, condition, body } = statement.control;
+        if (kind === 'loop') {
+          // The count runs once per loop entry; the condition runs per
+          // iteration. A nested loop's count is repeated with its parent.
+          scanExpression(count, inLoop);
+          scanExpression(condition, true);
+        } else {
+          scanExpression(condition, true);
+        }
+        if (!count && !condition) {
+          scanExpression(statement.expression, inLoop);
+        }
+        visit(body, true);
+        continue;
+      }
+      scanExpression(statement.expression, inLoop);
+      scanExpression(statement.targetExpression, inLoop);
+      noteWrite(statement.target);
+    }
+  };
+
+  visit(block.statements, false);
+
+  const hoisted: IdentifierReadInfo[] = [];
+  for (const identity of order) {
+    const entry = reads.get(identity);
+    if (!entry) continue;
+    if (entry.count < 2 && !entry.repeated) continue;
+    if (entry.info.readKeys.some((key) => written.has(key))) continue;
+    hoisted.push(entry.info);
+  }
+  return hoisted;
 }
 
 /** Drops cached reads whose value a store to `target` could have changed.
@@ -429,6 +586,12 @@ function compileNode(
       const info = identifierReadInfo(node);
       if (context.promoted.size > 0 && info.readKeys.length === 1) {
         const local = context.promoted.get(info.readKeys[0] as string);
+        if (local) {
+          return local;
+        }
+      }
+      if (context.hoisted.size > 0) {
+        const local = context.hoisted.get(info.identity);
         if (local) {
           return local;
         }
@@ -676,6 +839,22 @@ function compileEnvMirror(target: string, valueVar: string) {
   return `if (e !== l) { e[${JSON.stringify(target)}] = ${valueVar}; }`;
 }
 
+/** The env mirror for any store target: buffers and `q` registers always
+ * write `e` (their value lives outside the env/locals object); every other
+ * target skips it when env and locals are the same object. */
+function compileVariableMirror(target: string, valueVar: string) {
+  const normalized = target.toLowerCase();
+  const registerMatch = normalized.match(REGISTER_PATTERN);
+  if (
+    target === 'megabuf' ||
+    target === 'gmegabuf' ||
+    registerMatch?.[1] === 'q'
+  ) {
+    return `e[${JSON.stringify(target)}] = ${valueVar};`;
+  }
+  return compileEnvMirror(target, valueVar);
+}
+
 const MILKDROP_LOOP_ITERATION_CAP = 2_097_152;
 
 /**
@@ -805,25 +984,20 @@ function compileStatementSource(
     // The local is the variable until the epilogue stores it back.
     return;
   }
-  const registerMatch = target.toLowerCase().match(REGISTER_PATTERN);
-  if (
-    target === 'megabuf' ||
-    target === 'gmegabuf' ||
-    registerMatch?.[1] === 'q'
-  ) {
-    body.push(`e[${JSON.stringify(target)}] = _v;`);
-  } else {
-    body.push(compileEnvMirror(target, '_v'));
-  }
+  body.push(compileVariableMirror(target, '_v'));
 }
 
 function compileProgramSource(
   block: MilkdropProgramBlock,
   rngMode: MilkdropProgramRngMode,
 ) {
-  const promotedKeys = collectPromotedLocals(block);
+  const promotedLocals = collectPromotedLocals(block);
   const promoted = new Map(
-    promotedKeys.map((key, index) => [key, `_p${index}`] as const),
+    promotedLocals.map(({ key }, index) => [key, `_p${index}`] as const),
+  );
+  const hoistedReads = collectHoistedReads(block);
+  const hoisted = new Map(
+    hoistedReads.map((info, index) => [info.identity, `_h${index}`] as const),
   );
   const context: CompileContext = {
     temporaries: [],
@@ -833,6 +1007,7 @@ function compileProgramSource(
     cseEligible: EMPTY_CSE_ELIGIBLE,
     deadlineInterval: deadlineCheckInterval(block),
     promoted: promoted.size > 0 ? promoted : NO_PROMOTED_LOCALS,
+    hoisted: hoisted.size > 0 ? hoisted : NO_HOISTED_READS,
   };
   const body: string[] = [];
 
@@ -845,17 +1020,21 @@ function compileProgramSource(
 
   // Store each promoted local back exactly as its statements would have, so
   // every object the call can reach ends it holding the same values.
-  const promotedEpilogue = [...promoted]
-    .map(
-      ([key, local]) =>
-        `${compileVariableStore(key, local)} ${compileEnvMirror(key, local)}`,
-    )
+  const promotedEpilogue = promotedLocals
+    .map(({ key }, index) => {
+      const local = `_p${index}`;
+      return `${compileVariableStore(key, local)} ${compileVariableMirror(key, local)}`;
+    })
     .join('\n');
 
   const declarations = [
     '_v',
     ...context.temporaries,
-    ...[...promoted.values()].map((local) => `${local} = 0`),
+    ...promotedLocals.map(({ key, needsInit }, index) => {
+      const local = `_p${index}`;
+      return `${local} = ${needsInit ? promotedInitRead(key) : '0'}`;
+    }),
+    ...hoistedReads.map((info, index) => `_h${index} = ${info.read}`),
   ];
   // `_g` counts this call's iterations across every loop in it; `_gl` is its
   // limit, the per-call cap or the shared budget's remainder if smaller.
@@ -1195,8 +1374,12 @@ export async function prewarmMilkdropPrograms(
     // Both RNG modes: production runs the inline variant, the conformance
     // and differential harnesses the closure variant. Warming one leaves the
     // other's parse/compile on the first rendered frame.
-    compileMilkdropProgram(block);
-    compileMilkdropProgram(block, { rng: 'inline' });
+    const cached = compiledPrograms.get(block);
+    if (cached?.closure && cached?.inline) {
+      continue;
+    }
+    if (!cached?.closure) compileMilkdropProgram(block);
+    if (!cached?.inline) compileMilkdropProgram(block, { rng: 'inline' });
     await yieldToEventLoop();
   }
 }

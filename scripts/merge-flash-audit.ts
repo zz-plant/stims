@@ -42,6 +42,7 @@ import {
   type PresetSensoryProfile,
   toSensoryProfile,
 } from '../src/js/core/sensory-profile.ts';
+import { readArg } from './lib/cli.ts';
 
 const CATALOG_PATH = join(
   import.meta.dir,
@@ -79,12 +80,7 @@ type CatalogEntry = {
 };
 
 function parseArgs(argv: string[]) {
-  const get = (name: string) =>
-    argv
-      .find((a) => a.startsWith(`--${name}=`))
-      ?.split('=')
-      .slice(1)
-      .join('=');
+  const get = (name: string) => readArg(argv, `--${name}`);
   const inputs = argv
     .filter((a) => a.startsWith('--in='))
     .flatMap((a) => a.slice('--in='.length).split(','))

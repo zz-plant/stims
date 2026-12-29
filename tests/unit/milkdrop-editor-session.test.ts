@@ -924,6 +924,32 @@ describe('milkdrop editor session under concurrent load', () => {
     session.dispose();
   });
 
+  test('an edit made while another preset loads is not filed under it', async () => {
+    const session = createMilkdropEditorSession({
+      initialPreset: {
+        id: 'outgoing',
+        title: 'Outgoing',
+        raw: 'title=Outgoing\nwave_r=0.4\n',
+        origin: 'user',
+      },
+    });
+    const loading = session.loadPreset({
+      id: 'incoming',
+      title: 'Incoming',
+      raw: 'title=Incoming\nwave_r=0.1\n',
+      origin: 'bundled',
+    });
+    const typed = await session.applySourceWithOutcome(
+      'title=Outgoing\nwave_r=0.9\n',
+    );
+    await loading;
+
+    expect(typed.applied).toBe(false);
+    expect(session.getState().activeCompiled?.title).toBe('Incoming');
+    expect(session.getState().source).toContain('wave_r=0.1');
+    session.dispose();
+  });
+
   test('an in-flight compile is attributed to the preset it started on', async () => {
     const rig = installControllableWorker();
     const session = createMilkdropEditorSession({

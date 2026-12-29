@@ -6,6 +6,7 @@ import {
   applyMilkdropInteractionResponse,
   getMilkdropDetailScale,
 } from '../../src/js/milkdrop/runtime/interaction-response.ts';
+import { createBlendStateCloner } from '../../src/js/milkdrop/runtime/session.ts';
 import { __milkdropRuntimeTestUtils } from '../../src/js/milkdrop/runtime/test-utils.ts';
 import { createMilkdropExperience } from '../../src/js/milkdrop/runtime.ts';
 import { createMilkdropSignalTracker } from '../../src/js/milkdrop/runtime-signals.ts';
@@ -155,6 +156,157 @@ describe('milkdrop runtime blend state', () => {
       expect(mainWaveOf(blendState.previousFrame)).toEqual(outgoing);
     },
   );
+});
+
+describe('milkdrop blend-state cloner', () => {
+  const color = () => ({ r: 1, g: 0.5, b: 0.25, a: 1 });
+  const makeFrame = () => ({
+    mainWave: {
+      positions: new Float32Array([0, 0, 0, 0.5, 0.5, 0]),
+      color: color(),
+      alpha: 0.9,
+      thickness: 1,
+      drawMode: 'line',
+      additive: false,
+      pointSize: 1,
+    },
+    customWaves: [
+      {
+        positions: new Float32Array([0, 0, 0, 1, 1, 0]),
+        colors: new Float32Array([1, 0, 0, 1, 0, 1, 0, 1]),
+        color: color(),
+        alpha: 0.8,
+        thickness: 2,
+        drawMode: 'line',
+        additive: false,
+        pointSize: 4,
+        spectrum: false,
+      },
+    ],
+    motionVectors: [
+      {
+        positions: [0, 0, 0.18, 0.4, 0.5, 0.18],
+        color: color(),
+        alpha: 0.5,
+        thickness: 2,
+        additive: false,
+      },
+    ],
+    gpuGeometry: {
+      mainWave: {
+        samples: new Float32Array([0.1, 0.2, 0.3]),
+        velocities: new Float32Array([0, 0, 0]),
+        mode: 0,
+        centerX: 0,
+        centerY: 0,
+        scale: 1,
+        mystery: 0,
+        time: 0,
+        beatPulse: 0,
+        trebleAtt: 0,
+        color: color(),
+        alpha: 1,
+        additive: false,
+        thickness: 1,
+        closed: false,
+      },
+      customWaves: [
+        {
+          samples: new Float32Array([0.1, 0.2, 0.3]),
+          sampleValues2: new Float32Array([0.2, 0.3, 0.4]),
+          spectrum: true,
+          centerX: 0,
+          centerY: 0,
+          scaling: 1,
+          mystery: 0,
+          time: 0,
+          sampleCount: 3,
+          signals: { time: 0, frame: 0, fps: 60 },
+          fieldProgram: null,
+          color: color(),
+          alpha: 0.7,
+          additive: false,
+          thickness: 2,
+        },
+      ],
+    },
+  });
+
+  test('reuses buffer slots while keeping the previous blend isolated', () => {
+    const cloner = createBlendStateCloner();
+    const frame = makeFrame();
+    const first = cloner(frame as never);
+    if (first?.mode !== 'gpu') throw new Error('Expected a GPU blend state.');
+    const firstMain = first.previousFrame.mainWave.positions;
+    const firstCustom = first.previousFrame.customWaves[0];
+    const firstMotion = first.previousFrame.motionVectors[0];
+    const firstProcedural = first.previousFrame.gpuGeometry.customWaves[0];
+
+    const [customWave] = frame.customWaves;
+    const [motionVector] = frame.motionVectors;
+    const [proceduralWave] = frame.gpuGeometry.customWaves;
+    if (!customWave || !motionVector || !proceduralWave) {
+      throw new Error('Expected test frame payloads to exist.');
+    }
+    frame.mainWave.positions[0] = 9;
+    customWave.positions[0] = 8;
+    motionVector.positions[0] = 7;
+    proceduralWave.samples[0] = 6;
+
+    const second = cloner(frame as never);
+    if (second?.mode !== 'gpu') throw new Error('Expected a GPU blend state.');
+    expect(first.previousFrame.mainWave.positions[0]).toBe(0);
+    expect(second.previousFrame.mainWave.positions[0]).toBe(9);
+    expect(second.previousFrame.mainWave.positions).not.toBe(firstMain);
+
+    const third = cloner(frame as never);
+    if (third?.mode !== 'gpu') throw new Error('Expected a GPU blend state.');
+    expect(third.previousFrame.mainWave.positions).toBe(firstMain);
+    expect(third.previousFrame.customWaves[0]).toBe(firstCustom);
+    expect(third.previousFrame.motionVectors[0]).toBe(firstMotion);
+    expect(third.previousFrame.gpuGeometry.customWaves[0]).toBe(
+      firstProcedural,
+    );
+    expect(third.previousFrame.customWaves[0]?.positions[0]).toBe(8);
+    expect(third.previousFrame.motionVectors[0]?.positions[0]).toBe(7);
+    expect(third.previousFrame.gpuGeometry.customWaves[0]?.samples[0]).toBe(6);
+  });
+
+  test('clears optional fields omitted by the next frame', () => {
+    const cloner = createBlendStateCloner();
+    const frame = makeFrame();
+    const [sourceWave] = frame.customWaves;
+    const [sourceProcedural] = frame.gpuGeometry.customWaves;
+    if (!sourceWave || !sourceProcedural) {
+      throw new Error('Expected test frame payloads to exist.');
+    }
+    const wave = sourceWave as unknown as Record<string, unknown>;
+    const procedural = sourceProcedural as unknown as Record<string, unknown>;
+    wave.blendMode = 'subtractive';
+    wave.proceduralBacked = true;
+    procedural.fieldProgram = { id: 'field' };
+    procedural.sampleCount = 3;
+    cloner(frame as never);
+
+    delete wave.blendMode;
+    delete wave.proceduralBacked;
+    delete procedural.fieldProgram;
+    delete procedural.sampleCount;
+    // Two calls cycle back to the slot that held the optional fields.
+    cloner(frame as never);
+    const reused = cloner(frame as never);
+    if (reused?.mode !== 'gpu') throw new Error('Expected a GPU blend state.');
+    const waveCopy = reused.previousFrame.customWaves[0] as unknown as Record<
+      string,
+      unknown
+    >;
+    const proceduralCopy = reused.previousFrame.gpuGeometry
+      .customWaves[0] as unknown as Record<string, unknown>;
+    expect(waveCopy.blendMode).toBeUndefined();
+    expect(waveCopy.proceduralBacked).toBeUndefined();
+    expect(proceduralCopy.fieldProgram).toBeUndefined();
+    expect(proceduralCopy.sampleCount).toBeUndefined();
+  });
 });
 
 describe('milkdrop runtime GPU descriptor interaction response', () => {
@@ -553,6 +705,41 @@ describe('milkdrop runtime status channel', () => {
       ]);
     } finally {
       experience.dispose();
+    }
+  });
+});
+
+describe('milkdrop runtime active preset', () => {
+  test('reports the preset on stage, not the one the page opened with', async () => {
+    const storageKey = 'milkdrop-runtime-active-test-quality';
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (url: unknown) =>
+      String(url).endsWith('/other.milk')
+        ? { ok: true, text: async () => 'title=Other\nzoom=1.5\n' }
+        : {
+            ok: true,
+            json: async () => ({
+              presets: [{ id: 'other', title: 'Other', file: '/other.milk' }],
+            }),
+          }) as unknown as typeof fetch;
+    const experience = createMilkdropExperience({
+      quality: createRendererQualityManager({
+        presets: DEFAULT_QUALITY_PRESETS,
+        storageKey,
+        getRuntime: () => null,
+      }),
+      qualityControl: { presets: DEFAULT_QUALITY_PRESETS, storageKey },
+    });
+    try {
+      await experience.selectPreset('other');
+      const compiled = experience.getActiveCompiledPreset();
+      expect(experience.getActivePresetId()).toBe('other');
+      expect(compiled?.source.id).toBe('other');
+      // The Zoom keys step from this number.
+      expect(compiled?.ir.numericFields.zoom).toBe(1.5);
+    } finally {
+      experience.dispose();
+      globalThis.fetch = originalFetch;
     }
   });
 });

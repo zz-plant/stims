@@ -273,16 +273,19 @@ warp_texture_scale = bass_att * 0.5
     expect(glsl).toContain(
       'sampleUv(vec2(uv.x, uv.y), textureWrap), (signalTime / 5.0)',
     );
-    // Source id 10 is `noise_lq`, projectM's generated 256x256 white noise —
-    // no longer sharing the smooth `noise` PNG slot (id 1). It keeps its z
-    // slice: presets do call tex3D on it, and dropping the volume treatment
-    // made those shader lines read as unsupported outright.
+    // `noise_lq` is projectM's generated 256x256 white noise, sampled
+    // through noiseLqTex (no longer sharing the smooth `noise` PNG slot). It
+    // keeps its z slice: presets do call tex3D on it, and dropping the volume
+    // treatment made those shader lines read as unsupported outright.
     expect(glsl).toContain(
-      'sampleAuxTexture(vec4(10.0, 0, 0, 0).x, 1.0, sampleUv(uv, textureWrap), (signalTime / 20.0))',
+      'sampleAuxTextureAtlas(noiseLqTex, sampleUv(uv, textureWrap), (signalTime / 20.0))',
     );
-    // Source id 11 is `noisevol`: projectM's generated 32^3 white-noise volume.
-    // It used to share the `noise` slot (id 1), whose asset is smooth perlin.
-    expect(glsl).toContain('sampleAuxTexture(vec4(11.0, 0, 0, 0).x, 1.0');
+    // `noisevol` is projectM's generated 32^3 white-noise volume, sampled
+    // through noisevolTex; it used to share the `noise` slot whose asset is
+    // smooth perlin.
+    expect(glsl).toContain(
+      'sampleAuxTextureAtlas(noisevolTex, sampleUv(uv, textureWrap), (signalTime / 10.0))',
+    );
   });
 
   test('lowers a mix of the main sample with a scaled main sample', () => {

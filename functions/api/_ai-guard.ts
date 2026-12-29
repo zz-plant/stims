@@ -1,4 +1,5 @@
 import { decisionRecord } from '../../src/js/core/decision-model.ts';
+import { json } from './_http.ts';
 
 // Shared guards and output parsing for the Workers AI endpoints. The leading
 // underscore keeps `wrangler pages functions build` from turning this module
@@ -51,18 +52,36 @@ export async function enforceAiRateLimit(
     return null;
   }
 
-  return new Response(
-    JSON.stringify({ error: 'Too many requests. Try again in a minute.' }),
-    {
-      status: 429,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-        'Retry-After': '60',
-        'Cache-Control': 'no-store',
-      },
-    },
-  );
+  return json({ error: 'Too many requests. Try again in a minute.' }, 429, {
+    'Retry-After': '60',
+    'Cache-Control': 'no-store',
+  });
+}
+
+/**
+ * Extracts a `.milk` preset from model output: drops reasoning blocks and
+ * markdown fences, trims prose before `[preset00]`, and normalizes the
+ * header. Pass `addHeaderWhenMissing: false` for editors that keep a
+ * headerless answer as-is instead of synthesizing a `[preset00]` section.
+ */
+export function extractMilkSource(
+  raw: string,
+  options: { addHeaderWhenMissing?: boolean } = {},
+): string {
+  const marker = '[preset00]';
+  const cleaned = raw
+    .replace(/<\/?think>[\s\S]*?<\/?think>/gi, '')
+    .replace(/```[\w]*\n?/g, '')
+    .trim();
+  const start = cleaned.indexOf(marker);
+  if (start >= 0) {
+    const body = cleaned.slice(start + marker.length).trim();
+    return body ? `${marker}\n${body}` : marker;
+  }
+  if (!cleaned) return '';
+  return options.addHeaderWhenMissing === false
+    ? cleaned
+    : `${marker}\n${cleaned}`;
 }
 
 /** Qwen's hosted chat-completion envelope differs from legacy text models. */

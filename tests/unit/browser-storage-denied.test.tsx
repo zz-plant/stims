@@ -2,8 +2,11 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
+  readSessionStored,
   readStored,
+  removeSessionStored,
   removeStored,
+  writeSessionStored,
   writeStored,
 } from '../../src/js/core/state/browser-storage.ts';
 import { useOverlayAnchor } from '../../src/js/frontend/hooks/use-overlay-anchor.ts';
@@ -100,6 +103,15 @@ describe('booting with storage access denied', () => {
   test('the storage globals really throw on access in this harness', () => {
     expect(() => localStorage).toThrow('Access is denied');
     expect(() => window.sessionStorage).toThrow('Access is denied');
+  });
+
+  test('storage helpers degrade to null/false instead of throwing', () => {
+    expect(readStored('stims:test')).toBeNull();
+    expect(writeStored('stims:test', '1')).toBe(false);
+    expect(removeStored('stims:test')).toBe(false);
+    expect(readSessionStored('stims:test')).toBeNull();
+    expect(writeSessionStored('stims:test', '1')).toBe(false);
+    expect(removeSessionStored('stims:test')).toBe(false);
   });
 
   test('the workspace provider mounts with an empty preset queue', async () => {

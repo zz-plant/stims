@@ -65,6 +65,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { type Browser, chromium } from 'playwright';
 import { ensureDevServer } from './dev-server.ts';
+import { withDeadline as raceDeadline } from './lib/cli.ts';
 
 // 5188+: several dev servers run concurrently on this machine, and colliding
 // with one would silently benchmark somebody else's build.
@@ -104,22 +105,12 @@ class StepTimeout extends Error {
  * cancelled — Playwright has no cancellation — so any caller that hits this
  * MUST tear the browser down rather than reuse it.
  */
-async function withDeadline<T>(
+function withDeadline<T>(
   work: Promise<T>,
   ms: number,
   label: string,
 ): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      work,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new StepTimeout(label, ms)), ms);
-      }),
-    ]);
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+  return raceDeadline(work, ms, () => new StepTimeout(label, ms));
 }
 
 /** Close a browser, escalating to SIGKILL when the handshake itself hangs. */

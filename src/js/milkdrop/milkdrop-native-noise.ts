@@ -3,7 +3,6 @@ import {
   LinearFilter,
   RepeatWrapping,
   RGBAFormat,
-  SRGBColorSpace,
   UnsignedByteType,
 } from 'three';
 
@@ -99,23 +98,21 @@ export function buildMilkdropNoiseVolumeAtlasData(
 /**
  * Tonal calibration note, so the next attempt starts from measurement.
  *
- * The present path applies `out = in^(1/gammaAdj)` with gammaAdj defaulting to
- * 2 (see compiler/default-state.ts). That means a raw, untagged noise texture
- * renders brighter than its stored bytes — uniform noise has mean (2/3)*255 =
- * 170, and 260-compshader-noise_lq measured 176.6 against a reference mean of
- * 127.7.
+ * These bytes are projectM's stored values, not a colour photograph: the
+ * texture must stay untagged (`NoColorSpace`, the DataTexture default). A
+ * preset's own comp shader replaces the built-in composite pass (#1943), so
+ * 260-compshader-noise_lq's comp shader runs with gammaAdj = 1 and its
+ * `tex2D(sampler_fw_noise_lq, uv)` output reaches the canvas as the raw
+ * sampled values. Tagging this texture sRGB made three decode it to linear,
+ * which dropped 260's mean from the reference's 127.7 to 79.1 and its
+ * mismatch from 0.185 to 0.974. Untagged, 260 matches the reference exactly
+ * (mean 127.7, 0.00% mismatch) and 100-square stays within its 0.14pp band
+ * (0.33% against 0.85%).
  *
- * Two "fixes" for that have now been tried and reverted, both of which are two
- * errors cancelling rather than one being corrected:
- *   - tagging this texture sRGB (mean 134.3, mismatch 35.46%)
- *   - dropping the tag AND defaulting gammaAdj to 1, which lands 260's mean on
- *     exactly 127.7 and drops it to 31.52% — while taking 100-square from
- *     1.43% to 85.74%.
- *
- * 260's band is 0.000pp, so it is a perfect signal but an insufficient oracle;
- * always re-measure 100-square alongside it. With the level demonstrably
- * correct the residual was still ~31%, which makes the remaining gap SPATIAL
- * (sub-texel alignment), not tonal. Chase the pattern, not the brightness.
+ * The old sRGB tag was compensating for the gammaAdj = 2 path that used to
+ * run after comp shaders; removing gamma from that path (#1943) exposed the
+ * double correction. Do not re-add the tag without re-measuring 260 and
+ * 100-square together.
  */
 export function createMilkdropNoiseTexture() {
   const texture = new DataTexture(
@@ -136,13 +133,6 @@ export function createMilkdropNoiseTexture() {
   // every other aux texture — measured on the 260 reference: 81% mismatch
   // without, 0.0% with.
   texture.flipY = true;
-  // The bytes are the values projectM stores, not a colour photograph, but
-  // they travel the same path as every sRGB aux PNG and the renderer encodes
-  // its output back to sRGB. Left as linear data, a mid-grey 127 comes out at
-  // ~187 — measured on 260-compshader-noise_lq: mean 176.6 against a
-  // reference mean of 127.7, with the contrast flattened (stdev 33.3 vs
-  // 49.4). Tagging the texture sRGB makes the round trip an identity.
-  texture.colorSpace = SRGBColorSpace;
   texture.needsUpdate = true;
   return texture;
 }
@@ -160,7 +150,6 @@ export function createMilkdropNoiseVolumeAtlasTexture() {
   texture.minFilter = LinearFilter;
   texture.magFilter = LinearFilter;
   texture.generateMipmaps = false;
-  texture.colorSpace = SRGBColorSpace;
   texture.needsUpdate = true;
   return texture;
 }

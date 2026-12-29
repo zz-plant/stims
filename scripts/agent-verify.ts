@@ -8,6 +8,7 @@
  *
  * Usage:
  *   bun run agent:verify --changed          # diff vs origin/main (fallback: HEAD)
+ *   bun run agent:verify --staged           # staged changes only
  *   bun run agent:verify <path...>          # explicit changed paths
  *
  * Rule guards are subsumed by `check:quick` when code changed, because quick
@@ -27,11 +28,20 @@ type Rule = {
 const RULES: Rule[] = [
   {
     match: ['README.md', 'CONTRIBUTING.md', 'AGENTS.md', '.github/', 'docs/'],
-    guards: ['check:doc-references', 'check:readme-claims'],
+    guards: [
+      'check:doc-references',
+      'check:readme-claims',
+      'check:guardrails-doc',
+      'check:stale-paths',
+    ],
   },
   {
-    match: ['docs/authoring/reference.md'],
+    match: ['docs/authoring/'],
     guards: ['check:authoring-docs'],
+  },
+  {
+    match: ['docs/learn/'],
+    guards: ['check:seo'],
   },
   {
     match: [
@@ -65,6 +75,15 @@ async function findBase(): Promise<string | undefined> {
     if (rev.exitCode === 0) return base;
   }
   return undefined;
+}
+
+async function getStagedFiles(): Promise<string[]> {
+  const staged =
+    await $`git diff --cached --name-only --diff-filter=ACMRD`.text();
+  return staged
+    .split('\n')
+    .map((file) => file.trim())
+    .filter(Boolean);
 }
 
 async function getChangedFiles(
@@ -129,9 +148,12 @@ export function collect(changed: string[]): {
 async function main() {
   const argv = process.argv.slice(2);
   const explicit = argv.filter((arg) => !arg.startsWith('--'));
+  const staged = argv.includes('--staged');
 
   const base = await findBase();
-  const changed = await getChangedFiles(explicit, base);
+  const changed = staged
+    ? await getStagedFiles()
+    : await getChangedFiles(explicit, base);
   const { guards, tests, regens } = collect(changed);
 
   console.log(`Changed ${changed.length} file(s).`);

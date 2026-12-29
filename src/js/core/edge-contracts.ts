@@ -13,8 +13,8 @@
  *   hot path and no new way for a request to fail.
  *
  * Lives in `core/` rather than `frontend/` because the consumers do: the
- * visual-search and telemetry callers are `src/js/core/services/*`, and
- * `scripts/check-architecture.ts` forbids `core` importing from `frontend`.
+ * visual-search and telemetry callers are `src/js/core/services/*`, and the
+ * dependency-cruiser boundary rules forbid `core` importing from `frontend`.
  *
  * These used to be zod schemas. zod reached the client boot bundle through
  * sync-session (edge-contracts → SyncRoomCreateResponseSchema) and pulled

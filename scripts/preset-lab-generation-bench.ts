@@ -54,6 +54,7 @@ import {
   type VisualEvaluationReport,
   type VisualJudgment,
 } from '../src/js/milkdrop/visual-repair-loop.ts';
+import { readArg, repoRootFromScript } from './lib/cli.ts';
 import {
   compareMetricRecords,
   formatMetricDeltaLines,
@@ -139,10 +140,6 @@ export type GenerationBenchReport = {
   results: GenerationPromptResult[];
   aggregate: GenerationBenchAggregate;
 };
-
-function repoRootFromScript() {
-  return path.resolve(fileURLToPath(new URL('..', import.meta.url)));
-}
 
 function promptId(prompt: string, index: number) {
   const slug = prompt
@@ -582,11 +579,6 @@ type CliOptions = {
   json: boolean;
   visual: boolean;
 };
-
-function readArg(argv: string[], name: string, fallback: string) {
-  const index = argv.indexOf(name);
-  return index >= 0 ? (argv[index + 1] ?? fallback) : fallback;
-}
 
 function parseArgs(argv: string[]): CliOptions {
   const providerArg = readArg(argv, '--provider', 'deterministic');

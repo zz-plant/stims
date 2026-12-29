@@ -14,13 +14,13 @@ import {
   createFlashSampler,
   type FlashController,
 } from 'flash-guard';
-import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import { Scene, WebGLRenderer } from 'three';
 import { initCamera } from '../core/camera-setup.ts';
 import {
   clampPredictability,
   translateOverloadCeiling,
 } from '../core/services/sensory-translation.ts';
+import { createCanvasPlayerPresetCache } from './canvas-player-preset-cache.ts';
 import { createMilkdropWebGLRendererAdapter } from './renderer-adapter-webgl.ts';
 import type { MilkdropFrameState } from './renderer-types.ts';
 import {
@@ -128,15 +128,6 @@ function createInlineFlashWorker(): Worker | null {
   }
 }
 
-function compile(raw: string, id: string, title = id, author = '') {
-  return compileMilkdropPresetSource(raw, {
-    id,
-    title,
-    author,
-    origin: 'bundled',
-  });
-}
-
 export function createMilkdropCanvasPlayer(
   options: CanvasPlayerOptions,
 ): CanvasPlayer {
@@ -184,7 +175,12 @@ export function createMilkdropCanvasPlayer(
   const scene = new Scene();
   const camera = initCamera({ aspect: width / height });
   let activeId = BLANK_ID;
-  const blank = compile(BLANK_PRESET, BLANK_ID);
+  const presetCache = createCanvasPlayerPresetCache();
+  const blank = presetCache.getOrCompile(BLANK_PRESET, {
+    id: BLANK_ID,
+    title: BLANK_ID,
+    author: '',
+  });
   const adapter = createMilkdropWebGLRendererAdapter({
     scene,
     camera,
@@ -252,9 +248,13 @@ export function createMilkdropCanvasPlayer(
     loadPresetSource(raw, meta, load) {
       if (disposed || !raw?.trim()) return false;
       const id = meta?.id || 'custom-preset';
-      let compiled: ReturnType<typeof compile>;
+      let compiled: ReturnType<typeof presetCache.getOrCompile>;
       try {
-        compiled = compile(raw, id, meta?.title, meta?.author);
+        compiled = presetCache.getOrCompile(raw, {
+          id,
+          title: meta?.title ?? id,
+          author: meta?.author ?? '',
+        });
       } catch {
         return false;
       }
@@ -376,6 +376,7 @@ export function createMilkdropCanvasPlayer(
       adapter.dispose();
       vm.dispose?.();
       renderer.dispose();
+      presetCache.clear();
     },
   };
 }

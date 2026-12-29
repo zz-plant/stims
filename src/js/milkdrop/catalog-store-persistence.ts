@@ -1,3 +1,14 @@
+/**
+ * Storage behind the preset catalog: visitors' own presets, and one record per
+ * preset of what they keep on it (heart, stars, saved edits, last opened),
+ * plus the history. IndexedDB when it opens in time, memory until it does.
+ *
+ * A change names only its own fields (`MetaPatch`) and is applied to the
+ * stored record in one transaction, because the page holds two of these over
+ * the same database. What a preset means, and which ones ship with the site,
+ * is `catalog-store.ts`.
+ */
+import { requestToPromise, transactionDone } from '../core/state/indexeddb.ts';
 import type { MilkdropPresetSource } from './types';
 
 export type StoredPresetRecord = MilkdropPresetSource;
@@ -13,21 +24,6 @@ export type StoredMetaRecord = {
 
 const DB_VERSION = 2;
 const DB_OPEN_TIMEOUT_MS = 300;
-
-function requestToPromise<T>(request: IDBRequest<T>) {
-  return new Promise<T>((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-function transactionDone(transaction: IDBTransaction) {
-  return new Promise<void>((resolve, reject) => {
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
-  });
-}
 
 function migrateStoreToV2(
   db: IDBDatabase,
@@ -119,6 +115,29 @@ export async function getRecord<T>(
   return record ?? null;
 }
 
+/**
+ * Read a record, change it and put it back in one transaction. As a separate
+ * read and write, two changes to the same record (a heart pressed while the
+ * preset's draft is saving, from either of the page's two stores or another
+ * tab) each wrote back the record they had read, and the later one undid the
+ * earlier. `change` returns null to leave the record alone.
+ */
+async function updateRecord<T extends { id: string }>(
+  db: IDBDatabase,
+  storeName: string,
+  id: string,
+  change: (record: T | null) => T | null,
+) {
+  const transaction = db.transaction(storeName, 'readwrite');
+  const store = transaction.objectStore(storeName);
+  const request = store.get(id) as IDBRequest<T | undefined>;
+  request.onsuccess = () => {
+    const next = change(request.result ?? null);
+    if (next) store.put(next);
+  };
+  await transactionDone(transaction);
+}
+
 export async function putRecord<T extends { id: string }>(
   db: IDBDatabase | null,
   storeName: string,
@@ -145,12 +164,67 @@ export async function deleteRecord(
   await transactionDone(transaction);
 }
 
+const MAX_HISTORY = 32;
+
+/**
+ * What to change in a preset's metadata, rather than the whole record. A key
+ * present with `undefined` removes that field. The history record takes the
+ * presets opened (newest first) and those deleted. Applying a patch twice
+ * gives what applying it once does, so a write can be retried.
+ */
+export type MetaPatch = Partial<
+  Pick<StoredMetaRecord, 'favorite' | 'rating' | 'lastOpenedAt' | 'draft'>
+> & { opened?: string[]; deleted?: string[] };
+
+function mergePatches(
+  earlier: MetaPatch | undefined,
+  later: MetaPatch,
+): MetaPatch {
+  const merged = { ...earlier, ...later };
+  if (earlier?.opened) {
+    merged.opened = [
+      ...new Set([...(later.opened ?? []), ...earlier.opened]),
+    ].slice(0, MAX_HISTORY);
+  }
+  if (earlier?.deleted || later.deleted) {
+    const reopened = later.opened ?? [];
+    merged.deleted = [
+      ...new Set([...(earlier?.deleted ?? []), ...(later.deleted ?? [])]),
+    ].filter((id) => !reopened.includes(id));
+    merged.opened = merged.opened?.filter((id) => !later.deleted?.includes(id));
+  }
+  return merged;
+}
+
+function applyPatch(
+  id: string,
+  stored: StoredMetaRecord | null,
+  { opened, deleted, ...fields }: MetaPatch,
+): StoredMetaRecord | null {
+  if (!stored && !opened && Object.values(fields).every((v) => v === undefined))
+    return null;
+  const next: StoredMetaRecord = { ...stored, id, ...fields };
+  if ('draft' in fields && fields.draft === undefined) delete next.draft;
+  if (opened || deleted) {
+    const moved = new Set([...(opened ?? []), ...(deleted ?? [])]);
+    next.stack = [
+      ...(opened ?? []),
+      ...(stored?.stack ?? []).filter((entry) => !moved.has(entry)),
+    ].slice(0, MAX_HISTORY);
+  }
+  return next;
+}
+
 export function createCatalogPersistence({ dbName }: { dbName: string }) {
   // Holds records that could not be persisted (DB still opening, open failed,
   // or a write failed). Entries here are always newer than their DB
   // counterparts, so reads must prefer them.
   const memoryPresets = new Map<string, StoredPresetRecord>();
-  const memoryMeta = new Map<string, StoredMetaRecord>();
+  // Metadata changes not stored yet. Patches rather than whole records: until
+  // the database opens the stored record is unknown, and a whole record built
+  // without it replaced the visitor's saved edits, heart and history when it
+  // was written.
+  const pendingMeta = new Map<string, MetaPatch>();
   let openPromise: Promise<IDBDatabase | null> | null = null;
   let adoptedDb: IDBDatabase | null = null;
 
@@ -165,20 +239,36 @@ export function createCatalogPersistence({ dbName }: { dbName: string }) {
     );
   };
 
+  const withPendingMeta = (id: string, stored: StoredMetaRecord | null) => {
+    const patch = pendingMeta.get(id);
+    return patch ? applyPatch(id, stored, patch) : stored;
+  };
+
+  const storePendingMeta = async (db: IDBDatabase, id: string) => {
+    let written: MetaPatch | undefined;
+    await updateRecord<StoredMetaRecord>(db, 'meta', id, (stored) => {
+      written = pendingMeta.get(id);
+      return written ? applyPatch(id, stored, written) : null;
+    });
+    // A change made during the write is merged into a new patch, and its own
+    // write stores it.
+    if (pendingMeta.get(id) === written) pendingMeta.delete(id);
+  };
+
   const flushMemory = async (db: IDBDatabase) => {
     for (const [id, record] of [...memoryPresets]) {
       try {
         await putRecord(db, 'presets', record);
-        memoryPresets.delete(id);
+        // A newer copy may have been saved while this one was being written.
+        if (memoryPresets.get(id) === record) memoryPresets.delete(id);
       } catch (error) {
         warnWriteFailure('preset', error);
         return;
       }
     }
-    for (const [id, record] of [...memoryMeta]) {
+    for (const id of [...pendingMeta.keys()]) {
       try {
-        await putRecord(db, 'meta', record);
-        memoryMeta.delete(id);
+        await storePendingMeta(db, id);
       } catch (error) {
         warnWriteFailure('preset metadata', error);
         return;
@@ -191,7 +281,7 @@ export function createCatalogPersistence({ dbName }: { dbName: string }) {
       openPromise = openDb(dbName)
         .then(async (db) => {
           adoptedDb = db;
-          if (db && (memoryPresets.size > 0 || memoryMeta.size > 0)) {
+          if (db && (memoryPresets.size > 0 || pendingMeta.size > 0)) {
             await flushMemory(db);
           }
           return db;
@@ -274,7 +364,7 @@ export function createCatalogPersistence({ dbName }: { dbName: string }) {
 
     async deletePreset(id: string) {
       memoryPresets.delete(id);
-      memoryMeta.delete(id);
+      pendingMeta.delete(id);
       const db = await getDb();
       if (!db) {
         return;
@@ -295,44 +385,40 @@ export function createCatalogPersistence({ dbName }: { dbName: string }) {
       } catch (error) {
         warnWriteFailure('preset metadata read', error);
       }
-      if (memoryMeta.size === 0) {
+      if (pendingMeta.size === 0) {
         return stored;
       }
       const merged = new Map<string, StoredMetaRecord>();
       for (const record of stored) {
         merged.set(record.id, record);
       }
-      for (const [id, record] of memoryMeta) {
-        merged.set(id, record);
+      for (const id of pendingMeta.keys()) {
+        const record = withPendingMeta(id, merged.get(id) ?? null);
+        if (record) merged.set(id, record);
       }
       return [...merged.values()];
     },
 
     async readMeta(id: string) {
-      const fromMemory = memoryMeta.get(id);
-      if (fromMemory) {
-        return fromMemory;
-      }
       const db = await getDb();
+      let stored: StoredMetaRecord | null = null;
       try {
-        return await getRecord<StoredMetaRecord>(db, 'meta', id);
+        stored = await getRecord<StoredMetaRecord>(db, 'meta', id);
       } catch {
-        return null;
+        // Unreadable: answer from what this session changed.
       }
+      return withPendingMeta(id, stored);
     },
 
-    async writeMeta(record: StoredMetaRecord) {
+    async updateMeta(id: string, patch: MetaPatch) {
+      pendingMeta.set(id, mergePatches(pendingMeta.get(id), patch));
       const db = await getDb();
-      if (db) {
-        try {
-          await putRecord(db, 'meta', record);
-          memoryMeta.delete(record.id);
-          return;
-        } catch (error) {
-          warnWriteFailure('preset metadata', error);
-        }
+      if (!db) return;
+      try {
+        await storePendingMeta(db, id);
+      } catch (error) {
+        warnWriteFailure('preset metadata', error);
       }
-      memoryMeta.set(record.id, record);
     },
   };
 }

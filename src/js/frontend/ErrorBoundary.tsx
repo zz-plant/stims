@@ -1,5 +1,13 @@
 import type { ErrorInfo, ReactNode } from 'react';
 import { Component } from 'react';
+import { WEBGPU_COMPATIBILITY_OVERRIDE_KEY } from '../core/renderer-query-override.ts';
+import {
+  getBrowserStorage,
+  removeSessionStored,
+  removeStored,
+  writeStored,
+} from '../core/state/browser-storage.ts';
+import { COMPATIBILITY_MODE_KEY } from '../core/state/render-preference-store.ts';
 import { UiIcon } from './UiIcon.tsx';
 
 function ErrorButton({
@@ -117,23 +125,11 @@ export class StimsErrorBoundary extends Component<
               </ErrorButton>
               <ErrorButton
                 onClick={() => {
-                  try {
-                    window.sessionStorage.removeItem(
-                      'stims:webgpu-compat-override',
-                    );
-                  } catch (error) {
+                  removeSessionStored(WEBGPU_COMPATIBILITY_OVERRIDE_KEY);
+                  if (!writeStored(COMPATIBILITY_MODE_KEY, 'true')) {
                     console.warn(
-                      'Failed to clear sessionStorage override:',
-                      error,
+                      'Failed to enable compatibility mode: storage unavailable',
                     );
-                  }
-                  try {
-                    window.localStorage.setItem(
-                      'stims:compatibility-mode',
-                      'true',
-                    );
-                  } catch (error) {
-                    console.warn('Failed to enable compatibility mode:', error);
                   }
                   window.location.reload();
                 }}
@@ -143,22 +139,23 @@ export class StimsErrorBoundary extends Component<
               <ErrorButton
                 onClick={() => {
                   try {
-                    const keys: string[] = [];
-                    for (let i = 0; i < window.localStorage.length; i++) {
-                      const key = window.localStorage.key(i);
-                      if (
-                        key?.startsWith('stims:') &&
-                        !USER_WORK_KEY_PREFIXES.some((prefix) =>
-                          key.startsWith(prefix),
-                        )
-                      ) {
-                        keys.push(key);
+                    const storage = getBrowserStorage();
+                    if (storage) {
+                      const keys: string[] = [];
+                      for (let i = 0; i < storage.length; i++) {
+                        const key = storage.key(i);
+                        if (
+                          key?.startsWith('stims:') &&
+                          !USER_WORK_KEY_PREFIXES.some((prefix) =>
+                            key.startsWith(prefix),
+                          )
+                        ) {
+                          keys.push(key);
+                        }
                       }
+                      keys.forEach((key) => removeStored(key));
                     }
-                    keys.forEach((key) => window.localStorage.removeItem(key));
-                    window.sessionStorage.removeItem(
-                      'stims:webgpu-compat-override',
-                    );
+                    removeSessionStored(WEBGPU_COMPATIBILITY_OVERRIDE_KEY);
                   } catch (error) {
                     console.warn(
                       'Failed to reset localStorage settings:',

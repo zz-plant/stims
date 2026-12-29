@@ -15,6 +15,7 @@
  * contended capture on purpose (and marks the band `contended`), `--port` and
  * `--output` relocate the dev server and the scratch artifact directory.
  */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { captureVisualReferenceSuite } from './capture-visual-reference-suite.ts';
@@ -22,6 +23,7 @@ import {
   computeParityDiffMetrics,
   loadImagePixels,
 } from './diff-parity-artifacts.ts';
+import { readArg } from './lib/cli.ts';
 import { latestStimsCapture } from './parity-artifacts.ts';
 import {
   type ParityNoiseBand,
@@ -75,12 +77,8 @@ function usage() {
 }
 
 function parseArgs(argv: string[]): MeasureParityNoiseOptions {
-  const getArg = (name: string, fallback: string) => {
-    const index = argv.indexOf(name);
-    return index !== -1 && index + 1 < argv.length
-      ? (argv[index + 1] ?? fallback)
-      : fallback;
-  };
+  const getArg = (name: string, fallback: string) =>
+    readArg(argv, name, fallback);
   const presetIds = argv.flatMap((arg, index) =>
     arg === '--preset' && argv[index + 1] ? [argv[index + 1] as string] : [],
   );

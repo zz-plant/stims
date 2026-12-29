@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { MilkdropProgramBlock } from '../src/common-types.ts';
 import {
   advanceEelRng,
@@ -17,6 +19,7 @@ import {
   MILKDROP_GMEGABUF_SIZE,
   MILKDROP_MEGABUF_SIZE,
   type MilkdropLoopBudget,
+  prewarmMilkdropPrograms,
 } from '../src/expression-jit.ts';
 
 type Scope = Record<string, number>;
@@ -769,6 +772,269 @@ describe('local promotion', () => {
     const interpreted = runTier(false, lines, sharedScopes(), 1);
     expect({ ...scopes.env }).toEqual({ ...interpreted.env });
   });
+
+  test('a read before the first write starts from the env and persists across calls', () => {
+    // Call one loads a = 5 from the env, then a = 6 and b = 12. Call two
+    // loads a = 6 from the env, then a = 7 and b = 14; call three ends at
+    // a = 8, b = 16. Without the entry load every call would restart from 0.
+    const lines = ['a = a + 1', 'b = a * 2'];
+    const compiled = runTier(true, lines, sharedScopes({ a: 5 }), 3);
+    const interpreted = runTier(false, lines, sharedScopes({ a: 5 }), 3);
+    expectSameScopes(compiled, interpreted);
+    expect(compiled.env.a).toBe(8);
+    expect(compiled.env.b).toBe(16);
+  });
+
+  test('a read-before-write local picks up a value the host changes between calls', () => {
+    const block = parsedBlock(['x = x + 1', 'y = x']);
+    const scopes = sharedScopes({ x: 10 });
+    const program = compileMilkdropProgram(block);
+    const call = () =>
+      program(
+        scopes.env,
+        scopes.state,
+        scopes.registers,
+        scopes.locals,
+        scopes.megabuf,
+        scopes.gmegabuf,
+        makeRandom(),
+      );
+
+    call();
+    expect(scopes.env.x).toBe(11);
+    expect(scopes.env.y).toBe(11);
+    scopes.env.x = 20;
+    call();
+    expect(scopes.env.x).toBe(21);
+    expect(scopes.env.y).toBe(21);
+  });
+
+  test('a read-before-write promoted variable reads the env once at entry and writes it once at exit', () => {
+    const lines = ['a = a + 1', 'a = a * 2', 'a = a + 3'];
+    const scopes = sharedScopes({ a: 5 });
+    const reads = new Map<string, number>();
+    const writes = new Map<string, number>();
+    const count = (map: Map<string, number>, key: string | symbol) => {
+      if (typeof key === 'string') map.set(key, (map.get(key) ?? 0) + 1);
+    };
+    const watched = new Proxy(scopes.env, {
+      get(target, key, receiver) {
+        count(reads, key);
+        return Reflect.get(target, key, receiver);
+      },
+      set(target, key, value, receiver) {
+        count(writes, key);
+        return Reflect.set(target, key, value, receiver);
+      },
+    });
+    runTier(true, lines, { ...scopes, env: watched, locals: watched }, 1);
+
+    expect(reads.get('a')).toBe(1);
+    expect(writes.get('a')).toBe(1);
+    expect(watched.a).toBe(15); // (5 + 1) * 2 + 3
+    const interpreted = runTier(false, lines, sharedScopes({ a: 5 }), 1);
+    expect({ ...watched }).toEqual({ ...interpreted.env });
+  });
+
+  test('a read-before-write local carries through a loop', () => {
+    const lines = ['x = x + 1', 'loop(2, x = x + 1;)', 'y = x'];
+    const compiled = runTier(true, lines, sharedScopes({ x: 0 }), 2);
+    const interpreted = runTier(false, lines, sharedScopes({ x: 0 }), 2);
+    expectSameScopes(compiled, interpreted);
+    expect(compiled.env.x).toBe(6);
+    expect(compiled.env.y).toBe(6);
+  });
+
+  test('a promoted pi read before its first write keeps Math.PI when the env has no pi', () => {
+    const lines = ['a = pi', 'b = pi * 2', 'pi = 3'];
+    const compiled = runTier(true, lines, sharedScopes(), 1);
+    const interpreted = runTier(false, lines, sharedScopes(), 1);
+    expectSameScopes(compiled, interpreted);
+    expect(compiled.env.a).toBeCloseTo(Math.PI);
+    expect(compiled.env.b).toBeCloseTo(Math.PI * 2);
+    expect(compiled.env.pi).toBe(3);
+  });
+
+  test('q and t registers written in a block stay in locals and write back once', () => {
+    const lines = ['q1 = q1 + 1', 't1 = q1 * 2', 'q1 = q1 + 1'];
+    const scopes = sharedScopes({ q1: 5 });
+    const envWrites = new Map<string, number>();
+    const regWrites = new Map<string, number>();
+    const watchedEnv = new Proxy(scopes.env, {
+      set(target, key, value, receiver) {
+        if (typeof key === 'string') {
+          envWrites.set(key, (envWrites.get(key) ?? 0) + 1);
+        }
+        return Reflect.set(target, key, value, receiver);
+      },
+    });
+    const watchedRegisters = new Proxy(scopes.registers, {
+      set(target, key, value, receiver) {
+        if (typeof key === 'string') {
+          regWrites.set(key, (regWrites.get(key) ?? 0) + 1);
+        }
+        return Reflect.set(target, key, value, receiver);
+      },
+    });
+    compileMilkdropProgram(parsedBlock(lines))(
+      watchedEnv,
+      scopes.state,
+      watchedRegisters,
+      watchedEnv,
+      scopes.megabuf,
+      scopes.gmegabuf,
+      makeRandom(),
+    );
+
+    expect(watchedEnv.q1).toBe(7);
+    expect(watchedRegisters.q1).toBe(7);
+    expect(watchedEnv.t1).toBe(12);
+    expect(envWrites.get('q1')).toBe(1);
+    expect(envWrites.get('t1')).toBe(1);
+    expect(regWrites.get('q1')).toBe(1);
+    const interpreted = runTier(false, lines, sharedScopes({ q1: 5 }), 1);
+    expect({ ...watchedEnv }).toEqual({ ...interpreted.env });
+    expect({ ...watchedRegisters }).toEqual({ ...interpreted.registers });
+  });
+
+  test('never-written registers are read once per call and refreshed between calls', () => {
+    const lines = ['a = q1', 'b = t1', 'c = q1 + 2', 'd = t1 * 2'];
+    const scopes = sharedScopes({ q1: 4, t1: 3 });
+    const reads = new Map<string, number>();
+    const watched = new Proxy(scopes.env, {
+      get(target, key, receiver) {
+        if (typeof key === 'string') {
+          reads.set(key, (reads.get(key) ?? 0) + 1);
+        }
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    const program = compileMilkdropProgram(parsedBlock(lines));
+    const call = () =>
+      program(
+        watched,
+        scopes.state,
+        scopes.registers,
+        watched,
+        scopes.megabuf,
+        scopes.gmegabuf,
+        makeRandom(),
+      );
+
+    call();
+    expect(watched.a).toBe(4);
+    expect(watched.b).toBe(3);
+    expect(watched.c).toBe(6);
+    expect(watched.d).toBe(6);
+    expect(reads.get('q1')).toBe(1);
+    expect(reads.get('t1')).toBe(1);
+
+    watched.q1 = 10;
+    watched.t1 = 7;
+    call();
+    expect(watched.a).toBe(10);
+    expect(watched.b).toBe(7);
+    expect(watched.c).toBe(12);
+    expect(watched.d).toBe(14);
+    expect(reads.get('q1')).toBe(2);
+    expect(reads.get('t1')).toBe(2);
+  });
+
+  test('a never-written per-call signal is read once per call', () => {
+    const lines = ['a = sample', 'b = sample * 2', 'c = sample + b'];
+    const scopes = sharedScopes({ sample: 0.25 });
+    const reads = new Map<string, number>();
+    const watched = new Proxy(scopes.env, {
+      get(target, key, receiver) {
+        if (typeof key === 'string') {
+          reads.set(key, (reads.get(key) ?? 0) + 1);
+        }
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    const program = compileMilkdropProgram(parsedBlock(lines));
+    const call = () =>
+      program(
+        watched,
+        scopes.state,
+        scopes.registers,
+        watched,
+        scopes.megabuf,
+        scopes.gmegabuf,
+        makeRandom(),
+      );
+
+    call();
+    expect(watched.c).toBe(0.75);
+    expect(reads.get('sample')).toBe(1);
+    watched.sample = 0.75;
+    call();
+    expect(watched.c).toBe(2.25);
+    expect(reads.get('sample')).toBe(2);
+  });
+
+  test('a never-written register read inside a loop is hoisted once per call', () => {
+    const lines = ['i = 0', 'loop(4, i = i + q1;)'];
+    const scopes = sharedScopes({ q1: 3 });
+    const reads = new Map<string, number>();
+    const watched = new Proxy(scopes.env, {
+      get(target, key, receiver) {
+        if (typeof key === 'string') {
+          reads.set(key, (reads.get(key) ?? 0) + 1);
+        }
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    compileMilkdropProgram(parsedBlock(lines))(
+      watched,
+      scopes.state,
+      scopes.registers,
+      watched,
+      scopes.megabuf,
+      scopes.gmegabuf,
+      makeRandom(),
+    );
+
+    expect(watched.i).toBe(12);
+    expect(reads.get('q1')).toBe(1);
+  });
+
+  test('prewarm yields only for blocks it actually compiles', async () => {
+    const block = parsedBlock(['a = 1', 'b = a + 2']);
+    const ir = {
+      programs: { init: block, perFrame: block, perPixel: block },
+      customWaves: [],
+      customShapes: [],
+    };
+    const originalSetTimeout = globalThis.setTimeout;
+    let timeouts = 0;
+    globalThis.setTimeout = ((...args: Parameters<typeof setTimeout>) => {
+      timeouts += 1;
+      return originalSetTimeout(...args);
+    }) as typeof setTimeout;
+    try {
+      await prewarmMilkdropPrograms(ir);
+      expect(timeouts).toBe(1);
+      await prewarmMilkdropPrograms(ir);
+      expect(timeouts).toBe(1);
+    } finally {
+      globalThis.setTimeout = originalSetTimeout;
+    }
+  });
+
+  test('a nested assignment prevents hoisting an earlier read of its target', () => {
+    // x is only assigned inside an expression, so it cannot be a promoted
+    // local; the hoisting pass must also see the nested store and keep the
+    // later reads on the env, where they see 9.
+    const env = expectTiersAgree(
+      ['a = x', 'y = (x = 9) + x', 'b = x', 'c = x'],
+      { x: 3 },
+    );
+    expect(env.a).toBe(3);
+    expect(env.y).toBe(18);
+    expect(env.b).toBe(9);
+    expect(env.c).toBe(9);
+  });
 });
 
 /** A block parsed fresh on every call. compileMilkdropPresetSource caches by
@@ -858,4 +1124,83 @@ describe('shared loop budget', () => {
       expect(budget.remaining).toBe(2_097_152);
     });
   }
+});
+
+describe('bundled preset programs', () => {
+  test('match the interpreter across bundled preset programs', () => {
+    const presetDir = join(
+      import.meta.dir,
+      '../../../public/milkdrop-presets/butterchurn',
+    );
+    const fixtures = [
+      'martin-butterflies.milk',
+      'flexi-what-is-the-matrix.milk',
+      'martin-stormy-sea-2009.milk',
+    ];
+
+    let checkedBlocks = 0;
+    for (const fixture of fixtures) {
+      const preset = compileMilkdropPresetSource(
+        readFileSync(join(presetDir, fixture), 'latin1'),
+        { id: fixture },
+      );
+      const blocks: [MilkdropProgramBlock, boolean][] = [
+        [preset.ir.programs.init, false],
+        [preset.ir.programs.perFrame, false],
+        [preset.ir.programs.perPixel, true],
+        ...preset.ir.customWaves.flatMap(
+          (wave) =>
+            [
+              [wave.programs.perFrame, true],
+              [wave.programs.perPoint, true],
+            ] as [MilkdropProgramBlock, boolean][],
+        ),
+        ...preset.ir.customShapes.map(
+          (shape) =>
+            [shape.programs.perFrame, true] as [MilkdropProgramBlock, boolean],
+        ),
+      ];
+
+      for (const [block, withLocals] of blocks) {
+        if (block.statements.length === 0) {
+          continue;
+        }
+        checkedBlocks += 1;
+        expectSameScopes(
+          runCompiled(block, makeScopes(withLocals)),
+          runInterpreted(block, makeScopes(withLocals)),
+        );
+        expectSameScopes(
+          runCompiledInline(block, makeScopes(withLocals), { s: 12345 }),
+          runInterpreted(block, makeScopes(withLocals)),
+        );
+      }
+    }
+
+    expect(checkedBlocks).toBeGreaterThan(3);
+  });
+
+  test('compiles and runs a butterchurn preset that uses while()', () => {
+    const preset = compileMilkdropPresetSource(
+      readFileSync(
+        join(
+          import.meta.dir,
+          '../../../public/milkdrop-presets/butterchurn/flexi-impulse-drive.milk',
+        ),
+        'latin1',
+      ),
+      { id: 'flexi-impulse-drive' },
+    );
+
+    expect(preset.diagnostics.filter((d) => d.severity === 'error')).toEqual(
+      [],
+    );
+
+    const init = preset.ir.programs.init;
+    const hasLoop = init.statements.some((statement) => statement.control);
+    expect(hasLoop).toBe(true);
+
+    const scopes = makeScopes(false);
+    expect(() => runCompiled(init, scopes)).not.toThrow();
+  });
 });

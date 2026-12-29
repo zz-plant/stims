@@ -22,6 +22,7 @@ Test files live under `tests/unit`, `tests/compat`, `tests/corpus`, or `tests/e2
 | `bun run test -- --profile all`                         | All four categories                                                 |
 | `bun run test -- tests/unit/frontend-url-state.test.ts` | A selected file                                                     |
 | `bun run test:changed`                                  | Affected tests in the default fast profile                          |
+| `bun run test:tear`                                     | Model tests in `tests/tear/`; no profile runs them                  |
 | `bun run check:packages`                                | Standalone package typechecks and tests                             |
 
 The runner uses parallel execution for ordinary files. `STIMS_TEST_SHARDS` controls parallelism; `1` disables it. Selected files and `test:changed` use the same worker pool, so each file gets its own globals and one leak cannot fail the files after it. Browser-backed files marked with `browserTest` run in separate serial passes, including browser files within the corpus category. E2E files are serial.
@@ -66,6 +67,8 @@ Cloudflare Workers Builds owns preview and production deployment on pushes; GitH
 A change to the runtime, renderer, audio, shell, or routes needs a browser check as well as tests; a change to pure logic can stop at the narrowest test file.
 
 Before changing expression execution, inspect `tests/unit/eel-tier-differential.test.ts` and `tests/unit/gpu-field-tier-differential.test.ts`. They compare execution tiers; a mismatch is a semantic divergence that needs investigation.
+
+Before changing how presets switch, how edits and hearts are saved, or how a sound source starts, run `bun run test:tear`. [tear](https://github.com/anomalyco/tear) drives the real code through random orders of actions, including two at once, and a failure prints its shortest steps and a `--replay` command. It takes about 10 seconds; add `--runs 1000 --seed <n>` to look further. No profile runs these files, so give a bug they find an ordinary test too. `tests/unit/preset-format-properties.test.ts` uses the same tool inside `bun test`, with a fixed seed.
 
 Use factory functions with injected dependencies for new isolated tests. Existing `importFresh()` calls work around module state and should not become the default design. Assert behavior, numeric output, or AST/IR structure rather than source-file formatting.
 

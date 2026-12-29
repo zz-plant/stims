@@ -12,6 +12,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   analyzeWorktrees,
+  parsePruneArgs,
+  removeBranch,
   removeWorktree,
   selectWorktrees,
 } from '../../scripts/worktree-prune.ts';
@@ -53,6 +55,11 @@ git('merge', '--no-ff', '-m', 'merge dirty', 'feat/dirty');
 git('update-ref', 'refs/remotes/origin/main', 'main');
 writeFileSync(join(dirtyPath, 'uncommitted.txt'), 'dirty');
 
+const squashedPath = worktree('squashed');
+git('merge', '--squash', 'feat/squashed');
+git('commit', '-m', 'squash squashed');
+git('update-ref', 'refs/remotes/origin/main', 'main');
+
 afterAll(() => {
   rmSync(root, { recursive: true, force: true });
 });
@@ -77,6 +84,11 @@ test('classifies merged, unmerged, and dirty worktrees', () => {
     dirty: true,
     merged: true,
   });
+  expect(byPath.get(realpathSync(squashedPath))).toMatchObject({
+    branch: 'feat/squashed',
+    dirty: false,
+    merged: true,
+  });
 });
 
 test('never includes the main checkout it runs from', () => {
@@ -89,8 +101,9 @@ test('the default selection is clean and merged only', () => {
   const entries = analyzeWorktrees(repo, { base: 'main', remote: 'origin' });
   const selection = selectWorktrees(entries, { all: false, force: false });
 
-  expect(selection.candidates.map((entry) => entry.branch)).toEqual([
+  expect(selection.candidates.map((entry) => entry.branch).sort()).toEqual([
     'feat/merged',
+    'feat/squashed',
   ]);
   expect(selection.kept.map(({ entry }) => entry.branch).sort()).toEqual([
     'feat/dirty',
@@ -105,18 +118,25 @@ test('--all and --force widen the selection', () => {
     selectWorktrees(entries, { all: true, force: false })
       .candidates.map((entry) => entry.branch)
       .sort(),
-  ).toEqual(['feat/merged', 'feat/unmerged']);
+  ).toEqual(['feat/merged', 'feat/squashed', 'feat/unmerged']);
   expect(
     selectWorktrees(entries, { all: false, force: true })
       .candidates.map((entry) => entry.branch)
       .sort(),
-  ).toEqual(['feat/dirty', 'feat/merged']);
+  ).toEqual(['feat/dirty', 'feat/merged', 'feat/squashed']);
   expect(
     selectWorktrees(entries, { all: true, force: true }).candidates,
-  ).toHaveLength(3);
+  ).toHaveLength(4);
 });
 
-test('removing a clean worktree deletes its checkout', () => {
+test('parses the delete-branches flag', () => {
+  expect(parsePruneArgs([]).deleteBranches).toBe(false);
+  expect(parsePruneArgs(['--apply', '--delete-branches']).deleteBranches).toBe(
+    true,
+  );
+});
+
+test('removing a clean worktree deletes its checkout and optional branch', () => {
   const entries = analyzeWorktrees(repo, { base: 'main', remote: 'origin' });
   const merged = entries.find(
     (entry) => entry.path === realpathSync(mergedPath),
@@ -125,4 +145,8 @@ test('removing a clean worktree deletes its checkout', () => {
   expect(merged).toBeDefined();
   expect(removeWorktree(repo, merged!, false)).toBeNull();
   expect(existsSync(mergedPath)).toBe(false);
+  expect(removeBranch(repo, merged!)).toBeNull();
+  expect(git('branch', '--format=%(refname:short)')).not.toContain(
+    'feat/merged',
+  );
 });

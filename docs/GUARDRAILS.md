@@ -648,9 +648,7 @@ and prints each offending file, line number, and line before exiting 1.
 Only a line where the directive *opens* the comment counts. Matching the
 bare substring meant prose describing the rule tripped it: a docblock
 explaining what this guard bans read as a violation of it. That kind of
-false positive teaches people to reach for --no-verify, and the codebase had
-already started working around it by splicing the string
-('@ts-' + 'nocheck') wherever it needed to be named.
+false positive teaches people to reach for --no-verify.
 
 Run it directly: `bun run check:no-ts-nocheck`
 
@@ -965,9 +963,10 @@ Detect exported symbols with zero importers — the "remove dead code" pattern t
 A full-corpus grep has too many false positives (dynamic imports, runtime
 refs, barrel re-exports), so this check is **diff-scoped**: it only flags
 *new* named exports introduced in the current uncommitted change (via
-`git diff`) that have no reference anywhere in src, tests, scripts, or
-index.html. This catches the codex pattern — a new export nothing
-imports — without flagging the existing codebase.
+`git diff`) that have no reference anywhere in the scanned source roots
+(src, tests, scripts, functions, packages, index.html). This catches the
+codex pattern — a new export nothing imports — without flagging the
+existing codebase.
 
 Type-only exports (`export type`, `export interface`) are skipped —
 they're often consumed indirectly and erased at compile time.

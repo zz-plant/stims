@@ -9,6 +9,7 @@
  * and this one is the strings it assembles — the GLSL lives here, readable in
  * one place, next to nothing else.
  */
+import { generateMilkdropCompositeChainGlsl } from './feedback-composite-ir.ts';
 import {
   AUX_TEXTURE_ATLAS_GRID_SIZE,
   AUX_TEXTURE_ATLAS_SLICE_COUNT,
@@ -143,45 +144,6 @@ export const MILKDROP_NOISE_VOLUME_HELPERS = `
 
         vec4 sampleNoiseVolumeHq(vec2 p) {
           return texture(milkNoiseVolumeHqTex, vec3(p, 0.0));
-        }
-`;
-
-/**
- * MilkDrop's video echo: the display stage draws the frame a second time,
- * zoomed by fVideoEchoZoom and flipped per nVideoEchoOrientation (bit 0 = x,
- * bit 1 = y), blended over the first by fVideoEchoAlpha. It is a display
- * effect and must not touch the accumulator — flipping the feedback sample
- * instead rotates the carried history every frame, which breaks the
- * invariant the effect is defined by: at alpha 0.5 with orientation 3 the
- * output is exactly its own 180-degree rotation (projectM reference:
- * self-correlation 0.9994; ours before this fix: 0.66).
- */
-const MILKDROP_VIDEO_ECHO_HELPER = `
-        vec2 applyVideoEchoOrientationTransform(vec2 uv, float orientation) {
-          float flipU = step(0.5, mod(orientation, 2.0));
-          float flipV = step(1.5, mod(orientation, 4.0));
-          return vec2(
-            mix(uv.x, 1.0 - uv.x, flipU),
-            mix(uv.y, 1.0 - uv.y, flipV)
-          );
-        }
-
-        vec3 applyVideoEcho(
-          sampler2D tex,
-          vec2 uv,
-          vec3 base,
-          float alpha,
-          float zoom,
-          float orientation,
-          float wrap
-        ) {
-          if (alpha < 0.0001) {
-            return base;
-          }
-          vec2 echoUv = (uv - 0.5) / max(zoom, 0.0001) + 0.5;
-          echoUv = applyVideoEchoOrientationTransform(echoUv, orientation);
-          vec3 echo = texture2D(tex, sampleUv(echoUv, wrap)).rgb;
-          return mix(base, echo, clamp(alpha, 0.0, 1.0));
         }
 `;
 
@@ -507,46 +469,6 @@ export const MILKDROP_AUX_SAMPLING_HELPERS = `
           return zoomValue < 0.0 ? min(zoomValue, -0.0001) : max(zoomValue, 0.0001);
         }
 
-        vec4 sampleAuxTexture2d(float source, vec2 uv) {
-          if (source < 0.5) {
-            return vec4(0.5, 0.5, 0.5, 1.0);
-          }
-          if (source < 1.5) {
-            return texture2D(noiseTex, uv);
-          }
-          if (source < 2.5) {
-            return texture2D(simplexTex, uv);
-          }
-          if (source < 3.5) {
-            return texture2D(voronoiTex, uv);
-          }
-          if (source < 4.5) {
-            return texture2D(auraTex, uv);
-          }
-          if (source < 5.5) {
-            return texture2D(causticsTex, uv);
-          }
-          if (source < 6.5) {
-            return texture2D(patternTex, uv);
-          }
-          if (source < 7.5) {
-            return texture2D(fractalTex, uv);
-          }
-          if (source < 8.5) {
-            return texture2D(videoTex, uv);
-          }
-          if (source < 9.5) {
-            return texture2D(perlinTex, uv);
-          }
-          if (source < 10.5) {
-            return texture2D(noiseLqTex, uv);
-          }
-          if (source < 11.5) {
-            return texture2D(noisevolTex, uv);
-          }
-          return vec4(0.5, 0.5, 0.5, 1.0);
-        }
-
         vec2 atlasSliceUv(vec2 uv, float sliceIndex) {
           vec2 localUv = mix(vec2(0.01), vec2(0.99), fract(uv));
           float gridSize = ${AUX_TEXTURE_ATLAS_GRID_SIZE.toFixed(1)};
@@ -556,11 +478,8 @@ export const MILKDROP_AUX_SAMPLING_HELPERS = `
           return (vec2(column, row) + localUv) * tileSize;
         }
 
-        vec4 sampleAuxTexture(float source, float sampleDimension, vec2 uv, float sliceZ) {
+        vec4 sampleAuxTextureAtlas(sampler2D tex, vec2 uv, float sliceZ) {
           vec2 wrappedUv = fract(uv);
-          if (sampleDimension < 0.5) {
-            return sampleAuxTexture2d(source, wrappedUv);
-          }
           float sliceCount = ${AUX_TEXTURE_ATLAS_SLICE_COUNT.toFixed(1)};
           float wrappedSliceZ = fract(sliceZ);
           float scaledSlice = wrappedSliceZ * sliceCount;
@@ -569,14 +488,24 @@ export const MILKDROP_AUX_SAMPLING_HELPERS = `
           float sliceBlend = fract(scaledSlice);
           float edgeMargin = 0.02;
           if (sliceBlend < edgeMargin) {
-            return sampleAuxTexture2d(source, atlasSliceUv(wrappedUv, sliceIndexA));
+            return texture2D(tex, atlasSliceUv(wrappedUv, sliceIndexA));
           }
           if (sliceBlend > 1.0 - edgeMargin) {
-            return sampleAuxTexture2d(source, atlasSliceUv(wrappedUv, sliceIndexB));
+            return texture2D(tex, atlasSliceUv(wrappedUv, sliceIndexB));
           }
-          vec4 sliceA = sampleAuxTexture2d(source, atlasSliceUv(wrappedUv, sliceIndexA));
-          vec4 sliceB = sampleAuxTexture2d(source, atlasSliceUv(wrappedUv, sliceIndexB));
+          vec4 sliceA = texture2D(tex, atlasSliceUv(wrappedUv, sliceIndexA));
+          vec4 sliceB = texture2D(tex, atlasSliceUv(wrappedUv, sliceIndexB));
           return mix(sliceA, sliceB, sliceBlend);
+        }
+
+        vec4 sampleBoundAuxTexture(sampler2D tex, float source, float sampleDimension, vec2 uv, float sliceZ) {
+          if (source < 0.5 || source >= 11.5) {
+            return vec4(0.5, 0.5, 0.5, 1.0);
+          }
+          if (sampleDimension < 0.5) {
+            return texture2D(tex, fract(uv));
+          }
+          return sampleAuxTextureAtlas(tex, uv, sliceZ);
         }
 ${MILKDROP_HLSL_PROMOTION_HELPERS}
 `;
@@ -769,10 +698,10 @@ export const MILKDROP_PRESET_TEXTURE_HELPERS = `
         vec4 presetTextureGrad(sampler2D source, vec2 coord, vec2 dx, vec2 dy) {
           return textureGrad(source, flipPresetV(coord), dx, dy);
         }
-        vec4 presetAuxTexture(float source, float dimension, vec2 coord, float sliceZ) {
-          // Noise volumes have no top row to agree about.
-          vec2 rowDown = dimension > 0.5 ? coord : flipPresetV(coord);
-          return sampleAuxTexture(source, dimension, rowDown, sliceZ);
+        vec4 presetAuxSample(sampler2D tex, vec2 coord) {
+          // Aux textures repeat regardless of textureWrap, as the old shared
+          // switch did with fract() before sampling.
+          return texture2D(tex, fract(flipPresetV(coord)));
         }
 `;
 
@@ -837,6 +766,7 @@ ${HUE_SHADER_GLSL}        uniform float currentFrameBoost;
         uniform vec2 overlayTextureScale;
         uniform vec2 overlayTextureOffset;
         uniform float overlayTextureVolumeSliceZ;
+        uniform sampler2D overlayTex;
         uniform float warpTextureSource;
         uniform float warpTextureSampleDimension;
         uniform float warpTextureAmount;
@@ -885,15 +815,6 @@ ${MILKDROP_SHADER_BUILTIN_DECLARATIONS}
           return clamp(mat * color, 0.0, 1.0);
         }
 
-        vec3 applySaturation(vec3 color, float amount) {
-          float luminance = dot(color, vec3(0.299, 0.587, 0.114));
-          return mix(vec3(luminance), color, amount);
-        }
-
-        vec3 applyContrast(vec3 color, float amount) {
-          return clamp((color - 0.5) * amount + 0.5, 0.0, 1.0);
-        }
-
         float hash(vec2 p) {
           return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
         }
@@ -924,7 +845,6 @@ ${MILKDROP_SHADER_BUILTIN_DECLARATIONS}
 
 ${MILKDROP_AUX_SAMPLING_HELPERS}
 ${MILKDROP_NOISE_VOLUME_HELPERS}
-${MILKDROP_VIDEO_ECHO_HELPER}
         // MilkDrop's comp shader reads sampler_main as the current
         // *composited* frame — the internal image the feedback-blend pass
         // wrote this frame (warped feedback + geometry). Injected comp
@@ -943,131 +863,7 @@ ${MILKDROP_PRESET_TEXTURE_HELPERS}        vec4 sampleCompFrame(vec2 sampleCoord)
         // --- DIRECT_COMP_GLOBALS_END ---
 
         void main() {
-          // The feedback-blend pass already built this frame's internal
-          // image (warped feedback + geometry). This pass is display-only,
-          // matching MilkDrop: nothing computed here feeds the next frame.
-          vec3 color = texture2D(internalTex, sampleUv(vUv, textureWrap)).rgb;
-          color = applyVideoEcho(
-            internalTex,
-            vUv,
-            color,
-            videoEchoAlpha,
-            videoEchoZoom,
-            videoEchoOrientation,
-            textureWrap
-          );
-          // Uniform branch: skip the sin/cos + mat3 build when no hue shift
-          // is active (the common case) — mobile GPUs run transcendentals on
-          // a slow special-function unit.
-          if (abs(hueShift) > 0.0001) {
-            color = hueRotate(color, hueShift);
-          }
-          color = applySaturation(color, saturation);
-          color = applyContrast(color, contrast);
-          color *= colorScale;
-          color *= tint;
-
-          vec2 uv = presetScreenUv;
-          vec2 uv_orig = presetScreenUv;
-          vec3 ret = color;
-          float rad = length(vec2((uv.x - 0.5) * aspect.x, (uv.y - 0.5) * aspect.y)) * 2.0;
-          float ang = atan(uv.y - 0.5, uv.x - 0.5);
-
-          // --- DIRECT_COMP_START ---
-          // --- DIRECT_COMP_END ---
-
-          color = ret;
-          bool overlayReplace = overlayTextureMode > 0.5 && overlayTextureMode < 1.5;
-          bool overlayBlend = overlayTextureMode >= 1.5 && overlayTextureAmount > 0.0001;
-          if (overlayTextureSource > 0.5 && (overlayReplace || overlayBlend)) {
-            vec2 overlayUv = vUv * overlayTextureScale + overlayTextureOffset;
-            vec3 overlayColor = sampleAuxTexture(
-              overlayTextureSource,
-              overlayTextureSampleDimension,
-              overlayUv,
-              overlayTextureVolumeSliceZ
-            ).rgb;
-            if (overlayTextureInvert > 0.5) {
-              overlayColor = 1.0 - overlayColor;
-            }
-            float amount = clamp(overlayTextureAmount, 0.0, 1.5);
-            if (overlayTextureMode < 1.5) {
-              color = overlayColor;
-            } else if (overlayTextureMode < 2.5) {
-              color = mix(color, overlayColor, clamp(amount, 0.0, 1.0));
-            } else if (overlayTextureMode < 3.5) {
-              color = min(vec3(1.0), color + overlayColor * amount);
-            } else if (overlayTextureMode < 4.5) {
-              color *= mix(vec3(1.0), overlayColor, clamp(amount, 0.0, 1.0));
-            } else {
-              color = max(vec3(0.0), color - overlayColor * amount);
-            }
-          }
-          // MilkDrop's own curves, in MilkDrop's order (gamma already applied
-          // above): brighten = sqrt, darken = square, solarize = c(1-c)4,
-          // invert = 1-c. Verified against Butterchurn's composite shader.
-          //
-          // Each was previously an approximation that changed the shape of the
-          // curve, and solarize's was wrong at the black end in a way that
-          // showed: abs(c - 0.5) * 2 maps 0 to WHITE, so any preset with
-          // bSolarize on a dark frame rendered as a white field. MilkDrop's
-          // curve maps 0 to 0 and peaks at c=0.5.
-          //
-          // The boosts stay as the mix amount so the audio-reactive
-          // modulation still rides on top of the correct curve; a plain flag
-          // (amount 1) now reproduces MilkDrop exactly.
-          if (brighten > 0.01 || brightenBoost > 0.01) {
-            float amount = clamp(max(brighten, brightenBoost), 0.0, 1.0);
-            color = mix(color, sqrt(max(color, vec3(0.0))), amount);
-          }
-          if (darken > 0.5) {
-            color = color * color;
-          }
-          if (solarize > 0.01 || solarizeBoost > 0.01) {
-            float amount = clamp(max(solarize, solarizeBoost), 0.0, 1.0);
-            color = mix(color, color * (1.0 - color) * 4.0, amount);
-          }
-          if (invert > 0.01 || invertBoost > 0.01) {
-            float amount = clamp(max(invert, invertBoost), 0.0, 1.0);
-            color = mix(color, 1.0 - color, amount);
-          }
-          if (darkenCenter > 0.5) {
-            float centerDist = length(vUv - vec2(0.5));
-            float centerMask = clamp(1.0 - centerDist * 1.4, 0.0, 1.0);
-            color = mix(color, color * 0.97, smoothstep(0.0, 0.35, centerMask));
-          }
-          if (vignette > 0.01) {
-            float dist = length(vUv - vec2(0.5));
-            float vig = clamp(1.0 - dist * (1.0 + vignette * 0.8), 0.0, 1.0);
-            color *= mix(vec3(1.0), vec3(vig), clamp(vignette, 0.0, 1.0));
-          }
-          if (chromaticAberration > 0.01) {
-            float amount = clamp(chromaticAberration, 0.0, 1.0);
-            vec2 dir = (vUv - vec2(0.5)) * amount * 0.02;
-            float r = texture2D(internalTex, sampleUv(vUv + dir, textureWrap)).r;
-            float b = texture2D(internalTex, sampleUv(vUv - dir, textureWrap)).b;
-            color = vec3(r, color.g, b);
-          }
-          if (redBlueStereo > 0.5) {
-            float stereoOffset = 0.003 + signalEnergy * 0.003;
-            vec2 stereoShift = vec2(stereoOffset, 0.0);
-            vec3 leftColor = texture2D(internalTex, sampleUv(vUv - stereoShift, textureWrap)).rgb;
-            vec3 rightColor = texture2D(internalTex, sampleUv(vUv + stereoShift, textureWrap)).rgb;
-            color = mix(color, vec3(leftColor.r, rightColor.g, rightColor.b), 0.85);
-          }
-          // Gamma stays a power at the END of the chain. Butterchurn's
-          // composite reads as ret *= gammaAdj immediately after the echo,
-          // and moving it there to match cost 260-compshader-noise_lq
-          // 0.337 -> 0.916 mismatch against a 0.002-wide noise band, plus
-          // 261-compshader and rovastar-parallel-universe. The exponent form
-          // is what projectM was MEASURED to do -- see the note on
-          // DEFAULT_PROJECTM_GAMMA_ADJ in compiler/default-state.ts, which
-          // warns that three attempts to derive this from renderer source got
-          // it wrong. projectM, not Butterchurn, is this repo's oracle.
-          if (abs(gammaAdj - 1.0) > 0.0001) {
-            color = pow(max(color, vec3(0.0)), vec3(1.0 / max(gammaAdj, 0.0001)));
-          }
-          gl_FragColor = vec4(color, 1.0);
+${generateMilkdropCompositeChainGlsl()}
         }
       `;
 
@@ -1117,6 +913,7 @@ ${HUE_SHADER_GLSL}        uniform float textureWrap;
         uniform float warpTextureVolumeSliceZ;
         uniform float hasDirectWarp;
         uniform sampler2D warpUvTex;
+        uniform sampler2D warpSampleTex;
         uniform float hasWarpUvField;
         uniform float signalBass;
         uniform float signalMid;
@@ -1222,7 +1019,8 @@ ${MILKDROP_PRESET_TEXTURE_HELPERS}        vec4 sampleWarpSource(vec2 sampleCoord
           if (warpTextureSource > 0.5 && warpTextureAmount > 0.0001) {
             vec2 warpUv = currentUv * warpTextureScale + warpTextureOffset;
             vec2 warpVector =
-              sampleAuxTexture(
+              sampleBoundAuxTexture(
+                warpSampleTex,
                 warpTextureSource,
                 warpTextureSampleDimension,
                 warpUv,

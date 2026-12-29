@@ -21,7 +21,7 @@ import {
   overlapping,
   repoFromRemote,
 } from './github-prs.ts';
-import { parseWorktreePorcelain } from './worktree-prune.ts';
+import { analyzeWorktrees, parseWorktreePorcelain } from './worktree-prune.ts';
 
 export type SessionSummary = {
   cwd: string;
@@ -31,6 +31,8 @@ export type SessionSummary = {
   dirty: string[];
   worktrees: number;
   mergedWorktrees: number;
+  /** Commits on this branch ahead of origin/main. */
+  ahead: number;
   /** Files this branch changes, committed or not. */
   changed: string[];
   /** Null when `--offline`; an error says why GitHub could not be read. */
@@ -70,19 +72,15 @@ function collectSession(cwd: string, offline: boolean): SessionSummary {
 
   const listed = git(cwd, 'worktree', 'list', '--porcelain').out;
   const entries = parseWorktreePorcelain(listed);
-  const merged = new Set(
-    git(cwd, 'branch', '--merged', 'origin/main', '--format=%(refname:short)')
-      .out.split('\n')
-      .filter(Boolean),
-  );
-  const protectedBranches = new Set(['main', branch]);
-  const mergedWorktrees = entries.filter(
-    (entry) =>
-      entry.branch !== null &&
-      merged.has(entry.branch) &&
-      !protectedBranches.has(entry.branch) &&
-      resolve(entry.path) !== resolve(top) &&
-      resolve(entry.path) !== resolve(main),
+  // Reuse the squash-aware analysis so a branch whose tree is already on main
+  // counts as pruneable even though its tip is not an ancestor.
+  const mergedWorktrees = analyzeWorktrees(
+    cwd,
+    { base: 'main', remote: 'origin' },
+    false,
+    true,
+  ).filter(
+    (entry) => entry.merged && entry.branch !== null && entry.branch !== branch,
   ).length;
 
   const changed = [
@@ -91,6 +89,10 @@ function collectSession(cwd: string, offline: boolean): SessionSummary {
       .filter(Boolean),
     ...dirty.map((line) => line.trim().replace(/^\S+\s+/, '')),
   ];
+  const aheadRaw = Number(
+    git(cwd, 'rev-list', '--count', 'origin/main..HEAD').out,
+  );
+  const ahead = Number.isFinite(aheadRaw) ? aheadRaw : 0;
   const repo = repoFromRemote(git(cwd, 'remote', 'get-url', 'origin').out);
 
   return {
@@ -101,6 +103,7 @@ function collectSession(cwd: string, offline: boolean): SessionSummary {
     dirty,
     worktrees: entries.length,
     mergedWorktrees,
+    ahead,
     changed: [...new Set(changed)],
     openPulls: offline || !repo ? null : listOpenPullRequests(repo),
   };
@@ -156,6 +159,11 @@ export function formatSession(summary: SessionSummary): string[] {
     '  bun run check:quick              fast gate while editing',
     '  bun run worktree:new -- <branch> start a change away from this checkout',
   );
+  if (summary.ahead > 0) {
+    lines.push(
+      '  bun run ship -- --title "<title>" --body-file <file>  ship this branch',
+    );
+  }
   if (summary.mergedWorktrees > 0) {
     lines.push(
       '  bun run worktree:prune           size the merged worktrees (dry run)',

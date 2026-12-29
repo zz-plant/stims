@@ -37,7 +37,7 @@ if (isWebGL2Supported()) {
 ```
 
 - `assetBase` is where you serve a copy of Stims' `public/textures/` folder from, without `textures/` on the end. Presets that sample a texture draw without it if it is missing.
-- `loadPresetSource` returns `false` when a preset does not compile, and the last one keeps playing. It cross-fades unless you pass `{ blendDurationSeconds: 0 }`. Pass `{ resetHistory: true }` for a preset that grows from its own last frame, such as Living Geometry.
+- `loadPresetSource` returns `false` when a preset does not compile, and the last one keeps playing. It cross-fades unless you pass `{ blendDurationSeconds: 0 }`. Pass `{ resetHistory: true }` for a preset that grows from its own last frame, such as Living Geometry. Loading the same source and metadata again reuses the compiled preset; the player keeps the 48 most recent.
 - `setComfort({ intensity, predictability })` takes the same 0 to 1 values as the Overall intensity and Predictability dials on toil.fyi.
 
 ## Flashing

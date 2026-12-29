@@ -139,33 +139,26 @@ did remove repeatable WebGPU validation errors at the Ultra tier.
 
 ## Open
 
-The optimization queue, verified against the code on 2026-10-13. The audit it came from is [archived](./archive/FRONTEND_PERFORMANCE_BOTTLENECKS.md) with its list of fixed bottlenecks.
+No items remain from the 2026-10-13 optimization queue. Both were resolved on
+2026-12-27:
 
-### 1. Re-measure preset switches after #1422
+- **Preset switches after #1422** were re-measured: the 258–433 ms
+  pipeline-compile spike is gone; switch frames are now 18–51 ms on this host,
+  with a residual ~40 ms main-thread frame on heavy→heavy blends that is not
+  pipeline compilation. See
+  [2026-12-27 preset-switch re-measurement](#2026-12-27-preset-switch-re-measurement).
+- **Blend-state cloning** now reuses two pre-allocated buffer slots across
+  transitions. On dense synthetic frames p50 fell from 0.07 ms to 0.03 ms, p95
+  from 0.38–0.45 ms to 0.034–0.037 ms, and max from 1.3–7.6 ms to
+  0.61–0.73 ms. See
+  [2026-12-27 reusable blend-state buffers](#2026-12-27-reusable-blend-state-buffers).
 
-The 258–433 ms single frames at blend start (2026-10-11 spot-check below) had a fix ship the next day; switch cadence has not been re-sampled since. Re-run the headed-tab cadence sampling on `next-preset` crossfades, on WebGPU, with and without a deadline miss.
-
-### 2. Blend-state cloning at transition start — bounded, unproven
-
-`cloneBlendState()` deep-copies wave positions, custom waves and motion
-vectors once per accepted transition, never per frame, so cold-call and tail
-latency matter more than a warmed average. The copy is required: the frame
-state's buffers are reused every frame, and aliasing them would corrupt the
-fading-out preset. Measured in isolation on synthetic frames under Bun
-(JavaScriptCore, not V8, so the shape is indicative), 3 fresh-process runs per
-row, 3,000 individually timed calls, 2026-09-29:
-
-| Frame density                            | Cold first call | p50     | p95     | Worst (max) |
-| ---------------------------------------- | --------------- | ------- | ------- | ----------- |
-| 4 custom waves × 512 pts                 | ~0.2 ms         | 0.01 ms | 0.06 ms | 1.6–2.8 ms  |
-| 8 waves × 1024 pts, 200 motion vectors   | ~0.6 ms         | 0.06 ms | 0.27 ms | 3.0–5.4 ms  |
-| 16 waves × 2048 pts, 1000 motion vectors | ~2.5 ms         | 0.33 ms | 1.0 ms  | 5.4–7.8 ms  |
-
-On the densest case the cold call is about 15% of a 16.7 ms frame and the
-worst tail 5–8 ms, so one transition frame on a very dense preset could miss
-budget; `evaluateBlendGate` already refuses to crossfade those above its
-workload ceiling. No real browser transition has measured it. Pre-allocated
-blend buffers are the idea on file, after item 1 shows what remains.
+The residual switch frame is recorded in the re-measurement section as a
+follow-up; it is not one of the original queue items. Pre-warming the JIT
+before the subscriber applies a switch, and skipping yields for already
+compiled blocks, further cut the median WebGPU switch gaps to 35.5/22/27 ms
+and the WebGL heavy switch gap from 233 ms to 138 ms in the same harness. The
+remaining heavy→heavy frame is still above the 8.3 ms frame budget.
 
 ## Deliberate boundaries
 
@@ -194,16 +187,6 @@ Each of these was measured or reasoned through and left as is. Re-open one only 
   dependency. For the nested `exec2` assignment: the field descriptor is a
   pure expression tree, so lowering it would lose evaluation order and side
   effects.
-- **WebGPU sessions still ship WebGL's three.js code; the fix is upstream.**
-  `three.core.js` holds the classes both renderers share; only
-  `three.module.js` adds `WebGLRenderer`, and splitting them in
-  `manualChunks` isolates 82 KB gzipped. It does not help: 43 of our modules
-  import from `'three'`, which is `three.module.js`, so rolldown merges it
-  back into the core chunk (the split chunk hash came back byte-identical).
-  Making `webgl-renderer.ts` a dynamic import changed the eager payload by
-  nothing (503 KB / 43 files either way) and was reverted. Avoiding it needs
-  per-backend builds or a public core-only entry from three. Measured
-  2026-08-27.
 - **The many small chunks are the price of four HTML entries.** 61 of 102
   chunks were under 5 KB (105 KB total). Grouping app code by directory in
   `manualChunks` cut the count to 60 and took the eager payload from 503 KB
@@ -843,6 +826,154 @@ What this does not establish: any device other than this one. Unthrottled, all
 three presets were display capped at 60 fps before and after, so the 1× row
 shows headroom rather than a frame-rate change.
 
+## 2026-12-27 preset-switch re-measurement
+
+Production build on an Apple M1 Max, headless Chrome (Playwright `channel:
+chrome`) with native WebGPU (adapter `Apple M1 Max`, not a fallback), 1280×720,
+demo audio, quality step 2 locked, `transitionMode: blend`. The harness is the
+daily check's `timeSmoothness` (`scripts/daily-check-browser.ts`), which opens
+`?preset=shifter-glassworms-flare&audio=demo&renderer=webgpu...`, waits 4 s,
+then switches to `eos-apocalypse`, `eos-glowsticks-v2-03-music`, and back,
+reporting the longest rAF gap in each 5 s window. Seven normal runs produced:
+
+| Switch | Before #1422 (2026-10-11) | After #1422, 2026-12-27 (7 runs) |
+| --- | --- | --- |
+| `shifter-glassworms-flare` → `eos-apocalypse` | 258–433 ms single frames on every switch | median 45 ms (39–51 ms; one cold run 213 ms) |
+| `eos-apocalypse` → `eos-glowsticks-v2-03-music` | — | median 30 ms (24–34 ms) |
+| `eos-glowsticks-v2-03-music` → `shifter-glassworms-flare` | — | median 26 ms (18–45 ms) |
+
+Forcing a deadline miss by building with
+`PRESET_PIPELINE_WARMUP_DEADLINE_MS = 1` gave the same range across three runs
+(`[38, 30, 34]`, `[47, 25, 18]`, `[48, 25, 18]`): no 258–433 ms compile spike
+reproduced. A CDP trace of the heaviest pair put the longest frame (38–43 ms)
+inside the rAF callback; switching the same pair with `transitionMode: cut`
+left a ~19 ms script frame, so roughly 20–26 ms of the residual is
+blend/live-blend setup or the first blended frame, not pipeline compilation.
+
+What this does not establish: headed-tab cadence (the harness runs headless
+Chrome with hardware WebGPU), other GPUs, or other presets. The remaining
+~40 ms first-switch frame on heavy→heavy blends is the follow-up named in
+[Open](#open).
+
+### Follow-up: prewarm before subscriber apply
+
+The session subscriber applied a new preset as soon as the pipeline warm-up
+resolved, before the navigation controller's `prewarmMilkdropPrograms` ran, so
+the first frame compiled uncompiled JIT blocks synchronously. The subscriber
+now awaits `prewarmMilkdropPrograms` (re-checking that the switch is still
+current) before starting the transition, and prewarm skips the timer yield for
+blocks whose two RNG modes are already cached. Eight WebGPU runs of the same
+three-switch harness measured medians of 35.5 / 22 / 27 ms (ranges 28–47,
+20–33, 17–39), versus 45 / 30 / 26 ms before. On WebGL the first heavy switch's
+longest gap fell from 233 ms to 138 ms in one run each, with the other pairs
+unchanged or slightly better. Caveat: the harness is the same headless Chrome
+on one M1 Max; the remaining ~27 ms heavy→heavy frame is still above one
+120 Hz frame budget.
+
+## 2026-12-27 reusable blend-state buffers
+
+`cloneBlendState()` still copies the outgoing frame (the VM reuses its arrays),
+but `createBlendStateCloner()` in `runtime/session.ts` now keeps two
+pre-allocated slots and copies values into their pre-sized arrays. Two slots
+alternate so a new transition never overwrites buffers of the blend still on
+screen; a switch ignored during a hand-driven fade skips the clone instead of
+consuming a slot. Typed arrays are filled with `.set()`, plain arrays are
+copied in place, and optional fields omitted by the next frame are deleted.
+`tests/unit/milkdrop-runtime.test.ts` pins slot reuse, slot isolation, and
+optional-field clearing.
+
+Synthetic-frame timing, same harness before and after, 3 fresh-process runs per
+row, 3,000 timed calls, Bun/JavaScriptCore (indicative, not V8 or browser
+frame timing):
+
+| Frame density | Before p50 / p95 / max | After p50 / p95 / max |
+| --- | --- | --- |
+| 4 custom waves × 512 pts | 0.003 / 0.008–0.009 / 0.56–1.53 ms | 0.001–0.002 / 0.003 / 0.17–0.18 ms |
+| 8 waves × 1024 pts, 200 motion vectors | 0.017–0.018 / 0.030–0.031 / 1.27–1.30 ms | 0.008 / 0.013 / 0.19–0.20 ms |
+| 16 waves × 2048 pts, 1000 motion vectors | 0.070–0.071 / 0.38–0.45 / 1.33–7.60 ms | 0.029–0.031 / 0.034–0.037 / 0.61–0.73 ms |
+
+The earlier 2026-09-29 table used a different synthetic frame shape, so compare
+only within this table.
+
+## 2026-12-27 EEL JIT local promotion extension
+
+The JIT now keeps more scalar EEL state in JS locals for the length of one
+call:
+
+- `q`/`t` registers are promoted like other variables and written back through
+  the statement path's routing (`r` and the env mirror for `q`; local scope or
+  `r`, plus the env mirror when scopes differ, for `t`).
+- Variables read before their first write are initialized once at call entry
+  from the same env expression the interpreter would read, then written back
+  once at call end. `pi`/`e` keep their `Math.PI`/`Math.E` fallbacks.
+- Identifiers the block never writes, read at least twice or inside a loop, are
+  hoisted to call-entry locals (`sample`, `x`, `y`, `rad`, `ang`, registers and
+  frame constants). Any store in any spelling the read observes, including
+  nested expression assignments, prevents hoisting.
+
+Per-call V8 microbench (Node 22, dictionary-mode env, alternating A/B runs):
+call time fell 6–47% across the six hot presets. Full-VM `step()` simulation
+(CPU ms/frame, median ranges of alternating runs):
+
+| Preset | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| `shifter-digi` | 3.94–4.13 | 2.19–2.40 | −42 to −45% |
+| `eos-glowsticks-v2-03-music` | 0.99–1.09 | 0.88–0.98 | −8 to −11% |
+| `schglasmia-danqueer` | 2.53–2.58 | 2.30–2.37 | −7 to −9% |
+| `eos-apocalypse` | 2.18–2.25 | 2.05–2.10 | −6 to −7% |
+| `flexi-age-of-shading-chaos` | 1.36–1.40 | 1.34 | −2 to −4% |
+| `shifter-glassworms-flare` | 1.73–1.80 | 1.74–1.75 | flat to −3% |
+
+Output identity was checked with sorted-key canonical frame digests on six hot
+presets over 60 frames each and 68 sampled catalog presets over 10 frames each;
+`bun run spec:eel` passed 243/243 (6 skipped), and the JIT/CSP differential
+suites passed. Caveats: measurements are Node/V8 microbenchmarks on this host,
+not browser hardware frame timing; the full catalog was not re-run. As before,
+a newly promoted variable's key can appear at call end rather than first write
+(key order only; values identical).
+
+## 2026-12-27 WebGPU boot payload split
+
+`vite.config.js` now resolves `three` to `node_modules/three/build/three.core.js`
+and maps three's core source modules to that same file, while
+`WebGLRenderer.js`, its `webgl/` helpers and its shaders stay as source modules
+in a lazily loaded WebGL chunk. `src/js/core/webgl-renderer.ts` and
+`live-tile-pool.ts` import `WebGLRenderer` from
+`three/src/renderers/WebGLRenderer.js`; `renderer-setup.ts` loads the WebGL
+renderer with a dynamic import. `manualChunks` lets those source modules follow
+their importer instead of joining `vendor-three`, and `check:bundle-size` now
+forbids `WebGLRenderer`, `webgl-renderer`, and `three.module` in the eager and
+runtime load sets.
+
+Measured production builds on 2026-12-27 (raw / gzipped JS):
+
+| Payload | Before | After |
+| --- | --- | --- |
+| Eager load set (69 chunks) | 1,425 KB / 489.6 KB gz | unchanged |
+| Runtime closure (75 chunks) | 2,668.1 KB / 795.1 KB gz | 2,328.5 KB / 714.7 KB gz (−80.4 KB gz) |
+| WebGPU renderer closure (4 chunks) | 1,299.9 KB / 342.0 KB gz | 956.3 KB / 260.5 KB gz (−81.5 KB gz) |
+| All dist JS | 5,433.3 KB / 1,655.3 KB gz | 5,463.9 KB / 1,667.0 KB gz (+11.7 KB gz) |
+
+WebGL sessions now fetch the ~82 KB gz `WebGLRenderer` chunk on demand, which
+is the +11.7 KB gz total tradeoff; WebGPU sessions never fetch it. Both
+backends were checked in a browser: each reached `live` and drew the preset;
+WebGL loaded `WebGLRenderer` and `vendor-three`, while WebGPU loaded only
+`vendor-three` and `vendor-three-webgpu`. This supersedes the 2026-08-27
+attempt that split `manualChunks` without moving the 43 `'three'` imports off
+`three.module.js`.
+
+## 2026-12-27 canvas player compiled-preset cache
+
+`src/js/milkdrop/canvas-player-preset-cache.ts` adds a 48-entry LRU keyed by
+JSON-encoded `[id, title, author, raw]`; failed or throwing compiles are not
+stored and `dispose()` clears it. `loadPresetSource` uses it for repeated
+loads, and `docs/CANVAS_PLAYER.md` documents the reuse. Bun/JavaScriptCore
+timing on 16 real corpus presets × 5 loads: 651.2 ms total (~8.14 ms/load)
+before, 67.2 ms total (~0.84 ms/load) after; warm hits had a median 0.0095 ms
+(max 0.105 ms). The player build stayed within its 1,350,000-byte limit
+(1,151 KB). Caveat: Bun timings, not browser V8; the cache is per player
+instance.
+
 ## Reproduce a tier
 
 The runner builds and serves production output by default. Run the same preset
@@ -880,7 +1011,7 @@ bun run lab:vm-tier-bench -- \
 
 ## Regression coverage
 
-- `tests/unit/milkdrop-program-jit.test.ts` asserts that aliased environment
+- `packages/milkdrop-toolchain/tests/milkdrop-program-jit.test.ts` asserts that aliased environment
   and local scopes receive one ordinary property write, while the bundled
   program differential tests retain interpreter/JIT equivalence.
 - `packages/milkdrop-toolchain/tests/milkdrop-program-jit.test.ts` runs each
@@ -906,6 +1037,17 @@ bun run lab:vm-tier-bench -- \
   root and its transition-driven handoff into the app shell.
 - `tests/unit/milkdrop-motion-dampener.test.ts` reads through all three
   comfort overlays on a real VM and fails if that snapshots the VM's state.
+- `tests/unit/milkdrop-runtime.test.ts` pins reusable blend-cloner slot reuse,
+  slot isolation, and optional-field clearing.
+- `packages/milkdrop-toolchain/tests/milkdrop-program-jit.test.ts` pins
+  read-before-write entry loads, `q`/`t` register promotion and write-back,
+  never-written read hoisting, and the nested-assignment barrier.
+- `tests/unit/canvas-player-preset-cache.test.ts` and
+  `tests/unit/canvas-player.test.ts` pin canvas-player cache reuse,
+  invalidation, eviction, and unchanged player behavior.
+- `scripts/check-bundle-size.ts` and `tests/unit/check-bundle-size.test.ts`
+  keep `WebGLRenderer`, `webgl-renderer`, and `three.module` out of the eager
+  and runtime load sets.
 
 Run `bun run verify --changed` during iteration and `bun run check` before
 committing runtime changes. Source inspection or a successful browser load

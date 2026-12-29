@@ -1,3 +1,9 @@
+/**
+ * Runtime session helpers: snapshotting the frame state a crossfade draws
+ * from (including reusable clone buffers), estimating blend workload, and
+ * deciding whether a transition may blend. Leaves transition timing to the
+ * transition controller and preset switching to the runtime.
+ */
 import type {
   MilkdropBlendState,
   MilkdropCatalogEntry,
@@ -13,57 +19,205 @@ function cloneColor(color: MilkdropColor): MilkdropColor {
   return { r: color.r, g: color.g, b: color.b, a: color.a };
 }
 
+function copyColorInto(dst: MilkdropColor, src: MilkdropColor): MilkdropColor {
+  dst.r = src.r;
+  dst.g = src.g;
+  dst.b = src.b;
+  dst.a = src.a;
+  return dst;
+}
+
 function cloneNumericArray<T extends number[] | Float32Array>(arr: T): T {
   if (arr.length === 0) return arr;
   return arr.slice() as T;
 }
 
-function cloneWaveVisual(wave: MilkdropWaveVisual): MilkdropWaveVisual {
-  return {
-    ...wave,
-    positions: cloneNumericArray(wave.positions),
-    colors: wave.colors ? cloneNumericArray(wave.colors) : undefined,
-    color: cloneColor(wave.color),
-  };
+/** Copies `src` into `dst` when both have the same shape, otherwise allocates.
+ * Reusing the destination is the point: a transition no longer allocates and
+ * discards every wave and motion-vector array, so the GC tail measured at
+ * 5–8 ms on dense presets disappears. */
+function copyNumericArrayInto<T extends number[] | Float32Array>(
+  dst: T | undefined,
+  src: T,
+): T {
+  if (src.length === 0) return src;
+  if (src instanceof Float32Array) {
+    const out =
+      dst instanceof Float32Array && dst.length === src.length
+        ? dst
+        : new Float32Array(src.length);
+    out.set(src);
+    return out as T;
+  }
+  const out =
+    Array.isArray(dst) && dst.length === src.length
+      ? dst
+      : new Array<number>(src.length);
+  for (let i = 0; i < src.length; i += 1) {
+    out[i] = src[i] as number;
+  }
+  return out as T;
 }
 
-function cloneProceduralWaveVisual(
-  wave: MilkdropProceduralWaveVisual,
+function copyWaveVisual(
+  dst: MilkdropWaveVisual | undefined,
+  src: MilkdropWaveVisual,
+): MilkdropWaveVisual {
+  if (!dst) {
+    return {
+      ...src,
+      positions: cloneNumericArray(src.positions),
+      colors: src.colors ? cloneNumericArray(src.colors) : undefined,
+      color: cloneColor(src.color),
+    };
+  }
+  const positions = dst.positions;
+  const colors = dst.colors;
+  const color = dst.color;
+  dst.alpha = src.alpha;
+  dst.thickness = src.thickness;
+  dst.drawMode = src.drawMode;
+  dst.additive = src.additive;
+  dst.pointSize = src.pointSize;
+  dst.positions = copyNumericArrayInto(positions, src.positions);
+  dst.colors = src.colors
+    ? copyNumericArrayInto(colors, src.colors)
+    : undefined;
+  if (src.closed === undefined) delete dst.closed;
+  else dst.closed = src.closed;
+  if (src.perPointAlpha === undefined) delete dst.perPointAlpha;
+  else dst.perPointAlpha = src.perPointAlpha;
+  if (src.blendMode === undefined) delete dst.blendMode;
+  else dst.blendMode = src.blendMode;
+  if (src.spectrum === undefined) delete dst.spectrum;
+  else dst.spectrum = src.spectrum;
+  if (src.proceduralBacked === undefined) delete dst.proceduralBacked;
+  else dst.proceduralBacked = src.proceduralBacked;
+  dst.color = copyColorInto(color, src.color);
+  return dst;
+}
+
+function copyProceduralWaveVisual(
+  dst: MilkdropProceduralWaveVisual | undefined,
+  src: MilkdropProceduralWaveVisual,
 ): MilkdropProceduralWaveVisual {
-  return {
-    ...wave,
-    samples: cloneNumericArray(wave.samples),
-    velocities: cloneNumericArray(wave.velocities),
-    color: cloneColor(wave.color),
-  };
+  if (!dst) {
+    return {
+      ...src,
+      samples: cloneNumericArray(src.samples),
+      velocities: cloneNumericArray(src.velocities),
+      color: cloneColor(src.color),
+    };
+  }
+  const samples = dst.samples;
+  const velocities = dst.velocities;
+  const color = dst.color;
+  dst.mode = src.mode;
+  dst.centerX = src.centerX;
+  dst.centerY = src.centerY;
+  dst.scale = src.scale;
+  dst.mystery = src.mystery;
+  dst.time = src.time;
+  dst.beatPulse = src.beatPulse;
+  dst.trebleAtt = src.trebleAtt;
+  dst.alpha = src.alpha;
+  dst.additive = src.additive;
+  dst.thickness = src.thickness;
+  dst.closed = src.closed;
+  dst.samples = copyNumericArrayInto(samples, src.samples);
+  dst.velocities = copyNumericArrayInto(velocities, src.velocities);
+  dst.color = copyColorInto(color, src.color);
+  return dst;
 }
 
-function cloneProceduralCustomWaveVisual(
-  wave: MilkdropProceduralCustomWaveVisual,
+function copyProceduralCustomWaveVisual(
+  dst: MilkdropProceduralCustomWaveVisual | undefined,
+  src: MilkdropProceduralCustomWaveVisual,
 ): MilkdropProceduralCustomWaveVisual {
-  return {
-    ...wave,
-    samples: cloneNumericArray(wave.samples),
-    sampleValues2: wave.sampleValues2
-      ? cloneNumericArray(wave.sampleValues2)
-      : undefined,
-    signals: wave.signals ? { ...wave.signals } : wave.signals,
-    color: cloneColor(wave.color),
-  };
+  if (!dst) {
+    return {
+      ...src,
+      samples: cloneNumericArray(src.samples),
+      sampleValues2: src.sampleValues2
+        ? cloneNumericArray(src.sampleValues2)
+        : undefined,
+      signals: src.signals ? { ...src.signals } : src.signals,
+      color: cloneColor(src.color),
+    };
+  }
+  const samples = dst.samples;
+  const sampleValues2 = dst.sampleValues2;
+  const color = dst.color;
+  dst.spectrum = src.spectrum;
+  dst.centerX = src.centerX;
+  dst.centerY = src.centerY;
+  dst.scaling = src.scaling;
+  dst.mystery = src.mystery;
+  dst.time = src.time;
+  dst.alpha = src.alpha;
+  dst.additive = src.additive;
+  dst.thickness = src.thickness;
+  dst.samples = copyNumericArrayInto(samples, src.samples);
+  dst.sampleValues2 = src.sampleValues2
+    ? copyNumericArrayInto(sampleValues2, src.sampleValues2)
+    : undefined;
+  dst.signals = src.signals ? { ...src.signals } : undefined;
+  if (src.sampleCount === undefined) delete dst.sampleCount;
+  else dst.sampleCount = src.sampleCount;
+  if (src.registers === undefined) delete dst.registers;
+  else dst.registers = src.registers;
+  if (src.fieldProgram === undefined) delete dst.fieldProgram;
+  else dst.fieldProgram = src.fieldProgram;
+  dst.color = copyColorInto(color, src.color);
+  return dst;
 }
 
-function cloneMotionVectorVisual(
-  vector: MilkdropMotionVectorVisual,
+function copyMotionVectorVisual(
+  dst: MilkdropMotionVectorVisual | undefined,
+  src: MilkdropMotionVectorVisual,
 ): MilkdropMotionVectorVisual {
+  if (!dst) {
+    return {
+      ...src,
+      positions: cloneNumericArray(src.positions),
+      color: cloneColor(src.color),
+    };
+  }
+  const positions = dst.positions;
+  const color = dst.color;
+  dst.alpha = src.alpha;
+  dst.thickness = src.thickness;
+  dst.additive = src.additive;
+  dst.positions = copyNumericArrayInto(positions, src.positions);
+  dst.color = copyColorInto(color, src.color);
+  return dst;
+}
+
+type BlendCloneSlot = {
+  mainWave?: MilkdropWaveVisual;
+  customWaves: MilkdropWaveVisual[];
+  customWavePool: MilkdropWaveVisual[];
+  motionVectors: MilkdropMotionVectorVisual[];
+  motionVectorPool: MilkdropMotionVectorVisual[];
+  proceduralMainWave?: MilkdropProceduralWaveVisual;
+  proceduralCustomWaves: MilkdropProceduralCustomWaveVisual[];
+  proceduralCustomWavePool: MilkdropProceduralCustomWaveVisual[];
+};
+
+function createBlendCloneSlot(): BlendCloneSlot {
   return {
-    ...vector,
-    positions: cloneNumericArray(vector.positions),
-    color: cloneColor(vector.color),
+    customWaves: [],
+    customWavePool: [],
+    motionVectors: [],
+    motionVectorPool: [],
+    proceduralCustomWaves: [],
+    proceduralCustomWavePool: [],
   };
 }
 
-export function cloneBlendState(
+function cloneBlendStateInto(
   frameState: MilkdropFrameState | null,
+  slot: BlendCloneSlot,
 ): MilkdropBlendState | null {
   if (!frameState) {
     return null;
@@ -83,7 +237,45 @@ export function cloneBlendState(
   // The VM rebuilds its main wave in place, reusing each visual two frames
   // later, so a blend that kept a reference drew the incoming preset's wave
   // as the outgoing one within two frames of the switch.
-  const mainWave = cloneWaveVisual(frameState.mainWave);
+  const mainWave = copyWaveVisual(slot.mainWave, frameState.mainWave);
+  slot.mainWave = mainWave;
+
+  slot.customWaves.length = frameState.customWaves.length;
+  for (let i = 0; i < frameState.customWaves.length; i += 1) {
+    const source = frameState.customWaves[i] as MilkdropWaveVisual;
+    const copy = copyWaveVisual(slot.customWavePool[i], source);
+    slot.customWavePool[i] = copy;
+    slot.customWaves[i] = copy;
+  }
+
+  slot.motionVectors.length = frameState.motionVectors.length;
+  for (let i = 0; i < frameState.motionVectors.length; i += 1) {
+    const source = frameState.motionVectors[i] as MilkdropMotionVectorVisual;
+    const copy = copyMotionVectorVisual(slot.motionVectorPool[i], source);
+    slot.motionVectorPool[i] = copy;
+    slot.motionVectors[i] = copy;
+  }
+
+  const sourceGeometry = frameState.gpuGeometry;
+  const proceduralMainWave = sourceGeometry.mainWave
+    ? copyProceduralWaveVisual(slot.proceduralMainWave, sourceGeometry.mainWave)
+    : null;
+  if (proceduralMainWave) {
+    slot.proceduralMainWave = proceduralMainWave;
+  }
+  slot.proceduralCustomWaves.length = sourceGeometry.customWaves.length;
+  for (let i = 0; i < sourceGeometry.customWaves.length; i += 1) {
+    const source = sourceGeometry.customWaves[
+      i
+    ] as MilkdropProceduralCustomWaveVisual;
+    const copy = copyProceduralCustomWaveVisual(
+      slot.proceduralCustomWavePool[i],
+      source,
+    );
+    slot.proceduralCustomWavePool[i] = copy;
+    slot.proceduralCustomWaves[i] = copy;
+  }
+
   return {
     mode: 'gpu',
     previousFrame: {
@@ -93,19 +285,40 @@ export function cloneBlendState(
         frameState.waveform === frameState.mainWave
           ? mainWave
           : frameState.waveform,
-      customWaves: frameState.customWaves.map(cloneWaveVisual),
-      motionVectors: frameState.motionVectors.map(cloneMotionVectorVisual),
+      customWaves: slot.customWaves,
+      motionVectors: slot.motionVectors,
       gpuGeometry: {
-        ...frameState.gpuGeometry,
-        mainWave: frameState.gpuGeometry.mainWave
-          ? cloneProceduralWaveVisual(frameState.gpuGeometry.mainWave)
-          : null,
-        customWaves: frameState.gpuGeometry.customWaves.map(
-          cloneProceduralCustomWaveVisual,
-        ),
+        ...sourceGeometry,
+        mainWave: proceduralMainWave,
+        customWaves: slot.proceduralCustomWaves,
       },
     },
     alpha: 1,
+  };
+}
+
+export function cloneBlendState(
+  frameState: MilkdropFrameState | null,
+): MilkdropBlendState | null {
+  return cloneBlendStateInto(frameState, createBlendCloneSlot());
+}
+
+/**
+ * A blend-state cloner that keeps two reusable buffer slots. A transition
+ * still has to copy the outgoing frame (the VM reuses its own arrays), but
+ * the copy lands in pre-sized arrays instead of allocating fresh ones on the
+ * transition frame. Two slots alternate so a new transition never overwrites
+ * the buffers of the blend still on screen while it starts.
+ */
+export function createBlendStateCloner(): (
+  frameState: MilkdropFrameState | null,
+) => MilkdropBlendState | null {
+  const slots = [createBlendCloneSlot(), createBlendCloneSlot()] as const;
+  let nextSlot = 0;
+  return (frameState) => {
+    const slot = slots[nextSlot];
+    nextSlot = (nextSlot + 1) % slots.length;
+    return cloneBlendStateInto(frameState, slot);
   };
 }
 

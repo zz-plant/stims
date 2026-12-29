@@ -21,9 +21,11 @@
  *  - Even so, some presets (dense particle swarms, strobing colour cycles)
  *    may exhibit residual variance and can be given looser thresholds if needed.
  */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import { readArg } from './lib/cli.ts';
 
 // Type for the injected virtual time API
 interface StimsVirtualTime {
@@ -275,12 +277,8 @@ if (import.meta.main) {
   const { chromium } = await import('playwright');
 
   const argv = process.argv.slice(2);
-  const getArg = (name: string, fallback: string) => {
-    const index = argv.indexOf(name);
-    return index === -1 || index + 1 >= argv.length
-      ? fallback
-      : argv[index + 1];
-  };
+  const getArg = (name: string, fallback: string) =>
+    readArg(argv, name, fallback);
   if (argv.includes('--help')) {
     usage();
     process.exit(0);

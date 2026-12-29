@@ -23,6 +23,8 @@ The site deploys as the `stims` Worker with static assets, configured in [`wrang
 3. Check the production build locally and on that preview URL with the [release steps of the QA plan](./QA_PLAN.md#before-a-release).
 4. Merge to `main` after the preview is good. Workers Builds tests, builds, deploys and [checks the release](#what-a-release-checks-and-undoes).
 
+To drive steps 2–4 from a clean worktree, `bun run ship -- --title "<conventional title>" --body-file <path>` validates the title and body, pushes, opens or reuses the PR, waits for every check to pass, squash-merges the checked commit, and waits for `/deploy-manifest.json` and the Workers Builds check to name that merge. Pass `--no-merge` to stop after checks pass, or `--dry-run` to validate without pushing.
+
 To validate or ship the same thing from your machine:
 
 ```bash

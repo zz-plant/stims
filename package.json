@@ -198,6 +198,7 @@
     "play:toy": "bun run scripts/play-toy.ts",
     "postinstall": "bun run scripts/postinstall.mjs",
     "pr:body": "bun run scripts/pr-body.ts",
+    "ship": "bun run scripts/ship.ts",
     "pr:open": "bun run scripts/pr-open.ts",
     "preview": "vite preview --host",
     "preview:deploy": "bun run scripts/deploy-preview.ts",
@@ -236,6 +237,7 @@
     "test:fast": "bun run scripts/run-tests.ts --profile fast",
     "test:gate": "bun run scripts/run-tests.ts --profile gate",
     "test:integration": "bun run scripts/run-tests.ts --profile integration",
+    "test:tear": "tear test",
     "test:unit": "bun run scripts/run-tests.ts --profile unit",
     "test:watch": "bun run scripts/run-tests.ts --watch",
     "test:watch:milkdrop": "bun run scripts/run-tests.ts --watch tests/unit/milkdrop-compiler tests/unit/milkdrop-expression tests/unit/milkdrop-shader",
@@ -244,6 +246,7 @@
     "typecheck:watch": "bunx --bun --package typescript@7.0.2 tsc --noEmit --watch",
     "ui:compare": "bun run scripts/ui-compare.ts",
     "ui:diff": "bun run scripts/ui-diff.ts",
+    "ui:shots": "bun run scripts/ui-shots.ts",
     "verify": "bun run scripts/agent-verify.ts",
     "where": "bun run scripts/where.ts",
     "worktree:new": "bun run scripts/worktree-new.ts",
@@ -253,6 +256,7 @@
     "lab:revive-reactivity": "bun run scripts/preset-lab-revive-reactivity.ts"
   },
   "devDependencies": {
+    "@anomaly/tear": "0.4.0",
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.8",
     "@cfworker/json-schema": "^4.1.8",

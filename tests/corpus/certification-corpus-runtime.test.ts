@@ -153,6 +153,7 @@ test(
     const repoRoot = process.cwd();
     const manifest = loadCertificationCorpusManifest(repoRoot);
     const signals = makeSignals();
+    let totalCustomWaveVertices = 0;
 
     manifest.presets.forEach((entry) => {
       const absolutePath = path.join(repoRoot, entry.fixtureRoot, entry.file);
@@ -177,9 +178,16 @@ test(
       expect(Number.isFinite(frameState.post.gammaAdj)).toBe(true);
       expect(frameState.mainWave).toBeDefined();
       expect(
-        frameState.customWaves.every((wave) => wave.positions.length >= 0),
+        frameState.customWaves.every((wave) =>
+          Array.from(wave.positions).every((value) => Number.isFinite(value)),
+        ),
       ).toBe(true);
+      totalCustomWaveVertices += frameState.customWaves.reduce(
+        (sum, wave) => sum + wave.positions.length,
+        0,
+      );
     });
+    expect(totalCustomWaveVertices).toBeGreaterThan(0);
   },
   { timeout: CORPUS_STEP_TIMEOUT_MS },
 );

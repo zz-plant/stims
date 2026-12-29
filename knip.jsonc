@@ -24,6 +24,8 @@
         "functions/**/*.ts",
         "tests/**/*.test.ts",
         "tests/setup.ts",
+        // Found by name by `bun run test:tear`.
+        "tests/tear/*.tear.ts",
         // Hand-driven harnesses, opened by URL rather than imported.
         "tests/manual/**/*.ts",
         "tests/demo-toy.ts"

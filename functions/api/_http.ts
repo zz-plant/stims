@@ -28,13 +28,23 @@ export function methodGuard(
   return null;
 }
 
-/** A JSON response any origin may read. */
-export function json(data: unknown, status = 200): Response {
+/** A JSON response any origin may read, with optional extra headers. */
+export function json(
+  data: unknown,
+  status = 200,
+  extraHeaders: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*',
+      ...extraHeaders,
     },
   });
+}
+
+/** A JSON response that must never be cached (model calls, decisions). */
+export function jsonNoStore(data: unknown, status = 200): Response {
+  return json(data, status, { 'Cache-Control': 'no-store' });
 }

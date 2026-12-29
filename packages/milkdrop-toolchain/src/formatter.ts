@@ -125,7 +125,8 @@ const customShapeFieldOrder = [
 ] as const;
 
 export function serializeString(value: string) {
-  return /\s/u.test(value) ? JSON.stringify(value) : value;
+  // Bare, a leading quote would be read as a wrapper and `//` as a comment.
+  return /\s|^["']|\/\//u.test(value) ? JSON.stringify(value) : value;
 }
 
 export function formatNumber(value: number) {

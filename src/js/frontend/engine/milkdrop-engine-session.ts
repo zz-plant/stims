@@ -28,6 +28,7 @@ import {
   DEFAULT_QUALITY_PRESETS,
   QUALITY_STORAGE_KEY,
 } from '../../core/settings-panel.ts';
+import type { ToyAudioRequest } from '../../core/toy-audio.ts';
 import { createRendererQualityManager } from '../../core/toy-quality.ts';
 import type { ToyRuntimeInstance } from '../../core/toy-runtime.ts';
 import type { AutonomousDriver } from '../../core/visual-session.ts';
@@ -131,6 +132,12 @@ export function createMilkdropEngineAdapter() {
   let experience: ExperienceController | null = null;
   let audioActive = false;
   let audioSource: AudioSource | null = null;
+  /** The stream the caller handed over with the running source, if any. */
+  let audioStream: MediaStream | null = null;
+  /** The latest request for sound or silence; an older one must not win. */
+  let audioTurn = 0;
+  /** The request still opening its source, by turn; null when none is. */
+  let audioOpening: number | null = null;
   let playbackPaused = false;
   let audioEndedAt: number | null = null;
   let unsubscribeExperience: (() => void) | null = null;
@@ -318,6 +325,44 @@ export function createMilkdropEngineAdapter() {
     return state?.phase === 'paused';
   };
 
+  const stopTracks = (stream: MediaStream | null) => {
+    for (const track of stream?.getTracks() ?? []) track.stop();
+  };
+
+  /**
+   * What the runtime needs to open `request`. A tab or YouTube capture also
+   * shows its picture; every other source drops the one on show.
+   */
+  const prepareAudio = async (
+    request: EngineAudioRequest,
+  ): Promise<ToyAudioRequest> => {
+    if (request.source === 'tab' || request.source === 'youtube') {
+      const { setMilkdropCapturedVideoStream } =
+        await loadCapturedVideoModule();
+      await setMilkdropCapturedVideoStream(request.stream, {
+        cropTarget: request.cropTarget ?? container,
+      });
+    } else if (capturedVideoModulePromise) {
+      const { clearMilkdropCapturedVideoStream } =
+        await loadCapturedVideoModule();
+      clearMilkdropCapturedVideoStream();
+    }
+    if (request.source === 'demo') return 'sample';
+    if (request.source === 'file') return { stream: request.stream };
+    if (!request.stream) return 'microphone';
+    // Tab and YouTube capture come from getDisplayMedia, so the tracks are
+    // a live screen share the browser advertises with its own "sharing"
+    // bar. `acquireAudioHandle` defaults `stopStreamOnCleanup` to
+    // `!reuseMicrophone`, i.e. false, so without this the teardown only
+    // unregistered the stream: "Stop audio" said audio had stopped, the
+    // dock showed no source, and the tab went on being captured until the
+    // page was closed. Nothing else stops these tracks —
+    // `clearMilkdropCapturedVideoStream` (called by performStopAudio, and
+    // when switching to any other source) drops the texture and its
+    // listeners but never touches the tracks.
+    return { stream: request.stream, stopStreamOnCleanup: true };
+  };
+
   const performStopAudio = async () => {
     if (!audioActive) return;
     releasePlaybackHold();
@@ -332,6 +377,7 @@ export function createMilkdropEngineAdapter() {
     }
     audioActive = false;
     audioSource = null;
+    audioStream = null;
     setAudioActive(false, null);
     emit();
   };
@@ -373,6 +419,7 @@ export function createMilkdropEngineAdapter() {
     container = null;
     audioActive = false;
     audioSource = null;
+    audioStream = null;
     playbackPaused = false;
     if (capturedVideoModulePromise) {
       void capturedVideoModulePromise.then(
@@ -836,9 +883,19 @@ export function createMilkdropEngineAdapter() {
     },
 
     async setAudioSource(request: EngineAudioRequest) {
-      if (audioActive && audioSource === request.source) {
+      const stream = 'stream' in request ? (request.stream ?? null) : null;
+      // Asking again for the running source changes nothing, unless it brings
+      // a stream of its own: another song, or another microphone.
+      if (
+        audioActive &&
+        audioOpening === null &&
+        audioSource === request.source &&
+        (stream === null || stream === audioStream)
+      ) {
         return;
       }
+      audioTurn += 1;
+      const turn = audioTurn;
       releasePlaybackHold();
 
       const activeRuntime = runtime ?? (await waitForRuntime(() => runtime));
@@ -846,85 +903,38 @@ export function createMilkdropEngineAdapter() {
         throw new Error('MilkDrop runtime is not mounted yet.');
       }
 
-      if (request.source === 'demo') {
-        if (capturedVideoModulePromise) {
-          const { clearMilkdropCapturedVideoStream } =
-            await loadCapturedVideoModule();
-          clearMilkdropCapturedVideoStream();
+      audioOpening = turn;
+      try {
+        const opening = await prepareAudio(request);
+        if (turn !== audioTurn) {
+          // The runtime never took this stream, so nothing else closes it.
+          if (request.source !== 'file') stopTracks(stream);
+          return;
         }
-        await activeRuntime.startAudio('sample');
-        handOverToAudio();
-        audioActive = true;
-        audioSource = 'demo';
-        setAudioActive(true, 'demo');
-        emit();
-        return;
+        await activeRuntime.startAudio(opening);
+      } catch (error) {
+        // Replaced or stopped while it was opening: the later request decides
+        // what plays, and this one has nothing left to report.
+        if (turn !== audioTurn) return;
+        throw error;
+      } finally {
+        if (audioOpening === turn) audioOpening = null;
       }
-
-      if (request.source === 'file') {
-        if (capturedVideoModulePromise) {
-          const { clearMilkdropCapturedVideoStream } =
-            await loadCapturedVideoModule();
-          clearMilkdropCapturedVideoStream();
-        }
-        await activeRuntime.startAudio({ stream: request.stream });
-        handOverToAudio();
-        audioActive = true;
-        audioSource = 'file';
-        setAudioActive(true, 'file');
-        emit();
-        return;
-      }
-
-      if (request.source === 'microphone') {
-        if (capturedVideoModulePromise) {
-          const { clearMilkdropCapturedVideoStream } =
-            await loadCapturedVideoModule();
-          clearMilkdropCapturedVideoStream();
-        }
-        await activeRuntime.startAudio(
-          request.stream
-            ? {
-                stream: request.stream,
-                stopStreamOnCleanup: true,
-              }
-            : 'microphone',
-        );
-        handOverToAudio();
-        audioActive = true;
-        audioSource = 'microphone';
-        setAudioActive(true, 'microphone');
-        emit();
-        return;
-      }
-
-      const { setMilkdropCapturedVideoStream } =
-        await loadCapturedVideoModule();
-      await setMilkdropCapturedVideoStream(request.stream, {
-        cropTarget: request.cropTarget ?? container,
-      });
-      // Tab and YouTube capture come from getDisplayMedia, so the tracks are
-      // a live screen share the browser advertises with its own "sharing"
-      // bar. `acquireAudioHandle` defaults `stopStreamOnCleanup` to
-      // `!reuseMicrophone`, i.e. false, so without this the teardown only
-      // unregistered the stream: "Stop audio" said audio had stopped, the
-      // dock showed no source, and the tab went on being captured until the
-      // page was closed. Nothing else stops these tracks —
-      // `clearMilkdropCapturedVideoStream` (called by performStopAudio, and
-      // when switching to any other source) drops the texture and its
-      // listeners but never touches the tracks.
-      await activeRuntime.startAudio({
-        stream: request.stream,
-        stopStreamOnCleanup: true,
-      });
+      if (turn !== audioTurn) return;
       handOverToAudio();
       audioActive = true;
       audioSource = request.source;
+      audioStream = stream;
       setAudioActive(true, request.source);
       emit();
     },
 
     async stopAudio() {
+      audioTurn += 1;
+      // A source still opening is not active yet, but the runtime must drop
+      // it, or it would start after the stop.
+      if (audioOpening !== null && !audioActive) runtime?.stopAudio();
+      audioOpening = null;
       await performStopAudio();
     },
 

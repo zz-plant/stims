@@ -12,10 +12,22 @@ if (format.exitCode !== 0) {
 
 // Staged-only lint scope: this hook gates the commit's contents, not
 // another session's live working-tree churn (see scripts/lint-changed.ts).
-const quick = await $`STIMS_LINT_STAGED=1 bun run check:quick`.nothrow();
+// A docs-only commit skips the code gate and runs only the doc guards.
+const staged = (await $`git diff --cached --name-only --diff-filter=ACMRD`.text())
+  .split('\n')
+  .map((file) => file.trim())
+  .filter(Boolean);
+const docsOnly =
+  staged.length > 0 &&
+  staged.every((file) => file.startsWith('docs/') || file.endsWith('.md'));
+const quick = docsOnly
+  ? await $`bun run agent:verify --staged`.nothrow()
+  : await $`STIMS_LINT_STAGED=1 bun run check:quick`.nothrow();
 if (quick.exitCode !== 0) {
   console.error(
-    '❌ Commit blocked: bun run check:quick failed (lint, typecheck, or guard).',
+    docsOnly
+      ? '❌ Commit blocked: docs guards failed (bun run agent:verify --staged).'
+      : '❌ Commit blocked: bun run check:quick failed (lint, typecheck, or guard).',
   );
   process.exit(1);
 }

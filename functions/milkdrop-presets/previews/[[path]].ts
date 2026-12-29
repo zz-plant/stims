@@ -1,6 +1,7 @@
 // Serves preset preview PNGs from the stims-static R2 bucket. Previews are
 // generated artifacts (135MB across ~3,600 files) and no longer ship in the
 // deploy bundle — scripts/sync-previews-r2.ts publishes them.
+import { edgeCache } from '../../shared/edge-cache.ts';
 
 interface R2ObjectBody {
   body: ReadableStream;
@@ -24,12 +25,6 @@ interface PreviewContext {
 }
 
 const CACHE_CONTROL = 'public, max-age=86400, s-maxage=604800, immutable';
-
-function edgeCache(): Cache | null {
-  const store = (globalThis as { caches?: { default?: Cache } & CacheStorage })
-    .caches;
-  return store?.default ?? null;
-}
 
 export async function onRequest(context: PreviewContext): Promise<Response> {
   const { request, env } = context;

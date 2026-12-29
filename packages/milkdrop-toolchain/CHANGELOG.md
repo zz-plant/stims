@@ -3,6 +3,7 @@
 ## Unreleased
 
 EEL semantics aligned with the ns-eel2 source after the `eel-conformance` audit; the corpus's three provisional cases and the eight pins it overturned are settled, and all three CPU tiers pass the corpus.
+
 - Parser: unary `+`, `-` and `!` bind looser than `^`, so `-2 ^ 2` is `-(2^2) = -4` (ns-eel2 rewrites it to `-pow(2,2)`; modern EEL2 would give +4). `^` stays left-associative and the exponent may still carry its own sign (`2 ^ -1`). The interpreter, JIT and WGSL generators share the AST, so all tiers change together. No bundled preset writes `-a^b`, `-(a)^b` or `-f(a)^b`.
 - Interpreter and JIT: a `while()` condition is tested against the close factor (`|cond| > 1e-5`) like every other boolean context, instead of exact zero. A condition that decays to 1e-6 now exits rather than spinning to the iteration cap. All 558 `while()` statements in the bundled corpus have comparison or logical conditions, so none changes.
 - `==` and `!=` compare within the close factor (`|a - b| <= 1e-5`), the same test as `equal()`, instead of exactly. ns-eel2 lowers `==` to `_equal`. All tiers (interpreter, JIT, WGSL compute VM and GPU field path) change together. 4 bundled presets use `==` or `!=`.
@@ -12,6 +13,8 @@ EEL semantics aligned with the ns-eel2 source after the `eel-conformance` audit;
 - A `megabuf`/`gmegabuf` index gets 1e-5 before truncating, as ns-eel2's index normalization does (`toMilkdropBufferIndex`, exported with `MILKDROP_EEL_BUFFER_INDEX_EPSILON`). `megabuf(-1)` is now slot 0, and an index a hair under an integer lands on it. Indexes below -1 still miss. The interpreter's read path now normalizes the index too, so a fractional index reads its slot instead of an undefined array entry. 64 bundled presets use the buffers.
 - The parser reads `$pi`, `$e` and `$phi` (case-insensitive) as constants, with ns-eel2's values (3.141592653589793, 2.71828183, 1.61803399). Other `$` names are a parse error, as before. Bare `pi` and `e` are still seeded with the constants; the conformance corpus now tags that as an extension.
 - Known gap, unchanged here: `compileProgramToWgsl` does not lower `loop` or `while`. It drops the body and still reports `gpuExecutable: true`, so programs using them are wrong on the opt-in compute VM.
+- Titles: a double-quoted value is read back as the formatter wrote it, so a title with quotes in it no longer gains backslashes each time it is formatted, and one with `//` in it is quoted so the rest is not read as a comment.
+- Syntax: an HLSL attribute on its own line (`[loop]`, `[unroll(4)]`, `[branch]`) inside a shader is shader text. It used to end the shader as if it were a section header, and formatting then deleted the rest. No bundled preset has one.
 
 ## 0.2.0 (2026-10-28)
 
@@ -22,6 +25,7 @@ generator and changed WGSL output. Symbols named with a path are reachable
 through the `milkdrop-toolchain/src/*` subpath, not the root export.
 
 Compiler and IR
+
 - A provable 2-component write to `ret` in a warp or composite shader is the
   error `preset_shader_ret_vec2`, placed on its source line, with the
   `texture2D(sampler_main, …)` read offered as the fix. `ret` is the colour
@@ -64,12 +68,14 @@ Compiler and IR
   ones do not.
 
 WGSL
+
 - `rand(x)` on the compute VM returns `rand() * max(0, x)`; it returned the
   unit draw whatever the argument. On the per-vertex field path
   `milkdropRand(scale, time)` scales the same way, and `randint(x)` lowers
   to the new `milkdropRandInt` instead of staying unimplemented.
 
 HLSL to GLSL (WebGL)
+
 - Raw bodies get a WebGL finishing pass, `finishRawGlslForWebGl`
   (`src/compiler/shader-analysis.ts`): `saturate`, `frac`, `lerp` and
   `atan2` are rewritten, `dot` goes through mixed-width `milkdropDot`
@@ -92,6 +98,7 @@ HLSL to GLSL (WebGL)
   to 28 distinct bodies) with no new failures.
 
 Robustness and performance
+
 - Deeply nested expressions no longer exhaust the call stack. The EEL
   parser stops at depth 100 with the diagnostic `expr_max_depth_exceeded`
   and yields a 0 literal for the rest; constant folding, GPU field
@@ -109,6 +116,7 @@ Robustness and performance
 ## 0.1.0 (2026-10-07)
 
 First release, extracted from zz-plant/stims `src/js/milkdrop/`.
+
 - `.milk` parsing: lossless line syntax tree, field parser with diagnostics.
 - Compiler: fields to `MilkdropPresetIR`, default state, compile cache, per-backend compatibility and parity classification.
 - EEL2: parser, tree-walking interpreter, JavaScript JIT with interpreter fallback, shared function and operator table, WGSL compute-shader generator and signal layout.

@@ -9,6 +9,7 @@
  */
 import { type Browser, chromium, type Page } from 'playwright';
 import { ensureProductionServer } from './dev-server.ts';
+import { readArg } from './lib/cli.ts';
 
 const STAGES = ['off', 'capture', 'judge', 'full'] as const;
 type Stage = (typeof STAGES)[number];
@@ -17,11 +18,6 @@ const DEFAULT_PRESETS = ['martin-journey-into-space', 'martin-dune-racer'];
 const WINDOW_MS = 6000;
 const SETTLE_MS = 1500;
 const WARMUP_MS = 10_000;
-
-function readArg(args: string[], name: string): string | null {
-  const index = args.indexOf(name);
-  return index >= 0 ? (args[index + 1] ?? null) : null;
-}
 
 /**
  * Runs before app code. Wraps `Worker` so the readback worker's traffic can be

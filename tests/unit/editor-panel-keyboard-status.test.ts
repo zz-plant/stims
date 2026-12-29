@@ -133,6 +133,55 @@ describe('editor panel keyboard, toolbar and status', () => {
       ).toBeTruthy();
     }));
 
+  test('the preset menu exposes find, go-to-line, problem, format and comment actions', () =>
+    withPanel((panel) => {
+      panel.setSessionState(state());
+      const menu = panel.element.querySelector('[role="menu"]') as HTMLElement;
+      const items = Array.from(
+        menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+      );
+      for (const label of [
+        'Find in code',
+        'Go to line',
+        'Next problem',
+        'Previous problem',
+        'Format preset',
+        'Toggle line comment',
+      ]) {
+        expect(
+          items.some((item) => item.textContent?.startsWith(label)),
+          label,
+        ).toBe(true);
+      }
+    }));
+
+  test('Format preset rewrites the source and reports it', () =>
+    withPanel((panel) => {
+      panel.setSessionState(state({ source: 'zoom=1.0\nrot=0.0\n' }));
+      const menu = panel.element.querySelector('[role="menu"]') as HTMLElement;
+      const format = Array.from(
+        menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+      ).find((item) => item.textContent?.startsWith('Format preset'));
+      format?.click();
+      expect(panel.getEditorSource()).toContain('title="MilkDrop Session"');
+      expect(panel.getEditorSource()).toContain('zoom=1');
+      expect(
+        panel.element.querySelector('.stims-editor__action-notice')
+          ?.textContent,
+      ).toContain('Formatted preset code');
+    }));
+
+  test('Toggle line comment comments the current line', () =>
+    withPanel((panel) => {
+      panel.setSessionState(state({ source: 'zoom=1.0\nrot=0.0\n' }));
+      const menu = panel.element.querySelector('[role="menu"]') as HTMLElement;
+      const comment = Array.from(
+        menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'),
+      ).find((item) => item.textContent?.startsWith('Toggle line comment'));
+      comment?.click();
+      expect(panel.getEditorSource().split('\n')[0]).toMatch(/^\/\/ /);
+    }));
+
   test('Copy link is on the toolbar; Jump to variable is in the menu', () =>
     withPanel((panel) => {
       panel.setSessionState(state());

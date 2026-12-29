@@ -43,6 +43,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import { assembleMilkdropDirectFragmentShaders } from '../src/js/milkdrop/feedback-manager-shared.ts';
+import { readArg } from './lib/cli.ts';
 import {
   deriveStageGlsl,
   type ShaderStage,
@@ -329,10 +330,7 @@ export function summarize(scores: readonly ShaderFixScore[]) {
 
 function main() {
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
   const repoRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
   const maxEdit = Number(get('--max-edit') ?? DEFAULT_MAX_EDIT);
   const tasks = buildTasks(repoRoot);

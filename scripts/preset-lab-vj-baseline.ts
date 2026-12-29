@@ -70,6 +70,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { readArg, readJsonl } from './lib/cli.ts';
 import { decodeNpy } from './preset-lab-map.ts';
 import {
   BOUNDED_MEMORY,
@@ -370,14 +371,6 @@ function median(values: number[]): number {
     : ((sorted[middle - 1] as number) + (sorted[middle] as number)) / 2;
 }
 
-function readJsonl<T>(file: string): T[] {
-  return fs
-    .readFileSync(file, 'utf8')
-    .split('\n')
-    .filter((line) => line.trim())
-    .map((line) => JSON.parse(line) as T);
-}
-
 /** A jump larger than this share of a column's range is a change event. */
 export const EVENT_JUMP = 0.25;
 /** A predicted event this many frames from an actual one counts as a hit. */
@@ -552,10 +545,7 @@ export function summariseMemory(cells: readonly Cell[]) {
 
 function main() {
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
   const datasetDir = get('--dataset');
   if (!datasetDir) {
     throw new Error(

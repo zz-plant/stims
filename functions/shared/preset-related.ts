@@ -18,7 +18,7 @@ import {
   creditedHandles,
   resolveHandleKey,
 } from '../../src/js/milkdrop/preset-handles.ts';
-import { type PresetMetaTable } from './preset-meta.ts';
+import type { PresetMetaTable } from './preset-meta.ts';
 
 /** Handles past this many in a long chain get no group of their own. */
 export const MAX_RELATED_GROUPS = 3;

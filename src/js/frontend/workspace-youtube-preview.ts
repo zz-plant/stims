@@ -5,7 +5,12 @@
  */
 import type { KeyboardEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { removeStored } from '../core/state/browser-storage.ts';
+import {
+  readSessionStored,
+  removeSessionStored,
+  removeStored,
+  writeSessionStored,
+} from '../core/state/browser-storage.ts';
 import {
   parseYouTubeVideoReference,
   readStoredRecentYouTubeVideos,
@@ -26,23 +31,15 @@ const READY_YOUTUBE_FEEDBACK =
   "Video is ready. Choose Share this tab's audio to continue.";
 
 export function readStoredWorkspaceYouTubeUrl() {
-  try {
-    return window.sessionStorage.getItem(YOUTUBE_URL_STORAGE_KEY) ?? '';
-  } catch {
-    return '';
-  }
+  return readSessionStored(YOUTUBE_URL_STORAGE_KEY) ?? '';
 }
 
 export function writeStoredWorkspaceYouTubeUrl(value: string) {
-  try {
-    if (value.trim()) {
-      window.sessionStorage.setItem(YOUTUBE_URL_STORAGE_KEY, value);
-      return;
-    }
-    window.sessionStorage.removeItem(YOUTUBE_URL_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors in preview UI state.
+  if (value.trim()) {
+    writeSessionStored(YOUTUBE_URL_STORAGE_KEY, value);
+    return;
   }
+  removeSessionStored(YOUTUBE_URL_STORAGE_KEY);
 }
 
 export function describeWorkspaceYouTubeInputState({

@@ -12,6 +12,7 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: TSL node graphs are not fully typed under the repo's current moduleResolution.
 
 import { TSL } from 'three/webgpu';
+import { emitMilkdropCompositeChainTsl } from './feedback-composite-tsl.ts';
 import {
   type CompositeUniformBag,
   createApplyFeedbackWarpNode,
@@ -50,18 +51,15 @@ const {
   cos,
   dot,
   Fn,
-  floor,
   float,
   fract,
   If,
   mat3,
   max,
   min,
-  mix,
   pow,
   select,
   sin,
-  smoothstep,
   step,
   uv,
   vec2,
@@ -94,17 +92,6 @@ function hueRotateNode(colorValue: TslNode<'vec3'>, angle: TslNode<'float'>) {
   })();
 }
 
-function applySaturationNode(colorValue: any, amount: any) {
-  return Fn(() => {
-    const luminance = dot(colorValue, vec3(0.299, 0.587, 0.114));
-    return mix(vec3(luminance), colorValue, amount);
-  })();
-}
-
-function applyContrastNode(colorValue: any, amount: any) {
-  return clamp(colorValue.sub(0.5).mul(amount).add(0.5), vec3(0), vec3(1));
-}
-
 /**
  * Builds this frame's internal image — the warped previous frame with fresh
  * geometry blended on top — which is what feeds the next frame's warp.
@@ -112,18 +99,6 @@ function applyContrastNode(colorValue: any, amount: any) {
  * comp program, color adjustments, and post chain all live in the
  * display-only composite node instead.
  */
-/** nVideoEchoOrientation bit 0 flips x, bit 1 flips y. */
-const applyVideoEchoOrientationNode = Fn(
-  ([sampleUv, orientation]: [any, any]) => {
-    const flipX = step(0.5, orientation.sub(floor(orientation.div(2)).mul(2)));
-    const flipY = step(1.5, orientation.sub(floor(orientation.div(4)).mul(4)));
-    return vec2(
-      mix(sampleUv.x, float(1).sub(sampleUv.x), flipX),
-      mix(sampleUv.y, float(1).sub(sampleUv.y), flipY),
-    );
-  },
-);
-
 export function createFeedbackBlendOutputNode(
   uniforms: CompositeUniformBag,
   shaderPrograms: {
@@ -432,7 +407,6 @@ export function createCompositeOutputNode(
   const sampleAuxTextureNode = createCompositeAuxSampler(uniforms);
 
   return Fn(() => {
-    const hasDirectCompProgram = shaderPrograms.comp !== null;
     const shaderEnv: ShaderNodeEnv = {
       values: new Map<string, ShaderNodeValue>(),
       uniforms,
@@ -448,196 +422,32 @@ export function createCompositeOutputNode(
         sampleUvNode(sampleCoord, uniforms.textureWrap),
       ).rgb;
 
-    const color = sampleMainNode(baseUv).toVar();
-
-    // MilkDrop's video echo is a display effect: the frame is drawn a second
-    // time, zoomed by fVideoEchoZoom and flipped per nVideoEchoOrientation,
-    // blended over the first by fVideoEchoAlpha. Flipping the feedback sample
-    // instead (what this did) rotated the carried history every frame and
-    // broke the invariant the effect is defined by — at alpha 0.5 with
-    // orientation 3 the output equals its own 180-degree rotation (projectM
-    // reference self-correlation 0.9994, ours 0.66 before this).
-    const echoUv = applyVideoEchoOrientationNode(
-      baseUv.sub(0.5).div(max(uniforms.videoEchoZoom, 0.0001)).add(0.5),
-      uniforms.videoEchoOrientation,
-    );
-    color.assign(
-      mix(color, sampleMainNode(echoUv), clamp(uniforms.videoEchoAlpha, 0, 1)),
-    );
-
-    // Apply color adjustments in MilkDrop order — before the comp program,
-    // matching the WebGL composite pass
-    color.assign(hueRotateNode(color, uniforms.hueShift));
-    color.assign(applySaturationNode(color, uniforms.saturation));
-    color.assign(applyContrastNode(color, uniforms.contrast));
-    color.assign(color.mul(uniforms.colorScale));
-    color.assign(color.mul(uniforms.tint));
-
-    if (hasDirectCompProgram) {
-      color.assign(
-        applyDirectCompProgram(
-          shaderPrograms.comp,
-          shaderEnv,
-          // Comp equations address the un-warped screen uv in MilkDrop.
-          baseUv,
-          color,
-          sampleMainNode,
+    // The shared display composite chain: echo, colour adjustments, comp
+    // program injection, overlay, curves, vignette, chroma, stereo and gamma.
+    // Emitted from feedback-composite-ir.ts so WebGL and WebGPU cannot drift.
+    const compProgram = shaderPrograms.comp;
+    const { color } = emitMilkdropCompositeChainTsl({
+      uniforms,
+      vUv: baseUv,
+      sampleInternal: (sampleCoord) =>
+        uniforms.internalTex.sample(
+          sampleUvNode(sampleCoord, uniforms.textureWrap),
         ),
-      );
-    }
-
-    // Overlay texture
-    const overlaySourceMask = step(0.5, uniforms.overlayTextureSource);
-    const overlayReplaceMask = step(0.5, uniforms.overlayTextureMode).mul(
-      float(1).sub(step(1.5, uniforms.overlayTextureMode)),
-    );
-    const overlayBlendMask = step(1.5, uniforms.overlayTextureMode).mul(
-      step(0.0001, uniforms.overlayTextureAmount),
-    );
-    const overlayMask = overlaySourceMask.mul(
-      max(overlayReplaceMask, overlayBlendMask),
-    );
-    // `CompositeUniformBag` is `Record<string, any>`, so `.mul(any)` resolves
-    // to the widest overload (vec3) and the uv chain stops being a vec2.
-    // These two are `uniform(new Vector2(...))` at their declaration
-    // (feedback-manager-webgpu-composite.ts), so saying so here keeps the
-    // chain honest without typing all 114 uniforms.
-    const overlayUv = baseUv
-      .mul(uniforms.overlayTextureScale as TslNode<'vec2'>)
-      .add(uniforms.overlayTextureOffset as TslNode<'vec2'>);
-    const overlaySample = sampleAuxTextureNode.dynamic(
-      uniforms.overlayTextureSource,
-      uniforms.overlayTextureSampleDimension,
-      overlayUv,
-      uniforms.overlayTextureVolumeSliceZ,
-    ).rgb;
-    const overlayColor = mix(
-      overlaySample,
-      vec3(1).sub(overlaySample),
-      step(0.5, uniforms.overlayTextureInvert),
-    );
-    const overlayAmount = clamp(uniforms.overlayTextureAmount, 0, 1.5);
-    const overlayReplace = overlayColor;
-    const overlayMixAmount = clamp(overlayAmount, 0, 1);
-    const overlayMix = mix(color, overlayColor, overlayMixAmount);
-    const overlayAdd = min(vec3(1), color.add(overlayColor.mul(overlayAmount)));
-    const overlayMultiply = color.mul(
-      mix(vec3(1), overlayColor, overlayMixAmount),
-    );
-    const overlaySubtract = max(
-      vec3(0),
-      color.sub(overlayColor.mul(overlayAmount)),
-    );
-    const overlayResult = select(
-      uniforms.overlayTextureMode.lessThan(1.5),
-      overlayReplace,
-      select(
-        uniforms.overlayTextureMode.lessThan(2.5),
-        overlayMix,
-        select(
-          uniforms.overlayTextureMode.lessThan(3.5),
-          overlayAdd,
-          select(
-            uniforms.overlayTextureMode.lessThan(4.5),
-            overlayMultiply,
-            overlaySubtract,
-          ),
-        ),
-      ),
-    );
-    color.assign(mix(color, overlayResult, overlayMask));
-
-    // MilkDrop's own curves — brighten = sqrt, darken = square, solarize =
-    // c(1-c)4 — matching the WebGL composite and Butterchurn's shader. The
-    // previous approximations changed each curve's shape, and solarize's was
-    // wrong at the black end: abs(c - 0.5) * 2 maps 0 to WHITE, so a dark
-    // preset with bSolarize rendered as a white field.
-    color.assign(
-      mix(
-        color,
-        max(color, vec3(0)).sqrt(),
-        clamp(max(uniforms.brighten, uniforms.brightenBoost), 0, 1),
-      ),
-    );
-
-    color.assign(mix(color, color.mul(color), step(0.5, uniforms.darken)));
-
-    color.assign(
-      mix(
-        color,
-        color.mul(float(1).sub(color)).mul(4.0),
-        clamp(max(uniforms.solarize, uniforms.solarizeBoost), 0, 1),
-      ),
-    );
-
-    // Invert
-    color.assign(
-      mix(
-        color,
-        vec3(1).sub(color),
-        clamp(max(uniforms.invert, uniforms.invertBoost), 0, 1),
-      ),
-    );
-
-    // Darken center
-    const centerDist = baseUv.sub(0.5).length();
-    const centerMask = clamp(float(1).sub(centerDist.mul(1.4)), 0, 1);
-    const centerMultiplier = float(1).sub(
-      smoothstep(0, 0.35, centerMask).mul(0.03),
-    );
-    color.assign(
-      color.mul(
-        mix(float(1), centerMultiplier, step(0.5, uniforms.darkenCenter)),
-      ),
-    );
-
-    // Vignette
-    const vigEnabled = step(0.01, uniforms.vignette);
-    const vigDist = baseUv.sub(0.5).length();
-    const vigAmount = clamp(
-      float(1).sub(vigDist.mul(float(1).add(uniforms.vignette.mul(0.8)))),
-      0,
-      1,
-    );
-    color.assign(color.mul(mix(vec3(1), vec3(vigAmount), vigEnabled)));
-
-    // Chromatic aberration
-    const chromaEnabled = step(0.01, uniforms.chromaticAberration);
-    const chromaDir = baseUv
-      .sub(0.5)
-      .mul(uniforms.chromaticAberration.mul(0.02));
-    const chromaR = sampleFeedbackTarget(
-      uniforms.internalTex,
-      baseUv.add(chromaDir),
-    ).r;
-    const chromaB = sampleFeedbackTarget(
-      uniforms.internalTex,
-      baseUv.sub(chromaDir),
-    ).b;
-    color.assign(mix(color, vec3(chromaR, color.g, chromaB), chromaEnabled));
-
-    // Red-blue stereo
-    const stereoEnabled = step(0.5, uniforms.redBlueStereo);
-    const stereoOffset = float(0.003).add(uniforms.signalEnergy.mul(0.003));
-    const leftStereo = uniforms.internalTex.sample(
-      sampleUvNode(baseUv.sub(vec2(stereoOffset, 0)), uniforms.textureWrap),
-    ).rgb;
-    const rightStereo = uniforms.internalTex.sample(
-      sampleUvNode(baseUv.add(vec2(stereoOffset, 0)), uniforms.textureWrap),
-    ).rgb;
-    const stereoColor = vec3(leftStereo.r, rightStereo.g, rightStereo.b);
-    color.assign(mix(color, stereoColor, stereoEnabled.mul(0.85)));
-
-    // Gamma stays a power at the END of the chain, matching the WebGL
-    // composite. See the note there: the exponent form is what projectM was
-    // measured to do, and moving it to Butterchurn's position regressed the
-    // comp-shader references hard.
-    color.assign(
-      pow(
-        max(color, vec3(0)),
-        vec3(float(1).div(max(uniforms.gammaAdj, 0.0001))),
-      ),
-    );
+      sampleAux: (source, dimension, sampleCoord, slice) =>
+        sampleAuxTextureNode.dynamic(source, dimension, sampleCoord, slice),
+      compProgram: compProgram
+        ? (currentColor) =>
+            applyDirectCompProgram(
+              compProgram,
+              shaderEnv,
+              // Comp equations address the un-warped screen uv in MilkDrop.
+              baseUv,
+              currentColor,
+              sampleMainNode,
+            )
+        : () => null,
+      hueRotate: (colorValue, angle) => hueRotateNode(colorValue, angle),
+    });
 
     // Post-processing pass (WebGPU full-path equivalents of WebGL passes)
     // Only pointwise effects run in-pass. The old in-pass bloom, chromatic

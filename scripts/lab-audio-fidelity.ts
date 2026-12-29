@@ -44,6 +44,7 @@ import {
   liveWorkletOptions,
 } from './audio-file-inputs.ts';
 import { ensureDevServer } from './dev-server.ts';
+import { readArg } from './lib/cli.ts';
 import type { FrameInputs } from './preset-lab-replay.ts';
 
 const PORT = 5197;
@@ -428,10 +429,7 @@ function formatReport(report: FidelityReport): string {
 
 async function main() {
   const args = process.argv.slice(2);
-  const get = (flag: string) => {
-    const index = args.indexOf(flag);
-    return index >= 0 ? args[index + 1] : undefined;
-  };
+  const get = (flag: string) => readArg(args, `--${flag}`);
   const audioPath = get('--audio');
   if (!audioPath) {
     throw new Error(

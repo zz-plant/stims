@@ -1767,6 +1767,24 @@ html.light .stims-editor {
 
 /* ── Inspect pane ─────────────────────────────────────────────────── */
 
+.stims-editor__tune-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.stims-editor__tune-filter-input {
+  flex: 1;
+  min-width: 8rem;
+}
+
+.stims-editor__tune-filter-toggle {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
 .stims-editor__inspect-bar {
   display: flex;
   flex-wrap: wrap;

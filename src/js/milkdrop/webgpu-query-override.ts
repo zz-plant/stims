@@ -17,31 +17,13 @@ import {
   getWebGpuFlagParams,
 } from '../core/url-params.ts';
 import { isMobileDevice } from '../utils/browser/device-detect.ts';
+import {
+  MILKDROP_WEBGPU_OPTIMIZATION_STORAGE_KEYS,
+  parseOptionalBooleanFlag,
+} from './webgpu-flags.ts';
 
 const STORAGE_KEY = 'stims:experiments:milkdrop-webgpu-safe-path';
 const STORAGE_KEY_FORCE_MODE = 'stims:experiments:milkdrop-webgpu-force-mode';
-const RENDER_BUNDLES_STORAGE_KEY =
-  'stims:experiments:milkdrop-webgpu-render-bundles';
-const COMPUTE_VM_STORAGE_KEY = 'stims:experiments:milkdrop-webgpu-compute-vm';
-
-const ENABLED_FLAG_VALUES = new Set(['1', 'true', 'on', 'yes', 'enabled']);
-const DISABLED_FLAG_VALUES = new Set(['0', 'false', 'off', 'no', 'disabled']);
-
-function parseOptionalBooleanFlag(value: string | null | undefined) {
-  if (!value) {
-    return null;
-  }
-
-  const normalized = value.trim().toLowerCase();
-  if (ENABLED_FLAG_VALUES.has(normalized)) {
-    return true;
-  }
-  if (DISABLED_FLAG_VALUES.has(normalized)) {
-    return false;
-  }
-  return null;
-}
-
 /** Valid modes for the force-mode override. */
 export type WebGpuForceMode = 'auto' | 'safe' | 'full';
 
@@ -178,12 +160,16 @@ export function resolveMilkdropWebGpuFeatureRouting(
   const searchInput = location?.search ?? '';
   const webgpuFlagParams = getWebGpuFlagParams(searchInput);
   const storageRenderBundles = parseOptionalBooleanFlag(
-    getBrowserStorage()?.getItem(RENDER_BUNDLES_STORAGE_KEY) ?? null,
+    getBrowserStorage()?.getItem(
+      MILKDROP_WEBGPU_OPTIMIZATION_STORAGE_KEYS.renderBundles,
+    ) ?? null,
   );
   const renderBundlesRollout =
     webgpuFlagParams.renderBundles ?? storageRenderBundles ?? false;
   const storageComputeVM = parseOptionalBooleanFlag(
-    getBrowserStorage()?.getItem(COMPUTE_VM_STORAGE_KEY) ?? null,
+    getBrowserStorage()?.getItem(
+      MILKDROP_WEBGPU_OPTIMIZATION_STORAGE_KEYS.gpuComputeVM,
+    ) ?? null,
   );
   // Opt-in, not on-by-default: measured at 0.8-8.0ms per frame against
   // 0.05-0.75us for the CPU JIT on the same per_frame blocks

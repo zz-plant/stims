@@ -119,6 +119,15 @@ report(
   "run 'bun install' to restore local tooling",
 );
 
+// 5b. GitHub CLI (advisory): agent:start, pr:body checks and ship use it.
+const ghVersion = await $`gh --version`.nothrow().text();
+let ghStatus = 'not installed';
+if (ghVersion) {
+  const auth = await $`gh auth status`.nothrow().quiet();
+  ghStatus = `${ghVersion.split('\n')[0]} — ${auth.exitCode === 0 ? 'signed in' : 'not signed in'}`;
+}
+console.log(`  🐙 GitHub CLI: ${ghStatus}`);
+
 // 6. Dependency install freshness. A node_modules tree that predates a
 // package.json/bun.lock or Bun change is the most common source of
 // inexplicable failures, and it looks identical to a healthy one. Reuse the

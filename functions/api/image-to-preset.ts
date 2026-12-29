@@ -1,5 +1,10 @@
 import { buildGeneratePrompt } from '../../src/js/milkdrop/preset-prompt.ts';
-import { AI_CALL, enforceAiRateLimit, type RateLimiter } from './_ai-guard.ts';
+import {
+  AI_CALL,
+  enforceAiRateLimit,
+  extractMilkSource,
+  type RateLimiter,
+} from './_ai-guard.ts';
 import { json, methodGuard } from './_http.ts';
 
 interface Env {
@@ -69,10 +74,7 @@ export async function onRequest(context: { request: Request; env: Env }) {
     guidance = guidance.trim().slice(0, 500);
 
     if (!imageBase64) {
-      return new Response(JSON.stringify({ error: 'No image provided' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return json({ error: 'No image provided' }, 400);
     }
 
     let description = '';
@@ -117,14 +119,7 @@ export async function onRequest(context: { request: Request; env: Env }) {
         AI_CALL,
       );
 
-      const response = genResult.response || '';
-      const marker = '[preset00]';
-      const startIdx = response.indexOf(marker);
-      if (startIdx >= 0) {
-        milkSource = `${marker}\n${response.slice(startIdx + marker.length).trim()}`;
-      } else {
-        milkSource = `${marker}\n${response.trim()}`;
-      }
+      milkSource = extractMilkSource(genResult.response || '');
     } else {
       milkSource =
         '[preset00]\nfRating=4.0\nfDecay=0.96\nnWaveMode=1\nfZoom=1.0\nfWarp=1.0\nfRot=0.0\n';
@@ -132,15 +127,12 @@ export async function onRequest(context: { request: Request; env: Env }) {
 
     return json({ description, milkSource });
   } catch (error) {
-    return new Response(
-      JSON.stringify({
+    return json(
+      {
         error:
           error instanceof Error ? error.message : 'Image-to-preset failed',
-      }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
       },
+      500,
     );
   }
 }

@@ -34,6 +34,7 @@
  */
 
 import { isRoomModeRequested } from './room-mode.ts';
+import { readStored, writeStored } from './state/browser-storage.ts';
 
 const STORAGE_KEY = 'stims:live-performance-mode';
 const ATTRIBUTE = 'livePerformance';
@@ -58,12 +59,7 @@ function applyToDocument() {
 function hydrate() {
   if (hydrated) return;
   hydrated = true;
-  try {
-    enabled = globalThis.localStorage?.getItem(STORAGE_KEY) === 'true';
-  } catch {
-    // Private-mode storage denial is not a reason to fail to start.
-    enabled = false;
-  }
+  enabled = readStored(STORAGE_KEY) === 'true';
   // A room display is a show nobody is running: the same three defaults are
   // wrong for it. Turned on for the visit, not saved.
   if (isRoomModeRequested()) enabled = true;
@@ -100,11 +96,7 @@ export function setLivePerformanceMode(next: boolean): boolean {
   if (enabled === next) return enabled;
   enabled = next;
   applyToDocument();
-  try {
-    globalThis.localStorage?.setItem(STORAGE_KEY, String(next));
-  } catch {
-    // Non-persistent is still usable for the current session.
-  }
+  writeStored(STORAGE_KEY, String(next));
   for (const listener of listeners) listener(enabled);
   return enabled;
 }

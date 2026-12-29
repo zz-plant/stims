@@ -7,12 +7,20 @@
  * popover and the audio tags have one each.
  */
 
-import { isolateHistory, redo, undo } from '@codemirror/commands';
+import {
+  isolateHistory,
+  redo,
+  toggleComment,
+  undo,
+} from '@codemirror/commands';
+import { nextDiagnostic, previousDiagnostic } from '@codemirror/lint';
+import { gotoLine, openSearchPanel } from '@codemirror/search';
 import { EditorView } from '@codemirror/view';
 import type {
   AudioCut,
   AudioCutOutcome,
 } from 'milkdrop-toolchain/src/audio-cuts.ts';
+import { compileMilkdropPresetSource } from 'milkdrop-toolchain/src/compiler.ts';
 import {
   analyzePresetDataflow,
   dataflowSignature,
@@ -332,6 +340,15 @@ export class EditorPanel {
 
     const menu = createActionsMenu({
       onJumpToVariable: () => this.variableJump.open(),
+      onFind: () => openSearchPanel(this.editor),
+      onGoToLine: () => gotoLine(this.editor),
+      onNextProblem: () => nextDiagnostic(this.editor),
+      onPreviousProblem: () => previousDiagnostic(this.editor),
+      onFormat: () => this.formatPreset(),
+      onToggleComment: () => {
+        toggleComment(this.editor);
+        this.editor.focus();
+      },
       onRemix: () => this.callbacks.onDuplicatePreset(),
       onKeepAsA: () => this.compare.keepAsA(),
       onKeepAsB: () => this.compare.keepAsB(),
@@ -414,6 +431,7 @@ export class EditorPanel {
       // Tab went straight back in and indented the preset.
       onEscapeBlur: () => this.problemsToggle.focus(),
       onJumpToVariable: () => this.variableJump.open(),
+      onFormatPreset: () => this.formatPreset(),
       onToggleAbSnapshot: () => void this.toggleAbSnapshot(),
     });
     this.editor = editorViewState.view;
@@ -1020,6 +1038,40 @@ export class EditorPanel {
     this.assistPane.discardAssistedEdit();
     this.editor.destroy();
     this.element.remove();
+  }
+
+  /** Rewrite the buffer in canonical MilkDrop field order/spacing. */
+  private formatPreset() {
+    const source = this.editor.state.doc.toString();
+    const compiled = compileMilkdropPresetSource(source, {
+      id: this.lastPresetId ?? 'custom-preset',
+    });
+    if (compiled.diagnostics.some((d) => d.severity === 'error')) {
+      this.showActionNotice('Fix the errors before formatting.');
+      return;
+    }
+    const formatted = compiled.formattedSource;
+    if (formatted === source) {
+      this.showActionNotice('Preset is already formatted.');
+      return;
+    }
+    const selection = this.editor.state.selection.main;
+    const oldLine = this.editor.state.doc.lineAt(selection.head);
+    const column = selection.head - oldLine.from;
+    this.editor.dispatch({
+      changes: { from: 0, to: source.length, insert: formatted },
+      selection: { anchor: 0 },
+    });
+    const line = this.editor.state.doc.line(
+      Math.min(oldLine.number, this.editor.state.doc.lines),
+    );
+    const anchor = Math.min(line.to, line.from + column);
+    this.editor.dispatch({
+      selection: { anchor },
+      scrollIntoView: true,
+    });
+    this.showActionNotice('Formatted preset code.');
+    this.editor.focus();
   }
 
   private applyCurrentSource() {

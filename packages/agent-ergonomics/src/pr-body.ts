@@ -48,6 +48,7 @@ export function buildPrBody(
 ): string {
   const tests = files.filter((f) => rules.testPath.test(f));
   const docs = files.filter((f) => rules.docPath.test(f));
+  const scripts = files.filter((f) => f.startsWith('scripts/'));
 
   const testLines = [
     'TODO: each command you ran and its result (a bare "tests pass" is not evidence).',
@@ -66,6 +67,11 @@ export function buildPrBody(
       docs.length > 0 ? docs.map((d) => `- \`${d}\``).join('\n') : 'None'
     }`,
   ];
+  if (scripts.length > 0) {
+    sections.push(
+      `## Scripts touched\n\n${scripts.map((script) => `- \`${script}\``).join('\n')}`,
+    );
+  }
   const checklists = checklistsFrom(template, rules.checklistHeading);
   if (checklists) sections.push(checklists);
   if (footer) sections.push(footer);

@@ -142,6 +142,35 @@
     background: var(--stims-control-fill);
   }
 
+  /* Edit is the third choice, not a second outlined button beside Browse:
+     it is the promise's own action, quieter than the two ways in. The label
+     keeps its accessible text; only the chrome recedes. */
+  .stims-shell__launch-actions-minimal [data-action="open-editor"] {
+    border-color: transparent;
+    background: transparent;
+    color: var(--stims-muted);
+    min-height: 40px;
+    padding: 8px 10px;
+    text-decoration: underline;
+    text-decoration-color: var(--stims-line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  .stims-shell__launch-actions-minimal [data-action="open-editor"]:hover {
+    border-color: transparent;
+    background: transparent;
+    color: var(--stims-ink-strong);
+    text-decoration-color: var(--stims-accent);
+    transform: none;
+  }
+
+  @media (pointer: coarse) {
+    .stims-shell__launch-actions-minimal [data-action="open-editor"] {
+      min-height: var(--touch-target-min);
+    }
+  }
+
   /* Printed on its own strip: copy laid straight on the stage fails
      contrast the moment a bright preset runs behind it. */
   .stims-shell__launch-footer {

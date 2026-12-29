@@ -104,6 +104,26 @@ function heldTitle(title: string): string | null {
   return device ? `its title says "${device[0]}", so try it on one` : null;
 }
 
+/** Markdown or anything under docs/; no code, config, tests or scripts. */
+function isDocsPath(path: string): boolean {
+  return path.endsWith('.md') || path.startsWith('docs/');
+}
+
+function judgeDocs(title: string, files: ChangedFile[]): Verdict {
+  if (!/^docs(\([^)]+\))?: /.test(title)) {
+    return wait('its title does not start with "docs"');
+  }
+  for (const { filename, previous_filename } of files) {
+    if (
+      !isDocsPath(filename) ||
+      (previous_filename !== undefined && !isDocsPath(previous_filename))
+    ) {
+      return wait(`it touches ${filename}`);
+    }
+  }
+  return { merge: true, why: 'docs-only' };
+}
+
 function judgeFix(title: string, files: ChangedFile[]): Verdict {
   const held = heldTitle(title);
   if (held) return wait(held);
@@ -193,6 +213,9 @@ export function judge(
   if (files.length !== pr.changed_files) return wait('it is too large to read');
   if (pr.user.login === DEPENDABOT) return judgeLibraries(files, commits);
   if (pr.user.login !== owner) return wait(`${pr.user.login} opened it`);
+  if (/^docs(\([^)]+\))?: /.test(pr.title)) {
+    return judgeDocs(pr.title, files);
+  }
   return judgeFix(pr.title, files);
 }
 

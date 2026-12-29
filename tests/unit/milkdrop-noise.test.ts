@@ -1,4 +1,9 @@
 import { expect, test } from 'bun:test';
+import { NoColorSpace } from 'three';
+import {
+  createMilkdropNoiseTexture,
+  createMilkdropNoiseVolumeAtlasTexture,
+} from '../../src/js/milkdrop/milkdrop-native-noise.ts';
 import {
   buildMilkdropNoiseData,
   getMilkdropNoiseTexture,
@@ -37,4 +42,12 @@ test('the same texture comes back each time, with the same picture', () => {
   expect(buildMilkdropNoiseData(16, 2, 4, 3)).toEqual(
     buildMilkdropNoiseData(16, 2, 4, 3),
   );
+});
+
+test('projectM noise textures carry raw stored bytes, not sRGB', () => {
+  // A preset's comp shader skips the built-in composite gamma (#1943), so a
+  // sRGB-tagged noise texture would be decoded to linear and darken
+  // 260-compshader-noise_lq (mean 79.1 vs the reference's 127.7).
+  expect(createMilkdropNoiseTexture().colorSpace).toBe(NoColorSpace);
+  expect(createMilkdropNoiseVolumeAtlasTexture().colorSpace).toBe(NoColorSpace);
 });

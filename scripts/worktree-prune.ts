@@ -11,6 +11,7 @@
  * Usage:
  *   bun run worktree:prune                  # dry run: clean, merged worktrees
  *   bun run worktree:prune --apply          # remove them
+ *   bun run worktree:prune --apply --delete-branches  # also delete merged local branches
  *   bun run worktree:prune --apply --all    # also remove clean, unmerged ones
  *   bun run worktree:prune --force          # apply, and remove dirty ones too
  *   bun run worktree:prune -- --json        # analysis for agent:start
@@ -34,6 +35,7 @@ export type PruneOptions = {
   apply: boolean;
   force: boolean;
   all: boolean;
+  deleteBranches: boolean;
   json: boolean;
 };
 
@@ -49,6 +51,7 @@ export function parsePruneArgs(argv: string[]): PruneOptions {
     apply: argv.includes('--apply') || force,
     force,
     all: argv.includes('--all'),
+    deleteBranches: argv.includes('--delete-branches'),
     json: argv.includes('--json'),
   };
 }
@@ -128,6 +131,12 @@ export function analyzeWorktrees(
 
   const skip = protectedPaths(cwd);
   const base = `${options.remote}/${options.base}`;
+  // Squash merges and cherry-picks put the branch's content on main without
+  // making its tip an ancestor. A branch whose tree already equals a commit on
+  // main has nothing left to merge, so treat it as merged too.
+  const mainTrees = new Set(
+    git(cwd, 'log', '--format=%T', base).out.split('\n').filter(Boolean),
+  );
   const entries: WorktreeEntry[] = [];
 
   for (const raw of parseWorktreePorcelain(listed.out)) {
@@ -136,7 +145,10 @@ export function analyzeWorktrees(
 
     const merged =
       raw.branch !== null &&
-      git(cwd, 'merge-base', '--is-ancestor', raw.branch, base).ok;
+      (git(cwd, 'merge-base', '--is-ancestor', raw.branch, base).ok ||
+        mainTrees.has(
+          git(cwd, 'rev-parse', `${raw.branch}^{tree}`).out.trim(),
+        ));
     // A `status` walk over every worktree is the slow part of a default run,
     // and an unmerged branch is kept regardless. Only `--all` needs it.
     const dirty =
@@ -205,6 +217,13 @@ export function removeWorktree(
   return result.ok ? null : result.err || 'git worktree remove failed';
 }
 
+/** Delete a merged local branch after its worktree has been removed. */
+export function removeBranch(cwd: string, entry: WorktreeEntry): string | null {
+  if (!entry.branch) return null;
+  const result = git(cwd, 'branch', '-D', entry.branch);
+  return result.ok ? null : result.err || 'git branch -D failed';
+}
+
 function main(argv: string[]): number {
   const options = parsePruneArgs(argv);
   const cwd = process.cwd();
@@ -223,6 +242,7 @@ function main(argv: string[]): number {
       JSON.stringify(
         {
           apply: options.apply,
+          deleteBranches: options.deleteBranches,
           bytes: selection.bytes,
           candidates: selection.candidates.map((entry) => ({
             path: entry.path,
@@ -266,19 +286,34 @@ function main(argv: string[]): number {
   }
 
   const failures: string[] = [];
+  let deletedBranches = 0;
   for (const entry of selection.candidates) {
     const error = removeWorktree(cwd, entry, options.force);
-    if (error) failures.push(`${entry.path}: ${error}`);
+    if (error) {
+      failures.push(`${entry.path}: ${error}`);
+      continue;
+    }
+    // Only delete branches already contained in the base; --all must not
+    // destroy unmerged work just because the worktree was removed.
+    if (options.deleteBranches && entry.merged && entry.branch) {
+      const branchError = removeBranch(cwd, entry);
+      if (branchError) failures.push(`${entry.branch}: ${branchError}`);
+      else deletedBranches += 1;
+    }
   }
   git(cwd, 'worktree', 'prune');
 
   if (failures.length > 0) {
-    console.error(`\nCould not remove ${failures.length} worktree(s):`);
+    console.error(`\nCould not finish ${failures.length} cleanup step(s):`);
     for (const failure of failures) console.error(`  ${failure}`);
     return 1;
   }
+  const branchNote =
+    options.deleteBranches && deletedBranches > 0
+      ? ` and ${deletedBranches} merged branch${deletedBranches === 1 ? '' : 'es'}`
+      : '';
   console.log(
-    `\nRemoved ${selection.candidates.length} worktree(s), reclaiming ${formatBytes(selection.bytes)}.`,
+    `\nRemoved ${selection.candidates.length} worktree(s)${branchNote}, reclaiming ${formatBytes(selection.bytes)}.`,
   );
   return 0;
 }

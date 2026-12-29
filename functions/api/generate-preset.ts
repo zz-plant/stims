@@ -7,6 +7,7 @@ import {
   AI_CALL,
   allowedModelOrNull,
   enforceAiRateLimit,
+  extractMilkSource,
   generatedText,
 } from './_ai-guard.ts';
 import { runDecisionQuestions } from './_decision-model.ts';
@@ -94,20 +95,6 @@ function selectModel(_task: string, c: Classification): string {
   return '@cf/qwen/qwen3-30b-a3b-fp8';
 }
 
-function cleanModelOutput(raw: string): string {
-  let cleaned = raw
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
-    .replace(/```[\w]*\n?/g, '')
-    .trim();
-  const startIdx = cleaned.indexOf('[preset00]');
-  if (startIdx >= 0) {
-    cleaned = `[preset00]\n${cleaned.slice(startIdx + 10).trim()}`;
-  } else if (cleaned.length > 0) {
-    cleaned = `[preset00]\n${cleaned}`;
-  }
-  return cleaned;
-}
-
 export async function onRequest(context: { request: Request; env: Env }) {
   const { request, env } = context;
 
@@ -115,14 +102,9 @@ export async function onRequest(context: { request: Request; env: Env }) {
   if (rejected) return rejected;
 
   if (!env.AI) {
-    return new Response(
-      JSON.stringify({
-        error: 'Model inference is not available on this deployment.',
-      }),
-      {
-        status: 503,
-        headers: { 'Content-Type': 'application/json' },
-      },
+    return json(
+      { error: 'Model inference is not available on this deployment.' },
+      503,
     );
   }
 
@@ -140,10 +122,10 @@ export async function onRequest(context: { request: Request; env: Env }) {
       typeof body.description !== 'string' ||
       body.description.trim().length < 3
     ) {
-      return new Response('Description too short', { status: 400 });
+      return json({ error: 'Description too short' }, 400);
     }
     if (body.description.length > DECISION_LIMITS.textLength) {
-      return new Response('Description too long', { status: 413 });
+      return json({ error: 'Description too long' }, 413);
     }
 
     const selectedModel =
@@ -174,24 +156,13 @@ export async function onRequest(context: { request: Request; env: Env }) {
     );
     const rawResponse = generatedText(result);
     if (!rawResponse) {
-      return new Response(
-        JSON.stringify({ error: 'Model returned no output.' }),
-        {
-          status: 502,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      );
+      return json({ error: 'Model returned no output.' }, 502);
     }
-    const milkSource = cleanModelOutput(rawResponse);
+    const milkSource = extractMilkSource(rawResponse);
     if (!milkSource.includes('[preset00]')) {
-      return new Response(
-        JSON.stringify({
-          error: 'Model output did not contain a [preset00] section.',
-        }),
-        {
-          status: 502,
-          headers: { 'Content-Type': 'application/json' },
-        },
+      return json(
+        { error: 'Model output did not contain a [preset00] section.' },
+        502,
       );
     }
 
@@ -222,14 +193,9 @@ export async function onRequest(context: { request: Request; env: Env }) {
 
     return json({ milkSource, title });
   } catch (error) {
-    return new Response(
-      JSON.stringify({
-        error: error instanceof Error ? error.message : 'Generation failed',
-      }),
-      {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      },
+    return json(
+      { error: error instanceof Error ? error.message : 'Generation failed' },
+      500,
     );
   }
 }

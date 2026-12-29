@@ -144,6 +144,25 @@ export function createMilkdropEditorSession({
     listeners.forEach((listener) => listener(state));
   };
 
+  /** True from `loadPreset` until that preset is published. Until then the
+   * editor and the stage still show the outgoing preset, so an edit made now
+   * was made to that one. Committing it here filed the outgoing preset's
+   * whole text, or a knob turn meant for it, under the incoming preset, and
+   * it was saved as that preset's draft. */
+  const isLoadingAnotherPreset = () =>
+    state.latestCompiled !== null &&
+    state.latestCompiled.source.id !== sourceMeta.id;
+
+  const commitEdit = async (
+    edit: () => string,
+  ): Promise<MilkdropEditorCommitOutcome> => {
+    if (isLoadingAnotherPreset()) {
+      editorLog(sourceMeta.id, 'edit made to the outgoing preset, discarding');
+      return { state, applied: false };
+    }
+    return commit(edit());
+  };
+
   const retireLease = (target: WorkerLease, reason: string) => {
     if (target.isRetired) return;
     target.isRetired = true;
@@ -395,20 +414,31 @@ export function createMilkdropEditorSession({
     },
 
     async loadPreset(source, { savedEdits = false } = {}) {
+      const previousMeta = sourceMeta;
       sourceMeta = source;
       // Compile in the worker: preset loads happen mid-playback, and a heavy
       // preset compiled on the main thread stalls the running visual for
       // hundreds of ms to seconds (measured on a Galaxy S22). The worker
       // path falls back to a main-thread compile on spawn failure/timeout.
       editorLog(source.id, 'loadPreset (worker compile, mark clean)');
-      return (
-        await commit(source.raw, {
-          markClean: true,
-          useWorker: true,
-          cacheCompile: true,
-          savedEdits,
-        })
-      ).state;
+      try {
+        return (
+          await commit(source.raw, {
+            markClean: true,
+            useWorker: true,
+            cacheCompile: true,
+            savedEdits,
+          })
+        ).state;
+      } catch (error) {
+        // Nothing was published, so the previous preset is still the one
+        // being edited.
+        if (sourceMeta === source) {
+          sourceMeta = previousMeta;
+          pendingSource = state.source;
+        }
+        throw error;
+      }
     },
 
     setOriginalSource(id, source) {
@@ -421,24 +451,27 @@ export function createMilkdropEditorSession({
     },
 
     async applySource(source) {
-      return (await commit(source)).state;
+      return (await commitEdit(() => source)).state;
     },
 
     async updateField(key, value) {
-      return (await commit(upsertMilkdropField(pendingSource, key, value)))
-        .state;
+      return (
+        await commitEdit(() => upsertMilkdropField(pendingSource, key, value))
+      ).state;
     },
 
     async updateFields(updates) {
-      return (await commit(upsertMilkdropFields(pendingSource, updates))).state;
+      return (
+        await commitEdit(() => upsertMilkdropFields(pendingSource, updates))
+      ).state;
     },
 
     applySourceWithOutcome(source) {
-      return commit(source);
+      return commitEdit(() => source);
     },
 
     updateFieldsWithOutcome(updates) {
-      return commit(upsertMilkdropFields(pendingSource, updates));
+      return commitEdit(() => upsertMilkdropFields(pendingSource, updates));
     },
 
     subscribe(listener) {
