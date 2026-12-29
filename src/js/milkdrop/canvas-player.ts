@@ -77,6 +77,12 @@ export type CanvasPlayerFrame = {
   waveformData?: Uint8Array;
   /** Holds the preset's clock still, so only the music moves it. */
   reduceMotion?: boolean;
+  /**
+   * Preset variables to set before this frame's `per_frame` code runs, by name: what the host knows
+   * and a spectrum can't say, such as the seconds until the next kick. Give each one a resting value
+   * in `per_frame_init`, so the preset also plays without them.
+   */
+  values?: Readonly<Record<string, number>>;
 };
 
 export type CanvasPlayerLoadOptions = {
@@ -99,6 +105,11 @@ export type CanvasPlayer = {
   setDetailScale: (scale: number) => void;
   setPaused: (paused: boolean) => void;
   getActivePresetId: () => string;
+  /**
+   * False while the browser is still compiling the loaded preset's shaders. Frames drawn before then
+   * show the preset without them. Compiling starts with the first frame after the load.
+   */
+  isReady: () => boolean;
   /** What the flash limiter is doing: 1 when it is not dimming anything. */
   getFlashScale: () => number;
   isDisposed: () => boolean;
@@ -301,6 +312,11 @@ export function createMilkdropCanvasPlayer(
       signals.pixelsx = width;
       signals.pixelsy = height;
 
+      for (const name in frame.values) {
+        const value = frame.values[name];
+        if (Number.isFinite(value)) vm.setField(name, value);
+      }
+
       if (blendTotal > 0) {
         blendLeft = Math.max(0, blendLeft - deltaMs / 1000);
         adapter.setTransitionBlend?.(blendLeft / blendTotal);
@@ -364,6 +380,7 @@ export function createMilkdropCanvasPlayer(
       if (next) guard?.release();
     },
     getActivePresetId: () => activeId,
+    isReady: () => adapter.isPresetPresentable?.() ?? true,
     getFlashScale: () => flashScale,
     isDisposed: () => disposed,
 
