@@ -149,4 +149,19 @@ describe('engine session handing an autonomous session to audio', () => {
     expect(engine.getVisualSessionClock()).not.toBeNull();
     engine.dispose();
   });
+
+  test('a second song or microphone of the same kind is started, not ignored', async () => {
+    const { engine, record } = await mountWithSession();
+    for (const source of ['file', 'microphone'] as const) {
+      const before = record.audioStarts;
+      const first = { getTracks: () => [] } as unknown as MediaStream;
+      const second = { getTracks: () => [] } as unknown as MediaStream;
+      await engine.setAudioSource({ source, stream: first });
+      await engine.setAudioSource({ source, stream: first });
+      expect(record.audioStarts).toBe(before + 1);
+      await engine.setAudioSource({ source, stream: second });
+      expect(record.audioStarts).toBe(before + 2);
+    }
+    engine.dispose();
+  });
 });
