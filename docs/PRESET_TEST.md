@@ -13,7 +13,7 @@ Every preset got a result, so none is listed as unmeasured. The result for each 
 
 ## Taken out since
 
-In December 2026 (#PRNUM) 324 presets left the catalogs and 297 better ones came in. The ones that left were repeats of another preset, or were still black, washed out or unmoved by the music after the fixes below and an eight-second warm-up, or were projectM test files. The lists here and the CSV still name them.
+In December 2026 (#2009) 324 presets left the catalogs and 297 better ones came in. The ones that left were repeats of another preset, or were still black, washed out or unmoved by the music after the fixes below and an eight-second warm-up, or were projectM test files. The lists here and the CSV still name them.
 
 ## Fixed since
 
