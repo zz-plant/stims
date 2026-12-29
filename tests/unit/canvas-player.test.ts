@@ -12,6 +12,7 @@ type FakeAdapter = {
   render: ReturnType<typeof mock>;
   resize: ReturnType<typeof mock>;
   dispose: ReturnType<typeof mock>;
+  isPresetPresentable: ReturnType<typeof mock>;
 };
 
 let lastAdapter: FakeAdapter | null = null;
@@ -43,6 +44,7 @@ mock.module('../../src/js/milkdrop/renderer-adapter-webgl.ts', () => ({
       render: mock(() => true),
       resize: mock(),
       dispose: mock(),
+      isPresetPresentable: mock(() => true),
     };
     lastAdapter = adapter;
     return adapter;
@@ -206,5 +208,51 @@ describe('canvas player preset loading', () => {
     expect(player.isDisposed()).toBe(true);
     expect(player.loadPresetSource(RAW_A, { id: 'preset-a' })).toBe(false);
     expect(adapter.setPreset).not.toHaveBeenCalled();
+  });
+});
+
+test('is not ready while the shaders of the loaded preset compile', () => {
+  const { player, adapter } = createPlayer();
+  player.loadPresetSource(RAW_A, { id: 'preset-a' });
+  adapter.isPresetPresentable.mockReturnValue(false);
+  expect(player.isReady()).toBe(false);
+  adapter.isPresetPresentable.mockReturnValue(true);
+  expect(player.isReady()).toBe(true);
+});
+
+describe('values from the host', () => {
+  const RAW =
+    '[preset00]\nper_frame_init_1=kick_in=9;\nper_frame_1=q1=kick_in; zoom=1+kick_in;\n';
+  const drawn = (adapter: FakeAdapter): { variables: Record<string, number> } =>
+    adapter.render.mock.calls.at(-1)?.[0].frameState;
+
+  test('reach the per-frame code of the same frame, and stay until the next', () => {
+    const { player, adapter } = createPlayer();
+    player.loadPresetSource(RAW, { id: 'values' });
+
+    player.renderFrame({ timeSec: 0 });
+    expect(drawn(adapter).variables.q1).toBe(9);
+
+    player.renderFrame({ timeSec: 0.1, values: { kick_in: 0.25 } });
+    expect(drawn(adapter).variables.q1).toBe(0.25);
+
+    player.renderFrame({ timeSec: 0.2 });
+    expect(drawn(adapter).variables.q1).toBe(0.25);
+  });
+
+  test('that are not numbers are left out', () => {
+    const { player, adapter } = createPlayer();
+    player.loadPresetSource(RAW, { id: 'values' });
+    player.renderFrame({ timeSec: 0, values: { kick_in: Number.NaN } });
+    expect(drawn(adapter).variables.q1).toBe(9);
+  });
+
+  test('do not outlast the preset they were set for', () => {
+    const { player, adapter } = createPlayer();
+    player.loadPresetSource(RAW, { id: 'values' });
+    player.renderFrame({ timeSec: 0, values: { kick_in: 0.25 } });
+    player.loadPresetSource(RAW, { id: 'values' });
+    player.renderFrame({ timeSec: 0.1 });
+    expect(drawn(adapter).variables.q1).toBe(9);
   });
 });
