@@ -76,4 +76,10 @@ describe('preset syntax tree', () => {
       'blank',
     ]);
   });
+
+  test('an HLSL attribute on its own line stays inside the shader', () => {
+    expect(
+      kinds('[warp_shader]\n[loop]\n[unroll(4)]\nret = 1;\n[preset00]\n[loop]'),
+    ).toEqual(['section', 'shader', 'shader', 'shader', 'section', 'section']);
+  });
 });

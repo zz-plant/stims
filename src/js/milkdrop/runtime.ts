@@ -938,7 +938,15 @@ export function createMilkdropExperience({
     session,
     getActivePresetId: () => activePresetId,
     getActiveBackend: () => activeBackend,
-    applyCompiledPreset,
+    applyCompiledPreset: (compiled) => {
+      // The editor shows the preset before the stage does, for up to the
+      // warm-up's deadline, so it can hold an edit by now. Applying the
+      // compile the load started with put the unedited picture back.
+      const latest = session.getState().activeCompiled;
+      applyCompiledPreset(
+        latest?.source.id === compiled.source.id ? latest : compiled,
+      );
+    },
     applyPresetPerformanceOverride,
     beginPresetTransition,
     waitForPresetWarmup: warmIncomingPresetPipelines,
@@ -1216,6 +1224,11 @@ export function createMilkdropExperience({
           // transition.
           applyCompiledPreset(nextCompiled);
           draftSaves.reset();
+          // Unless it was edited while its pipelines warmed: that edit
+          // arrives here, as the switch, and nothing else would save it.
+          if (state.dirty && state.latestCompiled === nextCompiled) {
+            void draftSaves.save(nextCompiled.source.id, state.source);
+          }
           if (!previewMode) {
             const loadedId = nextCompiled.source.id;
             scheduleIdleTask(
@@ -1333,8 +1346,11 @@ export function createMilkdropExperience({
         getStartupPresetId: () => startupTargetPresetId,
       }),
     applyFieldValues,
-    activeCompiled,
-    activePresetId,
+    // Read when asked: these are reassigned after this object is built, and
+    // passing their values froze them at the boot preset and no renderer.
+    getActiveCompiled: () => activeCompiled,
+    getActivePresetId: () => activePresetId,
+    getAdapter: () => adapter,
     qualityControl,
     applyQualityPreset,
     setOverlayStatus,
@@ -1362,12 +1378,9 @@ export function createMilkdropExperience({
     previewService,
     capturedVideoReactivityTracker,
     capturedVideoOverlay,
-    adapter,
     performanceTracker,
     getAdaptiveQualityUnsubscribe: () => adaptiveQualityUnsubscribe,
     unsubscribeLivePerformance,
-    adaptiveQualityController,
-    runtime,
     getDisposeRequestedPresetListener: () => disposeRequestedPresetListener,
     catalogCoordinator,
     disposeRuntimeSignalHub,
@@ -1425,10 +1438,10 @@ function buildExperienceController(
       return deps.applyFieldValues(updates);
     },
     getActiveCompiledPreset() {
-      return deps.activeCompiled;
+      return deps.getActiveCompiled();
     },
     getActivePresetId() {
-      return deps.activePresetId;
+      return deps.getActivePresetId();
     },
     selectPreset: deps.navigation.selectPreset,
     goBackPreset: deps.navigation.goBackPreset,
@@ -1504,7 +1517,7 @@ function buildExperienceController(
     },
     resizeForVideoExport(width: number, height: number) {
       deps.disposePostprocessingPipeline();
-      deps.adapter?.resize(width, height);
+      deps.getAdapter()?.resize(width, height);
     },
     async duplicatePreset() {
       await deps.presetFileActions.duplicatePreset();
@@ -1671,7 +1684,7 @@ function buildExperienceController(
       deps.disposePostprocessingPipeline();
       deps.capturedVideoOverlay?.dispose();
       deps.releaseOutgoingPreset();
-      deps.adapter?.dispose();
+      deps.getAdapter()?.dispose();
       deps.performanceTracker?.reset();
       deps.getAdaptiveQualityUnsubscribe?.()?.();
       deps.unsubscribeLivePerformance?.();

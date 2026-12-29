@@ -183,8 +183,6 @@ export function createMilkdropCatalogStore({
       stack: [],
     };
 
-  const writeMeta = (record: StoredMetaRecord) => persistence.writeMeta(record);
-
   return {
     async listPresets() {
       const [bundled, storedPresets, storedMeta, historyRecord] =
@@ -375,17 +373,11 @@ export function createMilkdropCatalogStore({
 
     async deletePreset(id) {
       await persistence.deletePreset(id);
-      const history = await getHistoryRecord();
-      const nextStack = (history.stack ?? []).filter((entry) => entry !== id);
-      await writeMeta({
-        ...history,
-        stack: nextStack,
-      });
+      await persistence.updateMeta(HISTORY_RECORD_ID, { deleted: [id] });
     },
 
     async saveDraft(id, raw) {
-      const current = (await persistence.readMeta(id)) ?? { id };
-      await writeMeta({ ...current, draft: raw });
+      await persistence.updateMeta(id, { draft: raw });
     },
 
     async getDraft(id) {
@@ -393,37 +385,23 @@ export function createMilkdropCatalogStore({
     },
 
     async clearDraft(id) {
-      const current = await persistence.readMeta(id);
-      if (current?.draft === undefined) return;
-      const { draft: _draft, ...rest } = current;
-      await writeMeta(rest);
+      await persistence.updateMeta(id, { draft: undefined });
     },
 
     async setFavorite(id, favorite) {
-      const current = (await persistence.readMeta(id)) ?? { id };
-      await writeMeta({ ...current, favorite });
+      await persistence.updateMeta(id, { favorite });
     },
 
     async setRating(id, rating) {
-      const current = (await persistence.readMeta(id)) ?? { id };
-      await writeMeta({ ...current, rating: clampRating(rating) });
+      await persistence.updateMeta(id, { rating: clampRating(rating) });
     },
 
     async recordRecent(id) {
-      const current = (await persistence.readMeta(id)) ?? { id };
-      await writeMeta({ ...current, lastOpenedAt: Date.now() });
+      await persistence.updateMeta(id, { lastOpenedAt: Date.now() });
     },
 
     async pushHistory(id) {
-      const current = await getHistoryRecord();
-      const nextStack = [
-        id,
-        ...(current.stack ?? []).filter((entry) => entry !== id),
-      ].slice(0, 32);
-      await writeMeta({
-        ...current,
-        stack: nextStack,
-      });
+      await persistence.updateMeta(HISTORY_RECORD_ID, { opened: [id] });
     },
 
     async getHistory() {

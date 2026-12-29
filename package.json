@@ -237,6 +237,7 @@
     "test:fast": "bun run scripts/run-tests.ts --profile fast",
     "test:gate": "bun run scripts/run-tests.ts --profile gate",
     "test:integration": "bun run scripts/run-tests.ts --profile integration",
+    "test:tear": "tear test",
     "test:unit": "bun run scripts/run-tests.ts --profile unit",
     "test:watch": "bun run scripts/run-tests.ts --watch",
     "test:watch:milkdrop": "bun run scripts/run-tests.ts --watch tests/unit/milkdrop-compiler tests/unit/milkdrop-expression tests/unit/milkdrop-shader",
@@ -255,6 +256,7 @@
     "lab:revive-reactivity": "bun run scripts/preset-lab-revive-reactivity.ts"
   },
   "devDependencies": {
+    "@anomaly/tear": "0.4.0",
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.8",
     "@cfworker/json-schema": "^4.1.8",

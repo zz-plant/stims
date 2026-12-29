@@ -146,7 +146,11 @@ async function holdDraftWrites(page: Page) {
         oncomplete: null as (() => void) | null,
         onerror: null,
         onabort: null,
-        objectStore: () => ({ put: () => {}, delete: () => {} }),
+        objectStore: () => ({
+          get: () => ({}),
+          put: () => {},
+          delete: () => {},
+        }),
       };
       held.push(() => stub.oncomplete?.());
       return stub as unknown as IDBTransaction;

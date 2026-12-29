@@ -708,3 +708,38 @@ describe('milkdrop runtime status channel', () => {
     }
   });
 });
+
+describe('milkdrop runtime active preset', () => {
+  test('reports the preset on stage, not the one the page opened with', async () => {
+    const storageKey = 'milkdrop-runtime-active-test-quality';
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (url: unknown) =>
+      String(url).endsWith('/other.milk')
+        ? { ok: true, text: async () => 'title=Other\nzoom=1.5\n' }
+        : {
+            ok: true,
+            json: async () => ({
+              presets: [{ id: 'other', title: 'Other', file: '/other.milk' }],
+            }),
+          }) as unknown as typeof fetch;
+    const experience = createMilkdropExperience({
+      quality: createRendererQualityManager({
+        presets: DEFAULT_QUALITY_PRESETS,
+        storageKey,
+        getRuntime: () => null,
+      }),
+      qualityControl: { presets: DEFAULT_QUALITY_PRESETS, storageKey },
+    });
+    try {
+      await experience.selectPreset('other');
+      const compiled = experience.getActiveCompiledPreset();
+      expect(experience.getActivePresetId()).toBe('other');
+      expect(compiled?.source.id).toBe('other');
+      // The Zoom keys step from this number.
+      expect(compiled?.ir.numericFields.zoom).toBe(1.5);
+    } finally {
+      experience.dispose();
+      globalThis.fetch = originalFetch;
+    }
+  });
+});
