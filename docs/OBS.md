@@ -20,7 +20,7 @@ For a Twitch or other live stream, use a stream link. It shows the picture alone
 What `stream=1` does, for this source only (nothing is saved):
 
 - **No app on screen:** no controls, title cards, hints, footer or cursor, and the keyboard changes nothing. This is the same view as a room display link from Settings.
-- **Safe presets only:** autoplay draws from the presets the flash audit measured with no flashing or occasional flashing, under the WCAG limit of 3 flashes a second. A preset that was never measured counts as unsafe. A `preset=` that names any other preset is replaced with a safe one, and so are embed commands.
+- **Safe presets only:** autoplay draws from the presets the flash audit measured with no flashing or occasional flashing, under a limit of 3 flashes a second, counted more strictly than WCAG counts them. A preset that was never measured counts as unsafe. A `preset=` that names any other preset is replaced with a safe one, and so are embed commands.
 - **Reduce flashing on:** the live flash governor still damps anything the offline audit missed.
 - **Autoplay:** a new preset every three minutes with an eight-second dissolve. Add `&dwell=60` for one a minute (30 to 3600 seconds).
 - **Keeps drawing** when OBS is not the focused window.

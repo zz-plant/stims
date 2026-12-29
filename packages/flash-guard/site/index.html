@@ -43,8 +43,8 @@
   </header>
 
   <div class="hero">
-    <h1>Count the flashes WCAG counts, and stop them while they happen.</h1>
-    <p class="lead">Pairs of opposing luminance changes of 10% or more, in any 10-degree visual field, more than three times in any second, plus the PEAT/Harding red-flash criterion. The offline half audits frames you already have. The live half watches a canvas, counts the same flashes as they appear, and solves for the brightness that puts the next one under the limit. Pure TypeScript, no dependencies.</p>
+    <h1>Count flashes twice as strictly as WCAG, and dim them while they happen.</h1>
+    <p class="lead">Luminance changes of 10% or more that reverse the one before, in any 10-degree visual field, more than three times in any second, plus the PEAT/Harding red-flash criterion. The offline half audits frames you already have. The live half watches a canvas, counts the same flashes as they appear, and solves for the brightness that puts the next one under the limit. Pure TypeScript, no dependencies.</p>
     <div class="row">
       <span class="install"><span>npm install flash-guard</span><button type="button" class="btn" data-copy="npm install flash-guard">copy</button></span>
       <a class="btn primary" href="#check">Check a video</a>
@@ -126,7 +126,7 @@
         <tr><td>A flash is a pair of opposing changes in relative luminance of 10% or more of maximum</td><td>A tile transition qualifies when the swing is at least 0.1; a flash is counted when a qualifying field-wide transition reverses the previous one</td></tr>
         <tr><td>...where the darker image is below 0.80</td><td>The darker end of the pair must be under 0.8</td></tr>
         <tr><td>The flashing area must exceed 25% of any 10-degree visual field</td><td>A window a third of each axis slides across the tile grid with a summed-area table; the transition counts if any window has 25% qualifying pixels</td></tr>
-        <tr><td>More than three flashes in any one-second period fails</td><td>Peak count over any sliding 1 s window, compared against 3</td></tr>
+        <tr><td>More than three flashes in any one-second period fails</td><td>Peak count of reversals over any sliding 1 s window, compared against 3</td></tr>
         <tr><td>Red flash: a transition to or from a saturated red</td><td>Saturated when R/(R+G+B) is at least 0.8; qualifies when max(0, R-G-B)·320 changes by more than 20</td></tr>
       </tbody>
     </table>
@@ -162,7 +162,7 @@
         <tr><td><code>analyzeRgbaFrames(frames, options)</code></td><td>RGBA frames in, <code>FlashAnalysis</code> out. <code>createFlashFrameCounter</code> is the streaming form.</td></tr>
         <tr><td><code>analyzeFlashTimeline({ frames, deltaMs, cols, rows })</code></td><td>Per-frame luminance grids in, analysis out.</td></tr>
         <tr><td><code>analyzeFlashEvents(input)</code></td><td>Per-tile qualifying-pixel counts in, analysis out; the offline path that evaluates red flash.</td></tr>
-        <tr><td><code>classifyFlashRisk(analysis)</code></td><td><code>none</code>, <code>low</code>, <code>medium</code> or <code>high</code>; high means over the WCAG limit on either channel.</td></tr>
+        <tr><td><code>classifyFlashRisk(analysis)</code></td><td><code>none</code>, <code>low</code>, <code>medium</code> or <code>high</code>; high means more than 3 reversals in a second on either channel, a stricter line than WCAG's.</td></tr>
         <tr><td><code>createFlashGovernor(options)</code></td><td>The live state machine: one luminance grid per frame in, and optionally its red-flash field, <code>{ hold, luminanceScale, flashesInWindow, redFlashesInWindow }</code> out.</td></tr>
         <tr><td><code>createFlashController({ canvas, applyLuminanceScale })</code></td><td>Sampler plus governor plus the apply-on-change loop; call <code>tick(now)</code> from your draw.</td></tr>
         <tr><td><code>createBrightnessFilterApplier(element)</code></td><td>An applier that writes a CSS <code>brightness()</code> filter.</td></tr>

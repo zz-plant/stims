@@ -15,15 +15,17 @@ directly.
 ## What a rating means
 
 Each listed preset was rendered by Stims' engine and tested against the
-WCAG 2.3.1 flash rule (more than three general or red flashes in any one
-second, over a quarter of a 10-degree visual field), using the same
-`flash-guard` classifier Stims uses for its own Reduce flashing setting.
+size, darkness and area rules of WCAG 2.3.1 (more than three general or red
+flashes in any one second, over a quarter of a 10-degree visual field), using
+the same `flash-guard` classifier Stims uses for its own Reduce flashing
+setting. Every reversal counts as a flash, so the rates read about
+twice as high as WCAG's.
 [Sensory accessibility](./SENSORY_ACCESSIBILITY.md#flash-safety-specification)
 has the full specification and how the audit was built.
 
 | `rating` | `label` | Meaning |
 | --- | --- | --- |
-| `high` | Frequent flashing | Over the WCAG limit on the general or red channel. `overWcagLimit` is `true`. |
+| `high` | Frequent flashing | More than three reversals a second on the general or red channel. `overWcagLimit` is `true`. A peak of 4 to 6 is within WCAG's own limit. |
 | `medium` | Some flashing | 2 to 3 flashes a second: at the limit or close under it. |
 | `low` | Occasional flashing | Some flashing, under 2 a second. |
 | `none` | No flashing measured | Measured, and no flash found. |
@@ -82,7 +84,7 @@ Each entry in `presets`:
 | `file` | URL | The exact `.milk` source that was rated. |
 | `rating` | string | `high`, `medium`, `low` or `none`. Never `unknown`: unknown presets are left out. |
 | `label` | string | A short, non-clinical label for `rating`. |
-| `overWcagLimit` | boolean | `true` when `rating` is `high`. |
+| `overWcagLimit` | boolean | `true` when `rating` is `high`. Named for WCAG's three a second, but counted more strictly (see [What a rating means](#what-a-rating-means)). |
 | `peakFlashesPerSecond` | number | Most flashes in any one-second window: the worse of the general and red counts, and the worse of the 60 and 30 fps runs. |
 | `maxLuminanceDelta` | number, optional | Relative-luminance swing of the strongest flash (0 to 1). Missing on older measurements. |
 | `meanLuminance` | number | Average relative luminance of the capture (0 to 1). |
