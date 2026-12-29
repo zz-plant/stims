@@ -8,6 +8,7 @@
  * explicit manipulate mode.
  */
 import { useEffect, useRef } from 'react';
+import { applyRecipe } from '../../milkdrop/cookbook.ts';
 
 export interface CanvasGestureOptions {
   enabled: boolean;
@@ -26,6 +27,25 @@ export interface CanvasGestureOptions {
    * the gesture survives the live preview ending.
    */
   onCommit?: (delta: { zoom: number; rot: number }) => void;
+}
+
+/**
+ * The preset source with a finished gesture's net change written in as
+ * per-frame lines, or null when the gesture changed nothing worth keeping.
+ */
+export function gestureCommitSource(
+  source: string,
+  delta: { zoom: number; rot: number },
+): string | null {
+  const lines: string[] = [];
+  if (Math.abs(delta.zoom) > 1e-4) {
+    lines.push(`zoom = zoom + ${delta.zoom.toFixed(4)};`);
+  }
+  if (Math.abs(delta.rot) > 1e-4) {
+    lines.push(`rot = rot + ${delta.rot.toFixed(4)};`);
+  }
+  if (lines.length === 0) return null;
+  return applyRecipe(source, { code: { perFrame: lines } }).source;
 }
 
 /** A touchscreen reports at most a handful of simultaneous pointers. */

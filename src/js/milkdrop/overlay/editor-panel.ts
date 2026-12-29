@@ -67,6 +67,7 @@ import { ReferencePane } from './editor-pane-reference.ts';
 import { ShaderPane } from './editor-pane-shader.ts';
 import { TexturesPane } from './editor-pane-textures.ts';
 import { TunePane } from './editor-pane-tune.ts';
+import { takeEditorUndoStep } from './editor-undo-steps.ts';
 import { VariableJumpPopover } from './editor-variable-jump-popover.ts';
 import { setWatchedVariables } from './watcher-hud.ts';
 
@@ -765,6 +766,11 @@ export class EditorPanel {
           to: this.editor.state.doc.length,
           insert: nextSource,
         },
+        // A stage gesture is one undo step of its own; everything else may
+        // join the edit before it (see editor-undo-steps.ts).
+        ...(takeEditorUndoStep(nextSource)
+          ? { annotations: isolateHistory.of('full') }
+          : {}),
       });
       this.suppressEditorChange = false;
       this.audioTags.documentReplaced();

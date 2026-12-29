@@ -131,25 +131,49 @@ export function resetGesture(state: GestureState) {
   state.angularVelocity = 0;
 }
 
-export type BrushCoupling = 'bass' | 'ripple' | 'freeze' | 'color';
+/**
+ * What a brush stroke ties its quadrant to. Each is a per-pixel effect,
+ * because only per-pixel code knows where on screen it runs (`x`, `y`).
+ * A colour cycle is not here: per-pixel code can only move the picture
+ * (zoom, rot, warp, dx, dy, sx, sy, cx, cy), never tint it, so colouring
+ * one quadrant needs warp or composite shader code instead.
+ */
+export type BrushCoupling = 'bass' | 'ripple' | 'freeze';
 
+/**
+ * A per-pixel equation (the body of a `per_pixel_N=` line) that applies
+ * `coupling` inside one screen quadrant and leaves the rest alone.
+ *
+ * Every write is a top-level assignment. An assignment nested inside
+ * `if(...)` compiles, but the stage only builds its per-pixel warp mesh
+ * for top-level writes, so the nested form did nothing on screen.
+ */
 export function brushEel(
   quadrant: 'tl' | 'tr' | 'bl' | 'br',
   coupling: BrushCoupling,
 ): string {
-  const cond = quadrantCondition(quadrant);
+  const mask = quadrantCondition(quadrant);
   switch (coupling) {
     case 'bass':
-      return `if(${cond}, zoom = zoom + 0.08 * bass_att)`;
+      return `zoom = zoom + 0.08 * bass_att * ${mask};`;
     case 'ripple':
-      return `if(${cond}, warp = warp + 0.3 * bass_att)`;
+      return `warp = warp + 0.3 * bass_att * ${mask};`;
     case 'freeze':
-      return `if(${cond}, decay = 1.0)`;
-    case 'color':
-      return `if(${cond}, wave_r = wave_r + 0.3 * sin(time))`;
+      // Hold the quadrant still: no zoom, spin, ripple, drift or stretch.
+      return [
+        `zoom = if(${mask}, 1, zoom);`,
+        `rot = if(${mask}, 0, rot);`,
+        `warp = if(${mask}, 0, warp);`,
+        `dx = if(${mask}, 0, dx);`,
+        `dy = if(${mask}, 0, dy);`,
+        `sx = if(${mask}, 1, sx);`,
+        `sy = if(${mask}, 1, sy);`,
+      ].join(' ');
   }
 }
 
+/** 1 inside the quadrant, else 0. MilkDrop's per-pixel y runs 0 at the top
+ * to 1 at the bottom. The centre lines belong to no quadrant. */
 function quadrantCondition(q: 'tl' | 'tr' | 'bl' | 'br'): string {
   switch (q) {
     case 'tl':
