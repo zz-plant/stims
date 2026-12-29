@@ -256,7 +256,7 @@ export function PerformanceHardwareSection({
             pinch, and twirl stay untouched outside performance mode.
           </span>
         </span>
-        <div className="ctl-midi-learn-row">
+        <div className="ctl-midi-learn-row ctl-midi-learn-row--wrap">
           {embodiedState.enabled ? (
             <button
               type="button"

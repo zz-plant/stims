@@ -297,6 +297,79 @@ describe('embodied performance source', () => {
     missingSource.disable();
   });
 
+  test('reports tilt unavailable when the API exists but no sensor reading arrives', async () => {
+    const midi = new WebMidiControllerService();
+    const windowTarget = new SyntheticTarget();
+    let clock = 1000;
+    let intervalCallback: (() => void) | null = null;
+    const source = createEmbodiedPerformanceSource(midi, {
+      pointerTarget: new SyntheticTarget(),
+      windowTarget,
+      documentTarget: Object.assign(new SyntheticTarget(), { hidden: false }),
+      // Desktop Chrome: the constructor exists, the sensor does not.
+      deviceOrientationEvent: {},
+      now: () => clock,
+      setIntervalFn: (fn) => {
+        intervalCallback = fn;
+        return 1 as unknown as ReturnType<typeof setInterval>;
+      },
+      clearIntervalFn: () => {
+        intervalCallback = null;
+      },
+      noReadingTimeoutMs: 2000,
+    });
+    const statuses: string[] = [];
+    source.subscribe((snapshot) => statuses.push(snapshot.tiltStatus));
+
+    expect(await source.enableDeviceTilt()).toEqual({
+      ok: true,
+      status: 'active',
+    });
+    // Some browsers fire one event with null angles and then nothing.
+    windowTarget.dispatchEvent(makeOrientationEvent(null, null));
+    clock += 1000;
+    (intervalCallback as (() => void) | null)?.();
+    expect(source.getSnapshot().tiltStatus).toBe('active');
+
+    clock += 1000;
+    (intervalCallback as (() => void) | null)?.();
+    expect(source.getSnapshot().tiltStatus).toBe('unavailable');
+    expect(statuses.at(-1)).toBe('unavailable');
+    expect(windowTarget.listenerCount('deviceorientation')).toBe(0);
+    expect(intervalCallback).toBeNull();
+    source.disable();
+  });
+
+  test('a sensor that answers stays active past the no-reading timeout', async () => {
+    const midi = new WebMidiControllerService();
+    const windowTarget = new SyntheticTarget();
+    let clock = 1000;
+    let intervalCallback: (() => void) | null = null;
+    const source = createEmbodiedPerformanceSource(midi, {
+      pointerTarget: new SyntheticTarget(),
+      windowTarget,
+      documentTarget: Object.assign(new SyntheticTarget(), { hidden: false }),
+      deviceOrientationEvent: {},
+      now: () => clock,
+      setIntervalFn: (fn) => {
+        intervalCallback = fn;
+        return 1 as unknown as ReturnType<typeof setInterval>;
+      },
+      clearIntervalFn: () => {
+        intervalCallback = null;
+      },
+      noReadingTimeoutMs: 2000,
+    });
+    await source.enableDeviceTilt();
+    clock += 100;
+    windowTarget.dispatchEvent(makeOrientationEvent(10, 5));
+    clock += 3000;
+    (intervalCallback as (() => void) | null)?.();
+    expect(source.getSnapshot().tiltStatus).toBe('active');
+    expect(windowTarget.listenerCount('deviceorientation')).toBe(1);
+    source.disable();
+  });
+
   test('remount preserves bindings while disable releases bindings and detaches all listeners', async () => {
     const midi = new WebMidiControllerService();
     const pointerTarget = new SyntheticTarget();

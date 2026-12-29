@@ -61,6 +61,9 @@ const BIPOLAR_CHANNELS = new Set<EmbodiedChannel>([
 
 const CC_EPSILON = 1;
 const DEFAULT_STALE_POLL_MS = 250;
+/** Desktop Chrome exposes DeviceOrientationEvent with no sensor behind it, so
+ * a tilt that never sends a usable reading counts as unavailable. */
+const DEFAULT_NO_READING_TIMEOUT_MS = 2000;
 
 export type DeviceTiltStatus = 'disabled' | 'active' | 'denied' | 'unavailable';
 
@@ -112,6 +115,8 @@ export interface EmbodiedPerformanceSourceOptions {
   ) => ReturnType<typeof setInterval>;
   clearIntervalFn?: (handle: ReturnType<typeof setInterval>) => void;
   staleCheckIntervalMs?: number;
+  /** Mark tilt unavailable when no usable reading arrives this soon after enable. */
+  noReadingTimeoutMs?: number;
   pointerOptions?: PointerContactNormalizerOptions;
   tiltOptions?: DeviceTiltNormalizerOptions;
   /** Optional local listener for normalized embodied events (e.g. tests). */
@@ -192,6 +197,8 @@ export function createEmbodiedPerformanceSource(
     options.clearIntervalFn ?? ((handle) => globalThis.clearInterval(handle));
   const staleCheckIntervalMs =
     options.staleCheckIntervalMs ?? DEFAULT_STALE_POLL_MS;
+  const noReadingTimeoutMs =
+    options.noReadingTimeoutMs ?? DEFAULT_NO_READING_TIMEOUT_MS;
 
   const pointerNormalizer = createPointerContactNormalizer(
     options.pointerOptions,
@@ -207,6 +214,8 @@ export function createEmbodiedPerformanceSource(
   let tiltListenerAttached = false;
   let tiltStatus: DeviceTiltStatus = 'disabled';
   let staleTimer: ReturnType<typeof setInterval> | null = null;
+  /** Set when tilt is enabled, cleared by its first usable reading. */
+  let awaitingFirstTiltSince: number | null = null;
 
   const getSnapshot = (): EmbodiedSourceSnapshot => ({
     enabled,
@@ -327,6 +336,7 @@ export function createEmbodiedPerformanceSource(
       applyEmbodiedEvent(item);
     }
     if (!wasCalibrated && tiltNormalizer.getState().calibrated) {
+      awaitingFirstTiltSince = null;
       notifySubscribers();
     }
   };
@@ -399,6 +409,16 @@ export function createEmbodiedPerformanceSource(
 
   const checkStale = () => {
     if (tiltStatus !== 'active') return;
+    if (
+      awaitingFirstTiltSince !== null &&
+      getNow() - awaitingFirstTiltSince >= noReadingTimeoutMs
+    ) {
+      awaitingFirstTiltSince = null;
+      detachTiltListener();
+      tiltStatus = 'unavailable';
+      notifySubscribers();
+      return;
+    }
     const staleReset = tiltNormalizer.checkStale(getNow());
     if (staleReset) {
       applyEmbodiedEvent(staleReset);
@@ -510,6 +530,7 @@ export function createEmbodiedPerformanceSource(
     }
     stopStaleTimer();
     staleTimer = setIntervalFn(checkStale, staleCheckIntervalMs);
+    awaitingFirstTiltSince = getNow();
     tiltStatus = 'active';
     notifySubscribers();
     return { ok: true, status: 'active' };
