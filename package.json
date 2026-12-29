@@ -171,6 +171,7 @@
     "lab:search-landing": "bun run scripts/preset-lab-search-landing.ts",
     "lab:remix-pairs": "bun run scripts/preset-lab-remix-pairs.ts",
     "lab:replay": "bun run scripts/preset-lab-replay.ts",
+    "lab:stimulus-verify": "bun run scripts/lab-stimulus-verify.ts",
     "lab:visual": "bun run scripts/preset-lab-visual.ts",
     "lab:vj-baseline": "bun run scripts/preset-lab-vj-baseline.ts",
     "lab:vm-tier-bench": "bun run scripts/preset-lab-vm-tier-bench.ts",

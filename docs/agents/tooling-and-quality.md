@@ -97,6 +97,7 @@ Reach for these before inventing a measurement; each one already exists.
 | Does rendered output react? | `lab:visual -- --preset <id>` |
 | Does a preset draw, and does the music change it? | `lab:preset-test -- --ids=<id>` |
 | Did VM semantics change? | `lab:replay` |
+| Does a stimulus set still re-render as recorded? | `lab:stimulus-verify -- --set <file>` |
 | Do rendered backends agree? | `lab:backend-diff` |
 | Do VM execution tiers agree? | `lab:gpu-differential` |
 | Does output match a reference capture? | `parity:diff`, `parity:suite` |

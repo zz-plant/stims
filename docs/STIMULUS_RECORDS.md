@@ -40,12 +40,22 @@ Records and sets are content-addressed. The id is a hash of the canonical JSON (
 
 It returns each problem in plain words and the measured value of each matched property per condition, for the export and the debrief.
 
+## Verifying a set
+
+`bun run lab:stimulus-verify` ([script](../scripts/lab-stimulus-verify.ts), [tests](../tests/unit/lab-stimulus-verify.test.ts)) re-renders every record in a set and fails when it no longer reproduces:
+
+```bash
+bun run lab:stimulus-verify -- --set set.json --record digests.json   # once, when the set is made
+bun run lab:stimulus-verify -- --set set.json --against digests.json  # after any engine, compiler or scene change
+```
+
+Each record is stepped through the MilkDrop VM without a browser, as `lab:replay` does, on the backend the record says was used, with its control values, modulators, timed control inputs, audio and fixed step. Per stimulus it reports whether the bundled scene still has the record's source revision and whether every frame's VM state digest matches the recorded one, naming the first frame that differs. For the set it runs the readiness gate above and prints each matched property's mean per condition. Without `--against` it renders each record twice and checks that the two runs agree.
+
+The digests file is separate from the set, keyed by the set's and each record's content id, so the record format is unchanged. A record this command can't re-render (audio from a clip, a synthetic spec it can't read, or pointer input on a scene that reads it) is a failure, not a pass. A synthetic spec is the JSON of a `StimulusSpec` from `core/testing/synthetic-stimulus.ts`. None of the three reference scenes reads audio in its equations, so audio doesn't change their VM state today.
+
+It checks VM state, not pixels. Measuring a rendered stimulus again is `lab:perceptual-capture`.
+
 ## Not done yet
 
-The rest of #1793 builds on these formats and is still to come:
-
-- **Verification by re-rendering** (`lab:stimulus-verify`): replaying each record and comparing per-frame state digests needs a browser.
 - **Authoring**: generating an H1 set whose variants match on motion energy needs real measurements to search against.
-- **The protocol runner**: the state machine and storage are in [RESEARCH_PROTOCOLS.md](RESEARCH_PROTOCOLS.md); its screen is still to come.
-- **Protocol templates** for H1 to H7.
-- **Export and delete**: the JSONL export with a preview that matches the saved file, and delete all.
+- **The protocol runner's screen**: the state machine and storage are in [RESEARCH_PROTOCOLS.md](RESEARCH_PROTOCOLS.md).
