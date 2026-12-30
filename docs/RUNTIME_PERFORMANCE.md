@@ -996,7 +996,7 @@ A preset over either limit is on the skip list, `src/data/weak-device-skips.json
 - **Drawing over 33.3 ms in software:** 27 presets. A machine that draws in
   software is in the low tier itself, so this needs no conversion.
 
-Together they are 29 of 2,655, and 15 of those are already out of shuffle and
+Together they are 29 of 2,655, and 16 of those are already out of shuffle and
 autoplay for most visitors because Reduce flashing is on by default.
 
 What the limits rest on:
