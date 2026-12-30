@@ -73,6 +73,20 @@ describe('check:bundle-size boot-path rules', () => {
     expect(leaks[0]).toContain('vendor-codemirror is in the eager load set');
   });
 
+  test('flags the Strudel lab when shared code moves into its chunk', () => {
+    const { read, assetPaths } = build({
+      ...CLEAN_BUILD,
+      'assets/vendor-strudel-l2.js': 'export const p=1;',
+      'assets/index-a1.js':
+        'import{a}from"./vendor-react-b2.js";import{p}from"./vendor-strudel-l2.js";',
+      'assets/runtime-e5.js': 'import{p}from"./vendor-strudel-l2.js";',
+    });
+    const leaks = findBootPathLeaks(INDEX_HTML, assetPaths, read);
+    expect(leaks).toHaveLength(2);
+    expect(leaks[0]).toContain('vendor-strudel is in the eager load set');
+    expect(leaks[1]).toContain('vendor-strudel is in the runtime load set');
+  });
+
   test('flags three.js reached statically from the entry', () => {
     const { read, assetPaths } = build({
       ...CLEAN_BUILD,

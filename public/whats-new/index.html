@@ -71,7 +71,7 @@ details ul{margin:.2em 0 .8em;padding-left:1.3em}
 <div class="wn-stats">
 <p class="wn-stat">6 releases since 2024</p>
 <p class="wn-stat">latest v1.5.0 on Oct 21, 2026</p>
-<p class="wn-stat">150 changes in progress</p>
+<p class="wn-stat">151 changes in progress</p>
 </div>
 <figure class="wn-chart">
 <figcaption>Releases per quarter</figcaption>
@@ -235,7 +235,8 @@ details ul{margin:.2em 0 .8em;padding-left:1.3em}
 <li>The <code>stims:shortcuts:open</code> and <code>stims:credits:open</code> window listeners, which nothing dispatched (#1580).</li>
 <li>The <code>stims:wide-gamut</code> storage flag and <code>core/wide-gamut.ts</code>. No screen set it, and on WebGPU it narrowed colours instead of widening them (pure red 241 came out 178), so the two backends disagreed. Output is sRGB on both backends, as it was by default.</li></ul>
 <h4>Fixed</h4>
-<ul><li>Presets that came up solid black or white in browsers that draw with WebGPU, such as Chrome, draw their picture again: 75 found on a Mac, 58 of them in the library. They were right on WebGL all along. On WebGPU, Stims never made the blurred picture for a preset that asks for it as <code>GetBlur1(uv)</code>, skipped shader lines with a function it didn't know, and got some arithmetic wrong. About 850 more presets look different on WebGPU, most of them closer to WebGL now, and 19 presets that flash too much with their picture back, or with the new one, carry the ⚡ Flashing label. Almost nothing changes on WebGL (#2013).</li>
+<ul><li>The first visit no longer downloads the Strudel live-coding lab, 183 KB compressed that only <code>?strudel=1</code> uses. A Vite update on December 22 moved a helper that every part of the page needs into the lab's file, so everyone fetched all of it before the start page could take a click. The size check now fails if that happens again.</li>
+<li>Presets that came up solid black or white in browsers that draw with WebGPU, such as Chrome, draw their picture again: 75 found on a Mac, 58 of them in the library. They were right on WebGL all along. On WebGPU, Stims never made the blurred picture for a preset that asks for it as <code>GetBlur1(uv)</code>, skipped shader lines with a function it didn't know, and got some arithmetic wrong. About 850 more presets look different on WebGPU, most of them closer to WebGL now, and 19 presets that flash too much with their picture back, or with the new one, carry the ⚡ Flashing label. Almost nothing changes on WebGL (#2013).</li>
 <li>Waves drawn at full strength show on top of a preset's shapes on WebGPU, where they were painted underneath. Boiling Comfortably Numb Mix and two other presets came up black because of it (#2013).</li>
 <li>Presets that roll several random numbers per pixel get a new number for each roll on WebGPU (#2023).</li>
 <li>25 presets whose shaders have a loop with an early stop, a loop limited by a running value, or a helper function of their own run that shader on WebGPU, where Stims used to draw a rough stand-in. Mandelbulb Slideshow, Learning Curve and On Silent Paths are among them (#2013).</li>
