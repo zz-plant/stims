@@ -227,7 +227,13 @@
         "wire",
         "preset"
       ],
-      "order": 915
+      "order": 915,
+      "sensoryProfile": {
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.447,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
+      }
     },
     {
       "id": "shifter-glassworms-flare",
@@ -353,7 +359,13 @@
         "geometry",
         "preset"
       ],
-      "order": 924
+      "order": 924,
+      "sensoryProfile": {
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 8,
+        "meanLuminance": 0.277,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
+      }
     },
     {
       "id": "eos-starburst-05-phasing",
@@ -451,7 +463,13 @@
         "acid",
         "preset"
       ],
-      "order": 931
+      "order": 931,
+      "sensoryProfile": {
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 3,
+        "meanLuminance": 0.736,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
+      }
     },
     {
       "id": "shifter-curlique",
@@ -1195,11 +1213,10 @@
       ],
       "order": 1024,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 3,
-        "meanLuminance": 0.09253865507195917,
-        "maxLuminanceDelta": 0.13735351562499998,
-        "measuredAt": "2026-12-29T03:46:19.023Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 6,
+        "meanLuminance": 0.146,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -1632,11 +1649,10 @@
       ],
       "order": 1108,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.005049144241977201,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T01:36:44.313Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.01,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -1652,11 +1668,10 @@
       ],
       "order": 1116,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.029319283553244584,
-        "maxLuminanceDelta": 0.142626953125,
-        "measuredAt": "2026-12-25T04:40:29.088Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 7,
+        "meanLuminance": 0.496,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -1992,11 +2007,10 @@
       ],
       "order": 1294,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.03871555906356127,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T05:03:03.944Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 7,
+        "meanLuminance": 0.119,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -2072,11 +2086,10 @@
       ],
       "order": 1318,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.09097706532971542,
-        "maxLuminanceDelta": 0.1604248046875,
-        "measuredAt": "2026-12-25T04:44:49.576Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 38,
+        "meanLuminance": 0.787,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -2112,11 +2125,10 @@
       ],
       "order": 1322,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.0046919055952026984,
-        "maxLuminanceDelta": 0.337744140625,
-        "measuredAt": "2026-12-29T03:04:23.830Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.417,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -2132,11 +2144,10 @@
       ],
       "order": 1338,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.42235984676234584,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-25T04:59:22.773Z"
+        "flashRiskLevel": "low",
+        "maxTransitionsPerSecondEstimate": 1,
+        "meanLuminance": 0.346,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -2171,11 +2182,10 @@
       ],
       "order": 1344,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.8323963322463634,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T01:47:32.455Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.01,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -2489,11 +2499,10 @@
       ],
       "order": 1384,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.542012955446842,
-        "maxLuminanceDelta": 0.1076904296875,
-        "measuredAt": "2026-12-25T05:08:54.477Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.614,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -2729,11 +2738,10 @@
       ],
       "order": 1404,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.2291067647503062,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-25T04:18:26.964Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.307,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -2987,11 +2995,10 @@
       ],
       "order": 1431,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.10774092859039144,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:28:47.492Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 12,
+        "meanLuminance": 0.154,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -3027,11 +3034,10 @@
       ],
       "order": 1434,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.12222764031778614,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:58:26.861Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 3,
+        "meanLuminance": 0.128,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -3516,11 +3522,10 @@
       ],
       "order": 1518,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.004337416497615448,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:02:32.931Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 19,
+        "meanLuminance": 0.009,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -4087,11 +4092,10 @@
       ],
       "order": 1645,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.022767093814691754,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T04:24:58.572Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 41,
+        "meanLuminance": 0.592,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -4206,11 +4210,10 @@
       ],
       "order": 1665,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.008991631955952,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-25T04:18:26.964Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.063,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -4286,11 +4289,10 @@
       ],
       "order": 1673,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.17294993063295616,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T01:47:32.455Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.211,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -4424,11 +4426,10 @@
       ],
       "order": 1703,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.32569779589322634,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:39:49.045Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 9,
+        "meanLuminance": 0.337,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -4543,11 +4544,10 @@
       ],
       "order": 1731,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.19908890184139122,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-25T04:44:49.576Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.056,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -6408,11 +6408,10 @@
       ],
       "order": 2055,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.014517177159080718,
-        "maxLuminanceDelta": 0.15053710937500003,
-        "measuredAt": "2026-12-25T04:18:26.964Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 16,
+        "meanLuminance": 0.773,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -6853,7 +6852,13 @@
         "category:drawing",
         "preset"
       ],
-      "order": 2081
+      "order": 2081,
+      "sensoryProfile": {
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 16,
+        "meanLuminance": 0.246,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
+      }
     },
     {
       "id": "cotc-suksma-purple-9-d-rubber-coins-embossed-with-cataverses",
@@ -6868,11 +6873,10 @@
       ],
       "order": 2083,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.0037434465814632886,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-25T04:40:29.088Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 13,
+        "meanLuminance": 0.916,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -7045,11 +7049,10 @@
       ],
       "order": 2096,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.04245381647515463,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T01:36:49.080Z"
+        "flashRiskLevel": "low",
+        "maxTransitionsPerSecondEstimate": 1,
+        "meanLuminance": 0.483,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -7176,11 +7179,10 @@
       ],
       "order": 2107,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.0029690217003571547,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T08:43:11.473Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.032,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -7816,11 +7818,10 @@
       ],
       "order": 2144,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.26912824924431217,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:13:52.367Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.136,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -8637,11 +8638,10 @@
       ],
       "order": 2199,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.38697359877221604,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-25T04:24:47.558Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.364,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -9188,11 +9188,10 @@
       ],
       "order": 2238,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.053276298383515164,
-        "maxLuminanceDelta": 0.19843750000000002,
-        "measuredAt": "2026-12-29T02:55:14.143Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 10,
+        "meanLuminance": 0.198,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -9308,11 +9307,10 @@
       ],
       "order": 2251,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.5056938383680969,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T02:48:21.407Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.529,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -9567,11 +9565,10 @@
       ],
       "order": 2268,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.6264612402082863,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:20:14.850Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 5,
+        "meanLuminance": 0.078,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -10067,11 +10064,10 @@
       ],
       "order": 2303,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.3675908233653701,
-        "maxLuminanceDelta": 0.2957763671875,
-        "measuredAt": "2026-12-25T04:44:49.576Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 5,
+        "meanLuminance": 0.465,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -10266,11 +10262,10 @@
       ],
       "order": 2317,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.031148701616659835,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-25T04:24:47.558Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 3,
+        "meanLuminance": 0.045,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -10326,11 +10321,10 @@
       ],
       "order": 2320,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.14412453089760405,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T04:24:58.572Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 3,
+        "meanLuminance": 0.179,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -10974,11 +10968,10 @@
       ],
       "order": 2359,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.018150362099486606,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T08:43:15.949Z"
+        "flashRiskLevel": "low",
+        "maxTransitionsPerSecondEstimate": 1,
+        "meanLuminance": 0.057,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -11093,11 +11086,10 @@
       ],
       "order": 2367,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.013982951457167514,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T08:43:15.949Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.066,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -11985,11 +11977,10 @@
       ],
       "order": 2430,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.018628341291935246,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:02:32.931Z"
+        "flashRiskLevel": "low",
+        "maxTransitionsPerSecondEstimate": 1,
+        "meanLuminance": 0.101,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -12082,11 +12073,10 @@
       ],
       "order": 2436,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.36885771582576865,
-        "maxLuminanceDelta": 0.13625488281249998,
-        "measuredAt": "2026-12-29T03:28:47.492Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 3,
+        "meanLuminance": 0.331,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -12120,11 +12110,10 @@
       ],
       "order": 2438,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.40013891600949525,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:30:33.914Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 3,
+        "meanLuminance": 0.321,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -12300,11 +12289,10 @@
       ],
       "order": 2449,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.026918886986446636,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T08:43:15.949Z"
+        "flashRiskLevel": "low",
+        "maxTransitionsPerSecondEstimate": 1,
+        "meanLuminance": 0.027,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -12340,11 +12328,10 @@
       ],
       "order": 2454,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.02037987699085058,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-25T04:44:49.576Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 7,
+        "meanLuminance": 0.667,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -12725,7 +12712,13 @@
         "category:dancer",
         "preset"
       ],
-      "order": 2476
+      "order": 2476,
+      "sensoryProfile": {
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.001,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
+      }
     },
     {
       "id": "cotc-eos-glowsticks-v2-03-music-shifter-edit-b-stahl-s-reactive-rmx-v2e-feat-martin-flexi-phat",
@@ -13995,7 +13988,13 @@
         "category:sparkle",
         "preset"
       ],
-      "order": 2562
+      "order": 2562,
+      "sensoryProfile": {
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 10,
+        "meanLuminance": 0.32,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
+      }
     },
     {
       "id": "cotc-hexcollie-ti-n-suksma-zylot-orb-martin-n-flexi-blarffff-roams-drugs-stretch-time-wave-packe",
@@ -14130,11 +14129,10 @@
       ],
       "order": 2569,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.0459759560051778,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T02:56:12.070Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 33,
+        "meanLuminance": 0.289,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -14270,11 +14268,10 @@
       ],
       "order": 2576,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.020931183615197458,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T02:56:12.070Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 5,
+        "meanLuminance": 0.088,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -14430,11 +14427,10 @@
       ],
       "order": 2584,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.07414039396568176,
-        "maxLuminanceDelta": 0.37004394531250007,
-        "measuredAt": "2026-12-29T02:56:16.372Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.495,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -14726,11 +14722,10 @@
       ],
       "order": 2599,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 3,
-        "meanLuminance": 0.0870464982053169,
-        "maxLuminanceDelta": 0.221728515625,
-        "measuredAt": "2026-12-29T03:01:28.170Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 9,
+        "meanLuminance": 0.282,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -14806,11 +14801,10 @@
       ],
       "order": 2603,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.016751310894288544,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:01:28.170Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 5,
+        "meanLuminance": 0.057,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -14905,11 +14899,10 @@
       ],
       "order": 2608,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.049921369069388884,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:06:38.993Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 9,
+        "meanLuminance": 0.184,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -15004,11 +14997,10 @@
       ],
       "order": 2613,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.052462790900387836,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:06:38.993Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 16,
+        "meanLuminance": 0.147,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -15183,11 +15175,10 @@
       ],
       "order": 2622,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.06242816803156202,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:06:38.993Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.142,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -15281,11 +15272,10 @@
       ],
       "order": 2627,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.1724488114388947,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:11:31.253Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.199,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -15381,11 +15371,10 @@
       ],
       "order": 2632,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.04596047522533959,
-        "maxLuminanceDelta": 0.545166015625,
-        "measuredAt": "2026-12-29T03:11:31.253Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 15,
+        "meanLuminance": 0.377,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -15480,11 +15469,10 @@
       ],
       "order": 2637,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.505693526532798,
-        "maxLuminanceDelta": 1,
-        "measuredAt": "2026-12-29T03:13:51.834Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 20,
+        "meanLuminance": 0.744,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -15955,11 +15943,10 @@
       ],
       "order": 2661,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.6163925122218632,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:23:06.893Z"
+        "flashRiskLevel": "low",
+        "maxTransitionsPerSecondEstimate": 1,
+        "meanLuminance": 0.632,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16095,11 +16082,10 @@
       ],
       "order": 2668,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.043478166995265216,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:23:06.893Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 9,
+        "meanLuminance": 0.186,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16413,11 +16399,10 @@
       ],
       "order": 2684,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.037789515630348464,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:26:29.610Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 3,
+        "meanLuminance": 0.924,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16433,11 +16418,10 @@
       ],
       "order": 2685,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.19560262896913674,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:28:02.807Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 12,
+        "meanLuminance": 0.267,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16453,11 +16437,10 @@
       ],
       "order": 2686,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.012141230681074054,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:28:02.807Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 19,
+        "meanLuminance": 0.121,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16492,11 +16475,10 @@
       ],
       "order": 2688,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.02637328265168446,
-        "maxLuminanceDelta": 0.36345214843749996,
-        "measuredAt": "2026-12-29T03:28:02.807Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 5,
+        "meanLuminance": 0.054,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16512,11 +16494,10 @@
       ],
       "order": 2689,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.038379692148670985,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:28:02.807Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 11,
+        "meanLuminance": 0.015,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16531,11 +16512,10 @@
       ],
       "order": 2690,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.019148062494333554,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:28:02.807Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.014,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16571,11 +16551,10 @@
       ],
       "order": 2692,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.020007200957959555,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:28:02.807Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.006,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16651,11 +16630,10 @@
       ],
       "order": 2696,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.05777331362568075,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:28:02.807Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 5,
+        "meanLuminance": 0.366,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16749,11 +16727,10 @@
       ],
       "order": 2701,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.02945295879640885,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:32:05.261Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 9,
+        "meanLuminance": 0.154,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -16967,11 +16944,10 @@
       ],
       "order": 2712,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.2509756845997153,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:32:05.261Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 40,
+        "meanLuminance": 0.116,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -17147,11 +17123,10 @@
       ],
       "order": 2721,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.0760892703784603,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:35:58.749Z"
+        "flashRiskLevel": "low",
+        "maxTransitionsPerSecondEstimate": 1,
+        "meanLuminance": 0.253,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -17246,11 +17221,10 @@
       ],
       "order": 2726,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.08662564446218068,
-        "maxLuminanceDelta": 0.17690429687500003,
-        "measuredAt": "2026-12-29T03:39:07.186Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.063,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -17425,11 +17399,10 @@
       ],
       "order": 2735,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.031033399427099782,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:39:07.186Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 14,
+        "meanLuminance": 0.215,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -17524,11 +17497,10 @@
       ],
       "order": 2740,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.010282058893474305,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:41:51.280Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 20,
+        "meanLuminance": 0.156,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -17783,11 +17755,10 @@
       ],
       "order": 2753,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.2744582229183532,
-        "maxLuminanceDelta": 0.11538085937499999,
-        "measuredAt": "2026-12-29T03:44:25.217Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 40,
+        "meanLuminance": 0.736,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -17803,11 +17774,10 @@
       ],
       "order": 2754,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.019926990449485406,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:44:25.217Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.008,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -17863,11 +17833,10 @@
       ],
       "order": 2757,
       "sensoryProfile": {
-        "flashRiskLevel": "low",
-        "maxTransitionsPerSecondEstimate": 1,
-        "meanLuminance": 0.48845463350149476,
-        "maxLuminanceDelta": 0.10637207031249998,
-        "measuredAt": "2026-12-29T03:44:25.217Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 6,
+        "meanLuminance": 0.471,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -17941,11 +17910,10 @@
       ],
       "order": 2761,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.07617613089284465,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:48:30.018Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 5,
+        "meanLuminance": 0.395,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -17961,11 +17929,10 @@
       ],
       "order": 2762,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 2,
-        "meanLuminance": 0.12519964612324264,
-        "maxLuminanceDelta": 0.12373046874999999,
-        "measuredAt": "2026-12-29T03:57:41.861Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 6,
+        "meanLuminance": 0.185,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -18239,11 +18206,10 @@
       ],
       "order": 2776,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.0266652743172945,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:57:46.327Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.017,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -18398,11 +18364,10 @@
       ],
       "order": 2784,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.05329197785130216,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T03:57:46.327Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.037,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -18796,11 +18761,10 @@
       ],
       "order": 2804,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 3,
-        "meanLuminance": 0.07075329732068047,
-        "maxLuminanceDelta": 0.15910644531249998,
-        "measuredAt": "2026-12-29T04:06:34.497Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.083,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -18954,11 +18918,10 @@
       ],
       "order": 2812,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.05339002100469069,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T04:10:27.832Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 11,
+        "meanLuminance": 0.157,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -18974,11 +18937,10 @@
       ],
       "order": 2813,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.03048996901082282,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T04:10:27.832Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 9,
+        "meanLuminance": 0.157,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -18994,11 +18956,10 @@
       ],
       "order": 2814,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.00916848660032397,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T04:10:27.832Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 9,
+        "meanLuminance": 0.264,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -19054,11 +19015,10 @@
       ],
       "order": 2817,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.026465112392024155,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T04:10:27.832Z"
+        "flashRiskLevel": "medium",
+        "maxTransitionsPerSecondEstimate": 2,
+        "meanLuminance": 0.112,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -19074,11 +19034,10 @@
       ],
       "order": 2818,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 3,
-        "meanLuminance": 0.0660516846038169,
-        "maxLuminanceDelta": 0.17119140625,
-        "measuredAt": "2026-12-29T04:10:27.832Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.06,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -19312,11 +19271,10 @@
       ],
       "order": 2830,
       "sensoryProfile": {
-        "flashRiskLevel": "medium",
-        "maxTransitionsPerSecondEstimate": 3,
-        "meanLuminance": 0.3606774612222338,
-        "maxLuminanceDelta": 0.2001953125,
-        "measuredAt": "2026-12-29T04:17:18.190Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.354,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -19450,11 +19408,10 @@
       ],
       "order": 2837,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.03919003939122262,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T04:17:18.190Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 4,
+        "meanLuminance": 0.094,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -19608,11 +19565,10 @@
       ],
       "order": 2845,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.051403675725270014,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T04:20:20.067Z"
+        "flashRiskLevel": "low",
+        "maxTransitionsPerSecondEstimate": 1,
+        "meanLuminance": 0.095,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -19863,11 +19819,10 @@
       ],
       "order": 2858,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.07856618103201989,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T04:24:12.210Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 6,
+        "meanLuminance": 0.09,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
@@ -19903,11 +19858,10 @@
       ],
       "order": 2860,
       "sensoryProfile": {
-        "flashRiskLevel": "none",
-        "maxTransitionsPerSecondEstimate": 0,
-        "meanLuminance": 0.1728393406655436,
-        "maxLuminanceDelta": 0,
-        "measuredAt": "2026-12-29T04:25:37.294Z"
+        "flashRiskLevel": "high",
+        "maxTransitionsPerSecondEstimate": 37,
+        "meanLuminance": 0.254,
+        "measuredAt": "2026-12-30T06:49:00.000Z"
       }
     },
     {
