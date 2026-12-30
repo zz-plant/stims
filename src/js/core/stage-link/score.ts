@@ -248,20 +248,32 @@ export function level(value: unknown, fallback: number): number | null {
   return Math.min(1, Math.max(0, value));
 }
 
+/** Loops that take longer than this to line up are judged by their busiest
+ * bars all at once. */
+const BARS_CHECKED = 5_040;
+
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+const lcm = (a: number, b: number) => (a / gcd(a, b)) * b;
+
 /** Notes starting in the busiest bar once every part has looped. */
 export function busiestBar(parts: ScorePart[]): number {
-  const longest = Math.max(...parts.map((part) => part.bars));
-  let busiest = 0;
-  for (let bar = 0; bar < longest; bar += 1) {
-    let count = 0;
-    for (const part of parts) {
-      const from = (bar % part.bars) * BEATS_PER_BAR;
-      for (const event of part.events) {
-        if (event.start >= from && event.start < from + BEATS_PER_BAR) {
-          count += Math.max(1, event.notes.length);
-        }
-      }
+  const perBar = parts.map((part) => {
+    const counts = new Array<number>(part.bars).fill(0);
+    for (const event of part.events) {
+      const bar = Math.floor(event.start / BEATS_PER_BAR);
+      counts[bar] = (counts[bar] ?? 0) + Math.max(1, event.notes.length);
     }
+    return counts;
+  });
+  // Loops of 3 and 4 bars meet in every combination, but only over 12.
+  const together = perBar.reduce((bars, { length }) => lcm(bars, length), 1);
+  if (together > BARS_CHECKED) {
+    return perBar.reduce((sum, counts) => sum + Math.max(...counts), 0);
+  }
+  let busiest = 0;
+  for (let bar = 0; bar < together; bar += 1) {
+    let count = 0;
+    for (const counts of perBar) count += counts[bar % counts.length] ?? 0;
     busiest = Math.max(busiest, count);
   }
   return busiest;

@@ -129,6 +129,19 @@ describe('music an AI sends', () => {
     expect(one('keys', 'c3', { volume: 'loud' }).ok).toBe(false);
   });
 
+  test('counts the bar where uneven loops meet, not only the first pass', () => {
+    // Full last bars of three-bar and four-bar loops first land together in
+    // bar 12, long after both have played through once.
+    const full = 'x'.repeat(SCORE_LIMITS.stepsPerBar);
+    const threes = { instrument: 'hat', pattern: `-|-|${full}` };
+    const fours = { instrument: 'clap', pattern: `-|-|-|${full}` };
+    const apart = { tempo: 90, parts: [threes, threes] };
+    expect(parseScore(apart).ok).toBe(true);
+    expect(
+      problem({ tempo: 90, parts: [threes, threes, fours, fours] }),
+    ).toContain(`${4 * SCORE_LIMITS.stepsPerBar} notes start in the busiest`);
+  });
+
   test('refuses a score that would be silent', () => {
     expect(
       problem({ tempo: 90, parts: [{ instrument: 'pad', pattern: '- -' }] }),

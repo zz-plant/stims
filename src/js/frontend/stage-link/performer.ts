@@ -84,6 +84,9 @@ interface Scene {
 const PRESET_TIMEOUT_MS = 9_000;
 const SETTLE_SECONDS = 2;
 const HEARD_WITHIN_MS = 2_500;
+const SOUND_WATCH_MS = 200;
+/** Changing source stops the stage for a moment; stopping audio leaves it so. */
+const STAGE_GONE_MS = 1_200;
 
 const refuse = (refusal: StageRefusal): StageReply => ({ ok: false, refusal });
 
@@ -117,6 +120,7 @@ export class StagePerformer {
   private wantedPreset: string | null = null;
   private runner: ShowRunner | null = null;
   private wordsTimer: ReturnType<typeof setTimeout> | undefined;
+  private soundWatch: ReturnType<typeof setInterval> | undefined;
   private readonly now: () => number;
   /** Counts links, so a command still waiting on something when its link ends
    * can tell. */
@@ -155,6 +159,7 @@ export class StagePerformer {
   }
 
   dispose(): void {
+    clearInterval(this.soundWatch);
     this.runner?.forget();
     this.clearWords();
     this.glides.forget();
@@ -202,6 +207,40 @@ export class StagePerformer {
       this.heard = false;
       throw error;
     }
+    this.watchSound(player);
+  }
+
+  /**
+   * The player has its own way to the speakers, so the page's "Stop audio" and
+   * its source buttons do not reach it. Once the visitor uses either, the AI's
+   * music goes; with the audio stopped for good, its show goes too.
+   */
+  private watchSound(player: MusicPlayer): void {
+    clearInterval(this.soundWatch);
+    let owned = false;
+    let goneFor = 0;
+    this.soundWatch = setInterval(() => {
+      if (this.deps.stillListening()) {
+        owned = true;
+        return;
+      }
+      // Between starting the source and the page saying so.
+      if (!owned) return;
+      if (this.heard) {
+        this.heard = false;
+        player.stop();
+      }
+      const { live, hasSound } = this.deps.view();
+      if (live || hasSound) {
+        clearInterval(this.soundWatch);
+        return;
+      }
+      goneFor += SOUND_WATCH_MS;
+      if (goneFor < STAGE_GONE_MS) return;
+      clearInterval(this.soundWatch);
+      this.runner?.stop();
+      this.clearWords();
+    }, SOUND_WATCH_MS);
   }
 
   private ownsSound(): boolean {

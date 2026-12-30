@@ -51,6 +51,7 @@ let listening: number;
 let duringListen: () => void;
 let played: Score[];
 let playing: Score | null;
+let stillOurs: boolean;
 let sections: number;
 let shown: string[];
 let wrote: Array<[string, number]>;
@@ -102,6 +103,7 @@ beforeEach(() => {
   duringListen = () => {};
   played = [];
   playing = null;
+  stillOurs = true;
   sections = 0;
   shown = [];
   wrote = [];
@@ -121,7 +123,7 @@ beforeEach(() => {
       duringListen();
       view = { ...view, live: true };
     },
-    stillListening: () => true,
+    stillListening: () => stillOurs,
     createPlayer: fakePlayer,
     isPaused: () => paused,
     announce: () => {},
@@ -373,5 +375,43 @@ describe('what arrives is checked here too', () => {
         await performer.perform({ action: 'scene', do: 'recall', name: 'no' }),
       ),
     ).toBe('unknown-scene');
+  });
+});
+
+describe('when the visitor takes the sound back', () => {
+  test('stopping the audio stops the music the AI started', async () => {
+    await performer.begin();
+    await performer.perform(music);
+    expect(playing).not.toBeNull();
+    await Bun.sleep(300);
+    stillOurs = false;
+    view = { ...view, live: false, hasSound: false };
+    await Bun.sleep(300);
+    expect(playing).toBeNull();
+    performer.dispose();
+  });
+
+  test('so does picking another source, and the AI can start again', async () => {
+    await performer.begin();
+    await performer.perform(music);
+    await Bun.sleep(300);
+    stillOurs = false;
+    await Bun.sleep(300);
+    expect(playing).toBeNull();
+
+    stillOurs = true;
+    clock += 60_000;
+    expect((await performer.perform(music)).ok).toBe(true);
+    expect(playing).not.toBeNull();
+    expect(listening).toBe(2);
+    performer.dispose();
+  });
+
+  test('music that nobody touched plays on', async () => {
+    await performer.begin();
+    await performer.perform(music);
+    await Bun.sleep(500);
+    expect(playing).not.toBeNull();
+    performer.dispose();
   });
 });
