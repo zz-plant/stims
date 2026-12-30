@@ -60,6 +60,7 @@
         "public/vendor/**",
         "public/learn/**",
         "screenshots/parity/**",
+        "src/data/preset-frame-cost.json",
         "tests/accessibility/**",
         "tests/fixtures/**"
       ],

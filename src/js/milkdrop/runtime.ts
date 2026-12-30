@@ -965,10 +965,8 @@ export function createMilkdropExperience({
     excludeFromRandom: (entry) =>
       (getActiveAccessibilityPreference().reduceFlashing &&
         hiddenByFlashPreference(entry.sensoryProfile)) ||
-      // Low-tier devices also skip presets the perf corpus measured as too
-      // frame-hungry to hold 60fps on weak hardware. Inert while the
-      // frame-cost sidecar holds no measurement for the preset — see
-      // core/preset-cost-signal.ts for the no-signal contract.
+      // Low-tier devices also skip presets timed as too heavy for them even
+      // at the lowest quality (core/preset-cost-signal.ts).
       shouldSkipPresetForDeviceTier(entry.id) ||
       // A stream overlay (`?stream=1`) shows measured-safe presets only.
       (isStreamModeRequested() && !isSafeForStream(entry.sensoryProfile)),

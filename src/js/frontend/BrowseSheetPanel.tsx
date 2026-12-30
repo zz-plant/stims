@@ -18,6 +18,7 @@ import {
   getActiveAccessibilityPreference,
   subscribeToAccessibilityPreference,
 } from '../core/accessibility-preferences.ts';
+import { shouldSkipPresetForDeviceTier } from '../core/preset-cost-signal.ts';
 import {
   loadPresetVisualVectors,
   MAX_AFFINITY_ANCHORS,
@@ -681,8 +682,9 @@ export function BrowseSheetPanel({
    * Live, the engine's weighted shuffle picks. Before any audio has
    * started there is nothing for it to switch, so pick from the list on
    * screen and start it like a card click. Like that shuffle, it leaves out
-   * the flashing presets even while the list shows them, and falls back to
-   * the whole catalog when nothing else is listed.
+   * the flashing presets even while the list shows them and the ones too
+   * heavy for a weak device, and falls back to the whole catalog when nothing
+   * else is listed.
    */
   const playRandomPreset = () => {
     if (engine.audioActive) {
@@ -690,7 +692,11 @@ export function BrowseSheetPanel({
       return;
     }
     const allowed = (entries: PresetCatalogEntry[]) =>
-      entries.filter((entry) => !hiddenByFlash.has(entry.id));
+      entries.filter(
+        (entry) =>
+          !hiddenByFlash.has(entry.id) &&
+          !shouldSkipPresetForDeviceTier(entry.id),
+      );
     const listed = allowed(sorted);
     const candidates = listed.length > 0 ? listed : allowed(catalog);
     const pool = candidates.filter((entry) => entry.id !== currentPresetId);

@@ -1,45 +1,34 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { readBrowsablePresets } from '../../scripts/preset-catalogs.ts';
 import {
-  collectBundledCatalogIds,
+  findCostProblems,
   PRESET_FRAME_COST_PATH,
-  serializePresetFrameCostData,
+  WEAK_DEVICE_SKIPS_PATH,
 } from '../../scripts/preset-lab-cost-ingest.ts';
-import { parsePresetFrameCostData } from '../../src/js/core/preset-cost-signal.ts';
 
 /**
- * Guards the shipped per-preset frame-cost sidecar the way
- * bundled-first-run-preset.test.ts guards the first-run evidence: the file is
- * a measurement record, so anything that drifts from what the instrument
- * writes — hand-edited numbers, stale formatting, ids the catalog no longer
- * contains — fails here rather than shipping behind the autoplay gate.
- *
- * Regenerating is the deliberate act of re-measuring; the command sequence
- * is at the top of scripts/preset-lab-cost-ingest.ts.
+ * The committed frame costs are measurements, and the list weak devices read
+ * is worked out from them. This fails when either was edited by hand or names
+ * a preset that left the catalog. The commands that write them are at the top
+ * of scripts/preset-lab-cost-ingest.ts.
  */
+describe('committed preset frame costs', () => {
+  const browsableIds = new Set(readBrowsablePresets().map(({ id }) => id));
+  const skipsText = readFileSync(WEAK_DEVICE_SKIPS_PATH, 'utf8');
 
-describe('bundled preset frame-cost sidecar', () => {
-  const sidecarText = readFileSync(PRESET_FRAME_COST_PATH, 'utf8');
-  // A malformed file throws here and fails the whole suite before any
-  // follow-on assertion can misreport the problem.
-  const sidecar = parsePresetFrameCostData(JSON.parse(sidecarText));
-
-  test('is valid against the schema the runtime gate reads', () => {
-    // parsePresetFrameCostData above throws (and fails the suite) on any
-    // malformed entry; reaching here with an object is the assertion.
-    expect(sidecar.version).toBe(1);
+  test('are valid, name presets in Browse and match the skip list', () => {
+    expect(
+      findCostProblems(
+        readFileSync(PRESET_FRAME_COST_PATH, 'utf8'),
+        skipsText,
+        browsableIds,
+      ),
+    ).toEqual([]);
   });
 
-  test('only names presets the bundled catalog actually ships', () => {
-    const catalogIds = collectBundledCatalogIds();
-
-    const unknown = Object.keys(sidecar.entries).filter(
-      (presetId) => !catalogIds.has(presetId),
-    );
-    expect(unknown).toEqual([]);
-  });
-
-  test('is written in the ingest script’s canonical form', () => {
-    expect(sidecarText).toBe(serializePresetFrameCostData(sidecar));
+  test('leave a weak device nearly the whole catalog to play from', () => {
+    const skips: string[] = JSON.parse(skipsText);
+    expect(skips.length).toBeLessThan(browsableIds.size * 0.05);
   });
 });
