@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 149 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 150 changes in progress.
 
 ## Highlights
 
