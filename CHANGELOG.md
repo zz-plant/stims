@@ -111,6 +111,7 @@ _Latest release: **v1.5.0**._
 
 ### Fixed
 
+- The first visit no longer downloads the Strudel live-coding lab, 183 KB compressed that only `?strudel=1` uses. A Vite update on December 22 moved a helper that every part of the page needs into the lab's file, so everyone fetched all of it before the start page could take a click. The size check now fails if that happens again.
 - Presets that came up solid black or white in browsers that draw with WebGPU, such as Chrome, draw their picture again: 75 found on a Mac, 58 of them in the library. They were right on WebGL all along. On WebGPU, Stims never made the blurred picture for a preset that asks for it as `GetBlur1(uv)`, skipped shader lines with a function it didn't know, and got some arithmetic wrong. About 850 more presets look different on WebGPU, most of them closer to WebGL now, and 19 presets that flash too much with their picture back, or with the new one, carry the ⚡ Flashing label. Almost nothing changes on WebGL (#2013).
 - Waves drawn at full strength show on top of a preset's shapes on WebGPU, where they were painted underneath. Boiling Comfortably Numb Mix and two other presets came up black because of it (#2013).
 - Presets that roll several random numbers per pixel get a new number for each roll on WebGPU (#2023).

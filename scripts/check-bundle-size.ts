@@ -64,10 +64,11 @@ const MANIFEST_GZIP_BUDGETS: ReadonlyArray<{ file: string; max: number }> = [
 ];
 
 /**
- * Byte totals cannot see a chunk moving onto the boot path, and two did:
+ * Byte totals cannot see a chunk moving onto the boot path, and three did:
  * CodeMirror (~121 kB gz) became eager through vendor-other, and
  * three/webgpu (~189 kB gz) entered the runtime closure every WebGL session
- * loads. Each rule names a chunk prefix that must stay out of a load set
+ * loads. The Strudel lab (~183 kB gz) followed when a Vite update put the
+ * preload helper every chunk imports into its chunk. Each rule names a chunk prefix that must stay out of a load set
  * (a prefix: `vendor-three` also matches `vendor-three-webgpu`).
  */
 export const BOOT_PATH_RULES: ReadonlyArray<{
@@ -129,6 +130,16 @@ export const BOOT_PATH_RULES: ReadonlyArray<{
     forbidden: 'WebGLRenderer',
     set: 'runtime',
     why: 'the WebGL renderer chunk loads on demand; WebGPU sessions must not fetch it',
+  },
+  {
+    forbidden: 'vendor-strudel',
+    set: 'eager',
+    why: 'the live-coding lab opens only from ?strudel=1; nobody else should download it',
+  },
+  {
+    forbidden: 'vendor-strudel',
+    set: 'runtime',
+    why: 'the engine plays presets without the live-coding lab',
   },
 ];
 
