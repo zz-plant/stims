@@ -1,0 +1,216 @@
+#!/usr/bin/env bun
+/* mac-cost.mjs: times how much work each Stims preset is to draw, in this Mac's Chrome, from toil.fyi:
+   graphics card time (WebGPU) and script time (WebGL), both at the settings the weakest devices get.
+   Run with bun (or node 22+). Installs nothing.
+     bun mac-cost.mjs start    start, or go on where it stopped (works in the background)
+     bun mac-cost.mjs status   how far it is
+     bun mac-cost.mjs wait     the same, but first waits up to 9 minutes for the end
+     bun mac-cost.mjs stop     stop now and close its Chrome; "start" goes on later
+     bun mac-cost.mjs report   print a summary as text
+   Chrome opens without a window, with a temporary empty profile that is deleted at the end, and muted.
+   Results are saved after every few presets in mac-cost-results.tsv beside this file. */
+import { spawn, execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import * as fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const SELF = fileURLToPath(import.meta.url), DIR = dirname(SELF);
+const arg = (k, d) => (process.argv.find((a) => a.startsWith(`--${k}=`)) ?? `--${k}=${d}`).slice(k.length + 3);
+const has = (k) => process.argv.includes(`--${k}`);
+/* After swapCanvas in Stims scripts/daily-check-browser.ts: draw to an own texture. */
+const SWAP = "(()=>{const P=window.GPUCanvasContext?.prototype;if(!P)return;const cf=new WeakMap,tx=new WeakMap;Object.assign(P,{configure(c){cf.set(this,c);tx.get(this)?.destroy();tx.delete(this)},unconfigure(){cf.delete(this)},getConfiguration(){return cf.get(this)??null},\ngetCurrentTexture(){const c=cf.get(this);if(!c)throw Error('canvas context is not configured');const {width:w,height:h}=this.canvas;let t=tx.get(this);if(!t||t.width!==w||t.height!==h){t?.destroy();t=c.device.createTexture({size:[w,h],format:c.format,usage:21});tx.set(this,t)}\nconst s=window.__stage;if(!s||s.x===this||s.t.width<=w)window.__stage={d:c.device,t,f:c.format,x:this};return t}})})()";
+/* Notes when each drawing pass starts and ends on the card, and keeps the WebGL contexts. */
+const HOOK = "(()=>{const w=window;w.__ts=null;const C=w.GPUCommandEncoder?.prototype,V=w.GPUDevice?.prototype;\nif(C&&V){const of=new WeakMap,mk=V.createCommandEncoder;V.createCommandEncoder=function(d){const e=mk.call(this,d);of.set(e,this);return e};\nfor(const k of ['beginRenderPass','beginComputePass']){const o=C[k];C[k]=function(d){const t=w.__ts;if(t&&of.get(this)===t.dev&&t.n+2<=t.max){d={...(d??{}),timestampWrites:{querySet:t.qs,beginningOfPassWriteIndex:t.n,endOfPassWriteIndex:t.n+1}};t.n+=2}return o.call(this,d)}}}\nconst g=HTMLCanvasElement.prototype.getContext;w.__gls=[];HTMLCanvasElement.prototype.getContext=function(k,...a){const c=g.call(this,k,...a);if(c&&/^webgl/.test(k)&&!w.__gls.includes(c))w.__gls.push(c);return c}})()";
+const PAGE = "window.__R=[];window.__log='';window.__ver='';window.__plug=null;\n/* o: mode gpu|cpu, w, h, step, quality, frames, skip, bursts, chunk, chunks, pre, iters (work in one reference pass), settle, boot */\nwindow.__go=async(ids,o)=>{const sl=ms=>new Promise(r=>setTimeout(r,ms)),now=()=>performance.now(),med=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};\nconst gpu=o.mode==='gpu',want=gpu?'webgpu':'webgl';let W,R,f,P=null;\nlocalStorage.setItem('stims:milkdrop:ui','{\"transitionMode\":\"cut\"}');o.quality?localStorage.setItem('stims:quality-preset',o.quality):localStorage.removeItem('stims:quality-preset');\nconst boot=async()=>{P=null;f?.remove();f=document.createElement('iframe');f.width=o.w;f.height=o.h;f.style.border=0;document.body.replaceChildren(f);\nf.src=`/?preset=krash-snowflake-halo&agent=true&renderer=${want}&lockQualityStep=${o.step}`;const t=now();let b='';\nwhile(!(f.contentWindow.__STIMS_AGENT_RENDER_FRAMES__&&(b=f.contentWindow.stims?.agent?.state?.().backend)===want)){if(now()-t>o.boot)throw Error('boot: drew with '+(b||'nothing'));await sl(200)}\nawait sl(1500);W=f.contentWindow;R=W.__STIMS_AGENT_RENDER_FRAMES__;window.__ver=[...W.document.querySelectorAll('script[type=module][src]')].map(s=>s.src.split('/').pop()).join(',')};\n/* A fixed fragment shader: keeps the card busy while a burst of frames queues up behind it, and shows clock speed, heat and other work on the card. */\nconst plug=dev=>{const m=dev.createShaderModule({code:`@vertex fn v(@builtin(vertex_index) i:u32)->@builtin(position) vec4f{return vec4f(f32(i32(i&1u)*4-1),f32(i32(i>>1u)*4-1),0,1);}\n@fragment fn f(@builtin(position) p:vec4f)->@location(0) vec4f{var a=p.xyx*.013;for(var i=0;i<${o.iters};i++){a=fract(a.yzx*1.37+a.zxy*a.xyz+vec3f(.11,.23,.37));}return vec4f(a,1);}`});\nconst pl=dev.createRenderPipeline({layout:'auto',vertex:{module:m,entryPoint:'v'},fragment:{module:m,entryPoint:'f',targets:[{format:'rgba8unorm'}]},primitive:{topology:'triangle-list'}});\nconst side=o.side??1024,tx=dev.createTexture({size:[side,side],format:'rgba8unorm',usage:20}),max=4096,qs=dev.createQuerySet({type:'timestamp',count:max});\nreturn {dev,pl,view:tx.createView(),max,qs,rb:dev.createBuffer({size:max*8,usage:0x204}),mb:dev.createBuffer({size:max*8,usage:9}),each:0}};\nconst burst=async frames=>{const need=P.cpu*frames*1.3+3,n=P.each?Math.min(90,Math.max(8,Math.ceil(need/P.each))):8;const t={dev:P.dev,qs:P.qs,max:P.max,n:0};W.__ts=t;\n{const e=P.dev.createCommandEncoder();for(let i=0;i<n;i++){const p=e.beginRenderPass({colorAttachments:[{view:P.view,loadOp:'clear',storeOp:'store'}]});p.setPipeline(P.pl);p.draw(3);p.end()}P.dev.queue.submit([e.finish()])}\nconst ends=[],c0=now();for(let i=0;i<frames;i++){R({frames:1,deltaMs:33.33,beatPulse:true});ends.push(t.n)}const cpu=(now()-c0)/frames;W.__ts=null;const used=t.n,e=P.dev.createCommandEncoder();\nif(used>=P.max-1)throw Error('too many passes');e.resolveQuerySet(P.qs,0,used,P.rb,0);e.copyBufferToBuffer(P.rb,0,P.mb,0,used*8);P.dev.queue.submit([e.finish()]);await P.mb.mapAsync(1,0,used*8);const T=[...new BigUint64Array(P.mb.getMappedRange(0,used*8).slice(0))];P.mb.unmap();\nconst z=T.reduce((a,b)=>b&&b<a?b:a,T[0]),ms=T.map(x=>x&&x-z<60000000000n?Number(x-z)/1e6:NaN),plugEnd=k=>ms[2*k+1],each=(plugEnd(n-1)-plugEnd(1))/(n-2);\nif(ends[0]===2*n)throw Error('no passes seen');const last=k=>{let m=0;for(let i=(k?ends[k-1]:2*n)+1;i<ends[k];i+=2)if(ms[i]>m)m=ms[i];return m};\nconst from=last(o.skip-1),to=last(frames-1),iv=[];for(let i=2*n;i<used;i+=2){const a=Math.max(from,ms[i]),b=Math.min(to,ms[i+1]);if(ms[i+1]>=ms[i]&&b>a)iv.push([a,b])}iv.sort((a,b)=>a[0]-b[0]);let busy=0,end=-1;for(const [a,b] of iv){if(b>end){busy+=b-Math.max(a,end);end=b}}\nP.cpu=cpu;if(each>0)P.each=each;return {g:busy/(frames-o.skip),wall:(to-from)/(frames-o.skip),cpu,each,passes:(ends[frames-1]-ends[0])/2/(frames-1),n}};\nconst ref=()=>{const a=new Float64Array(64),q={x:.3,y:.7,z:.1};const t=now();for(let i=0;i<4e5;i++){const k=i&63;q.x=Math.sin(q.x+a[k])*.5+q.y;q.y=q.z*.9+a[(k+7)&63]*.1;q.z=Math.abs(q.x)%1;a[k]=q.z}return now()-t};\nfor(const id of ids){let row;const t0=now();try{if(!W){window.__log='boot';await boot()}window.__log='run';\nlet z=7;W.Math.random=()=>{z=z*16807%2147483647;return z/2147483647};\nconst t1=now();W.postMessage({type:'toil:load_preset',presetId:id},'*');while(W.document.querySelector('#stims-main')?.getAttribute('data-active-preset-id')!==id){if(now()-t1>20000)throw Error('did not load');await sl(30)}await sl(o.settle);\nif(W.stims.agent.state().backend!==want)throw Error('drew with '+W.stims.agent.state().backend);W.__STIMS_AGENT_FREEZE_RENDERING__?.();\nif(gpu){for(let i=0;i<3;i++){R({frames:o.pre,deltaMs:33.33,beatPulse:true});await sl(o.settle/4)}\nconst dev=W.__stage?.d;if(!dev)throw Error('nothing drew to the stage');if(!P||P.dev!==dev){P={...plug(dev),cpu:1};for(let i=0;i<3;i++)await burst(o.skip+2)}\nconst B=[];for(let i=0;i<o.bursts;i++){B.push(await burst(o.frames));const [a,b]=B.slice(-2);if(i>=2&&Math.abs(a.g-b.g)<=.05*Math.max(a.g,b.g))break;await sl(40)}\nconst L=B.slice(-5),g=med(L.map(b=>b.g));row=[id,g,(Math.max(...L.map(b=>b.g))-Math.min(...L.map(b=>b.g)))/g,med(L.map(b=>b.wall)),med(L.map(b=>b.cpu)),med(L.map(b=>b.each)),med(L.map(b=>b.passes)),B.length];window.__size=W.__stage.t.width+'x'+W.__stage.t.height}\nelse{const gl=[...W.__gls].filter(g=>!g.isContextLost()).sort((a,b)=>b.canvas.width*b.canvas.height-a.canvas.width*a.canvas.height)[0];if(!gl)throw Error('no WebGL context');\nfor(let i=0;i<3;i++){R({frames:o.pre,deltaMs:33.33,beatPulse:true});gl.finish();await sl(o.settle/4)}\nconst B=[],F=[ref()];for(let i=0;i<o.bursts;i++){const c=[];for(let j=0;j<o.chunks;j++){const t=now();R({frames:o.chunk,deltaMs:33.33,beatPulse:true});c.push((now()-t)/o.chunk);gl.finish();if(j%4===3)await sl(0)}c.sort((a,b)=>a-b);const k=c.slice(1,-2);B.push([k.reduce((a,b)=>a+b,0)/k.length,c[c.length-2]]);F.push(ref());const [a,b]=B.slice(-2);if(i&&Math.abs(a[0]-b[0])<=.05*Math.max(a[0],b[0]))break;await sl(20)}\nconst L=B.slice(-2),c=(L[0][0]+L[1][0])/2;row=[id,c,Math.abs(L[0][0]-L[1][0])/c,Math.max(...L.map(b=>b[1])),0,Math.min(...F),0,B.length];window.__size=gl.drawingBufferWidth+'x'+gl.drawingBufferHeight}\nrow=row.map((v,i)=>i&&i<7?+v.toFixed(4):v);row.push(Math.round(now()-t0));if(!(row[1]>0))throw Error('read '+row[1]);if(W.stims.agent.state().backend!==want)throw Error('left '+want)}\ncatch(e){row=[id,'E',String(e.message||e).replace(/\\s+/g,' ').slice(0,60)];W=null}\nwindow.__R.push(row)}f?.remove();window.__log='done'};";
+/* How fast this Mac runs script, in the style of the Lighthouse benchmark index. */
+const INDEX = "(()=>{const run=f=>{const t=performance.now();let n=0;while(performance.now()-t<500||n%10){f(n);n++}return n/10/((performance.now()-t)/1000)};\nconst a=run(()=>{let s='';for(let j=0;j<10000;j++)s+='a';if(s.length===1)throw Error()}),x=[],y=[];for(let i=0;i<1e5;i++)x[i]=y[i]=i;\nconst b=run(n=>{const s=n%2?y:x,t=n%2?x:y;for(let j=0;j<s.length;j++)t[j]=s[j]});return String(Math.round((a+b)/2))})()";
+/* The 43 presets measured on Oct 12. */
+const OLD = ["aderrasi-potion-of-spirits", "dbleja-hovering-over-mars", "dbleja-hovering-over-pluto", "dbleja-inside-the-tree-blue-mix", "eos-apocalypse", "eos-dark-side-of-the-moon-clean-mix", "eos-ether", "eos-ether-posession-phat-edit-v3", "eos-glowsticks-v2-03-music", "eos-heater-core-c", "eos-matrix-cube-c", "eos-phat-cat-scan-nirvana", "eos-phat-cubetrace-v2", "eos-phat-dark-heart", "eos-phat-linear-clouds-v2", "eos-phat-magnetosphere-13-pulsar", "eos-phat-vacuum-deification", "eos-quasar", "eos-starburst-05-phasing", "evet-proteus-core-element-5", "evet-responsive-acid-iris", "geiss-bipolar-x", "geiss-casino", "geiss-happy-drops", "krash-rovastar-cerebral-demons-stars", "orb-acid-in-my-eyes", "orb-cloud-scope", "orb-radiation", "orbasonic", "phat-rovastar-eos-square-faces-v2", "phat-zylot-eos-trippy-rotation", "pieturp-sunflare", "rovastar-and-idiot24-7-abstract-psychaos", "rovastar-dark-ritual-star-of-destiny-denied-mix", "rovastar-harlequins-liquid-dragon", "rovastar-mosaics-of-ages", "rovastar-oozing-resistance", "rovastar-parallel-universe", "shifter-curlique", "shifter-glassworms-flare", "shifter-snakeskin", "shifter-spectro", "shifter-swarm"];
+const SITE = arg('site', 'https://toil.fyi'), TEST = has('test'), WINDOW = has('window');
+const TSV = join(DIR, 'mac-cost-results.tsv'), STATE = join(DIR, 'mac-cost-state.json'), STOP = join(DIR, 'mac-cost-stop'), LOG = join(DIR, 'mac-cost.log');
+const CHROME = arg('chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
+/** What each pass measures. gpu: twice the laptop's width and height, so four times its pixels. */
+const LAPTOP = { w: 1366, h: 768, step: 6, quality: 'performance' };
+const HARD = TEST ? { frames: 8, skip: 2, bursts: 3, iters: 2, side: 64, settle: 300, pre: 3, boot: 90000 } : { frames: 14, skip: 4, bursts: 8, iters: 600, settle: 400, pre: 15, boot: 60000 };
+const SOFT = { chunk: 5, chunks: 12, bursts: 6, settle: 250, pre: 20, boot: 90000 };
+const BIG = TEST ? { w: 320, h: 180 } : { w: 2732, h: 1536 };
+const PASS = {
+  check: { ...LAPTOP, ...HARD, ...BIG, mode: 'gpu' }, checkcpu: { ...LAPTOP, ...SOFT, mode: 'cpu' },
+  gpu: { ...LAPTOP, ...HARD, ...BIG, mode: 'gpu' }, cpu: { ...LAPTOP, ...SOFT, mode: 'cpu' },
+  gpu2: { ...LAPTOP, ...HARD, ...BIG, mode: 'gpu' }, cpu2: { ...LAPTOP, ...SOFT, mode: 'cpu' },
+  small: { ...LAPTOP, ...HARD, ...(TEST ? BIG : {}), mode: 'gpu' },
+  step1: { ...HARD, w: 1280, h: 720, ...(TEST ? BIG : {}), step: 1, quality: '', mode: 'gpu' },
+};
+/** Some light, some heavy. */
+const CHECK = ['krash-snowflake-halo', 'geiss-smoke-trail', 'eos-apocalypse', 'shifter-glassworms-flare', 'shifter-curlique', 'zylot-heaven-bloom-nz'];
+const BATCH = 40;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const read = (f, d) => { try { return fs.readFileSync(f, 'utf8'); } catch { return d; } };
+const state = () => JSON.parse(read(STATE, '{}'));
+const save = (s) => { fs.writeFileSync(STATE + '.tmp', JSON.stringify({ ...state(), ...s })); fs.renameSync(STATE + '.tmp', STATE); };
+const command = (pid) => { try { return execFileSync('/bin/ps', ['-ww', '-p', String(pid), '-o', 'command='], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; } };
+const alive = (pid) => command(pid).includes('mac-cost.mjs');
+const running = () => { const s = state(); return s.pid && !s.ended && alive(s.pid); };
+/** Rows: pass, id, then ms a frame, spread, wall or slowest, script ms (gpu passes), reference, passes a frame, tries, time taken; or E and a reason. */
+const rows = () => read(TSV, '').split('\n').filter(Boolean).map((l) => l.split('\t'));
+const say = (t) => fs.appendFileSync(LOG, `${new Date().toISOString()} ${t}\n`);
+
+/* ---------- Chrome over its own debugging port, nothing installed ---------- */
+let chrome = null, profile = null, port = 0, drop = () => {};
+async function openChrome() {
+  profile = fs.mkdtempSync(join(tmpdir(), 'mac-cost-'));
+  chrome = spawn(CHROME, [
+    ...(WINDOW ? [] : ['--headless=new']), '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+    '--no-first-run', '--no-default-browser-check', '--mute-audio', '--use-mock-keychain', '--password-store=basic',
+    '--disable-extensions', '--disable-sync', '--disable-component-update', '--disable-background-networking',
+    '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
+    '--enable-unsafe-webgpu', '--disable-dawn-features=timestamp_quantization', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required',
+    '--force-device-scale-factor=1', '--window-size=1000,700',
+    ...arg('flags', '').split(' ').filter(Boolean), 'about:blank',
+  ], { stdio: 'ignore' });
+  save({ profile, chromePid: chrome.pid }); let failed = null; chrome.on('error', (e) => { failed = e; }); chrome.on('exit', () => drop());
+  for (let i = 0; i < 150; i++) {
+    if (failed) throw Error(`Chrome did not open: ${failed.message}`);
+    port = Number(read(join(profile, 'DevToolsActivePort'), '').split('\n')[0]); if (port) return; await sleep(200);
+  }
+  throw Error('Chrome did not open in 30 s');
+}
+async function closeChrome() {
+  const c = chrome; chrome = null;
+  if (c && c.exitCode === null && c.signalCode === null) {
+    c.kill('SIGTERM'); for (let i = 0; i < 50 && c.exitCode === null && c.signalCode === null; i++) await sleep(100);
+    if (c.exitCode === null && c.signalCode === null) c.kill('SIGKILL'); await sleep(300);
+  }
+  // Only ever the folder made by mkdtempSync above.
+  if (profile?.startsWith(join(tmpdir(), 'mac-cost-'))) fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  profile = null; save({ profile: null, chromePid: null });
+}
+async function openPage() {
+  const t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT', signal: AbortSignal.timeout(20000) })).json();
+  const ws = new WebSocket(t.webSocketDebuggerUrl); const waiting = new Map(); let n = 0;
+  await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(Error('no answer from Chrome')); setTimeout(() => no(Error('no answer from Chrome')), 20000); });
+  ws.onmessage = (m) => { const d = JSON.parse(m.data), w = waiting.get(d.id); if (w) { waiting.delete(d.id); d.error ? w[1](Error(d.error.message)) : w[0](d.result); } };
+  let gone = false; drop = ws.onclose = () => { gone = true; const all = [...waiting.values()]; waiting.clear(); for (const w of all) w[1](Error('Chrome closed')); };
+  const send = (method, params = {}, ms = 60000) => new Promise((ok, no) => {
+    if (gone) return no(Error('Chrome closed'));
+    const id = ++n, timer = setTimeout(() => { waiting.delete(id); no(Error('no answer from the page')); }, ms);
+    waiting.set(id, [(v) => { clearTimeout(timer); ok(v); }, (e) => { clearTimeout(timer); no(e); }]);
+    try { ws.send(JSON.stringify({ id, method, params })); } catch (e) { clearTimeout(timer); waiting.delete(id); no(e); }
+  });
+  const run = async (expression, ms) => { const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, ms); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
+  await send('Network.enable');
+  // Keep this run out of the site's visitor counts.
+  await send('Network.setBlockedURLs', { urls: ['*://*/api/*', '*cloudflareinsights.com*'] });
+  await send('Page.enable'); await send('Page.addScriptToEvaluateOnNewDocument', { source: SWAP + ';' + HOOK }); await send('Page.navigate', { url: `${SITE}/robots.txt` });
+  for (let i = 0; ; i++) { if (await run(`location.origin===${JSON.stringify(SITE)}&&document.readyState==='complete'`).catch(() => false)) break; if (i > 100) throw Error(`${SITE} did not open`); await sleep(300); }
+  await run(PAGE + ';0');
+  return { run, close: async () => { try { ws.close(); } catch {} if (!gone) await fetch(`http://127.0.0.1:${port}/json/close/${t.id}`, { signal: AbortSignal.timeout(5000) }).catch(() => {}); } };
+}
+const GPU = `(async()=>{const g=document.createElement('canvas').getContext('webgl'),e=g?.getExtension('WEBGL_debug_renderer_info');const a=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});return JSON.stringify({webgl:g?String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)):'none',webgpu:a?[a.info.vendor,a.info.architecture,a.info.description].filter(Boolean).join(' '):'none',fallback:Boolean(a?.info.isFallbackAdapter),chrome:navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1]})})()`;
+const LIST = `(async()=>{const g=u=>fetch(u,{cache:'no-store'}).then(r=>r.json()),b='/milkdrop-presets/';const [c,l]=await Promise.all([g(b+'catalog.json'),g(b+'libraries/projectm-cream-of-the-crop/catalog.json')]);return JSON.stringify([...new Set([...c.presets,...l.presets].map(p=>p.id))])})()`;
+class Stop extends Error {}
+const stopping = () => { if (fs.existsSync(STOP)) throw new Stop('stopped when asked'); };
+
+/** Measures ids as one pass, saving rows as they come. A page that hangs or dies is replaced. */
+async function measure(pass, ids) {
+  const done = new Set(rows().filter((r) => r[0] === pass).map((r) => r[1])), hung = new Map(); let barren = 0;
+  const left = () => ids.filter((i) => !done.has(i));
+  const put = (r) => { fs.appendFileSync(TSV, [pass, ...r].join('\t') + '\n'); done.add(r[0]); };
+  while (left().length) {
+    stopping(); const batch = left().slice(0, BATCH); let page = null, seen = 0, good = 0;
+    try {
+      if (!chrome || chrome.exitCode !== null || chrome.signalCode !== null) { await closeChrome(); await openChrome(); }
+      page = await openPage(); await page.run(`window.__go(${JSON.stringify(batch)},${JSON.stringify(PASS[pass])});0`);
+      for (let quiet = 0; ; ) {
+        await sleep(2000); const [log, news, size, ver] = JSON.parse(await page.run(`JSON.stringify([window.__log,window.__R.slice(${seen}),window.__size,window.__ver])`, 150000));
+        for (const r of news) { put(r); if (r[1] !== 'E') good++; }
+        seen += news.length; quiet = news.length ? 0 : quiet + 1;
+        save({ pass, left: left().length, sizes: { ...state().sizes, [pass]: size } }); if (ver && ver !== state().ver) { save({ ver }); say(`site version ${createHash('sha256').update(ver).digest('hex').slice(0, 10)}`); }
+        if (log === 'done') break; stopping(); if (quiet > (TEST ? 150 : 60)) throw Error('stuck');
+      }
+    } catch (e) {
+      if (e instanceof Stop) throw e; stopping();
+      const id = left()[0]; say(`${e.message} at ${id}`); await closeChrome();
+      if (id) { hung.set(id, (hung.get(id) ?? 0) + 1); if (hung.get(id) > 1) put([id, 'E', `twice: ${e.message}`.slice(0, 60)]); }
+    }
+    await page?.close();
+    barren = good ? 0 : barren + 1; if (barren >= 4) throw Error('four tries in a row measured nothing; see mac-cost.log'); if (barren) await sleep(barren * 10000);
+  }
+}
+/** After a hard kill: close the Chrome this script left open and delete its folder. */
+async function tidy() {
+  const { profile: p, chromePid } = state(); if (!p?.startsWith(join(tmpdir(), 'mac-cost-'))) return;
+  if (command(chromePid).includes(p)) { process.kill(chromePid, 'SIGKILL'); await sleep(1000); }
+  fs.rmSync(p, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); save({ profile: null, chromePid: null });
+}
+async function work() {
+  await tidy();
+  save({ pid: process.pid, ended: null, error: null, started: state().started ?? new Date().toISOString() });
+  if (process.platform === 'darwin') spawn('/usr/bin/caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore' }).unref();
+  let end = 'finished', error = null;
+  for (const s of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(s, () => fs.writeFileSync(STOP, ''));
+  setInterval(() => { if (fs.existsSync(STOP)) chrome?.kill('SIGKILL'); }, 500).unref();
+  try {
+    await openChrome(); const page = await openPage(); const gpu = JSON.parse(await page.run(GPU));
+    if (!TEST && (gpu.webgpu === 'none' || gpu.fallback || /swiftshader|llvmpipe|software/i.test(gpu.webgl + gpu.webgpu)))
+      throw Error(`This Chrome does not draw with WebGPU on the graphics card (WebGPU: ${gpu.webgpu}, WebGL: ${gpu.webgl}).`);
+    let { list } = state();
+    // The same mixed-up order every time, so heat or other work on the Mac does not favor one part of the catalog.
+    if (!list) { const ids = JSON.parse(await page.run(LIST)), key = (i) => createHash('sha256').update(i).digest('hex'); list = arg('ids', '') ? arg('ids', '').split(',') : ids.sort((a, b) => (key(a) < key(b) ? -1 : 1)); }
+    const index = JSON.parse(await page.run(INDEX)); save({ gpu, list, index }); await page.close(); say(`gpu ${JSON.stringify(gpu)}; script speed ${index}; ${list.length} presets`);
+    await measure('check', CHECK); await measure('checkcpu', CHECK);
+    const val = (p) => new Map(rows().filter((r) => r[0] === p && r[2] !== 'E').map((r) => [r[1], r])), g = val('check'), c = val('checkcpu');
+    const missing = CHECK.filter((i) => !g.has(i) || !c.has(i)), each = [...g.values()].map((r) => Number(r[6])), swing = Math.max(...each) / Math.min(...each);
+    save({ check: `${CHECK.length - missing.length} of ${CHECK.length} measured, reference ${Math.min(...each).toFixed(3)} to ${Math.max(...each).toFixed(3)} ms; ${CHECK.filter((i) => g.has(i) && c.has(i)).map((i) => `${i.split('-').slice(0, 2).join('-')} ${Number(g.get(i)[2]).toFixed(2)}/${Number(c.get(i)[2]).toFixed(2)}`).join(', ')} (graphics/script ms)` });
+    if (!TEST && (missing.length > 1 || !(swing < 1.5))) throw Error(`The self-check failed: ${state().check}.`);
+    for (let i = 0; i < list.length; i += BATCH) { const ids = list.slice(i, i + BATCH); await measure('gpu', ids); await measure('cpu', ids); }
+    // Evidence: do readings repeat, does the time grow with the number of pixels, and do they rank presets as the Oct 12 readings did?
+    const some = (n, from) => (TEST ? list.slice(0, 1) : list.slice(from, from + n));
+    await measure('step1', OLD.filter((i) => list.includes(i)));
+    await measure('small', some(120, 300)); await measure('gpu2', some(150, 600)); await measure('cpu2', some(150, 600));
+    // Readings that jumped about, or were taken while something else used the Mac, are taken again.
+    for (const p of ['gpu', 'cpu']) {
+      const all = rows().filter((r) => r[0] === p), refs = all.filter((r) => r[2] !== 'E').map((r) => Number(r[6])).sort((a, b) => a - b), usual = refs[refs.length >> 1];
+      await measure(p + '2', all.filter((r) => r[2] === 'E' || Number(r[3]) > 0.15 || Number(r[6]) > usual * 1.15).map((r) => r[1]));
+    }
+  } catch (e) { if (e instanceof Stop || fs.existsSync(STOP)) end = 'stopped'; else { end = 'failed'; error = e.message; } }
+  await closeChrome(); fs.rmSync(STOP, { force: true }); save({ ended: end, error, note: '' }); say(`${end} ${error ?? ''}`); process.exit(0);
+}
+function status() {
+  const s = state(), r = rows(); if (!s.pid) return 'Not started.';
+  const n = (p) => r.filter((x) => x[0] === p), bad = r.filter((x) => x[2] === 'E').length, last = [...n('gpu').slice(-60), ...n('cpu').slice(-60)].map((x) => Number(x[9])).filter(Boolean), each = last.reduce((a, b) => a + b, 0) / (last.length || 1) / 1000 + 0.15;
+  const where = running() ? 'Running' : s.ended === 'finished' ? 'Finished' : s.ended === 'stopped' ? 'Stopped; "start" goes on' : `Not running${s.error ? ': ' + s.error : '; "start" goes on'}`;
+  const total = (s.list?.length ?? 0) * 2, done = n('gpu').length + n('cpu').length;
+  return [where, `Graphics: WebGPU ${s.gpu?.webgpu ?? '?'}; ${s.gpu?.webgl ?? '?'}; Chrome ${s.gpu?.chrome ?? '?'}; script speed ${s.index ?? '?'}`, `Self-check: ${s.check ?? 'not done yet'}`,
+    `Graphics readings: ${n('gpu').length} of ${s.list?.length ?? '?'}; script readings: ${n('cpu').length} of ${s.list?.length ?? '?'}; ${bad} failed`,
+    ...(done && done < total ? [`${(each * 2).toFixed(1)} s a preset, about ${(((total - done) * each) / 60).toFixed(0)} minutes left before the repeats`] : []),
+    `Repeats and checks: ${['step1', 'small', 'gpu2', 'cpu2'].map((p) => n(p).length).join(', ')}`].join('\n');
+}
+/** Short enough to pass on as text: the summary and the heaviest presets. The whole file is mac-cost-results.tsv. */
+function report() {
+  const s = state(), r = rows(), good = (p) => r.filter((x) => x[0] === p && x[2] !== 'E').sort((a, b) => Number(b[2]) - Number(a[2]));
+  const spread = (p) => { const v = good(p).map((x) => Number(x[2])); return `${p} ${v.length}: ` + [0, 0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 0.9, 1].map((q) => v[Math.min(v.length - 1, Math.floor(q * v.length))]).join(' '); };
+  const body = [`mac-cost 1; ${s.ended ?? 'unfinished'}; started ${s.started}`, `WebGPU ${s.gpu?.webgpu}; ${s.gpu?.webgl}; Chrome ${s.gpu?.chrome}; script speed ${s.index}`, `self-check: ${s.check}`, `sizes ${JSON.stringify(s.sizes)}`,
+    `results file: ${r.length} lines, sha256 ${createHash('sha256').update(read(TSV, '')).digest('hex')}`, 'ms a frame, from the heaviest: top, 1%, 2%, 5%, 10%, 25%, half, 90%, lightest', ...Object.keys(PASS).map(spread),
+    'heaviest on the graphics card', ...good('gpu').slice(0, 60).map((x) => `${x[1]} ${x[2]}`), 'heaviest in script', ...good('cpu').slice(0, 60).map((x) => `${x[1]} ${x[2]}`), 'failed', ...r.filter((x) => x[2] === 'E').map((x) => x.join(' '))].join('\n');
+  return `-----BEGIN MAC-COST-----\n${body}\n-----END MAC-COST----- lines ${body.split('\n').length} sha256 ${createHash('sha256').update(body).digest('hex').slice(0, 16)}`;
+}
+const cmd = process.argv[2];
+if (cmd === 'start') {
+  if (running()) console.log('Already running.\n' + status());
+  else {
+    if (!fs.existsSync(CHROME)) { console.error(`No Google Chrome at ${CHROME}`); process.exit(1); }
+    await tidy();
+    // Nothing but a self-check so far: do that again from the start.
+    if (!rows().some((r) => !r[0].startsWith('check'))) for (const f of [TSV, STATE]) fs.rmSync(f, { force: true });
+    fs.rmSync(STOP, { force: true }); save({ pid: null, ended: null, error: null, check: null });
+    const kid = spawn(process.execPath, [SELF, 'work', ...process.argv.slice(3)], { detached: true, stdio: ['ignore', fs.openSync(LOG, 'a'), fs.openSync(LOG, 'a')] }); save({ pid: kid.pid }); kid.unref();
+    for (let i = 0; i < 90 && running() && !state().check; i++) await sleep(1000); console.log(status());
+  }
+} else if (cmd === 'work') await work();
+else if (cmd === 'stop') { if (!running()) console.log('Not running.'); else { fs.writeFileSync(STOP, ''); for (let i = 0; i < 120 && running(); i++) await sleep(1000); console.log(running() ? 'Still stopping; ask status again.' : status()); } }
+else if (cmd === 'wait') { for (let i = 0; i < 540 && running(); i++) await sleep(1000); console.log(status()); }
+else if (cmd === 'report') console.log(report());
+else console.log(cmd === 'status' ? status() : read(SELF, '').split('*/')[0]);
+process.exit(0);
