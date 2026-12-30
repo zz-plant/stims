@@ -113,6 +113,16 @@ async function goLive(page: Page) {
     { timeout: 60000 },
   );
   await page.waitForSelector('#stims-visualizer canvas', { timeout: 30000 });
+  // The stage grows when the start page's header goes, and the canvas follows
+  // up to 250 ms later. A buffer read in between is still the shorter one.
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>(
+      '#stims-visualizer canvas',
+    );
+    if (!canvas) return false;
+    const { width, height } = canvas.getBoundingClientRect();
+    return Math.abs(canvas.height - (canvas.width * height) / width) <= 1;
+  });
 }
 
 /**
