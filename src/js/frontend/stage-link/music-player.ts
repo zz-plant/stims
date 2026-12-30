@@ -23,6 +23,7 @@ import {
   type ScorePart,
 } from '../../core/stage-link/score.ts';
 import type { ShowEnding } from '../../core/stage-link/show.ts';
+import { createPhoneSpeakers } from './phone-speakers.ts';
 import {
   createNoise,
   createRoom,
@@ -239,6 +240,7 @@ export function createMusicPlayer(
   context: AudioContext = new AudioContext(),
 ): MusicPlayer {
   void context.resume();
+  const speakers = createPhoneSpeakers(context);
 
   const limiter = context.createDynamicsCompressor();
   limiter.threshold.value = -8;
@@ -454,7 +456,17 @@ export function createMusicPlayer(
     for (const sample of samples) sum += sample * sample;
     level = Math.max(Math.sqrt(sum / samples.length), level * 0.8);
   };
-  const timer = setInterval(tick, TICK_MS);
+  const timer = setInterval(() => {
+    tick();
+    // Once the last notes have died away.
+    if (performances.length === 0) speakers.release();
+  }, TICK_MS);
+
+  const add = (performance: Performance) => {
+    speakers.hold();
+    performances.push(performance);
+    tick();
+  };
 
   /** Playing now, or next when nothing is. */
   const current = () =>
@@ -476,8 +488,7 @@ export function createMusicPlayer(
     play(score) {
       const startsAt = nextStart();
       for (const performance of performances) finish(performance, startsAt);
-      performances.push(begin(score, startsAt));
-      tick();
+      add(begin(score, startsAt));
       return startsAt - context.currentTime;
     },
     now: () => context.currentTime,
@@ -492,14 +503,13 @@ export function createMusicPlayer(
           finish(performance, startsAt);
         }
       }
-      performances.push(
+      add(
         begin(
           { tempo: section.tempo, parts: section.parts },
           startsAt,
           section,
         ),
       );
-      tick();
     },
     stop() {
       for (const performance of performances) {
@@ -528,6 +538,7 @@ export function createMusicPlayer(
     },
     dispose() {
       clearInterval(timer);
+      speakers.dispose();
       for (const performance of performances) release(performance);
       performances = [];
       void context.close();
