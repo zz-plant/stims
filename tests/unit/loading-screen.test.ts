@@ -219,8 +219,16 @@ function reloadLinkAfterSlowBoot(script: string, url: string): string | null {
     '<div id="stims-loading"><p class="stims-loading__text">Loading</p></div>';
   const timers: Array<() => void> = [];
   try {
-    new Function('window', 'document', 'setTimeout', 'clearTimeout', script)(
+    new Function(
+      'window',
+      'location',
+      'document',
+      'setTimeout',
+      'clearTimeout',
+      script,
+    )(
       { addEventListener: () => {} },
+      window.location,
       document,
       (callback: () => void) => timers.push(callback),
       () => {},
