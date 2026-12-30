@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, spyOn, test } from 'bun:test';
+import { Texture, TextureLoader } from 'three';
 import { notePresetShown } from '../../src/js/core/services/preset-telemetry.ts';
 import type { MilkdropCatalogCoordinator } from '../../src/js/milkdrop/runtime/catalog-coordinator.ts';
 import { FIRST_RUN_PRESET_ID } from '../../src/js/milkdrop/runtime/first-run-preset.ts';
@@ -869,6 +870,65 @@ describe('milkdrop preset navigation controller', () => {
 
     await controller.selectRandomPreset();
     expect(applied).toEqual(['other-preset']);
+  });
+
+  test('planning the next autoplay pick also fetches the pictures it samples', async () => {
+    const requested: string[] = [];
+    const load = spyOn(TextureLoader.prototype, 'load').mockImplementation(((
+      url: string,
+    ) => {
+      requested.push(url.split('/').pop() as string);
+      return new Texture();
+    }) as never);
+    const entries = ['active-preset', 'pictured'].map((id) =>
+      createCatalogEntry(id, { webgl: 'supported', webgpu: 'supported' }),
+    );
+    const controller = createMilkdropPresetNavigationController({
+      catalogStore: {
+        async getPresetSource(id: string) {
+          return {
+            id,
+            title: id,
+            raw: [
+              `title=${id}`,
+              '[comp_shader]',
+              'shader_body {',
+              '  ret = texture(sampler_water_caustics, uv).xyz;',
+              '}',
+            ].join('\n'),
+            origin: 'bundled',
+          };
+        },
+        async getDraft() {
+          return null;
+        },
+      } as unknown as MilkdropCatalogStore,
+      catalogCoordinator: {
+        getCatalogEntries: () => entries,
+        getActiveCatalogEntry: () => null,
+        dispose() {},
+      } as unknown as MilkdropCatalogCoordinator,
+      session: createSession({}),
+      getActivePresetId: () => 'active-preset',
+      getActiveBackend: () => 'webgl',
+      applyCompiledPreset: () => undefined,
+      applyPresetPerformanceOverride: () => undefined,
+      setOverlayStatus: () => undefined,
+      shouldFallbackToWebgl: () => false,
+      triggerWebglFallback: () => false,
+      rememberLastPreset: () => undefined,
+      beginPresetTransition: () => ({
+        mode: 'blend' as const,
+        durationSeconds: 1,
+      }),
+    });
+    try {
+      controller.prepareNextRandomPreset();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(requested).toEqual(['water_caustics.png']);
+    } finally {
+      load.mockRestore();
+    }
   });
 
   test('autoplay never picks a preset the exclusion rules out', async () => {

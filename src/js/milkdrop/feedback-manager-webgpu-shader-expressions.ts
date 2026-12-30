@@ -15,7 +15,10 @@ import { MILKDROP_EEL_CLOSE_FACTOR } from 'milkdrop-toolchain/src/compiler/eel-f
 import type { Data3DTexture } from 'three';
 import { TSL } from 'three/webgpu';
 import { resolveDirectShaderSamplerBinding } from './feedback-manager-webgpu-bindings.ts';
-import { createScreenSampleUvNode } from './feedback-manager-webgpu-composite.ts';
+import {
+  bindPresetPicture,
+  createScreenSampleUvNode,
+} from './feedback-manager-webgpu-composite.ts';
 import {
   getShaderEnvValue,
   type ShaderNodeEnv,
@@ -200,25 +203,25 @@ function resolveDirectShaderTextureNode(
     case 'noisevol':
       return uniforms.noisevolTex;
     case 'perlin':
-      return uniforms.perlinTex;
+      return bindPresetPicture('perlin', uniforms.perlinTex);
     case 'simplex':
-      return uniforms.simplexTex;
+      return bindPresetPicture('simplex', uniforms.simplexTex);
     case 'voronoi':
-      return uniforms.voronoiTex;
+      return bindPresetPicture('voronoi', uniforms.voronoiTex);
     case 'aura':
-      return uniforms.auraTex;
+      return bindPresetPicture('aura', uniforms.auraTex);
     case 'caustics':
-      return uniforms.causticsTex;
+      return bindPresetPicture('caustics', uniforms.causticsTex);
     case 'pattern':
-      return uniforms.patternTex;
+      return bindPresetPicture('pattern', uniforms.patternTex);
     case 'fractal':
-      return uniforms.fractalTex;
+      return bindPresetPicture('fractal', uniforms.fractalTex);
     case 'video':
       return uniforms.videoTex;
     case 'glyph':
-      return uniforms.glyphTex;
+      return bindPresetPicture('glyph', uniforms.glyphTex);
     case 'organic':
-      return uniforms.organicTex;
+      return bindPresetPicture('organic', uniforms.organicTex);
     default:
       return null;
   }

@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 151 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 153 changes in progress.
 
 ## Highlights
 
@@ -158,6 +158,8 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 
 #### Fixed
 
+- The first visit no longer downloads seven pictures, 800 KB, that most presets never use (nine and 1,083 KB on WebGPU). Of the 2,655 presets, 107 read one of them on WebGL and 45 on WebGPU. Each picture now loads when a preset that reads it is chosen, and the preset on screen keeps playing until it is ready.
+- Presets that name a picture draw it. On WebGPU, 23 presets that ask for cells, clouds or a pattern drew gray static in its place, Cell Tissue and Chrome among them. On WebGL, 28 presets whose display shader names a picture, such as Brain Zoom 4, never received it.
 - The first visit no longer downloads the Strudel live-coding lab, 183 KB compressed that only `?strudel=1` uses. A Vite update on December 22 moved a helper that every part of the page needs into the lab's file, so everyone fetched all of it before the start page could take a click. The size check now fails if that happens again.
 - Presets that came up solid black or white in browsers that draw with WebGPU, such as Chrome, draw their picture again: 75 found on a Mac, 58 of them in the library. They were right on WebGL all along. On WebGPU, Stims never made the blurred picture for a preset that asks for it as `GetBlur1(uv)`, skipped shader lines with a function it didn't know, and got some arithmetic wrong. About 850 more presets look different on WebGPU, most of them closer to WebGL now, and 19 presets that flash too much with their picture back, or with the new one, carry the ⚡ Flashing label. Almost nothing changes on WebGL (#2013).
 - Waves drawn at full strength show on top of a preset's shapes on WebGPU, where they were painted underneath. Boiling Comfortably Numb Mix and two other presets came up black because of it (#2013).
