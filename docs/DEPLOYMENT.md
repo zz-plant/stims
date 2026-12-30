@@ -44,7 +44,7 @@ bun run site:dev
 
 ### How the Worker build works
 
-`bun run site:build` (`site:build:gated` is the same build after the fast tests) runs the Vite app build and the Pages Functions compiler concurrently because neither consumes the other's output. The Worker compiler writes to an isolated temporary directory; after both builds succeed, the script moves that bundle into `dist/_worker.js` and writes `dist/.assetsignore` so the compiled Worker and `.vite/` metadata are not uploaded as public static assets. `wrangler.site.jsonc` points `main` at that bundle, serves `dist/` as assets, and uses `assets.run_worker_first` so the OG-rewrite middleware still sees HTML navigations while pure asset paths skip the Worker.
+`bun run site:build` (`site:build:gated` is the same build after the fast tests) runs the Vite app build and the Pages Functions compiler concurrently because neither consumes the other's output. The Worker compiler writes to an isolated temporary directory; after both builds succeed, the script moves that bundle into `dist/_worker.js` and writes `dist/.assetsignore` so the compiled Worker and `.vite/` metadata are not uploaded as public static assets. `wrangler.site.jsonc` points `main` at that bundle, serves `dist/` as assets, and lists the HTML pages under `assets.run_worker_first` so the OG-rewrite middleware sees them. Every other file is served without the Worker, and a path with no file goes on to it.
 
 Last, [`scripts/write-deploy-manifest.ts`](../scripts/write-deploy-manifest.ts) writes `dist/deploy-manifest.json`, `{"commit":"<40-hex sha>"}`: the `WORKERS_CI_COMMIT_SHA` Workers Builds sets, or `git rev-parse HEAD` outside it, and a malformed commit fails the build. To see which commit a deploy serves, read `https://toil.fyi/deploy-manifest.json` (or the preview URL's). The asset layer answers it with `Cache-Control: public, max-age=0, must-revalidate` from `public/_headers`, so a cached copy is revalidated on every read.
 
@@ -56,7 +56,7 @@ Keep the orchestration in `scripts/build-site.mjs`. Running both compilers as a 
 
 1. **Tests and build.** A failing fast test or a failed build ends the run before anything is deployed, so the site keeps the version it had.
 2. **Deploy.** [`scripts/site-release.ts`](../scripts/site-release.ts) notes the version now serving traffic, checks the site as it is, and runs `wrangler deploy`.
-3. **Live check.** It waits for `/deploy-manifest.json` to name the new commit, then runs the [`check:production-edge`](../scripts/check-production-edge.ts) checks: one page of each kind, the share card, and every script and stylesheet the home page loads. Two clean looks in a row pass the release.
+3. **Live check.** It waits for `/deploy-manifest.json` to name the new commit, then runs the [`check:production-edge`](../scripts/check-production-edge.ts) checks: one page of each kind, the share card, every script and stylesheet the home page loads, and a hashed file that does not exist. Two clean looks in a row pass the release.
 4. **Undo.** If four looks in a row get a wrong answer from something that worked before the deploy, it runs `wrangler rollback` to the version from step 2 and checks again.
 
 The run fails, and the commit's "Workers Builds: stims" check on GitHub goes red, after a stopped or undone release. The commit stays on `main`, so every later release includes it and is stopped or undone too until it is fixed or reverted.
@@ -66,6 +66,15 @@ It leaves the release up, and still fails the run, when it cannot tell: no reque
 An undo restores the Worker and its static files. It does not restore data the release wrote to D1, R2 or Vectorize, and Cloudflare refuses one across a Durable Object migration. The check sees HTTP answers, not pictures: a release that draws a preset wrongly, or crashes only in a browser, passes it.
 
 A release takes about 90 seconds longer than an ungated one: the fast tests took 50 seconds in the Workers Builds container (4 CPUs, December 2026), and a clean live check about 25.
+
+### Someone loading the page during a release
+
+A release replaces the files under `/assets/`, so a page loading at that moment can ask for one that has just gone, or is not there yet. Two things keep that from sticking:
+
+- **The 404 is not kept.** `public/_headers` gives every answer under `/assets/` a year of caching, so the Worker answers a missing one itself, with `no-store` (`handleAssetRequest` in [`functions/_middleware.ts`](../functions/_middleware.ts)). `/assets/*` stays out of `run_worker_first`: excluding it there, or `not_found_handling: "404-page"`, hands the missing file back to the asset layer and its year. The live check asks for a file that does not exist and undoes a release that lets browsers keep the answer.
+- **The page recovers.** `#stims-boot-watch` in `index.html` hears a file fail, asks for the page's files again past any saved copy, and reloads: after 250 ms, 3 seconds and 10 seconds, at most three times in five minutes, then it says so. This also frees a browser that saved a 404 before December 30, 2026. Once someone is using the app it never reloads by itself; a panel that can't load says so and offers the reload (`PanelLoadBoundary.tsx`).
+
+`tests/e2e/release-swap.test.ts` runs both in a browser.
 
 ### One-time Workers Builds setup
 
@@ -127,7 +136,7 @@ Any static host should point its document root to the `dist/` directory and pres
 - `dist/assets/**` for hashed JS/CSS.
 
 If your platform supports immutable caching, enable it for `dist/assets/**`; keep HTML un-cached or lightly cached so updates propagate.
-Cloudflare Workers static assets read caching rules from `public/_headers`, which Vite copies into `dist/_headers` at build time. The repo ships defaults that set long-term caching for `assets/*` and force revalidation for HTML and `.vite` metadata; adjust those if your host requires a different policy.
+Cloudflare Workers static assets read caching rules from `public/_headers`, which Vite copies into `dist/_headers` at build time. The repo ships defaults that set long-term caching for `assets/*` and force revalidation for HTML and `.vite` metadata; adjust those if your host requires a different policy. On another host, send a missing `/assets/` file without that caching.
 
 ### Preset previews live in R2, not the bundle
 

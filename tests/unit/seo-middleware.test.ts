@@ -296,10 +296,66 @@ describe('curated routes on Worker static assets (no SPA fallback)', () => {
       const response = await onRequest(context);
 
       expect(response.status).toBe(404);
-      expect(assetsFetched).toEqual([]);
+      expect(assetsFetched).not.toContain('/');
       expect(transformCalls).toBe(0);
     },
   );
+});
+
+describe('paths with no file on Worker static assets', () => {
+  /** The asset layer: /404 is a page, `headers` go on everything else. */
+  const missing = (path: string, headers: Record<string, string>) => ({
+    request: new Request(`https://toil.fyi${path}`),
+    next: () => Promise.resolve(new Response(null, { status: 404, headers })),
+    env: {
+      ASSETS: {
+        fetch: (request: Request) =>
+          Promise.resolve(
+            new URL(request.url).pathname === '/404'
+              ? new Response('Nothing here', {
+                  headers: { 'content-type': 'text/html; charset=utf-8' },
+                })
+              : new Response(null, { status: 404 }),
+          ),
+      },
+    },
+  });
+
+  test('a missing hashed file is never kept by a browser', async () => {
+    const response = await onRequest(
+      missing('/assets/app-12345678.js', {
+        'cache-control': 'public, max-age=31536000, immutable',
+      }),
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+  });
+
+  test('anything else missing gets the 404 page, fresh each time', async () => {
+    const response = await onRequest(
+      missing('/textures/none.png', {
+        'cache-control': 'public, max-age=86400',
+      }),
+    );
+
+    expect(response.status).toBe(404);
+    expect(await response.text()).toBe('Nothing here');
+    expect(response.headers.get('content-type')).toContain('text/html');
+    expect(response.headers.get('cache-control')).toBe(
+      'public, max-age=0, must-revalidate',
+    );
+  });
+
+  test('an answer that explains its own 404 is left as it is', async () => {
+    const context = missing('/api/oembed', {});
+    context.next = () =>
+      Promise.resolve(Response.json({ error: 'gone' }, { status: 404 }));
+
+    const response = await onRequest(context);
+
+    expect(await response.json()).toEqual({ error: 'gone' });
+  });
 });
 
 describe('the /milkdrop/ alias on Worker static assets', () => {

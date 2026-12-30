@@ -57,6 +57,8 @@ process.exit(exitCode ?? 0);
 type World = {
   /** Paths that answer 500, given the live version and looks since deploy. */
   isBroken?: (path: string, live: string, looks: number) => boolean;
+  /** Whether a 404 under /assets/ may be kept, by version. Default: never. */
+  keeps404?: (live: string) => boolean;
   /** The commit the manifest names; defaults to the live version's. */
   manifest?: (live: string) => string;
   onDeploy?: 'fail' | 'site-goes-silent';
@@ -123,6 +125,16 @@ async function release(world: World) {
       }
       if (world.isBroken?.(pathname, live, looks)) {
         return new Response('broken', { status: 500 });
+      }
+      if (pathname.startsWith('/assets/no-such-file')) {
+        return new Response(null, {
+          status: 404,
+          headers: {
+            'cache-control': world.keeps404?.(live)
+              ? 'public, max-age=31536000, immutable'
+              : 'no-store',
+          },
+        });
       }
       if (pathname === '/') {
         return new Response(
@@ -224,6 +236,14 @@ describe('site-release', () => {
     const run = await release({ isBroken: newVersionBreaks('/assets/app.js') });
 
     expect(run.output).toContain('/assets/app.js');
+    expect(run.code).toBe(1);
+    expect(run.live).toBe('v-old');
+  });
+
+  test('undoes a release that lets browsers keep a missing file', async () => {
+    const run = await release({ keeps404: (live) => live === 'v-new' });
+
+    expect(run.output).toContain('it needs no-store');
     expect(run.code).toBe(1);
     expect(run.live).toBe('v-old');
   });

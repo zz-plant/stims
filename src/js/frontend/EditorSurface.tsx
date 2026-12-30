@@ -47,6 +47,7 @@ function revealOrSay(
 
 export function EditorSurface() {
   const [shared, setShared] = useState(false);
+  const [loadFailure, setLoadFailure] = useState<Error | null>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<{
@@ -167,7 +168,7 @@ export function EditorSurface() {
           uiRef.current.setStatusMessage(message),
         );
       }
-    });
+    }, setLoadFailure);
 
     return () => {
       unmounted.abort();
@@ -201,6 +202,10 @@ export function EditorSurface() {
   useEffect(() => {
     panelRef.current?.setStageFrozen(playbackPaused);
   }, [playbackPaused]);
+
+  // The surface around the editor is no use without it. PanelLoadBoundary
+  // says so and offers the reload.
+  if (loadFailure) throw loadFailure;
 
   return (
     <>

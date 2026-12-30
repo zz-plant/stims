@@ -266,6 +266,9 @@ jobs:
             part: browse comparison
             tests: "^desktop: comparing three presets"
           - file: foldable-layout.test.ts
+          # Firefox and WebKit run where they are installed; CI has Chromium.
+          - file: release-swap.test.ts
+            tests: "^chromium:"
           - file: e2e-engine-mount.test.ts
             tests: "^(?!switches preset)"
           - file: e2e-engine-mount.test.ts
