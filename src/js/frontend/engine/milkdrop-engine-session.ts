@@ -64,6 +64,7 @@ import {
   type ExperienceConfigurationStatus,
 } from './experience-configuration-player.ts';
 import {
+  deleteSavedConfiguration,
   findSavedConfiguration,
   readSavedConfigurations,
   saveConfiguration,
@@ -870,6 +871,15 @@ export function createMilkdropEngineAdapter() {
       const saved = findSavedConfiguration(id);
       if (!saved) return false;
       return restoreConfiguration(saved.manifest) !== null;
+    },
+
+    /**
+     * Remove a saved configuration from this device; false if it's still
+     * there, because the browser refused the write. The stage doesn't change.
+     */
+    deleteSavedExperienceConfiguration(id: string): boolean {
+      deleteSavedConfiguration(id);
+      return findSavedConfiguration(id) === null;
     },
 
     /** Stop playing the configuration; the scene keeps its current look. */

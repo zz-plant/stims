@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { VisualSessionState } from '../../src/js/core/visual-session.ts';
 import {
+  type SavedConfigurationEntry,
   VisualSessionControls,
   type VisualSessionControlsProps,
 } from '../../src/js/frontend/VisualSessionControls.tsx';
@@ -125,6 +126,9 @@ describe('visual session controls', () => {
         }),
         onCopyConfigurationLink: mock(() => {}),
         onLoadConfiguration: mock((_id: string) => {}),
+        onDeleteConfiguration: mock(({ id }: SavedConfigurationEntry) => {
+          stored = stored.filter((entry) => entry.id !== id);
+        }),
       };
       return { extra, view: render(base, extra) };
     }
@@ -159,12 +163,44 @@ describe('visual session controls', () => {
       view.cleanup();
     });
 
+    test('Delete takes a second press and removes the chosen entry', () => {
+      const { extra, view } = configurable([
+        { id: 'evening', name: 'Evening' },
+        { id: 'morning', name: 'Morning' },
+      ]);
+      const select = view.container.querySelector('select');
+      if (!select) throw new Error('No saved list');
+      act(() => {
+        select.value = 'morning';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      view.press('Delete');
+      expect(extra.onDeleteConfiguration).not.toHaveBeenCalled();
+      view.press('Delete for good');
+      expect(extra.onDeleteConfiguration).toHaveBeenCalledWith({
+        id: 'morning',
+        name: 'Morning',
+      });
+      expect(
+        [...view.container.querySelectorAll('option')].map(
+          (option) => option.textContent,
+        ),
+      ).toEqual(['Evening']);
+
+      view.press('Delete');
+      view.press('Delete for good');
+      expect(view.container.querySelector('select')).toBeNull();
+      expect(view.buttons()).not.toContain('Delete');
+      view.cleanup();
+    });
+
     test('other presets offer no configuration controls', () => {
       const view = render(base, {
         configurableScene: null,
         onSaveConfiguration: async () => true,
         onCopyConfigurationLink: () => {},
         onLoadConfiguration: () => {},
+        onDeleteConfiguration: () => {},
       });
       expect(view.buttons()).toEqual(['Start', 'Still', 'Exit']);
       view.cleanup();

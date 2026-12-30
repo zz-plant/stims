@@ -1557,6 +1557,13 @@ function StimsWorkspaceAppShell() {
                   );
                 }
               }}
+              onDeleteConfiguration={({ id, name }) => {
+                ui.setStatusMessage(
+                  engine.deleteSavedExperienceConfiguration(id)
+                    ? `Deleted “${name}” from this device.`
+                    : `This device's storage refused the change, so “${name}” wasn't deleted.`,
+                );
+              }}
             />
           )}
           <ContextualHelp hint={visibleHint} anchor="stage" />

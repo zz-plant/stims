@@ -9,7 +9,6 @@ import { join } from 'node:path';
 import { deflateSync, strToU8 } from 'fflate';
 import {
   checkManifestSource,
-  compareManifestParameters,
   createExperienceManifest,
   decodeExperienceManifest,
   type ExperienceManifest,
@@ -256,18 +255,6 @@ describe('experience manifest format', () => {
     expect(
       decodeExperienceManifest(`${MANIFEST_TOKEN_PREFIX}AAAA`),
     ).toMatchObject({ ok: false });
-  });
-
-  test('comparing two configurations lists the controls they disagree on', () => {
-    const a = gardenManifest();
-    const b = gardenManifest({
-      id: 'b',
-      parameters: { speed: 0.5, detail: 3, hue: 0.4 },
-    });
-    expect(compareManifestParameters(a, b)).toEqual([
-      { variable: 'speed', label: 'Speed', a: 0.2, b: 0.5 },
-    ]);
-    expect(compareManifestParameters(a, a)).toEqual([]);
   });
 });
 

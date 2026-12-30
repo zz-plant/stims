@@ -88,6 +88,20 @@ export function renderInlineMarkdown(value: string): string {
     );
 }
 
+/**
+ * Point a changelog line's repo-relative links at GitHub in the Markdown copy
+ * too: `./docs/…` is not served from the site. Code spans stay as written.
+ */
+export function resolveMarkdownLinks(value: string): string {
+  return value.replace(
+    /`[^`]+`|\]\(([^)\s]+)\)/gu,
+    (match, href: string | undefined) => {
+      const resolved = href ? resolveChangelogHref(href) : null;
+      return resolved ? `](${resolved})` : match;
+    },
+  );
+}
+
 type ChangeSection = { heading: string; items: string[] };
 type Release = {
   version: string;
@@ -487,7 +501,9 @@ function renderWhatsNewMarkdown(
     );
     for (const section of release.sections) {
       lines.push(`#### ${section.heading}`, '');
-      for (const item of section.items) lines.push(`- ${item}`);
+      for (const item of section.items) {
+        lines.push(`- ${resolveMarkdownLinks(item)}`);
+      }
       lines.push('');
     }
   }
