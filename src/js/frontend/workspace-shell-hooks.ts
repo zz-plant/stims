@@ -28,6 +28,7 @@ import type {
 import type { EngineSnapshot } from './engine/milkdrop-engine-adapter.ts';
 import { disposeActiveFileAudio } from './file-audio.ts';
 import { isPanelStageAnchored } from './panel-registry.ts';
+import { letMicrophoneIn } from './stage-link/phone-speakers.ts';
 import {
   buildCanonicalUrl,
   buildRemixShareUrl,
@@ -199,6 +200,7 @@ async function executeWorkspaceAudioStart({
     }
 
     if (source === 'microphone') {
+      letMicrophoneIn();
       const inApp = isInAppBrowser();
 
       if (!navigator.mediaDevices?.getUserMedia) {
