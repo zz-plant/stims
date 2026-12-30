@@ -1108,9 +1108,9 @@ comp_shader=saturation=1.4; contrast=1.2
     // first form alone used to leave their blur undrawn, which reads black.
     for (const source of [
       'comp_shader=ret=texture2D(blur1Tex, uv)',
-      '[comp_shader]\nshader_body {\nret = GetBlur1(uv);\n}',
-      '[comp_shader]\nshader_body {\nret = tex2D(sampler_blur2, uv).xyz;\n}',
-      '[warp_shader]\nshader_body {\nret = GetBlur3 (uv) * 0.9;\n}',
+      'comp_1=`shader_body\ncomp_2=`{\ncomp_3=`ret = GetBlur1(uv);\ncomp_4=`}',
+      'warp_1=`shader_body\nwarp_2=`{\nwarp_3=`ret = GetBlur3 (uv) * 0.9;\nwarp_4=`}',
+      'comp_1=`shader_body\ncomp_2=`{\ncomp_3=`ret = tex2D(sampler_blur2, uv).xyz;\ncomp_4=`}',
     ]) {
       const blurPreset = compileMilkdropPresetSource(
         `title=Samples Blur\n${source}`,
