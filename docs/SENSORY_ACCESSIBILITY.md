@@ -33,11 +33,11 @@ Organized in two layers, per the sequencing argument below: characterize the cor
 
 ### Layer 0 — Safety (every preset in Browse measured)
 
-**Current state (December 2026).** The WCAG 2.3.1 audit (`bun run lab:flash-audit`) has a stored result for 2,624 of the 2,655 presets in Browse. It is the `sensoryProfile` field in the catalog files, merged by `scripts/merge-flash-audit.ts`. 1,035 read `high`, over three flashes a second, 220 `medium`, 133 `low` and 1,236 `none`. Every reversal counts, so WCAG's rates are about half these: 363 of the 1,035 peak at 4 to 6, within its limit of three.
+**Current state (December 2026).** The WCAG 2.3.1 audit (`bun run lab:flash-audit`) has a stored result for 2,624 of the 2,655 presets in Browse. It is the `sensoryProfile` field in the catalog files, merged by `scripts/merge-flash-audit.ts`. 1,036 read `high`, over three flashes a second, 219 `medium`, 133 `low` and 1,236 `none`. Every reversal counts, so WCAG's rates are about half these: 364 of the 1,036 peak at 4 to 6, within its limit of three.
 
 | Catalog | Presets | Rated | `high` | Blank, no rating |
 | --- | --- | --- | --- | --- |
-| `catalog.json` | 1,673 | 1,654 | 651 | 19 |
+| `catalog.json` | 1,673 | 1,654 | 652 | 19 |
 | `libraries/` (Cream of the Crop, without the ones also in `catalog.json`) | 982 | 970 | 384 | 12 |
 
 The first run, on 2026-12-24 and 25, read `catalog.json` alone, so most library presets had no rating until 2026-12-29. The 297 that came in with #2009 were rated the same way before they were added. `scripts/preset-catalogs.ts` now gives the audit the same list as Browse.
@@ -189,7 +189,7 @@ No published literature was found on generative/procedural or audio-reactive vis
 ## Roadmap
 
 Cheapest to most involved. Items already built are marked.
-1. **Flash-risk measurement on the corpus.** Done with the synthetic signal: 2,624 of the 2,655 presets in Browse carry a result, 1,035 of them `high` (see [Layer 0](#layer-0--safety-every-preset-in-browse-measured)). Next: a pass with real music, which the 31 presets that stay blank need to be measured at all, and WebGPU readings for the ones that came out blank there.
+1. **Flash-risk measurement on the corpus.** Done with the synthetic signal: 2,624 of the 2,655 presets in Browse carry a result, 1,036 of them `high` (see [Layer 0](#layer-0--safety-every-preset-in-browse-measured)). Next: a pass with real music, which the 31 presets that stay blank need to be measured at all, and WebGPU readings for the ones that came out blank there.
 2. **Extend the flash-risk reducer to the other Layer 1 features.** ✅ Largely already covered — the `FlashAnalysis` output of `packages/flash-guard/src/analysis.ts` already includes `motionEnergy`, `luminanceVolatility`, and `meanLuminance` alongside the flash count, from the same capture pass. Remaining gap: spatial contrast isn't in that output yet.
 3. **A corpus test wired into `tests/corpus/`** that flags presets over the real WCAG/ITU-R thresholds, the same way existing corpus tests flag compatibility failures — continuous enforcement, not a one-time audit. Not yet built: today's `tests/corpus/preset-flash-risk.test.ts` is a regression test on the tool itself (one known preset), not a corpus-wide threshold check.
 4. **Audio→visual transfer characterization** (responsiveness/latency/selectivity/persistence/autonomy, Layer 1). ✅ Built and produced a real result on one preset (see Layer 1 above) — the pure math is unit-tested, the stimulus-injection plumbing in `renderFrames` is typechecked and exercised end-to-end. Not yet run at any real sample size: the harness's per-preset reload cost (5x a normal preset load) hits the same resource-reliability wall as the flash-risk tool, sooner. Needed before question 7 in Layer 2 can be tested rigorously.

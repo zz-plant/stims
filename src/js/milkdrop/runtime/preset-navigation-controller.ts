@@ -16,6 +16,7 @@ import {
   noteShaderExecution,
 } from '../../core/services/preset-telemetry';
 import { samePresetSource } from '../overlay/source-diff.ts';
+import { loadPresetPictures } from '../preset-pictures.ts';
 import type {
   MilkdropCatalogEntry,
   MilkdropCatalogStore,
@@ -160,8 +161,12 @@ export function createMilkdropPresetNavigationController({
       if (!source) {
         return;
       }
-      compileMilkdropPresetSource(source.raw, source, {
+      const compiled = compileMilkdropPresetSource(source.raw, source, {
         cacheCompile: true,
+      });
+      // The switch itself draws the preset's random textures.
+      void loadPresetPictures(compiled, getActiveBackend(), {
+        redrawRandom: false,
       });
     } catch {
       // Prefetch is invisible to the user; a failure just costs a cold

@@ -18,7 +18,6 @@ import {
   RepeatWrapping,
   RGBAFormat,
   SRGBColorSpace,
-  TextureLoader,
   UnsignedByteType,
   Vector2,
   Vector4,
@@ -112,15 +111,14 @@ import {
   configureMilkdropTexture,
   DEFAULT_TEXTURE_SAMPLE_MODE,
   getSharedMilkdropTexture,
+  loadMilkdropPictureImage,
   type MilkdropTextureSampleMode,
-  resolveTextureUrl,
 } from './feedback-texture-utils.ts';
 
 export {
   configureMilkdropTexture,
   DEFAULT_TEXTURE_SAMPLE_MODE,
   getSharedMilkdropTexture,
-  loadMilkdropTexture,
   type MilkdropTextureSampleMode,
   resolveAuxTextureName,
   resolveTextureUrl,
@@ -249,10 +247,10 @@ export function bindCustomMilkdropSamplerTexture(
   };
 }
 
-function getSliceSize(tex: Texture): number {
-  const grid = AUX_TEXTURE_ATLAS_GRID_SIZE;
-  const img = tex.image as { width?: number; height?: number } | null;
-  return Math.floor(Math.min(img?.width ?? 256, img?.height ?? 256) / grid);
+function getSliceSize(img: { width: number; height: number }): number {
+  return Math.floor(
+    Math.min(img.width, img.height) / AUX_TEXTURE_ATLAS_GRID_SIZE,
+  );
 }
 
 const shared3dTextureCache = new Map<string, Data3DTexture>();
@@ -310,47 +308,33 @@ export async function getShared3dTexture(
   const loading = shared3dLoadingCache.get(cacheKey);
   if (loading) return loading;
 
-  const promise = new Promise<Data3DTexture>((resolve) => {
-    const loader = new TextureLoader();
-    const tex = loader.load(resolveTextureUrl(fileName), () => {
-      const img = tex.image as HTMLImageElement | HTMLCanvasElement | null;
-      if (!img) {
-        resolve(
-          (useRedChannel
-            ? shared3DPlaceholderRed
-            : shared3DPlaceholderRGBA) as Data3DTexture,
-        );
-        return;
-      }
-      const sliceSize = getSliceSize(tex);
-      const imgWidth = 'width' in img ? (img.width as number) : 256;
-      const imgHeight = 'height' in img ? (img.height as number) : 256;
-      const volumeData = buildAtlasVolumeData(
-        img,
-        imgWidth,
-        imgHeight,
-        useRedChannel,
-      );
-      const volumeTex = new Data3DTexture(
-        volumeData,
-        sliceSize,
-        sliceSize,
-        AUX_TEXTURE_ATLAS_SLICE_COUNT,
-      );
-      volumeTex.format = useRedChannel ? RedFormat : RGBAFormat;
-      volumeTex.type = UnsignedByteType;
-      volumeTex.wrapS = RepeatWrapping;
-      volumeTex.wrapT = RepeatWrapping;
-      volumeTex.wrapR = RepeatWrapping;
-      volumeTex.minFilter = LinearFilter;
-      volumeTex.magFilter = LinearFilter;
-      if (colorTexture) {
-        volumeTex.colorSpace = SRGBColorSpace;
-      }
-      volumeTex.needsUpdate = true;
-      shared3dTextureCache.set(cacheKey, volumeTex);
-      resolve(volumeTex);
-    });
+  const promise = loadMilkdropPictureImage(fileName).then((img) => {
+    if (!img) {
+      shared3dLoadingCache.delete(cacheKey);
+      return (
+        useRedChannel ? shared3DPlaceholderRed : shared3DPlaceholderRGBA
+      ) as Data3DTexture;
+    }
+    const sliceSize = getSliceSize(img);
+    const volumeTex = new Data3DTexture(
+      buildAtlasVolumeData(img, img.width, img.height, useRedChannel),
+      sliceSize,
+      sliceSize,
+      AUX_TEXTURE_ATLAS_SLICE_COUNT,
+    );
+    volumeTex.format = useRedChannel ? RedFormat : RGBAFormat;
+    volumeTex.type = UnsignedByteType;
+    volumeTex.wrapS = RepeatWrapping;
+    volumeTex.wrapT = RepeatWrapping;
+    volumeTex.wrapR = RepeatWrapping;
+    volumeTex.minFilter = LinearFilter;
+    volumeTex.magFilter = LinearFilter;
+    if (colorTexture) {
+      volumeTex.colorSpace = SRGBColorSpace;
+    }
+    volumeTex.needsUpdate = true;
+    shared3dTextureCache.set(cacheKey, volumeTex);
+    return volumeTex;
   });
   shared3dLoadingCache.set(cacheKey, promise);
   return promise;
@@ -380,8 +364,59 @@ export function getSharedMilkdropAuxTextures() {
     caustics: getSharedMilkdropTexturePlaceholder(),
     pattern: getSharedMilkdropTexturePlaceholder(),
     fractal: getSharedMilkdropTexturePlaceholder(),
+    glyph: getSharedMilkdropTexturePlaceholder(),
+    organic: getSharedMilkdropTexturePlaceholder(),
     video: getSharedMilkdropCapturedVideoTexture(),
-  } satisfies Record<AuxTextureName | 'video', Texture>;
+  } satisfies Record<AuxTextureName | 'glyph' | 'organic' | 'video', Texture>;
+}
+
+/**
+ * The bundled file behind each named 2D slot a shader body can sample. Color
+ * handling follows WebGL, which binds every named sampler as sRGB
+ * (`resolveEffectiveTexture`); glyph and organic keep the linear read this
+ * backend has always given them. `noise` is absent because this backend draws
+ * it from generated noise.
+ */
+const PRESET_PICTURES: Readonly<
+  Record<string, { fileName: string; colorTexture: boolean }>
+> = {
+  perlin: { fileName: MILKDROP_TEXTURE_FILES.perlin, colorTexture: true },
+  simplex: { fileName: MILKDROP_TEXTURE_FILES.simplex, colorTexture: true },
+  voronoi: { fileName: MILKDROP_TEXTURE_FILES.voronoi, colorTexture: true },
+  aura: { fileName: MILKDROP_TEXTURE_FILES.aura, colorTexture: true },
+  caustics: { fileName: MILKDROP_TEXTURE_FILES.caustics, colorTexture: true },
+  pattern: { fileName: MILKDROP_TEXTURE_FILES.pattern, colorTexture: true },
+  fractal: { fileName: MILKDROP_TEXTURE_FILES.fractal, colorTexture: true },
+  glyph: { fileName: CUSTOM_TEXTURE_FILES.glyph, colorTexture: false },
+  organic: { fileName: CUSTOM_TEXTURE_FILES.organic, colorTexture: false },
+};
+
+/**
+ * Slots start on placeholder noise and fetch their file when a preset's
+ * shader first names them. A preset switch waits for the file beforehand
+ * (preset-pictures.ts), so the picture is there on the first frame.
+ */
+export function bindPresetPicture(
+  source: string,
+  node: ReturnType<typeof texture>,
+) {
+  const picture = PRESET_PICTURES[source];
+  if (picture) {
+    node.value = getSharedMilkdropTexture(
+      picture.fileName,
+      picture.colorTexture,
+    );
+  }
+  return node;
+}
+
+function bindPresetVolume(source: string, node: ReturnType<typeof texture3D>) {
+  if (source in AUX_TEXTURE_SPECS) {
+    void getShared3dAuxTexture(source as AuxTextureName).then((volume) => {
+      node.value = volume;
+    });
+  }
+  return node;
 }
 
 /**
@@ -470,8 +505,8 @@ export function createCompositeUniforms(
     patternTex: texture(auxTextures.pattern),
     fractalTex: texture(auxTextures.fractal),
     videoTex: texture(auxTextures.video),
-    glyphTex: texture(getSharedMilkdropTexture(CUSTOM_TEXTURE_FILES.glyph)),
-    organicTex: texture(getSharedMilkdropTexture(CUSTOM_TEXTURE_FILES.organic)),
+    glyphTex: texture(auxTextures.glyph),
+    organicTex: texture(auxTextures.organic),
     // The WebGPU feedback pipeline runs a single gaussian blur pass; the
     // three blur samplers all read its output (rebound by the manager).
     // MilkDrop's progressive blur1→blur2→blur3 chain is not reproduced on
@@ -952,7 +987,9 @@ export function createSampleAuxTextureNode(
       }
       const volumeNode = tex3dBySource[canonicalSource];
       return volumeNode
-        ? volumeNode.sample(vec3(wrappedUv, fract(sliceZ)))
+        ? bindPresetVolume(canonicalSource, volumeNode).sample(
+            vec3(wrappedUv, fract(sliceZ)),
+          )
         : flat;
     }
     const targetNode = feedbackTargetBySource[canonicalSource];
@@ -960,7 +997,9 @@ export function createSampleAuxTextureNode(
       return sampleFeedbackTarget(targetNode, wrappedUv);
     }
     const textureNode = tex2dBySource[canonicalSource];
-    return textureNode ? textureNode.sample(wrappedUv) : flat;
+    return textureNode
+      ? bindPresetPicture(canonicalSource, textureNode).sample(wrappedUv)
+      : flat;
   };
 
   return { dynamic, sampleStatic };

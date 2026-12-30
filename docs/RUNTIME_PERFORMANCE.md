@@ -1014,6 +1014,28 @@ The script that took the times is on the branch `data/frame-cost`, and its
 results on `data/frame-cost-results`. `bun run lab:cost-ingest` puts a results
 file into the table and works out the skip list.
 
+## 2026-12-30 downloads a first visit did not need
+
+Counted in cloud Chromium on the built start page at `f48fc6da`, gzip on,
+service worker blocked. Two things came down for every visitor:
+
+| | WebGL | WebGPU | Who uses it |
+| --- | --- | --- | --- |
+| Preset pictures in `/textures/` | 7 files, 800 KB | 9 files, 1,083 KB | 107 of 2,655 presets on WebGL, 45 on WebGPU |
+| `vendor-strudel` | 183 KB | 183 KB | visitors with `?strudel=1` |
+
+Neither loads on a first visit now. Both feedback managers bind a picture when
+a shader first samples it, and `preset-pictures.ts` lists the files a compiled
+preset reads. The switch gate (`runtime/preset-switch-warmup.ts`) fetches them
+and keeps the outgoing preset playing until they are in memory, for at most
+4 seconds. Autoplay fetches them when it plans its next pick. With every
+picture held back 300 ms, all 107 presets opened on WebGL without one frame
+drawn from a missing picture.
+
+Moving `vendor-strudel` out of the entry's import graph made "Play demo" ready
+at 4,690 ms instead of 5,114 ms on a throttled phone profile (1.6 Mbps, 150 ms
+latency, 4x CPU, median of 7 loads).
+
 ## Reproduce a tier
 
 The runner builds and serves production output by default. Run the same preset

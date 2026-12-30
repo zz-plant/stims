@@ -3,14 +3,14 @@
   "formatVersion": 1,
   "formatDoc": "https://github.com/zz-plant/stims/blob/main/docs/FLASH_RATINGS_FEED.md",
   "publisher": "https://toil.fyi",
-  "updated": "2026-12-30T19:17:00.000Z",
+  "updated": "2026-12-30T20:56:11.000Z",
   "absentMeans": "unknown",
   "coverage": {
     "catalogPresets": 2655,
     "rated": 2624,
     "byRating": {
-      "high": 1035,
-      "medium": 220,
+      "high": 1036,
+      "medium": 219,
       "low": 133,
       "none": 1236
     }
@@ -13031,6 +13031,20 @@
       "measuredAt": "2026-12-24T20:08:15.820Z"
     },
     {
+      "id": "rovastar-ritual-halostar",
+      "name": "Rovastar - Ritual Halostar",
+      "matchKey": "rovastar - ritual halostar",
+      "source": "butterchurn-presets",
+      "contentSha256": "89b08f08a4a47420f2ceae4a378283c4d2478696fc762f5418edb8c913bf0c75",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/rovastar-ritual-halostar.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 6,
+      "meanLuminance": 0.164,
+      "measuredAt": "2026-12-30T20:56:11.000Z"
+    },
+    {
       "id": "rovastar-rocke-sugar-spun-sister-painterly",
       "name": "Rovastar + Rocke - Sugar Spun Sister - Painterly",
       "matchKey": "rovastar + rocke - sugar spun sister - painterly",
@@ -17969,21 +17983,6 @@
       "maxLuminanceDelta": 0.384326171875,
       "meanLuminance": 0.013727957565019364,
       "measuredAt": "2026-12-29T06:29:19.384Z"
-    },
-    {
-      "id": "rovastar-ritual-halostar",
-      "name": "Rovastar - Ritual Halostar",
-      "matchKey": "rovastar - ritual halostar",
-      "source": "butterchurn-presets",
-      "contentSha256": "89b08f08a4a47420f2ceae4a378283c4d2478696fc762f5418edb8c913bf0c75",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/rovastar-ritual-halostar.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0.1718505859375,
-      "meanLuminance": 0.14243255455736403,
-      "measuredAt": "2026-12-29T08:57:16.782Z"
     },
     {
       "id": "rovastar-studiomusic-morecherish",

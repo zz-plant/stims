@@ -21,6 +21,7 @@ import {
   translateOverloadCeiling,
 } from '../core/services/sensory-translation.ts';
 import { createCanvasPlayerPresetCache } from './canvas-player-preset-cache.ts';
+import { loadPresetPictures } from './preset-pictures.ts';
 import { createMilkdropWebGLRendererAdapter } from './renderer-adapter-webgl.ts';
 import type { MilkdropFrameState } from './renderer-types.ts';
 import {
@@ -106,8 +107,9 @@ export type CanvasPlayer = {
   setPaused: (paused: boolean) => void;
   getActivePresetId: () => string;
   /**
-   * False while the browser is still compiling the loaded preset's shaders. Frames drawn before then
-   * show the preset without them. Compiling starts with the first frame after the load.
+   * False while the browser is still compiling the loaded preset's shaders or downloading a picture
+   * it samples. Frames drawn before then show the preset without them. Compiling starts with the first
+   * frame after the load.
    */
   isReady: () => boolean;
   /** What the flash limiter is doing: 1 when it is not dimming anything. */
@@ -213,6 +215,8 @@ export function createMilkdropCanvasPlayer(
   let paused = false;
   let disposed = false;
   let contextLost = false;
+  /** Set while the loaded preset's pictures are still downloading. */
+  let picturesPending: Promise<void> | null = null;
 
   let motionScale = 1;
   let ceiling = 1;
@@ -286,7 +290,14 @@ export function createMilkdropCanvasPlayer(
         blendLeft = 0;
         adapter.setTransitionBlend?.(0);
       }
+      const pictures = loadPresetPictures(compiled, 'webgl', {
+        redrawRandom: id !== activeId,
+      });
       activeId = id;
+      picturesPending = pictures;
+      void pictures?.then(() => {
+        if (picturesPending === pictures) picturesPending = null;
+      });
       vm.setPreset(compiled);
       adapter.setPreset(compiled);
       if (load?.resetHistory) resetHistory = true;
@@ -380,7 +391,8 @@ export function createMilkdropCanvasPlayer(
       if (next) guard?.release();
     },
     getActivePresetId: () => activeId,
-    isReady: () => adapter.isPresetPresentable?.() ?? true,
+    isReady: () =>
+      picturesPending === null && (adapter.isPresetPresentable?.() ?? true),
     getFlashScale: () => flashScale,
     isDisposed: () => disposed,
 

@@ -47,6 +47,13 @@ const RAND_SMALLTILED_TEXTURE_POOL = [
   CUSTOM_TEXTURE_FILES.organic,
 ] as const;
 
+/**
+ * The file each randNN sampler drew for the preset now loading. The draw
+ * happens once, ahead of the switch, so the file fetched beforehand is the
+ * file the renderer binds.
+ */
+const randomSamplerDraws = new Map<string, string>();
+
 const RAND_TEXTURE_PATTERN = /^rand\d{2}(?<smalltiled>_smalltiled)?$/u;
 
 const DECLARATION_PATTERN =
@@ -120,14 +127,35 @@ export function resolveCustomSamplerSampleMode(name: string): {
   };
 }
 
+function drawRandomSamplerTexture(smallTiled: boolean): string {
+  const pool = smallTiled ? RAND_SMALLTILED_TEXTURE_POOL : RAND_TEXTURE_POOL;
+  return pool[Math.floor(Math.random() * pool.length)] ?? pool[0];
+}
+
+/**
+ * Draws a new file for a randNN sampler and keeps it until the next draw.
+ * MilkDrop draws once per preset load, so callers do this once per load.
+ * Any other sampler name is left alone.
+ */
+export function redrawRandomSampler(name: string): void {
+  const key = stripSamplerPrefix(name).toLowerCase();
+  const match = key.match(RAND_TEXTURE_PATTERN);
+  if (match) {
+    randomSamplerDraws.set(
+      key,
+      drawRandomSamplerTexture(Boolean(match.groups?.smalltiled)),
+    );
+  }
+}
+
 export function resolveCustomSamplerTextureFile(name: string): string | null {
   const rawTextureName = stripSamplerPrefix(name);
   const randMatch = rawTextureName.toLowerCase().match(RAND_TEXTURE_PATTERN);
   if (randMatch) {
-    const pool = randMatch.groups?.smalltiled
-      ? RAND_SMALLTILED_TEXTURE_POOL
-      : RAND_TEXTURE_POOL;
-    return pool[Math.floor(Math.random() * pool.length)];
+    return (
+      randomSamplerDraws.get(rawTextureName.toLowerCase()) ??
+      drawRandomSamplerTexture(Boolean(randMatch.groups?.smalltiled))
+    );
   }
   const normalized = normalizeMilkdropShaderSamplerName(name);
   if (normalized && normalized !== 'main' && normalized !== 'none') {

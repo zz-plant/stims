@@ -65,11 +65,11 @@ import {
   createVerticalBlurMaterial,
 } from './feedback-manager-webgpu-blur.ts';
 import {
+  bindPresetPicture,
   type CompositeUniformBag,
   createCompositeUniforms,
   createFeedbackRenderTarget,
   type FeedbackRendererLike,
-  getShared3dAuxTexture,
   getSharedMilkdropAuxTextures,
   getSharedMilkdropTexture,
   hasOverlayBlendFeedback,
@@ -255,16 +255,6 @@ class WebGPUMilkdropFeedbackManager
     this.presentScene.matrixAutoUpdate = false;
     this.blurScene.matrixAutoUpdate = false;
     this.auxTextures = getSharedMilkdropAuxTextures();
-    for (const name of Object.keys(MILKDROP_TEXTURE_FILES) as Array<
-      keyof typeof MILKDROP_TEXTURE_FILES
-    >) {
-      void getShared3dAuxTexture(name).then((tex3d) => {
-        const uniformKey = `${name}Tex3D`;
-        if (this.compositeMaterial?.uniforms[uniformKey]) {
-          this.compositeMaterial.uniforms[uniformKey].value = tex3d;
-        }
-      });
-    }
     // The scene's geometry is the one draw that tests depth; every other
     // target takes fullscreen-quad passes only.
     this.sceneTarget = createFeedbackRenderTarget(
@@ -863,6 +853,18 @@ class WebGPUMilkdropFeedbackManager
             MILKDROP_TEXTURE_FILES[warpTextureName],
             warpTextureName === 'aura',
           );
+      }
+    }
+
+    // glyph and organic have no slot in the overlay/warp table above, but the
+    // same controls can select them by id.
+    for (const id of [state.overlayTextureSource, state.warpTextureSource]) {
+      if (id > 11.5 && id < 13.5) {
+        const source = id < 12.5 ? 'glyph' : 'organic';
+        bindPresetPicture(
+          source,
+          this.compositeMaterial.uniforms[`${source}Tex`],
+        );
       }
     }
 

@@ -1,10 +1,10 @@
 import { MILKDROP_TEXTURE_FILES } from 'milkdrop-toolchain/src/texture-files.ts';
-import type { Texture } from 'three';
 import {
   ClampToEdgeWrapping,
   NearestFilter,
   RepeatWrapping,
   SRGBColorSpace,
+  Texture,
   TextureLoader,
 } from 'three';
 
@@ -72,16 +72,87 @@ export function configureMilkdropTexture(
   return textureValue;
 }
 
+type MilkdropPicture = {
+  /** Holds the image; every texture handed out shares its source. */
+  base: Texture;
+  /** Textures waiting to upload once the image arrives. */
+  waiting: Texture[];
+  loaded: boolean;
+  /** Resolves when the file has loaded or failed; never rejects. */
+  settled: Promise<void>;
+};
+
 const sharedMilkdropTextureCache = new Map<string, Texture>();
+/**
+ * One entry per texture file, fetched the first time something asks for it.
+ * A preset can want the same file with several filter, wrap or color
+ * settings; those are separate textures over the one image, so a file that is
+ * already here binds complete on the frame that asks.
+ */
+const milkdropPictures = new Map<string, MilkdropPicture>();
 const milkdropTextureLoader = new TextureLoader();
 
-export function loadMilkdropTexture(
+function requestMilkdropPicture(fileName: string): MilkdropPicture {
+  const existing = milkdropPictures.get(fileName);
+  if (existing) return existing;
+  let settle = () => {};
+  const picture: MilkdropPicture = {
+    base: null as unknown as Texture,
+    waiting: [],
+    loaded: false,
+    settled: new Promise((resolve) => {
+      settle = resolve;
+    }),
+  };
+  milkdropPictures.set(fileName, picture);
+  picture.base = milkdropTextureLoader.load(
+    resolveTextureUrl(fileName),
+    () => {
+      picture.loaded = true;
+      for (const waiting of picture.waiting) waiting.needsUpdate = true;
+      picture.waiting.length = 0;
+      settle();
+    },
+    undefined,
+    () => {
+      // Forget the failure, so the next preset that names the file retries.
+      milkdropPictures.delete(fileName);
+      for (const [key, textureValue] of sharedMilkdropTextureCache) {
+        if (textureValue.source === picture.base.source) {
+          sharedMilkdropTextureCache.delete(key);
+        }
+      }
+      settle();
+    },
+  );
+  return picture;
+}
+
+/**
+ * Fetches the files a preset is about to draw. Null when every one is already
+ * here, so the caller can carry on in the same tick; otherwise a promise that
+ * resolves once each has loaded or failed.
+ */
+export function loadMilkdropPictures(
+  fileNames: readonly string[],
+): Promise<void> | null {
+  const missing = fileNames
+    .map(requestMilkdropPicture)
+    .filter((picture) => !picture.loaded);
+  if (missing.length === 0) return null;
+  return Promise.all(missing.map((picture) => picture.settled)).then(() => {});
+}
+
+/** The decoded image behind a texture file, or null when it failed to load. */
+export async function loadMilkdropPictureImage(
   fileName: string,
-  colorTexture = false,
-  sampleMode: MilkdropTextureSampleMode = DEFAULT_TEXTURE_SAMPLE_MODE,
-) {
-  const loaded = milkdropTextureLoader.load(resolveTextureUrl(fileName));
-  return configureMilkdropTexture(loaded, colorTexture, sampleMode);
+): Promise<HTMLImageElement | HTMLCanvasElement | null> {
+  const picture = requestMilkdropPicture(fileName);
+  await picture.settled;
+  return (picture.base.image ?? null) as
+    | HTMLImageElement
+    | HTMLCanvasElement
+    | null;
 }
 
 export function getSharedMilkdropTexture(
@@ -92,7 +163,18 @@ export function getSharedMilkdropTexture(
   const cacheKey = `${fileName}:${colorTexture ? 'srgb' : 'linear'}:${sampleMode.filter}:${sampleMode.wrap}`;
   let textureValue = sharedMilkdropTextureCache.get(cacheKey);
   if (!textureValue) {
-    textureValue = loadMilkdropTexture(fileName, colorTexture, sampleMode);
+    const picture = requestMilkdropPicture(fileName);
+    textureValue = configureMilkdropTexture(
+      new Texture(),
+      colorTexture,
+      sampleMode,
+    );
+    textureValue.source = picture.base.source;
+    if (picture.loaded) {
+      textureValue.needsUpdate = true;
+    } else {
+      picture.waiting.push(textureValue);
+    }
     sharedMilkdropTextureCache.set(cacheKey, textureValue);
   }
   return textureValue;

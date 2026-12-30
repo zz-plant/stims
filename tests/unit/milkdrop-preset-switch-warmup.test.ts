@@ -45,6 +45,7 @@ function createHarness({
   wantsBlend = true,
   warmBehavior,
   deadlineMs = 25,
+  loadPictures,
 }: {
   backend?: 'webgl' | 'webgpu';
   agent?: boolean;
@@ -57,6 +58,7 @@ function createHarness({
     presetId: string,
   ) => void;
   deadlineMs?: number;
+  loadPictures?: (compiled: MilkdropCompiledPreset) => Promise<void> | null;
 }) {
   const events: Event[] = [];
   let warmupCalls = 0;
@@ -77,6 +79,7 @@ function createHarness({
     isAgentMode: () => agent,
     isPreviewMode: () => preview,
     wantsBlendTransition: () => wantsBlend,
+    loadPictures,
     deadlineMs,
   });
 
@@ -247,5 +250,75 @@ describe('preset pipeline warm-up gate', () => {
     // A rapid second switch: the newest selection owns the next transition.
     await harness.gate(createCompiled('preset-b'));
     expect(harness.warmupCalls()).toBe(2);
+  });
+
+  test('every kind of switch waits for a picture that is still downloading', async () => {
+    for (const overrides of [
+      { backend: 'webgl' as const },
+      { backend: 'webgl' as const, wantsBlend: false },
+      { agent: true },
+      { preview: true },
+      { wantsBlend: false },
+      {},
+    ]) {
+      let land = () => {};
+      let loads = 0;
+      const harness = createHarness({
+        ...overrides,
+        warmBehavior: (resolve) => resolve(),
+        loadPictures: () => {
+          loads += 1;
+          return new Promise((resolve) => {
+            land = resolve;
+          });
+        },
+      });
+      const compiled = createCompiled('preset-a');
+      harness.schedule({ compiled, stillCurrent: () => true });
+      // The second arrival of the switch joins the same download.
+      const second = harness.gate(compiled);
+      await settled();
+      expect(harness.events.some((event) => event.kind === 'apply')).toBe(
+        false,
+      );
+      land();
+      await second;
+      await settled();
+      expect(harness.events.at(-1)).toEqual({
+        kind: 'apply',
+        presetId: 'preset-a',
+      });
+      expect(loads).toBe(1);
+    }
+  });
+
+  test('a preset whose pictures are here switches in the same tick', () => {
+    const harness = createHarness({
+      backend: 'webgl',
+      warmBehavior: () => {},
+      loadPictures: () => null,
+    });
+    harness.schedule({
+      compiled: createCompiled('preset-a'),
+      stillCurrent: () => true,
+    });
+    expect(harness.events).toEqual([{ kind: 'apply', presetId: 'preset-a' }]);
+  });
+
+  test('choosing the same preset again later is a new load', () => {
+    let loads = 0;
+    const { gate } = createHarness({
+      backend: 'webgl',
+      warmBehavior: () => {},
+      loadPictures: () => {
+        loads += 1;
+        return null;
+      },
+    });
+    const compiled = createCompiled('preset-a');
+    gate(compiled);
+    gate(createCompiled('preset-b'));
+    gate(compiled);
+    expect(loads).toBe(3);
   });
 });
