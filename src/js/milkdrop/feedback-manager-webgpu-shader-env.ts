@@ -52,6 +52,8 @@ export type ShaderNodeEnv = {
    * rules as MILKDROP_EEL_WGSL_SCALAR_HELPERS_SOURCE.
    */
   perPixelUv?: any;
+  /** How many `rand()` calls the per-pixel block has made so far. */
+  randCalls?: number;
   sampleUvNode: ReturnType<typeof createSampleUvNode>;
   /** The same for an uploaded texture, on the calls that name a mip level or
    * a gradient. Left out, those read in the renderer's own screen space. */
