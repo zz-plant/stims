@@ -46,9 +46,13 @@ export type NamedAudioMatch = AudioMatch & {
 export function useAudioMatch({
   engineSnapshot,
   catalog,
+  aiPlays = false,
 }: {
   engineSnapshot: EngineSnapshot | null;
   catalog: PresetCatalogEntry[];
+  /** The visitor's AI has the stage: it picks the presets, and the offer
+   * would cover the questions it asks. */
+  aiPlays?: boolean;
 }): {
   audioMatchWithName: NamedAudioMatch | null;
   dismissAudioMatch: () => void;
@@ -89,7 +93,11 @@ export function useAudioMatch({
     // synth loop says nothing about the visitor's music, and on a first
     // visit it offered a different preset two seconds into the one they had
     // just been shown.
-    if (!engineSnapshot?.audioActive || engineSnapshot.audioSource === 'demo') {
+    if (
+      aiPlays ||
+      !engineSnapshot?.audioActive ||
+      engineSnapshot.audioSource === 'demo'
+    ) {
       setAudioMatch(null);
       return;
     }
@@ -145,7 +153,7 @@ export function useAudioMatch({
       if (retryTimer !== null) window.clearTimeout(retryTimer);
       if (revealTimer !== null) window.clearTimeout(revealTimer);
     };
-  }, [engineSnapshot?.audioActive, engineSnapshot?.audioSource]);
+  }, [aiPlays, engineSnapshot?.audioActive, engineSnapshot?.audioSource]);
 
   const dismissAudioMatch = useCallback(() => setAudioMatch(null), []);
 

@@ -132,6 +132,7 @@ import { SharedSetDialog } from './SharedSetDialog.tsx';
 import { ShortcutsDialog } from './ShortcutsDialog.tsx';
 import { StageLinkBridge } from './StageLinkBridge.tsx';
 import { SyncSessionBridge } from './SyncSessionBridge.tsx';
+import { isStageLinkOpen, subscribeStageLink } from './stage-link/session.ts';
 import { getSyncSessionState, subscribeSyncSession } from './sync-session.ts';
 import { installUnsavedEditsGuard } from './unsaved-edits-guard.ts';
 import {
@@ -1230,6 +1231,11 @@ function StimsWorkspaceAppShell() {
   const { audioMatchWithName, dismissAudioMatch } = useAudioMatch({
     engineSnapshot,
     catalog: engine.catalog,
+    aiPlays: useSyncExternalStore(
+      subscribeStageLink,
+      isStageLinkOpen,
+      () => false,
+    ),
   });
 
   // Paints the stored choice and keeps painting it: preference changes from
