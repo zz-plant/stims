@@ -345,9 +345,12 @@ const EEL_RAND_CELLS = 48;
 
 /**
  * `rand()` in a per-pixel block. The CPU draws one number per mesh vertex and
- * the warp interpolates between them, so this does the same on a lattice.
+ * the warp interpolates between them, so this does the same on a lattice. Each
+ * call in the block gets its own numbers: two draws are two rolls, not one.
  */
 function createEelRandNode(env: ShaderNodeEnv, whole: any) {
+  const call = env.randCalls ?? 0;
+  env.randCalls = call + 1;
   const at = env.perPixelUv.mul(EEL_RAND_CELLS).toVar();
   const cell = floor(at);
   const inside = at.sub(cell).toVar();
@@ -356,7 +359,9 @@ function createEelRandNode(env: ShaderNodeEnv, whole: any) {
       fract(
         sin(
           dot(cell.add(vec2(x, y)), vec2(12.9898, 78.233)).add(
-            fract(env.uniforms.signalTime.mul(7.31)).mul(41.17),
+            fract(env.uniforms.signalTime.mul(7.31))
+              .mul(41.17)
+              .add(call * 17.31),
           ),
         ).mul(43758.5453),
       ),
