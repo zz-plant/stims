@@ -20,10 +20,14 @@ const has = (k) => process.argv.includes(`--${k}`);
 const SITE = arg('site', 'https://toil.fyi'), TEST = has('test'), WINDOW = has('window');
 const TSV = join(DIR, 'mac-flash-results.tsv'), STATE = join(DIR, 'mac-flash-state.json'), STOP = join(DIR, 'mac-flash-stop'), LOG = join(DIR, 'mac-flash.log');
 const CHROME = arg('chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
-/** Over the limit on this Mac's WebGPU on Dec 25; the run stops if they no longer are. */
-const FLASHERS = ['rovastar-geiss-hyperkaleidoscope-glow-2-multitonal', 'martin-time-machine', 'geiss-motion-blur-2', 'martin-shifter-armorial-bearings-of-robotopia', 'martin-this-beautiful-planet', 'cope-keanu-reeves-is-a-bad-actor'];
-/** Calm on it then, with a clear picture. */
-const CALM = ['geiss-smoke-trail'];
+/**
+ * Far over the limit at 960x540 in the cloud (WebGL) and on this Mac's WebGPU, all but
+ * martin-time-machine, which flashes only on WebGPU. Four presets used here before were measured
+ * in a 480x270 page on Dec 25. At this size they read 0, here and in the cloud.
+ */
+const FLASHERS = ['martin-stahlregen-martin-in-da-mash-10-infinity-mix', 'martin-time-machine', 'cope-alternative-energy-antimatter-mod-1-4z', 'jim-geiss-bass-zoom-symmetry-mash0000-the-god-damn-pen-is-rrrroyal-blue', 'eo-s-phat-detached-centerpoint', 'geiss-skin-dots-multi-layer-3-alt'];
+/** Calm in both, with a clear picture. */
+const CALM = ['geiss-smoke-trail', 'mig-061'];
 const BATCH = 40, LIMIT = 3;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const read = (f, d) => { try { return fs.readFileSync(f, 'utf8'); } catch { return d; } };
@@ -115,10 +119,10 @@ async function measure(pass, ids) {
       if (!chrome || chrome.exitCode !== null || chrome.signalCode !== null) { await closeChrome(); await openChrome(); }
       page = await openPage(); await page.run(`window.__go(${JSON.stringify(batch)},${JSON.stringify(DEPTH)});0`);
       for (let quiet = 0; ; ) {
-        await sleep(2000); const [log, news] = JSON.parse(await page.run(`JSON.stringify([window.__log,window.__R.slice(${seen})])`, 150000));
+        await sleep(2000); const [log, news, size] = JSON.parse(await page.run(`JSON.stringify([window.__log,window.__R.slice(${seen}),window.__size])`, 150000));
         for (const r of news) { if (r[1] !== 'E' || r[2] !== 'hidden') put(r); if (r[1] !== 'E') good++; }
         seen += news.length; quiet = news.length || log === 'hidden' ? 0 : quiet + 1;
-        save({ note: log === 'hidden' ? 'waiting: its window is hidden' : '', pass, left: left().length });
+        save({ note: log === 'hidden' ? 'waiting: its window is hidden' : '', pass, left: left().length, size });
         if (log === 'done') break; stopping(); if (quiet > (TEST ? 150 : 60)) throw Error('stuck');
       }
     } catch (e) {
@@ -150,12 +154,12 @@ async function work() {
     let { list, feed } = state();
     if (!list) { const l = JSON.parse(await page.run(LIST)); list = l.list; feed = { updated: l.updated, all: l.all }; if (has('few')) list = list.slice(0, 3); if (arg('ids', '')) list = arg('ids', '').split(',').map((i) => [i, 'none']); }
     save({ gpu, list, feed }); await page.close(); say(`gpu ${JSON.stringify(gpu)}; ${list.length} presets`);
-    const checks = TEST ? [FLASHERS[1], ...CALM] : [...FLASHERS, ...CALM];
+    const checks = TEST ? [FLASHERS[1], CALM[0]] : [...FLASHERS, ...CALM];
     await measure(0, checks);
     const c = new Map(rows().filter((r) => r[0] === '0').map((r) => [r[1], r])), ok = (r) => r && r[2] !== 'E';
     const over = FLASHERS.filter((i) => ok(c.get(i)) && peak(c.get(i)) > LIMIT).length, calm = CALM.every((i) => ok(c.get(i)) && peak(c.get(i)) <= LIMIT && !blank(c.get(i)));
-    save({ check: `${over} of ${FLASHERS.length} known flashers over the limit, calm one ${calm ? 'calm' : 'NOT calm or not drawn'}` });
-    if (!TEST && (over < 3 || !calm)) throw Error(`The self-check failed: ${state().check}.`);
+    save({ check: `${over} of ${FLASHERS.length} known flashers over the limit, calm ones ${calm ? 'calm' : 'NOT calm or not drawn'}` });
+    if (!TEST && (over < 5 || !calm)) throw Error(`The self-check failed: ${state().check}.`);
     await measure(1, list.map((x) => x[0]));
     // Some presets change from load to load, so what matters is measured again.
     const first = rows().filter((r) => r[0] === '1' && (r[2] === 'E' || peak(r) > LIMIT || blank(r))).map((r) => r[1]);
@@ -169,7 +173,7 @@ function status() {
   const s = state(), r = rows(); if (!s.pid) return 'Not started.';
   const one = r.filter((x) => x[0] === '1'), ms = one.slice(-60).map((x) => Number(x[7])).filter(Boolean), each = ms.reduce((a, b) => a + b, 0) / (ms.length || 1) / 1000 + 0.3;
   const where = running() ? 'Running' : s.ended === 'finished' ? 'Finished' : s.ended === 'stopped' ? 'Stopped; "start" goes on' : `Not running${s.error ? ': ' + s.error : '; "start" goes on'}`;
-  return [where + (s.note ? ` (${s.note})` : ''), `Graphics: WebGPU ${s.gpu?.webgpu ?? '?'}; ${s.gpu?.webgl ?? '?'}; Chrome ${s.gpu?.chrome ?? '?'}`, `Self-check: ${s.check ?? 'not done yet'}`,
+  return [where + (s.note ? ` (${s.note})` : ''), `Graphics: WebGPU ${s.gpu?.webgpu ?? '?'}; ${s.gpu?.webgl ?? '?'}; Chrome ${s.gpu?.chrome ?? '?'}`, `Self-check: ${s.check ?? 'not done yet'}; picture ${s.size ?? '?'}`,
     `First pass: ${one.length} of ${s.list?.length ?? '?'}, ${one.filter((x) => x[2] !== 'E' && peak(x) > LIMIT).length} over the limit, ${one.filter((x) => x[2] === 'E').length} failed`,
     ...(one.length && one.length < s.list?.length ? [`${each.toFixed(1)} s a preset, about ${((s.list.length - one.length) * each / 60).toFixed(0)} minutes left before the repeats`] : []),
     `Repeats: ${r.filter((x) => x[0] === '2').length} second, ${r.filter((x) => x[0] === '3').length} third`].join('\n');
@@ -185,7 +189,7 @@ function report() {
     const now = level(Math.max(...good.map(peak))); (moved[was] ??= {})[now] = (moved[was][now] ?? 0) + 1;
     if (now === 'high') over.push(line); else if (good.every(blank)) blanks.push(id); else if (was === 'unrated' || rank.indexOf(now) > rank.indexOf(was)) raised.push(line);
   }
-  const body = [`mac-flash 1; ${s.ended ?? 'unfinished'}; started ${s.started}; ratings ${s.feed?.updated}; ${s.feed?.all} presets in Browse`, `WebGPU ${s.gpu?.webgpu}; ${s.gpu?.webgl}; Chrome ${s.gpu?.chrome}`, `self-check: ${s.check}`,
+  const body = [`mac-flash 2; ${s.ended ?? 'unfinished'}; started ${s.started}; ratings ${s.feed?.updated}; ${s.feed?.all} presets in Browse`, `WebGPU ${s.gpu?.webgpu}; ${s.gpu?.webgl}; Chrome ${s.gpu?.chrome}`, `self-check: ${s.check}; picture ${s.size}`,
     ...['0'].flatMap(() => r.filter((x) => x[0] === '0').map((x) => `check ${x[1]} ${show(x)}`)), `measured ${n} of ${s.list?.length}`, `rating before > on this Mac: ${JSON.stringify(moved)}`,
     `OVER ${over.length} (id, rating before as n l m u, then general and red flashes a second at 30 fps, at 60 fps, brightness; one group a pass)`, ...over, `RAISED ${raised.length}`, ...raised, `BLANK ${blanks.length}`, ...blanks, `FAILED ${failed.length}`, ...failed].join('\n');
   return `-----BEGIN MAC-FLASH-----\n${body}\n-----END MAC-FLASH----- lines ${body.split('\n').length} sha256 ${createHash('sha256').update(body).digest('hex').slice(0, 16)}`;
@@ -195,7 +199,9 @@ if (cmd === 'start') {
   if (running()) console.log('Already running.\n' + status());
   else {
     if (!fs.existsSync(CHROME)) { console.error(`No Google Chrome at ${CHROME}`); process.exit(1); }
-    fs.rmSync(STOP, { force: true }); save({ pid: null, ended: null, error: null });
+    // Nothing but a self-check so far: do that again from the start.
+    if (!rows().some((r) => r[0] !== '0')) for (const f of [TSV, STATE]) fs.rmSync(f, { force: true });
+    fs.rmSync(STOP, { force: true }); save({ pid: null, ended: null, error: null, check: null });
     const kid = spawn(process.execPath, [SELF, 'work', ...process.argv.slice(3)], { detached: true, stdio: ['ignore', fs.openSync(LOG, 'a'), fs.openSync(LOG, 'a')] }); save({ pid: kid.pid }); kid.unref();
     for (let i = 0; i < 90 && running() && !state().check; i++) await sleep(1000); console.log(status());
   }
