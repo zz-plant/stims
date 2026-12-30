@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  ACCENT,
+  GHOST,
   noteToMidi,
   parseScore,
   SCORE_LIMITS,
@@ -27,9 +29,22 @@ function problem(input: unknown): string {
 describe('music an AI sends', () => {
   test('shares a bar evenly among its steps and holds across the bar line', () => {
     expect(events('pad', 'c3,eb3 - | _ g3 _ _ | _ -')).toEqual([
-      { start: 0, length: 2, notes: [48, 51] },
-      { start: 5, length: 5, notes: [55] },
+      { start: 0, length: 2, notes: [48, 51], weight: 1 },
+      { start: 5, length: 5, notes: [55], weight: 1 },
     ]);
+  });
+
+  test('reads what is louder and what is softer', () => {
+    expect(events('snare', 'X-xo')?.map(({ weight }) => weight)).toEqual([
+      ACCENT,
+      1,
+      GHOST,
+    ]);
+    expect(events('keys', 'c3,e3! c3')).toMatchObject([
+      { notes: [48, 52], weight: ACCENT },
+      { notes: [48], weight: 1 },
+    ]);
+    expect(one('keys', 'c3 !').ok).toBe(false);
   });
 
   test('reads drum hits with or without spaces', () => {
@@ -112,6 +127,19 @@ describe('music an AI sends', () => {
       brightness: 0,
     });
     expect(one('keys', 'c3', { volume: 'loud' }).ok).toBe(false);
+  });
+
+  test('counts the bar where uneven loops meet, not only the first pass', () => {
+    // Full last bars of three-bar and four-bar loops first land together in
+    // bar 12, long after both have played through once.
+    const full = 'x'.repeat(SCORE_LIMITS.stepsPerBar);
+    const threes = { instrument: 'hat', pattern: `-|-|${full}` };
+    const fours = { instrument: 'clap', pattern: `-|-|-|${full}` };
+    const apart = { tempo: 90, parts: [threes, threes] };
+    expect(parseScore(apart).ok).toBe(true);
+    expect(
+      problem({ tempo: 90, parts: [threes, threes, fours, fours] }),
+    ).toContain(`${4 * SCORE_LIMITS.stepsPerBar} notes start in the busiest`);
   });
 
   test('refuses a score that would be silent', () => {

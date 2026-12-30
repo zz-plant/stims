@@ -6,7 +6,7 @@
 import type { AnimationContext } from './animation-loop';
 import { getContextFrequencyData } from './animation-loop';
 import type { AudioInitOptions, FrequencyAnalyser } from './audio-handler';
-import { notifyFrameDrawn } from './frame-drawn.ts';
+import { drawFrame } from './frame-drawn.ts';
 import { createFrameGate } from './frame-pacing';
 import {
   getActivePerformanceSettings,
@@ -720,9 +720,8 @@ export function createToyRuntime({
       // A throwing plugin must not freeze the pre-audio preview — skip the
       // frame and keep the loop alive unless the failure is sustained.
       try {
-        pluginManager.update(frameState);
+        drawFrame(currentTime, () => pluginManager.update(frameState));
         failureStreak = 0;
-        notifyFrameDrawn(currentTime);
       } catch (error) {
         failureStreak += 1;
         if (failureStreak === 1) {

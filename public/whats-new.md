@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 142 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 145 changes in progress.
 
 ## Highlights
 
@@ -57,6 +57,8 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 
 #### Added
 
+- Your AI can put on a whole show. `screen_show` takes up to 20 minutes at once: music in sections with builds, fills and drops, a preset and a movement for each section, titles, lines and countdowns on the beat, and questions with buttons that decide what comes next. The page performs it by itself, on the beat, and **Play it again** runs it once more. A show without music of its own does the picture and the words over whatever you are playing. `screen_say` puts up one line. Pause, Stop audio and Disconnect stop a show at once, a preset you pick yourself stays, and autoplay waits until the show is over (`docs/MCP_SERVER.md`).
+- Eleven more instruments for your AI's music (sub, acid, strings, choir, organ, marimba, brass, shaker, rim, tom and crash), and accents: `X` and `o` make a drum hit louder or softer, `c4!` a note louder.
 - Your own AI can play Stims for you. **Settings → Playback → Let your AI play here** gives a one-time code; hand it to Claude, ChatGPT or another app that has the `https://toil.fyi/mcp` connector, and it plays music and visuals on the page you have open. Pause and Disconnect stay on screen, it only shows presets measured as calm, and it can't touch Reduce flashing or your saved presets. New connector tools: `screen_connect`, `screen_play_music`, `screen_change_preset`, `screen_glide`, `screen_scene`, `screen_check` and `screen_stop`. `search_presets` now also finds presets by color and motion (`docs/MCP_SERVER.md`).
 - The canvas player takes `values` with each frame: numbers the host page knows and a spectrum can't say, such as the seconds until the next kick. They set preset variables by name before the per-frame code runs (`docs/CANVAS_PLAYER.md`).
 - `https://toil.fyi/player/stims-canvas-player.js` is one file that plays presets on another page's own canvas, driven by that page's audio, with the flash limiter on. A manifest beside it gives the commit, size and SHA-256 (`docs/CANVAS_PLAYER.md`).
@@ -155,6 +157,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 
 #### Fixed
 
+- A change of picture quality no longer blanks a frame. Adaptive quality resized the canvas after the frame was drawn, which cleared it, so every step showed one black frame. Reduce flashing counted that as a flash and dimmed the stage, sometimes to the gray flash-safe view for several seconds.
 - A link that opens straight into Browse, such as `?panel=browse`, no longer leaves the stage black in browsers that draw with WebGPU. Browse photographed the playing preset for its card before the stage had drawn anything, and that locked the canvas to WebGL (#1966).
 - 107 presets that came up blank draw their picture again, among them the Fractaldrop, Lorenz Chaser and Warpcraft families, Magma Pool and Fishies. The faults were in the player: shape outlines, custom waves, motion lines, `mod()` and the order things are drawn in now follow MilkDrop. Many presets that already worked look a little different too, and in a sample most of those moved closer to Butterchurn's picture (#1938 to #1951).
 - A preset's main waveform is drawn from the smoothed sound, one stereo channel against the other, as in MilkDrop. It used to follow the raw samples, so the line came out jagged and too tall, and bright enough in Swirlie 1, Swirlie 2 and Ghast (Quarter Past Ghast Mix) to flash. The flash ratings are measured again to match: six presets drop under the limit, and Casino goes over it, so Dark Heart takes its place on the start page (#1953).

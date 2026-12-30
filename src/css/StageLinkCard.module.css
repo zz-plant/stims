@@ -100,6 +100,12 @@
   background: var(--stims-on-stage-control-fill-hover);
 }
 
+/* The card takes focus itself so a screen reader follows along. A ring on it
+   would come on at the next key press and stay for the rest of a show. */
+.card:focus-visible {
+  outline: none;
+}
+
 .main:focus-visible,
 .quiet:focus-visible,
 .help summary:focus-visible {
@@ -132,7 +138,48 @@
 }
 
 .slim .text {
-  flex: 1 1 180px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.credit {
+  display: block;
+  overflow: hidden;
+  color: var(--stims-on-stage-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slim[data-show-on] {
+  max-width: min(480px, calc(100vw - 24px));
+}
+
+.slim[data-show-on] .text {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .slim[data-show-on] {
+    flex-wrap: nowrap;
+  }
+
+  .slim[data-show-on] .actions {
+    flex-shrink: 0;
+  }
+}
+
+/* A show is on: step back until somebody reaches for it. Still there, still
+   readable and still a press away. */
+@media (hover: hover) {
+  .slim[data-show-on]:not(:hover, :focus-within) {
+    opacity: 0.6;
+    transition: opacity 600ms ease;
+  }
 }
 
 @media (pointer: coarse) {

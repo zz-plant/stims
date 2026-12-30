@@ -25,10 +25,8 @@ import {
   type FromTab,
   LINK_LIMITS,
   normalizeCode,
-  parseStageReply,
   RateWindow,
   STAGE_LINK_VERSION,
-  type StageReply,
   type ToTab,
 } from '../src/js/core/stage-link/protocol.ts';
 
@@ -57,7 +55,8 @@ export type LinkFailure =
 
 export type LinkResult =
   | { ok: true; stage: string }
-  | { ok: true; reply: StageReply }
+  /** The tab's own words, unchecked. `parseStageReply` is what reads them. */
+  | { ok: true; reply: unknown }
   | { ok: false; failure: LinkFailure; retryAfterSeconds?: number };
 
 interface LinkRecord {
@@ -119,7 +118,7 @@ const failed = (failure: LinkFailure, retryAfterSeconds?: number) =>
 export class StageLink {
   private readonly pending = new Map<
     string,
-    (result: StageReply | LinkFailure) => void
+    (result: { reply: unknown } | LinkFailure) => void
   >();
   private readonly rate = new RateWindow(LINK_LIMITS.commandsPerMinute, 60_000);
 
@@ -276,23 +275,33 @@ export class StageLink {
     await this.write(record);
 
     const id = crypto.randomUUID();
-    const result = await new Promise<StageReply | LinkFailure>((resolve) => {
-      const timer = setTimeout(() => settle('no-answer'), LINK_LIMITS.replyMs);
-      const settle = (value: StageReply | LinkFailure) => {
-        clearTimeout(timer);
-        this.pending.delete(id);
-        resolve(value);
-      };
-      this.pending.set(id, settle);
-      if (
-        !this.send(tab, { type: 'command', v: STAGE_LINK_VERSION, id, command })
-      ) {
-        settle('tab-away');
-      }
-    });
+    const result = await new Promise<{ reply: unknown } | LinkFailure>(
+      (resolve) => {
+        const timer = setTimeout(
+          () => settle('no-answer'),
+          LINK_LIMITS.replyMs,
+        );
+        const settle = (value: { reply: unknown } | LinkFailure) => {
+          clearTimeout(timer);
+          this.pending.delete(id);
+          resolve(value);
+        };
+        this.pending.set(id, settle);
+        if (
+          !this.send(tab, {
+            type: 'command',
+            v: STAGE_LINK_VERSION,
+            id,
+            command,
+          })
+        ) {
+          settle('tab-away');
+        }
+      },
+    );
     return typeof result === 'string'
       ? failed(result)
-      : answer({ ok: true, reply: result });
+      : answer({ ok: true, reply: result.reply });
   }
 
   async webSocketMessage(_socket: WebSocket, raw: unknown): Promise<void> {
@@ -308,10 +317,11 @@ export class StageLink {
       return;
     }
     if (message?.type !== 'reply') return;
-    const settle = this.pending.get(message.id);
-    settle?.(
-      parseStageReply(message.reply) ?? { ok: false, refusal: 'failed' },
-    );
+    // Not read here. The hosted connector rebuilds a reply from its known
+    // fields before an AI sees any of it (mcp-screen-tools.ts), and a second
+    // copy of that list here would drop every field added since the last
+    // time this Worker was released.
+    this.pending.get(message.id)?.({ reply: message.reply });
   }
 
   async webSocketClose(socket: WebSocket, code: number): Promise<void> {

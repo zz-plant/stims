@@ -11,8 +11,8 @@
  * protection, for the editor, for saving a preset or for running code.
  * The tab applies this check itself: the Worker's copy is a courtesy.
  *
- * Commands are objects in an envelope with a version and an id, so a later
- * "here is the next minute" can be one more action carrying a list of these.
+ * The relay passes commands and replies through without knowing the actions,
+ * so a new action needs the site released and not the relay.
  *
  * No DOM, Node or Worker imports: all three ends share this file.
  */
@@ -22,6 +22,14 @@ import {
   parseScore,
   type Score,
 } from './score.ts';
+import { type MoveParser, parseShow, SHOW_LIMITS, type Show } from './show.ts';
+import {
+  parseWords,
+  readingSeconds,
+  WORDS_LIMITS,
+  WORDS_STYLES,
+  type WordsStyle,
+} from './words.ts';
 
 export const STAGE_LINK_VERSION = 1;
 
@@ -40,7 +48,7 @@ export const LINK_LIMITS = {
    * phone drops it whenever another app is in front, and the AI's app often
    * is. */
   resumeMs: 5 * 60_000,
-  /** One command, as JSON. The largest real score is about 5 KB. */
+  /** One command, as JSON. A ten-minute show with 30 parts is about 12 KB. */
   commandBytes: 20_000,
   replyBytes: 8_000,
   /** Commands in any minute. */
@@ -150,19 +158,42 @@ export interface Sway {
   seconds: number;
 }
 
+export interface GlideMove {
+  to: Partial<Record<GlideControl, number>>;
+  seconds: number;
+  sway: Sway | null;
+}
+export type StageShow = Show<GlideMove>;
+
 export type StageCommand =
   | { action: 'check' }
+  /** `after`: when the show that is on has ended. */
+  | { action: 'show'; show: StageShow; when: 'now' | 'after' }
+  | { action: 'say'; text: string; style: WordsStyle; seconds: number }
   | { action: 'music'; score: Score }
   | { action: 'preset'; presetId: string }
-  | {
-      action: 'glide';
-      to: Partial<Record<GlideControl, number>>;
-      seconds: number;
-      sway: Sway | null;
-    }
+  | ({ action: 'glide' } & GlideMove)
   | { action: 'scene'; do: 'save'; name: string }
   | { action: 'scene'; do: 'recall'; name: string; seconds: number }
   | { action: 'stop'; what: 'music' | 'movement' | 'everything' };
+
+/** Where a planned show is. Numbers only: the AI wrote the names. */
+export interface ShowReport {
+  /** 'held' while the visitor has the AI paused. */
+  state: 'playing' | 'held' | 'finished' | 'stopped';
+  /** Counted from 1. */
+  section: number;
+  sections: number;
+  /** Until the end by the way that leads there without further choices. */
+  secondsLeft: number;
+  /** Another show is waiting for this one to end. */
+  another: boolean;
+  /** What the people watching chose, in order; choice 0 means nobody did. */
+  picks: Array<{ section: number; choice: number }>;
+  /** The visitor chose a picture or a sound of their own during the show, and
+   * the show has left that to them since. */
+  handsOff: Array<'picture' | 'music'>;
+}
 
 /** What the tab says about itself. Nothing private: no file names, no
  * microphone level, no preset the visitor made. */
@@ -187,9 +218,17 @@ export interface StageReport {
   };
   controls: Partial<Record<GlideControl, number>>;
   swaying: GlideControl[];
+  /** Whose sound the picture is moving to. 'theirs' is anything the visitor
+   * chose, and says no more than that: not what, and not whether it is the
+   * microphone. Null from a page or a relay older than this field. */
+  sound: 'ai' | 'theirs' | 'none' | null;
+  show: ShowReport | null;
   /** How many scenes are saved. The AI named them, so it has the names. */
   scenes: number;
 }
+
+/** Choices kept for the report, the newest ones. */
+export const MAX_PICKS = 20;
 
 const STAGE_REFUSALS = [
   'bad-request',
@@ -201,6 +240,7 @@ const STAGE_REFUSALS = [
   'preset-did-not-load',
   'unknown-scene',
   'too-many-scenes',
+  'kept-preset',
   'failed',
 ] as const;
 export type StageRefusal = (typeof STAGE_REFUSALS)[number];
@@ -259,8 +299,8 @@ function own<T extends object>(table: T, key: string): key is string & keyof T {
   return Object.hasOwn(table, key);
 }
 
-function parseGlide(input: Record<string, unknown>): CommandResult {
-  const fail = (error: string): CommandResult => ({ ok: false, error });
+const parseGlide: MoveParser<GlideMove> = (input, defaultSeconds) => {
+  const fail = (error: string) => ({ error });
   if (!input.to || typeof input.to !== 'object' || Array.isArray(input.to)) {
     return fail('to must map control names to numbers.');
   }
@@ -284,7 +324,11 @@ function parseGlide(input: Record<string, unknown>): CommandResult {
   }
   const length = seconds(
     input.seconds,
-    6,
+    clamp(
+      defaultSeconds,
+      LINK_LIMITS.minGlideSeconds,
+      LINK_LIMITS.maxGlideSeconds,
+    ),
     LINK_LIMITS.minGlideSeconds,
     LINK_LIMITS.maxGlideSeconds,
   );
@@ -308,8 +352,8 @@ function parseGlide(input: Record<string, unknown>): CommandResult {
     }
     sway = { amount, seconds: period };
   }
-  return { ok: true, command: { action: 'glide', to, seconds: length, sway } };
-}
+  return { move: { to, seconds: length, sway } };
+};
 
 /** Turns whatever arrived into one of the commands above, or says why not. */
 export function parseStageCommand(input: unknown): CommandResult {
@@ -338,8 +382,40 @@ export function parseStageCommand(input: unknown): CommandResult {
         command: { action: 'preset', presetId: raw.presetId },
       };
     }
-    case 'glide':
-      return parseGlide(raw);
+    case 'glide': {
+      const result = parseGlide(raw, 6);
+      return 'error' in result
+        ? fail(result.error)
+        : { ok: true, command: { action: 'glide', ...result.move } };
+    }
+    case 'show': {
+      const when = raw.when ?? 'now';
+      if (when !== 'now' && when !== 'after') {
+        return fail('when must be "now" or "after".');
+      }
+      const result = parseShow(raw.show, parseGlide);
+      return result.ok
+        ? { ok: true, command: { action: 'show', show: result.show, when } }
+        : result;
+    }
+    case 'say': {
+      const style = WORDS_STYLES.find((name) => name === (raw.style ?? 'line'));
+      if (!style) return fail(`style must be ${WORDS_STYLES.join(' or ')}.`);
+      const words = parseWords(raw.text, WORDS_LIMITS[style], 'text');
+      if (!words.ok) return words;
+      const needs = readingSeconds(words.text);
+      const length = seconds(
+        raw.seconds,
+        needs + 2,
+        needs,
+        WORDS_LIMITS.maxSeconds,
+      );
+      if (length === null) return fail('seconds must be a number.');
+      return {
+        ok: true,
+        command: { action: 'say', text: words.text, style, seconds: length },
+      };
+    }
     case 'scene': {
       const name = typeof raw.name === 'string' ? raw.name.trim() : '';
       if (name === '' || name.length > LINK_LIMITS.sceneName) {
@@ -438,6 +514,11 @@ export function parseStageReply(input: unknown): StageReply | null {
         level: number(music.level, 0, 1) ?? 0,
         blocked: music.blocked === true,
       },
+      sound:
+        (['ai', 'theirs', 'none'] as const).find(
+          (known) => known === report.sound,
+        ) ?? null,
+      show: parseShowReport(report.show),
       controls: controls(report.controls),
       swaying: GLIDE_CONTROL_NAMES.filter((name) =>
         list(report.swaying).includes(name),
@@ -453,6 +534,35 @@ export function parseStageReply(input: unknown): StageReply | null {
       : {}),
     ...(raw.from ? { from: controls(raw.from) } : {}),
     ...(startsIn !== null ? { startsIn } : {}),
+  };
+}
+
+function parseShowReport(input: unknown): ShowReport | null {
+  if (!input || typeof input !== 'object') return null;
+  const raw = input as Record<string, unknown>;
+  const count = (value: unknown, max: number) =>
+    typeof value === 'number' && Number.isFinite(value)
+      ? Math.round(clamp(value, 0, max))
+      : 0;
+  const state = (['playing', 'held', 'finished', 'stopped'] as const).find(
+    (known) => known === raw.state,
+  );
+  if (!state) return null;
+  return {
+    state,
+    section: count(raw.section, SHOW_LIMITS.sections),
+    sections: count(raw.sections, SHOW_LIMITS.sections),
+    secondsLeft: count(raw.secondsLeft, SHOW_LIMITS.playedSeconds),
+    another: raw.another === true,
+    picks: (Array.isArray(raw.picks) ? raw.picks.slice(-MAX_PICKS) : []).map(
+      (pick) => ({
+        section: count(pick?.section, SHOW_LIMITS.sections),
+        choice: count(pick?.choice, SHOW_LIMITS.choices),
+      }),
+    ),
+    handsOff: (['picture', 'music'] as const).filter(
+      (what) => Array.isArray(raw.handsOff) && raw.handsOff.includes(what),
+    ),
   };
 }
 

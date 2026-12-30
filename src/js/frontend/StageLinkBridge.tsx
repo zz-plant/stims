@@ -6,7 +6,9 @@
 import { getFieldOverwriteKind } from 'milkdrop-toolchain/src/formatter.ts';
 import { useEffect, useRef } from 'react';
 import { getActiveAccessibilityPreference } from '../core/accessibility-preferences.ts';
+import { isPresetLocked, setShowRunning } from '../core/preset-lock.ts';
 import { parseURLParams } from '../core/url-params.ts';
+import { splitPresetDisplay } from '../milkdrop/preset-credit.ts';
 import { isAgentControlPaused } from './agent-activity.ts';
 import { getLastCommittedCore, waitForCommittedCore } from './agent-state.ts';
 import {
@@ -15,12 +17,14 @@ import {
 } from './file-audio.ts';
 import { useLatestRef } from './hooks/use-latest-ref.ts';
 import { StageLinkCard } from './StageLinkCard.tsx';
+import { StageWords } from './StageWords.tsx';
 import { createMusicPlayer } from './stage-link/music-player.ts';
 import { StagePerformer } from './stage-link/performer.ts';
 import {
   checkStageLink,
   getStageLinkState,
   noteLinkAction,
+  noteLinkShow,
   offerStageLink,
   setLinkPerformer,
 } from './stage-link/session.ts';
@@ -44,6 +48,8 @@ export function StageLinkBridge() {
           picturePaused: core?.playbackPaused ?? false,
           reduceFlashing: getActiveAccessibilityPreference().reduceFlashing,
           visible: document.visibilityState === 'visible',
+          keepsPreset: isPresetLocked(),
+          hasSound: snapshotRef.current?.audioSource != null,
         };
       },
       preset: (id) =>
@@ -83,6 +89,10 @@ export function StageLinkBridge() {
       createPlayer: createMusicPlayer,
       isPaused: () => getStageLinkState().paused || isAgentControlPaused(),
       announce: noteLinkAction,
+      showChanged: (show) => {
+        setShowRunning(show?.state === 'playing');
+        noteLinkShow(show);
+      },
     });
     performerRef.current = performer;
     setLinkPerformer(performer);
@@ -111,5 +121,15 @@ export function StageLinkBridge() {
     if (parseURLParams().flags.offerAi) offerStageLink();
   }, []);
 
-  return <StageLinkCard />;
+  const shown =
+    engine.selectedPreset?.id === presetId ? engine.selectedPreset : null;
+  const picture = shown
+    ? splitPresetDisplay(shown.title || shown.id, shown.author)
+    : null;
+  return (
+    <>
+      <StageWords />
+      <StageLinkCard picture={picture} />
+    </>
+  );
 }

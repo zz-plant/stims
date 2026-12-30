@@ -13,7 +13,8 @@
  *   - steps in a bar are separated by spaces and share the bar evenly;
  *   - a step is a note (`c3`, `eb4`, `f#2`), a chord (`c3,eb3,g3`), `x` for a
  *     drum or noise hit, `-` for a rest, or `_` to hold what came before;
- *   - drum hits may be written without spaces: `x---x---x---x---`.
+ *   - louder: `X` for a drum, `c4!` for a note. Softer: `o` for a drum;
+ *   - drum hits may be written without spaces: `X---x---X---x-o-`.
  * A part loops on its own, so a one-bar beat can run under a four-bar tune.
  *
  * Shared by the tab (which decides) and the hosted MCP tools (which describe
@@ -26,14 +27,25 @@ export const DRUM_INSTRUMENTS = [
   'clap',
   'hat',
   'openhat',
+  'shaker',
+  'rim',
+  'tom',
+  'crash',
   'waves',
 ] as const;
 export const NOTE_INSTRUMENTS = [
   'bass',
+  'sub',
+  'acid',
   'pad',
+  'strings',
+  'choir',
   'keys',
+  'organ',
+  'marimba',
   'pluck',
   'bell',
+  'brass',
   'lead',
 ] as const;
 export const INSTRUMENTS = [...NOTE_INSTRUMENTS, ...DRUM_INSTRUMENTS] as const;
@@ -64,7 +76,12 @@ export interface ScoreEvent {
   length: number;
   /** MIDI note numbers; empty for a drum hit. */
   notes: number[];
+  /** 1 is plain; see `ACCENT` and `GHOST`. */
+  weight: number;
 }
+
+export const ACCENT = 1.35;
+export const GHOST = 0.45;
 
 export interface ScorePart {
   instrument: Instrument;
@@ -95,7 +112,8 @@ const SEMITONES: Record<string, number> = {
   b: 11,
 };
 const REST = /^[-~.]$/;
-const DENSE_HITS = /^[xX\-~._]{2,}$/;
+const DENSE_HITS = /^[xXo\-~._]{2,}$/;
+const HIT_WEIGHTS: Record<string, number> = { x: 1, X: ACCENT, o: GHOST };
 
 /** `eb3` → 51. Null when it is not a note name. */
 export function noteToMidi(name: string): number | null {
@@ -110,15 +128,15 @@ export function midiToHz(note: number): number {
   return 440 * 2 ** ((note - 69) / 12);
 }
 
-const isDrum = (instrument: Instrument): instrument is DrumInstrument =>
+export const isDrum = (instrument: Instrument): instrument is DrumInstrument =>
   (DRUM_INSTRUMENTS as readonly string[]).includes(instrument);
 
 /** Quotes a piece of the request back, short enough to be readable. */
-function quote(text: string): string {
+export function quote(text: string): string {
   return `"${text.length > 24 ? `${text.slice(0, 24)}…` : text}"`;
 }
 
-function finite(value: unknown): value is number {
+export function finite(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
@@ -178,16 +196,20 @@ function parsePattern(
       }
       const start = barIndex * BEATS_PER_BAR + stepIndex * length;
       if (drum) {
-        if (step !== 'x' && step !== 'X') {
+        if (!Object.hasOwn(HIT_WEIGHTS, step)) {
           return {
-            error: `${at}: ${quote(step)} is not a step for ${instrument}. Use x for a hit, - for a rest or _ to hold.`,
+            error: `${at}: ${quote(step)} is not a step for ${instrument}. Use x for a hit, X for a loud one, o for a soft one, - for a rest or _ to hold.`,
           };
         }
-        sounding = { start, length, notes: [] };
+        const weight = HIT_WEIGHTS[step] ?? 1;
+        sounding = { start, length, notes: [], weight };
         events.push(sounding);
         continue;
       }
-      const names = step.split(',').filter(Boolean);
+      const loud = step.endsWith('!');
+      const names = (loud ? step.slice(0, -1) : step)
+        .split(',')
+        .filter(Boolean);
       if (names.length > SCORE_LIMITS.notesPerChord) {
         return {
           error: `${at}: ${names.length} notes in one chord; the limit is ${SCORE_LIMITS.notesPerChord}.`,
@@ -211,7 +233,7 @@ function parsePattern(
       if (notes.length === 0) {
         return { error: `${at}: ${quote(step)} is not a step.` };
       }
-      sounding = { start, length, notes };
+      sounding = { start, length, notes, weight: loud ? ACCENT : 1 };
       events.push(sounding);
     }
   }
@@ -220,29 +242,71 @@ function parsePattern(
 }
 
 /** 0–1 setting with a default; out-of-range numbers are pulled in. */
-function level(value: unknown, fallback: number): number | null {
+export function level(value: unknown, fallback: number): number | null {
   if (value === undefined || value === null) return fallback;
   if (!finite(value)) return null;
   return Math.min(1, Math.max(0, value));
 }
 
+/** Loops that take longer than this to line up are judged by their busiest
+ * bars all at once. */
+const BARS_CHECKED = 5_040;
+
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+const lcm = (a: number, b: number) => (a / gcd(a, b)) * b;
+
 /** Notes starting in the busiest bar once every part has looped. */
-function busiestBar(parts: ScorePart[]): number {
-  const longest = Math.max(...parts.map((part) => part.bars));
-  let busiest = 0;
-  for (let bar = 0; bar < longest; bar += 1) {
-    let count = 0;
-    for (const part of parts) {
-      const from = (bar % part.bars) * BEATS_PER_BAR;
-      for (const event of part.events) {
-        if (event.start >= from && event.start < from + BEATS_PER_BAR) {
-          count += Math.max(1, event.notes.length);
-        }
-      }
+export function busiestBar(parts: ScorePart[]): number {
+  const perBar = parts.map((part) => {
+    const counts = new Array<number>(part.bars).fill(0);
+    for (const event of part.events) {
+      const bar = Math.floor(event.start / BEATS_PER_BAR);
+      counts[bar] = (counts[bar] ?? 0) + Math.max(1, event.notes.length);
     }
+    return counts;
+  });
+  // Loops of 3 and 4 bars meet in every combination, but only over 12.
+  const together = perBar.reduce((bars, { length }) => lcm(bars, length), 1);
+  if (together > BARS_CHECKED) {
+    return perBar.reduce((sum, counts) => sum + Math.max(...counts), 0);
+  }
+  let busiest = 0;
+  for (let bar = 0; bar < together; bar += 1) {
+    let count = 0;
+    for (const counts of perBar) count += counts[bar % counts.length] ?? 0;
     busiest = Math.max(busiest, count);
   }
   return busiest;
+}
+
+/** One part, or a sentence saying what is wrong with it. `label` is how the
+ * sender would find it: "Part 2", or the name it gave the part. */
+export function parsePart(
+  raw: unknown,
+  label: string,
+): ScorePart | { error: string } {
+  const part = (raw ?? {}) as Record<string, unknown>;
+  const instrument = part.instrument as Instrument;
+  if (!(INSTRUMENTS as readonly unknown[]).includes(instrument)) {
+    return {
+      error: `${label}: no instrument called ${quote(String(part.instrument))}. Use one of: ${INSTRUMENTS.join(', ')}.`,
+    };
+  }
+  const where = `${label} (${instrument})`;
+  if (typeof part.pattern !== 'string') {
+    return { error: `${where}: pattern must be text.` };
+  }
+  const volume = level(part.volume, 0.7);
+  const brightness = level(part.brightness, 0.5);
+  const reverb = level(part.reverb, isDrum(instrument) ? 0.05 : 0.3);
+  if (volume === null || brightness === null || reverb === null) {
+    return {
+      error: `${where}: volume, brightness and reverb are numbers from 0 to 1.`,
+    };
+  }
+  const pattern = parsePattern(part.pattern, instrument, where);
+  if ('error' in pattern) return pattern;
+  return { instrument, volume, brightness, reverb, ...pattern };
 }
 
 /** Checks a request from outside and returns something the player can play,
@@ -269,28 +333,9 @@ export function parseScore(input: unknown): ScoreResult {
 
   const parsed: ScorePart[] = [];
   for (const [index, raw] of parts.entries()) {
-    const part = (raw ?? {}) as Record<string, unknown>;
-    const instrument = part.instrument as Instrument;
-    if (!(INSTRUMENTS as readonly unknown[]).includes(instrument)) {
-      return fail(
-        `Part ${index + 1}: no instrument called ${quote(String(part.instrument))}. Use one of: ${INSTRUMENTS.join(', ')}.`,
-      );
-    }
-    const where = `Part ${index + 1} (${instrument})`;
-    if (typeof part.pattern !== 'string') {
-      return fail(`${where}: pattern must be text.`);
-    }
-    const volume = level(part.volume, 0.7);
-    const brightness = level(part.brightness, 0.5);
-    const reverb = level(part.reverb, isDrum(instrument) ? 0.05 : 0.3);
-    if (volume === null || brightness === null || reverb === null) {
-      return fail(
-        `${where}: volume, brightness and reverb are numbers from 0 to 1.`,
-      );
-    }
-    const pattern = parsePattern(part.pattern, instrument, where);
-    if ('error' in pattern) return fail(pattern.error);
-    parsed.push({ instrument, volume, brightness, reverb, ...pattern });
+    const part = parsePart(raw, `Part ${index + 1}`);
+    if ('error' in part) return fail(part.error);
+    parsed.push(part);
   }
 
   if (parsed.every((part) => part.events.length === 0)) {

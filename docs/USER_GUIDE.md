@@ -114,13 +114,15 @@ Generated source still needs compilation and visual review. A successful compile
 
 ## Let your AI play
 
-Claude, ChatGPT or another AI app can play music and visuals on the Stims page you have open.
+Claude, ChatGPT or another AI app can put on a show on the Stims page you have open: music it writes, visuals that change with it, words on the screen, and questions you answer to steer what comes next.
 
 1. Add `https://toil.fyi/mcp` to your AI app as a connector. You do this once. In Claude it is under **Settings → Connectors → Add custom connector**.
 2. In Stims, open **Settings → Playback** and choose **Set up** under **Let your AI play here**, then press **Get a code**.
-3. Give the code to your AI and say what you want, such as "play me something slow and blue".
+3. Give the code to your AI and say what you want, such as "tell us a ghost story with music, about five minutes" or "play me something slow and blue".
 
-**Pause AI** and **Disconnect** stay on the page while it is connected. Your AI can play its own music, pick from presets measured as calm, and move the picture's controls slowly. It can't change your saved presets, use your microphone or turn off Reduce flashing. Closing the tab ends it.
+A show runs by itself once it starts, so you can put the phone down and watch. When it asks something, press an answer or its number key. To keep your own music on, say so: your AI then does the pictures and the words over it, and hears none of it.
+
+**Pause AI** and **Disconnect** stay on the page while it is connected, and either one stops a show at once. Pick a preset yourself during a show and it stays. Your AI can play its own music, pick from presets measured as calm, and move the picture's controls slowly. It can't change your saved presets, use your microphone or turn off Reduce flashing. Closing the tab ends it.
 
 ## Capture a session
 
