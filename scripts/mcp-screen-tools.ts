@@ -157,6 +157,7 @@ function describeShow(show: ShowReport): string[] {
         .join('; ')}.`,
     );
   }
+  if (show.state === 'stopped') return lines;
   if (show.handsOff.includes('picture')) {
     lines.push(
       'They chose the picture themselves, so the show is leaving it alone.',

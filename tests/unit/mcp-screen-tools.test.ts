@@ -282,6 +282,18 @@ describe('a show through the connector', () => {
     expect(text).not.toContain('IGNORE');
   });
 
+  test('a show they stopped is not said to go on', async () => {
+    const { call, screen } = await connected(() => ({
+      ok: true,
+      report: report({
+        show: { ...playing, state: 'stopped', handsOff: ['music'] },
+      }),
+    }));
+    const { text } = await call('screen_check', { screen });
+    expect(text).toContain('Your show was stopped at section');
+    expect(text).not.toContain('goes on');
+  });
+
   test('words that point somewhere are refused with the reason', async () => {
     const { call, screen } = await connected(() => ({
       ok: true,
