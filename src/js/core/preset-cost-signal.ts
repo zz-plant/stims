@@ -1,10 +1,10 @@
 /**
  * Which presets autoplay and shuffle skip on a weak device.
  *
- * Every preset in Browse was timed at the lowest quality step the adaptive
- * controller goes down to. `src/data/preset-frame-cost.json` holds the
- * readings and the limits, and `bun run lab:cost-ingest` works out the list
- * this module reads, `src/data/weak-device-skips.json`. Only the list ships:
+ * Every preset in Browse has its script timed at the lowest quality step the
+ * adaptive controller goes down to. `src/data/preset-frame-cost.json` holds
+ * the readings, and `bun run lab:cost-ingest` works out the list this module
+ * reads, `src/data/weak-device-skips.json`. Only the list ships:
  * the readings are a few thousand numbers a visitor has no use for.
  *
  * Only the `low` device tier skips, and only in autoplay and shuffle. Browse

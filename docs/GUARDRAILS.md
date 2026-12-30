@@ -40,7 +40,7 @@ become fast feedback instead of a surprise at PR time.
 | [`check:no-source-seams`](#checkno-source-seams) | `check:quick` | Fails on source seams left behind by a promoted package — the references that only work while the package's source still lives in packages/ here. |
 | [`check:no-ts-nocheck`](#checkno-ts-nocheck) | `check:quick` | Fails the build if a whole-file TypeScript suppression directive is present under src/, scripts/, or tests/. |
 | [`check:packages`](#checkpackages) | `check` | Typechecks and tests every standalone package under packages/, each in its own directory so its bunfig.toml and tsconfig apply rather than the root's. |
-| [`check:preset-cost`](#checkpreset-cost) | `check:quick` | Turns timed runs into the per-preset frame costs (`src/data/preset-frame-cost.json`) and the list of presets that autoplay and shuffle skip on weak devices (`src/data/weak-device-skips.json`). |
+| [`check:preset-cost`](#checkpreset-cost) | `check:quick` | Turns a timed run into the per-preset frame costs (`src/data/preset-frame-cost.json`) and the list of presets that autoplay and shuffle skip on weak devices (`src/data/weak-device-skips.json`). |
 | [`check:production-edge`](#checkproduction-edge) | on demand | Verifies the deployed site's edge is reachable and not gated behind a Cloudflare challenge. |
 | [`check:react-compiler`](#checkreact-compiler) | `check:quick` | Fails when a component or hook under `src/` stops compiling with React Compiler. |
 | [`check:readme-claims`](#checkreadme-claims) | `check:quick` | Keeps the repo's public claims aligned with what it actually ships. |
@@ -669,31 +669,31 @@ Run it directly: `bun run check:packages`
 
 ## check:preset-cost
 
-Turns timed runs into the per-preset frame costs (`src/data/preset-frame-cost.json`) and the list of presets that autoplay and shuffle skip on weak devices (`src/data/weak-device-skips.json`).
+Turns a timed run into the per-preset frame costs (`src/data/preset-frame-cost.json`) and the list of presets that autoplay and shuffle skip on weak devices (`src/data/weak-device-skips.json`).
 
-Two kinds of run, both on WebGL at quality step 6, the lowest the adaptive
-controller goes to, with the Battery saver preset a low-tier device starts
-on:
+A cost is main-thread milliseconds a frame, on WebGL at quality step 6, the
+lowest the adaptive controller goes to, with the Battery saver preset a
+low-tier device starts on. Script speed scales with the processor, so one
+fast machine can stand in for a slow one.
 
-  script    main-thread milliseconds a frame on a fast machine. Script speed
-            scales with the processor, so one fast machine can stand in for
-            a slow one.
-  drawing   milliseconds until a frame's pixels are done, drawn in software
-            with no graphics card. A fast card can't stand in for a slow
-            one: on an M1 Max every preset took about the same time.
+It says nothing about drawing. A fast graphics card draws every preset in
+about the same time, and a machine without one times its processor, which
+AGENTS.md rules out as evidence of speed. Drawing needs a run on a real weak
+device.
 
-A results file has a line per reading, tab-separated: the kind, the preset
+A results file has a line per reading, tab-separated: `script`, the preset
 id, then milliseconds a frame. Further columns are ignored, and so are lines
 of any other kind. The lowest reading of a preset counts, because other work
 on the machine only ever adds time.
 
-How the runs were made, and what the limits assume, is in
+How the run was made, and what the limit assumes, is in
 docs/RUNTIME_PERFORMANCE.md under "Every preset at the lowest quality".
 
 Usage:
-  bun run lab:cost-ingest -- --results <file> --kind script|drawing \
-      --machine <label> --measured-at <YYYY-MM-DD>
-  bun run check:preset-cost     # both files are valid and agree
+  bun run lab:cost-ingest -- --results <file> --machine <label> \
+      --measured-at <YYYY-MM-DD>
+  bun run lab:cost-ingest -- --prune   # after presets left the catalog
+  bun run check:preset-cost            # both files are valid and agree
 
 Run it directly: `bun run check:preset-cost`
 
