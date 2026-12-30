@@ -1104,23 +1104,29 @@ comp_shader=saturation=1.4; contrast=1.2
     });
     expect(nonBlurState.samplesBlur).toBe(false);
 
-    const blurPreset = compileMilkdropPresetSource(
-      `
-title=Samples Blur
-comp_shader=ret=texture2D(blur1Tex, uv)
-      `.trim(),
-      { id: 'blur-feedback' },
-    );
-    const blurState = buildFeedbackCompositeState({
-      frameState: createMilkdropVM(blurPreset).step(makeSignals()),
-      backend: 'webgpu',
-      directFeedbackShaders: true,
-      webgpuFeedbackPlanShaderExecution: 'controls',
-      getShaderTextureSourceId: () => 0,
-      getShaderTextureBlendModeId: () => 0,
-      getShaderSampleDimensionId: () => 0,
-    });
-    expect(blurState.samplesBlur).toBe(true);
+    // 496 library presets say GetBlur1(uv) or tex2D(sampler_blur1, uv); the
+    // first form alone used to leave their blur undrawn, which reads black.
+    for (const source of [
+      'comp_shader=ret=texture2D(blur1Tex, uv)',
+      '[comp_shader]\nshader_body {\nret = GetBlur1(uv);\n}',
+      '[comp_shader]\nshader_body {\nret = tex2D(sampler_blur2, uv).xyz;\n}',
+      '[warp_shader]\nshader_body {\nret = GetBlur3 (uv) * 0.9;\n}',
+    ]) {
+      const blurPreset = compileMilkdropPresetSource(
+        `title=Samples Blur\n${source}`,
+        { id: 'blur-feedback' },
+      );
+      const blurState = buildFeedbackCompositeState({
+        frameState: createMilkdropVM(blurPreset).step(makeSignals()),
+        backend: 'webgpu',
+        directFeedbackShaders: true,
+        webgpuFeedbackPlanShaderExecution: 'direct',
+        getShaderTextureSourceId: () => 0,
+        getShaderTextureBlendModeId: () => 0,
+        getShaderSampleDimensionId: () => 0,
+      });
+      expect(blurState.samplesBlur, source).toBe(true);
+    }
   });
 
   test('forwards shader color controls into composite uniforms', async () => {

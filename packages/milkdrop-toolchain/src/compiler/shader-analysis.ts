@@ -94,6 +94,7 @@ import {
   applyShaderHeuristicControlStatement,
   applyShaderScalarAliasControl,
 } from './shader-control-application.ts';
+import { inlineShaderHelpers } from './shader-helper-inline.ts';
 
 export { buildShaderProgramPayload } from './shader-analysis-direct-program.ts';
 export {
@@ -2560,8 +2561,11 @@ function prepareShaderSource(shaderText: string): ShaderSourcePrep {
   // WebGL ran the raw GLSL. Flattening `if`/`else` into masked assignments
   // first keeps those presets on the direct path; the raw GLSL WebGL executes
   // is extracted from the original text and is untouched by this.
-  const statementBody = nativeShaderBody
-    ? (desugarShaderBranches(nativeShaderBody) ?? nativeShaderBody)
+  const inlinedBody = nativeShaderBody
+    ? inlineShaderHelpers(nativeShaderBody)
+    : null;
+  const statementBody = inlinedBody
+    ? (desugarShaderBranches(inlinedBody) ?? inlinedBody)
     : null;
   const prep: ShaderSourcePrep = {
     nativeShaderBody,

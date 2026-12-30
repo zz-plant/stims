@@ -1006,7 +1006,7 @@ const COMPOUND_OPERATORS = new Set(['+=', '-=', '*=', '/=']);
  * which sizes it from the widest component; its bare writes, if any, are not
  * wrapped here because the width is not this pass's to guess.
  */
-function collectTargetWidths(
+export function collectTargetWidths(
   statements: MilkdropShaderStatement[],
 ): Map<string, 1 | 2 | 3 | 4> {
   const widths = new Map<string, 1 | 2 | 3 | 4>([
