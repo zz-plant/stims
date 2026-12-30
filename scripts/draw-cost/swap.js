@@ -1,0 +1,3 @@
+(()=>{const P=window.GPUCanvasContext?.prototype;if(!P)return;const cf=new WeakMap,tx=new WeakMap;Object.assign(P,{configure(c){cf.set(this,c);tx.get(this)?.destroy();tx.delete(this)},unconfigure(){cf.delete(this)},getConfiguration(){return cf.get(this)??null},
+getCurrentTexture(){const c=cf.get(this);if(!c)throw Error('canvas context is not configured');const {width:w,height:h}=this.canvas;let t=tx.get(this);if(!t||t.width!==w||t.height!==h){t?.destroy();t=c.device.createTexture({size:[w,h],format:c.format,usage:21});tx.set(this,t)}
+const s=window.__stage;if(!s||s.x===this||s.t.width<=w)window.__stage={d:c.device,t,f:c.format,x:this};return t}})})()
