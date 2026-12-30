@@ -104,6 +104,7 @@ import { useStageGesture } from './hooks/useStageGesture';
 import { LiveParameterHud } from './LiveParameterHud.tsx';
 import { afterLoadPhasePainted, reportLoadStatus } from './load-status.ts';
 import { dismissLoadingScreen } from './loading-screen.ts';
+import { PanelLoadBoundary } from './PanelLoadBoundary.tsx';
 import {
   PresetPageDetails,
   usePresetPageContent,
@@ -1424,63 +1425,65 @@ function StimsWorkspaceAppShell() {
         {/* Panel-anchored hints render inside the panel they describe, not in
             the stage's toast slot on the far side of the screen. */}
         <ContextualHelp hint={visibleHint} anchor="panel" />
-        <Suspense
-          fallback={<PanelLoadingFallback panel={ui.routeState.panel} />}
-        >
-          {ui.routeState.panel === 'editor' ? <EditorSurface /> : null}
-          {ui.routeState.panel === 'capture' ? <CapturePanel /> : null}
-          {ui.routeState.panel === 'browse' ? (
-            <BrowseSheetPanel
-              onTryingChange={setBrowseTrying}
-              sessionHistory={sessionHistory}
-              onCollectionTagChange={(collectionTag) =>
-                ui.commitRoute((current) => ({ ...current, collectionTag }))
-              }
-              onImport={(files) => {
-                void ui.handleImport(files);
-              }}
-            />
-          ) : null}
-          {ui.routeState.panel === 'settings' ? (
-            <SettingsSheetPanel
-              thumbMode={thumbMode}
-              onThumbModeChange={updateThumbMode}
-              hapticsEnabled={hapticsEnabled}
-              onHapticsEnabledChange={updateHapticsEnabled}
-              offline={offline}
-              installAvailable={installPrompt !== null}
-              onInstallApp={handleInstallApp}
-              onCompatibilityModeChange={setCompatibilityMode}
-              onMotionPreferenceChange={(enabled) =>
-                setMotionPreference({ enabled })
-              }
-              onOpenShortcuts={() => setShowShortcuts(true)}
-              onOpenCredits={() => setShowCredits(true)}
-              padActions={paletteActions}
-              revealReduceFlashing={revealReduceFlashing}
-              onReduceFlashingRevealed={clearRevealReduceFlashing}
-              voiceEnabled={voiceEnabled}
-              voiceSupported={voiceVJ.supported}
-              voiceListening={voiceVJ.listening}
-              onVoiceEnabledChange={setVoiceEnabled}
-            />
-          ) : null}
-          {ui.routeState.panel === 'refine' ? <RefinePanel /> : null}
-          {/* One panel, one route state. The seed it opens on is derived from
-              whether there is audio to profile — the panel itself still has
-              the last word (a remembered mode wins, and 'sound' falls back to
-              'look' when nothing is audible). */}
-          {ui.routeState.panel === 'finder' ? (
-            <PresetFinderPanel
-              initialMode={engineSnapshot?.audioActive ? 'sound' : 'look'}
-              offline={offline}
-              onClose={() => ui.updatePanel(null)}
-            />
-          ) : null}
-          {ui.routeState.panel === 'synthesize' ? (
-            <SynthesizePanel offline={offline} />
-          ) : null}
-        </Suspense>
+        <PanelLoadBoundary key={ui.routeState.panel}>
+          <Suspense
+            fallback={<PanelLoadingFallback panel={ui.routeState.panel} />}
+          >
+            {ui.routeState.panel === 'editor' ? <EditorSurface /> : null}
+            {ui.routeState.panel === 'capture' ? <CapturePanel /> : null}
+            {ui.routeState.panel === 'browse' ? (
+              <BrowseSheetPanel
+                onTryingChange={setBrowseTrying}
+                sessionHistory={sessionHistory}
+                onCollectionTagChange={(collectionTag) =>
+                  ui.commitRoute((current) => ({ ...current, collectionTag }))
+                }
+                onImport={(files) => {
+                  void ui.handleImport(files);
+                }}
+              />
+            ) : null}
+            {ui.routeState.panel === 'settings' ? (
+              <SettingsSheetPanel
+                thumbMode={thumbMode}
+                onThumbModeChange={updateThumbMode}
+                hapticsEnabled={hapticsEnabled}
+                onHapticsEnabledChange={updateHapticsEnabled}
+                offline={offline}
+                installAvailable={installPrompt !== null}
+                onInstallApp={handleInstallApp}
+                onCompatibilityModeChange={setCompatibilityMode}
+                onMotionPreferenceChange={(enabled) =>
+                  setMotionPreference({ enabled })
+                }
+                onOpenShortcuts={() => setShowShortcuts(true)}
+                onOpenCredits={() => setShowCredits(true)}
+                padActions={paletteActions}
+                revealReduceFlashing={revealReduceFlashing}
+                onReduceFlashingRevealed={clearRevealReduceFlashing}
+                voiceEnabled={voiceEnabled}
+                voiceSupported={voiceVJ.supported}
+                voiceListening={voiceVJ.listening}
+                onVoiceEnabledChange={setVoiceEnabled}
+              />
+            ) : null}
+            {ui.routeState.panel === 'refine' ? <RefinePanel /> : null}
+            {/* One panel, one route state. The seed it opens on is derived from
+                whether there is audio to profile — the panel itself still has
+                the last word (a remembered mode wins, and 'sound' falls back to
+                'look' when nothing is audible). */}
+            {ui.routeState.panel === 'finder' ? (
+              <PresetFinderPanel
+                initialMode={engineSnapshot?.audioActive ? 'sound' : 'look'}
+                offline={offline}
+                onClose={() => ui.updatePanel(null)}
+              />
+            ) : null}
+            {ui.routeState.panel === 'synthesize' ? (
+              <SynthesizePanel offline={offline} />
+            ) : null}
+          </Suspense>
+        </PanelLoadBoundary>
       </SidePanel>
 
       {offline && !hideOverlays ? (
