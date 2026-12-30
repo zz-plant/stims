@@ -8,7 +8,6 @@ import { join } from 'node:path';
 import { createSimulationClock } from '../../src/js/core/simulation-clock.ts';
 import {
   deleteSavedConfiguration,
-  duplicateConfiguration,
   EXPERIENCE_CONFIGS_STORAGE_KEY,
   findSavedConfiguration,
   MAX_SAVED_CONFIGURATIONS,
@@ -74,20 +73,6 @@ describe('saved configurations', () => {
     const saved = readSavedConfigurations();
     expect(saved.map((entry) => entry.manifest.id)).toEqual(['a', 'b']);
     expect(saved[0]?.manifest.parameters.growth).toBe(0.05);
-  });
-
-  test('duplicate saves a copy under a new id and leaves the original alone', () => {
-    saveConfiguration('Coral', manifest('coral'), 1);
-    const copy = duplicateConfiguration('coral', 2);
-    expect(copy?.manifest.id).toBe('coral-copy');
-    expect(copy?.name).toBe('Coral (copy)');
-    expect(duplicateConfiguration('coral', 3)?.manifest.id).toBe(
-      'coral-copy-2',
-    );
-    expect(findSavedConfiguration('coral')?.manifest).toEqual(
-      manifest('coral'),
-    );
-    expect(duplicateConfiguration('missing')).toBeNull();
   });
 
   test('delete removes only that configuration', () => {

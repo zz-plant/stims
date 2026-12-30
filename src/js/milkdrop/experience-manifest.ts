@@ -650,36 +650,3 @@ export function createExperienceManifest(options: {
     constraints: options.constraints ?? {},
   });
 }
-
-export interface ParameterDifference {
-  variable: string;
-  label: string;
-  a: number;
-  b: number;
-}
-
-/**
- * The control values two configurations of the same scene disagree on,
- * defaults filled in. Empty when they start the same.
- */
-export function compareManifestParameters(
-  a: ExperienceManifest,
-  b: ExperienceManifest,
-): ParameterDifference[] {
-  const experience = findReferenceExperience(a.source.id);
-  if (!experience || a.source.id !== b.source.id) return [];
-  const differences: ParameterDifference[] = [];
-  for (const control of experience.controls) {
-    const valueA = a.parameters[control.variable] ?? control.default;
-    const valueB = b.parameters[control.variable] ?? control.default;
-    if (valueA !== valueB) {
-      differences.push({
-        variable: control.variable,
-        label: control.label,
-        a: valueA,
-        b: valueB,
-      });
-    }
-  }
-  return differences;
-}

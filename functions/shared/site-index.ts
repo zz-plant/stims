@@ -35,6 +35,7 @@ export const SITE_INDEX_SECTIONS: readonly SiteIndexSection[] = [
         href: '/learn/milkdrop-vs-butterchurn-projectm/',
         label: 'Stims vs Butterchurn vs projectM',
       },
+      { href: '/learn/sensory-room/', label: 'Sensory room setup' },
       { href: '/performance/', label: 'Compatibility and performance' },
       { href: 'https://github.com/zz-plant/stims', label: 'Source on GitHub' },
     ],

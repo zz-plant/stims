@@ -2,6 +2,7 @@ import { type FormEvent, useId, useState } from 'react';
 import styles from '../../css/VisualSessionControls.module.css';
 import type { VisualSessionState } from '../core/visual-session.ts';
 import type { ExperienceConfigurationStatus } from './engine/experience-configuration-player.ts';
+import { useTwoStepConfirm } from './hooks/use-two-step-confirm.ts';
 
 /**
  * Controls for a session without sound (`?driver=autonomous|touch|still`).
@@ -31,6 +32,7 @@ export interface VisualSessionControlsProps {
   onSaveConfiguration?: (name: string) => Promise<boolean>;
   onCopyConfigurationLink?: () => void;
   onLoadConfiguration?: (id: string) => void;
+  onDeleteConfiguration?: (configuration: SavedConfigurationEntry) => void;
 }
 
 export interface SavedConfigurationEntry {
@@ -88,6 +90,7 @@ export function VisualSessionControls({
   onSaveConfiguration,
   onCopyConfigurationLink,
   onLoadConfiguration,
+  onDeleteConfiguration,
 }: VisualSessionControlsProps) {
   if (!session || session.phase === 'stopped') {
     return null;
@@ -155,7 +158,8 @@ export function VisualSessionControls({
       {configurableScene &&
       onSaveConfiguration &&
       onCopyConfigurationLink &&
-      onLoadConfiguration ? (
+      onLoadConfiguration &&
+      onDeleteConfiguration ? (
         <ConfigurationControls
           // A fresh list (and a closed form) for each scene.
           key={configurableScene}
@@ -164,6 +168,7 @@ export function VisualSessionControls({
           onSave={onSaveConfiguration}
           onCopyLink={onCopyConfigurationLink}
           onLoad={onLoadConfiguration}
+          onDelete={onDeleteConfiguration}
         />
       ) : null}
     </section>
@@ -171,7 +176,7 @@ export function VisualSessionControls({
 }
 
 /**
- * Save, share and restore configurations of the reference scene on stage.
+ * Save, share, restore and delete configurations of the reference scene on stage.
  * Saving keeps them on this device; a link carries only the configuration,
  * never comfort settings.
  */
@@ -181,12 +186,14 @@ function ConfigurationControls({
   onSave,
   onCopyLink,
   onLoad,
+  onDelete,
 }: {
   sceneTitle: string;
   listSaved?: () => readonly SavedConfigurationEntry[];
   onSave: (name: string) => Promise<boolean>;
   onCopyLink: () => void;
   onLoad: (id: string) => void;
+  onDelete: (configuration: SavedConfigurationEntry) => void;
 }) {
   const [saved, setSaved] = useState(() => listSaved?.() ?? []);
   const [naming, setNaming] = useState(false);
@@ -205,6 +212,13 @@ function ConfigurationControls({
   };
 
   const chosen = selected || saved[0]?.id || '';
+  const deleteConfirm = useTwoStepConfirm(() => {
+    const entry = saved.find((candidate) => candidate.id === chosen);
+    if (!entry) return;
+    onDelete(entry);
+    setSaved(listSaved?.() ?? []);
+    setSelected('');
+  });
 
   return (
     <div className={styles.configuration}>
@@ -271,6 +285,15 @@ function ConfigurationControls({
             onClick={() => chosen && onLoad(chosen)}
           >
             Restore
+          </button>
+          <button
+            type="button"
+            className={`${styles.action} ${styles.delete}`}
+            onClick={deleteConfirm.press}
+            onBlur={deleteConfirm.disarm}
+            data-armed={deleteConfirm.armed ? 'true' : undefined}
+          >
+            {deleteConfirm.armed ? 'Delete for good' : 'Delete'}
           </button>
         </div>
       ) : null}
