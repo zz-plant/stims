@@ -73,6 +73,7 @@ import {
   PerformanceHardwareSection,
 } from './PerformanceHardwareSection.tsx';
 import { RoomDisplaySection } from './RoomDisplaySection.tsx';
+import { StageLinkSection } from './StageLinkSection.tsx';
 import { SyncSessionSection } from './SyncSessionSection.tsx';
 import { useEngineSnapshot, useWorkspace } from './workspace-context.tsx';
 import {
@@ -1050,6 +1051,10 @@ export function SettingsSheetPanel({
           <RoomDisplaySection />
 
           <SyncSessionSection />
+
+          <StageLinkSection
+            onOpened={() => ui.commitRoute({ ...ui.routeState, panel: null })}
+          />
         </div>
       ) : null}
 

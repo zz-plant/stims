@@ -130,6 +130,7 @@ import { ManageSetsDialog } from './ManageSetsDialog.tsx';
 import { decodePresetSetPayload, saveNamedSet } from './preset-sets.ts';
 import { SharedSetDialog } from './SharedSetDialog.tsx';
 import { ShortcutsDialog } from './ShortcutsDialog.tsx';
+import { StageLinkBridge } from './StageLinkBridge.tsx';
 import { SyncSessionBridge } from './SyncSessionBridge.tsx';
 import { getSyncSessionState, subscribeSyncSession } from './sync-session.ts';
 import { installUnsavedEditsGuard } from './unsaved-edits-guard.ts';
@@ -1571,6 +1572,7 @@ function StimsWorkspaceAppShell() {
       )}
 
       <SyncSessionBridge />
+      <StageLinkBridge />
       {hideOverlays ? null : <LiveParameterHud />}
       <CommandPalette
         open={paletteOpen}

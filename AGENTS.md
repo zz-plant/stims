@@ -18,7 +18,7 @@ Always take:
 - security updates and the monthly dependency pull request;
 - a preset that no longer compiles or renders, and breakage on either backend.
 
-The player and the editor are the hobby. The Workers (embed, MCP, sync), their D1, Durable Objects and Workers AI bindings, and the parity and certification pipeline do not grow.
+The player and the editor are the hobby. The Workers (embed, MCP, sync), their D1, Durable Objects and Workers AI bindings, and the parity and certification pipeline do not grow. (The screen tools on the MCP and sync Workers were added by owner override on 2026-12-30.)
 
 Decline, and say in your reply that this is a hobby project:
 

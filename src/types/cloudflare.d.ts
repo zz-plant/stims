@@ -171,6 +171,11 @@ type RateLimiter = Cloudflare.RateLimiter;
 type DurableObjectStorage = Cloudflare.DurableObjectStorage;
 type DurableObjectState = Cloudflare.DurableObjectState;
 
+/** A reply the runtime sends for a Durable Object without waking it. */
+declare class WebSocketRequestResponsePair {
+  constructor(request: string, response: string);
+}
+
 // HTMLRewriter global
 declare class HTMLRewriter {
   on(

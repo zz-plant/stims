@@ -142,6 +142,8 @@ Read-only QA / override params:
 
 Feature-local params (read and written within one feature, not session state):
 - `sync` — watch-together room name (sync transport; `SyncSessionBridge`)
+- `ai` — `1` opens the offer to let an AI play on this page; it never connects by itself (`StageLinkBridge`)
+- `stageLinkPort` — local development only: the port of a local `stims-sync` Worker
 - `modal` — rendering-capability dialog state (`webgl-check.ts`)
 
 Hash params:
@@ -227,7 +229,7 @@ Stims pairs its browser-native visualizer client with a serverless edge backend 
 - **Site Worker with Static Assets**: The entire production bundle (`dist/`) is served at the edge with smart routing. Navigations hit [`functions/_middleware.ts`](../functions/_middleware.ts) first for dynamic SEO, JSON-LD, and Open Graph rewrites via `HTMLRewriter`.
 - **Workers AI & Vectorize**: `/api/visual-search` runs semantic search using `@cf/baai/bge-base-en-v1.5` embeddings over Vectorize indices (with fallback to cosine scanning over D1 database storage). It serves "By sound" in the finder, and "By look" and Nearby only for presets with no preview vector. Catalog presets are matched on the device from `public/milkdrop-presets/visual-vectors.bin` (rows named in `visual-vectors.json`), EmbeddingGemma 2 embeddings of each rendered preview built by `bun run catalog:visual-embeddings` ([`experiments/visual-embeddings/`](../experiments/visual-embeddings/README.md)). `/api/generate-preset` uses reasoning and coding models to synthesize `.milk` source on the fly.
 - **D1 SQL & R2 Storage**: D1 (`stims-gallery`) holds the preset embeddings behind the `/api/visual-search` fallback; R2 (`stims-static`) holds the preset preview images served to the browse grid and Open Graph cards.
-- **Durable Objects & WebSockets (Hibernation API)**: [`scripts/sync-room-worker.ts`](../scripts/sync-room-worker.ts) implements an optional, separately deployed watch-together room service with hibernating WebSockets. Availability and billing depend on deployment and usage.
+- **Durable Objects & WebSockets (Hibernation API)**: [`scripts/sync-room-worker.ts`](../scripts/sync-room-worker.ts) implements an optional, separately deployed watch-together room service with hibernating WebSockets. The same Worker holds the link between an open tab and the AI its owner gave a code to ([`scripts/stage-link-room.ts`](../scripts/stage-link-room.ts), [MCP server](./MCP_SERVER.md#playing-on-somebodys-screen-hosted)). Availability and billing depend on deployment and usage.
 - **Vite and Worker build**: Vite builds the browser app; the site build bundles the Worker entrypoint and static assets. `wrangler.site.jsonc` defines deployment bindings. Optional AI, search, and room services require their own configuration; a frontend build does not establish their availability.
 
 ## Retired compatibility layer
