@@ -66,20 +66,6 @@ function getWaveMaterialOpacity(
   return wave.perPointAlpha ? alphaMultiplier : wave.alpha * alphaMultiplier;
 }
 
-/**
- * `setMaterialColor` only turns on transparency when opacity < 1, which a
- * per-point-alpha wave at full multiplier is not — and an opaque material
- * discards the vertex alpha entirely.
- */
-function applyWaveMaterialAlpha(
-  material: LineBasicMaterial | PointsMaterial,
-  wave: MilkdropWaveVisual,
-) {
-  if (wave.perPointAlpha) {
-    material.transparent = true;
-  }
-}
-
 function getWaveLayerCount(wave: MilkdropWaveVisual) {
   return wave.drawMode === 'dots' || wave.thickness > 1 ? 4 : 1;
 }
@@ -150,7 +136,6 @@ function createWaveLayerObject(
     helpers.ensureGeometryPositions(object.geometry, positions);
     helpers.setMaterialColor(object.material, wave.color, opacity);
     syncWaveVertexColors(object.geometry, object.material, wave.colors);
-    applyWaveMaterialAlpha(object.material, wave);
     object.position.set(offsetX, offsetY, 0.24);
     return object;
   }
@@ -171,7 +156,6 @@ function createWaveLayerObject(
   helpers.ensureGeometryPositions(object.geometry, positions);
   helpers.setMaterialColor(object.material, wave.color, opacity);
   syncWaveVertexColors(object.geometry, object.material, wave.colors);
-  applyWaveMaterialAlpha(object.material, wave);
   object.position.set(offsetX, offsetY, 0.24);
   return object;
 }
@@ -242,14 +226,12 @@ function syncWaveLayerObject(
     Object.assign(material, getBlendParameters(wave.additive));
     helpers.setMaterialColor(material, wave.color, opacity);
     syncWaveVertexColors(existing.geometry, material, wave.colors);
-    applyWaveMaterialAlpha(material, wave);
   } else {
     const material = existing.material as LineBasicMaterial;
     material.linewidth = 1;
     Object.assign(material, getBlendParameters(wave.additive));
     helpers.setMaterialColor(material, wave.color, opacity);
     syncWaveVertexColors(existing.geometry, material, wave.colors);
-    applyWaveMaterialAlpha(material, wave);
   }
   existing.position.set(offsetX, offsetY, 0.24);
   return existing;

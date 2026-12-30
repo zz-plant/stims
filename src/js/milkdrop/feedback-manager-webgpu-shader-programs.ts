@@ -11,6 +11,7 @@
  */
 // biome-ignore-all lint/suspicious/noExplicitAny: TSL node graphs are not fully typed under the repo's current moduleResolution.
 
+import { collectTargetWidths } from 'milkdrop-toolchain/src/compiler/shader-analysis-glsl.ts';
 import { TSL } from 'three/webgpu';
 import { createLogger } from '../core/logger.ts';
 import {
@@ -134,12 +135,18 @@ function assignShaderTarget(
         })()
       : null
     : getShaderEnvValue(env, baseKey, { bindPerFrameVariable: false });
+  // `uv.y *= 0.38` works on the component, not on the whole vector: the
+  // product of the vector would put uv.x * 0.38 in uv.y.
+  const operand =
+    baseValue && !indexedMatch && segments.length > 1
+      ? buildDirectShaderSwizzleValue(baseValue, segments[1] ?? '')
+      : baseValue;
   const nextValue =
-    statement.operator === '=' || !baseValue
+    statement.operator === '=' || !operand
       ? value
       : applyShaderBinaryNode(
           statement.operator.slice(0, -1) as '+' | '-' | '*' | '/',
-          baseValue,
+          operand,
           value,
         );
 
@@ -287,13 +294,78 @@ export function runShaderProgram(
   statements: MilkdropShaderStatement[],
   env: ShaderNodeEnv,
 ) {
+  const widths = resolveTargetWidths(statements);
+  const unresolved = new Set<string>();
+  const programEnv: ShaderNodeEnv = { ...env, unresolvedNames: unresolved };
+  const dropped: string[] = [];
   statements.forEach((statement) => {
-    const value = compileShaderExpressionNode(statement.expression, env);
+    unresolved.clear();
+    const value = compileShaderExpressionNode(statement.expression, programEnv);
     if (!value) {
+      const names = [...unresolved].filter((name) => !name.endsWith('tex'));
+      dropped.push(
+        names.length > 0
+          ? `${statement.target} (unresolved: ${names.join(', ')})`
+          : statement.target,
+      );
       return;
     }
-    assignShaderTarget(env, statement, value);
+    assignShaderTarget(
+      env,
+      statement,
+      fitValueToTarget(value, widths.get(statement.target)),
+    );
   });
+  // A skipped statement can take the whole picture with it: a warp body that
+  // loses its `ret` line repeats the last frame until it is flat black or
+  // white. Runs once per node-graph build, like the per-pixel warning below.
+  if (dropped.length > 0) {
+    tslLog.warn(
+      `Dropped ${dropped.length}/${statements.length} shader statement(s): ${dropped.join('; ')}`,
+    );
+  }
+}
+
+/**
+ * The width of every variable a program writes. On top of what the GLSL
+ * emitter can prove, a first write of a plain number is a float: the compiler
+ * seeds each bare `float n1, n2;` declaration that way, and without it
+ * `n1 = GetPixel(uv)` would turn the float into a vec3.
+ */
+function resolveTargetWidths(statements: MilkdropShaderStatement[]) {
+  const widths = collectTargetWidths(statements);
+  const seen = new Set<string>();
+  for (const { target, operator, expression } of statements) {
+    const name = target.split('.')[0] ?? target;
+    if (
+      !seen.has(name) &&
+      name === target &&
+      !widths.has(name) &&
+      operator === '=' &&
+      expression.type === 'literal'
+    ) {
+      widths.set(name, 1);
+    }
+    seen.add(name);
+  }
+  return widths;
+}
+
+const TARGET_KINDS = ['scalar', 'vec2', 'vec3', 'vec4'] as const;
+
+/**
+ * HLSL fits a value to the variable it is written to: `ret = lum(ret)` is
+ * grey in all three channels, `float b = GetBlur1(uv)` keeps the first
+ * component. WebGL gets the same from the vecN(...)/milkdropScalar(...)
+ * wrappers generateGlslFromShaderStatements writes around each assignment.
+ */
+function fitValueToTarget(
+  value: ShaderNodeValue,
+  width: 1 | 2 | 3 | 4 | undefined,
+): ShaderNodeValue {
+  return width === undefined || isShaderMatrixKind(value.kind)
+    ? value
+    : coerceShaderValue(value, TARGET_KINDS[width - 1] ?? 'scalar');
 }
 
 export function runPerPixelProgram(
@@ -406,6 +478,9 @@ function setShaderStageUvGeometry(env: ShaderNodeEnv, uvNode: any) {
   setShaderEnvValue(env, 'ang', shaderFloat(atan(centered.y, centered.x)));
 }
 
+/** The meshx/meshy a preset reads where nothing sets a mesh (vm/shared.ts). */
+const PER_PIXEL_MESH_SIZE = 48;
+
 /**
  * Seed the four geometry inputs MilkDrop hands every warp-mesh vertex before
  * running the per-pixel block, in MilkDrop's own coordinate space.
@@ -471,6 +546,15 @@ export function setPerPixelEnvGeometry(
   );
   setShaderEnvValue(env, 'rad', shaderFloat(radNode));
   setShaderEnvValue(env, 'ang', shaderFloat(atan(aspectNdcY, aspectNdcX)));
+  env.perPixelUv = screenUv;
+  // Frame constants of the per-pixel stage alone. Unbound they were per-frame
+  // registers nobody sets, so `cos(30 * y) / pixelsx` divided by zero.
+  setShaderEnvValue(env, 'aspectx', shaderFloat(aspectX));
+  setShaderEnvValue(env, 'aspecty', shaderFloat(aspectY));
+  setShaderEnvValue(env, 'pixelsx', shaderFloat(env.uniforms.texsize.x));
+  setShaderEnvValue(env, 'pixelsy', shaderFloat(env.uniforms.texsize.y));
+  setShaderEnvValue(env, 'meshx', shaderFloat(PER_PIXEL_MESH_SIZE));
+  setShaderEnvValue(env, 'meshy', shaderFloat(PER_PIXEL_MESH_SIZE));
   if (seedTransformVariables) {
     // MilkDrop seeds every per-pixel vertex with the frame's cx/cy/sx/sy/
     // zoomexp before running the block (butterchurn runPixelEquations:2610-
@@ -510,7 +594,11 @@ export function applyDirectWarpProgram(
     return null;
   }
   const warpUv = currentUv.toVar();
-  const stageEnv = createPresetStageEnv(env, warpUv, samplePreviousFrame);
+  const stageEnv = createPresetStageEnv(
+    { ...env, nativeBody: Boolean(program.rawGlsl) },
+    warpUv,
+    samplePreviousFrame,
+  );
   // MilkDrop binds sampler_main to the feedback texture in the warp stage
   // (the WebGL warp pass sets currentTex = the previous frame). Initialize
   // ret to that sample so both ret-writing and uv-displacing warp bodies
@@ -541,7 +629,11 @@ export function applyDirectCompProgram(
   if (!program) {
     return initialColor;
   }
-  const stageEnv = createPresetStageEnv(env, compUv, sampleMainNode);
+  const stageEnv = createPresetStageEnv(
+    { ...env, nativeBody: Boolean(program.rawGlsl) },
+    compUv,
+    sampleMainNode,
+  );
   setShaderEnvValue(
     stageEnv,
     'ret',

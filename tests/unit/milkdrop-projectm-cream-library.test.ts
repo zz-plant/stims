@@ -75,13 +75,10 @@ test(
       readFileSync(MANIFEST_PATH, 'utf8'),
     ) as LibraryManifest;
 
-    // With `shaderBranchDesugar` shipped on, some curated picks execute
-    // directly on WebGL but still fall back to extracted controls on WebGPU.
-    // Before the rewrite those presets were classified as translated on both
-    // backends, which hid the WebGPU gap behind a false equivalence; the
-    // verdict now reports it. The count is a baseline: moving down means a gap
-    // closed, moving up means a regression.
-    const WEBGPU_APPROXIMATED_BASELINE = 14;
+    // Picks that execute directly on WebGL but fall back to extracted controls
+    // on WebGPU. One-expression helpers are expanded there; this one has a
+    // helper with several statements. A new name here is a regression.
+    const WEBGPU_APPROXIMATED = ['cotc-royal-mashup-395'];
     const approximated: string[] = [];
 
     manifest.presets.forEach((entry) => {
@@ -111,7 +108,7 @@ test(
       expect(compiled.ir.compatibility.parity.fidelityClass).toBe('near-exact');
     });
 
-    expect(approximated).toHaveLength(WEBGPU_APPROXIMATED_BASELINE);
+    expect(approximated).toEqual(WEBGPU_APPROXIMATED);
   },
   CORPUS_COMPILE_TIMEOUT_MS,
 );

@@ -26,7 +26,7 @@ import {
 } from './feedback-manager-webgpu-shader-values.ts';
 import type { TslNode } from './renderer-helpers/tsl-node-types.ts';
 
-const { cos, float, mix, sin, uniform, uv, vec3 } = TSL;
+const { cos, float, fract, mix, sin, uniform, uv, vec3 } = TSL;
 
 export type ShaderNodeEnv = {
   values: Map<string, ShaderNodeValue>;
@@ -39,6 +39,19 @@ export type ShaderNodeEnv = {
    * per-pixel warp of 922 bundled presets and nothing anywhere said so.
    */
   unresolvedNames?: Set<string>;
+  /**
+   * The body reaches WebGL as its own GLSL text, where a texture read is a
+   * vec4 and `noise.zw` means something. A body emitted statement by statement
+   * reads `.rgb` instead (emitTextureSample in shader-analysis-glsl.ts).
+   */
+  nativeBody?: boolean;
+  /**
+   * Set for a per-pixel block, which is EEL rather than shader code: `mod` is
+   * an integer remainder there, `sqrt` takes the absolute value, a division by
+   * zero is zero and a negative base keeps a whole-number power. The same
+   * rules as MILKDROP_EEL_WGSL_SCALAR_HELPERS_SOURCE.
+   */
+  perPixelUv?: any;
   sampleUvNode: ReturnType<typeof createSampleUvNode>;
   /** The same for an uploaded texture, on the calls that name a mip level or
    * a gradient. Left out, those read in the renderer's own screen space. */
@@ -130,6 +143,7 @@ export function getShaderEnvValue(
     frame: () => shaderFloat(env.uniforms.signalFrame),
     fps: () => shaderFloat(env.uniforms.signalFps),
     vol: () => shaderFloat(env.uniforms.signalEnergy),
+    vol_att: () => shaderFloat(env.uniforms.signalEnergy),
     rms: () => shaderFloat(env.uniforms.signalEnergy),
     music: () => shaderFloat(env.uniforms.signalEnergy),
     weighted_energy: () => shaderFloat(env.uniforms.signalEnergy),
@@ -250,6 +264,14 @@ export function getShaderEnvValue(
     bias2: () => shaderFloat(env.uniforms.bias2),
     scale3: () => shaderFloat(env.uniforms.scale3),
     bias3: () => shaderFloat(env.uniforms.bias3),
+    // As the WebGL prologue defines them. A blur pass is stored relative to
+    // its own range, so a floor read as 0 here lifts the whole picture.
+    blur1_min: () => shaderFloat(env.uniforms.bias1),
+    blur1_max: () => shaderFloat(env.uniforms.bias1.add(env.uniforms.scale1)),
+    blur2_min: () => shaderFloat(env.uniforms.bias2),
+    blur2_max: () => shaderFloat(env.uniforms.bias2.add(env.uniforms.scale2)),
+    blur3_min: () => shaderFloat(env.uniforms.bias3),
+    blur3_max: () => shaderFloat(env.uniforms.bias3.add(env.uniforms.scale3)),
     rand_preset: () =>
       shaderVec4(
         env.uniforms.rand_preset.x,
@@ -257,6 +279,22 @@ export function getShaderEnvValue(
         env.uniforms.rand_preset.z,
         env.uniforms.rand_preset.w,
       ),
+    texturewrap: () => shaderFloat(env.uniforms.textureWrap),
+    // MilkDrop's per-frame random vector: MILKDROP_RAND_FRAME_GLSL.
+    rand_frame: () => {
+      const roll = (frequency: number, offset: number) =>
+        fract(
+          sin(env.uniforms.signalTime.mul(frequency).add(offset)).mul(
+            43758.5453,
+          ),
+        );
+      return shaderVec4(
+        roll(12.9898, 1),
+        roll(78.233, 2),
+        roll(39.346, 3),
+        roll(93.989, 4),
+      );
+    },
     // Butterchurn-compiled bodies address q registers through the packed
     // _qa.._qh vec4 uniforms (#define q1 _qa.x …). The uniform banks are
     // already packed four-per-vec4, so each maps straight to one uniform node.
