@@ -78,11 +78,11 @@ describe('butterchurn preset corpus support', () => {
       });
       expect(unexplainedPartials.map(({ file }) => file)).toEqual([]);
 
-      // Measured baseline (2026-12-07, with `shaderBranchDesugar` shipped on):
-      // 14 presets execute shader programs directly on WebGL but fall back to
-      // extracted scalar controls on WebGPU (7 `while (true)` bodies and 7
-      // loops whose trip count is a runtime value), and 8 presets reference
-      // EEL identifiers the expression VM evaluates to 0.
+      // Measured baseline (2026-12-30): 1 preset executes its shader program
+      // directly on WebGL but falls back to extracted scalar controls on
+      // WebGPU (martin-orbit-trap-playground, whose loop body moves its own
+      // counter), and 8 presets reference EEL identifiers the expression VM
+      // evaluates to 0.
       //
       // These counts moving DOWN means gaps were closed — update the
       // baseline. Moving UP means a regression introduced new degradation.
@@ -91,7 +91,7 @@ describe('butterchurn preset corpus support', () => {
           (entry) => entry.code === 'shader-text-translated',
         ),
       );
-      expect(translatedOnWebgpu.length).toBe(14);
+      expect(translatedOnWebgpu.length).toBe(1);
 
       const missingIdentifiers = corpus.filter(
         ({ compiled }) =>
@@ -99,13 +99,13 @@ describe('butterchurn preset corpus support', () => {
       );
       expect(missingIdentifiers.length).toBe(8);
 
-      // Everything else stays fully supported on both backends (1729 with
+      // Everything else stays fully supported on both backends (1741 with
       // `shaderBranchDesugar` enabled by default).
       const fullySupported = corpus.filter(({ compiled }) => {
         const { webgl, webgpu } = compiled.ir.compatibility.backends;
         return webgl.status === 'supported' && webgpu.status === 'supported';
       });
-      expect(fullySupported.length).toBe(1729);
+      expect(fullySupported.length).toBe(1741);
     },
     { timeout: CORPUS_COMPILE_TIMEOUT_MS },
   );
