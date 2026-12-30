@@ -22,6 +22,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { isShowRunning } from '../core/preset-lock.ts';
 import {
   getStageOverlayPreference,
   subscribeToStageOverlayPreference,
@@ -113,6 +114,9 @@ export function PresetTitleCard() {
     if (!activeId || previous === activeId || !enabled || panelOpen) {
       return;
     }
+    // An AI's show has words of its own up here. Its card names the preset
+    // and whose it is (StageLinkCard).
+    if (isShowRunning()) return;
     // The requested preset is set before the engine flips, so by the time
     // activePresetId changes the selection normally names it. If it does not
     // (the selection already moved on), there is no trustworthy title to

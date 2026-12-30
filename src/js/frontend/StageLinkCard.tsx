@@ -12,6 +12,7 @@ import {
   closeStageLink,
   getStageLinkState,
   openStageLink,
+  replayStageShow,
   type StageLinkState,
   setStageLinkPaused,
   subscribeStageLink,
@@ -20,7 +21,7 @@ import {
 const CONNECTOR_ADDRESS = 'https://toil.fyi/mcp';
 
 function inviteMessage(code: string): string {
-  return `Connect to my Stims screen with the code ${formatCode(code)} and play me something.`;
+  return `Connect to my Stims screen with the code ${formatCode(code)} and put on a show for me.`;
 }
 
 function endedText(reason: StageLinkState['endReason']): string {
@@ -68,7 +69,13 @@ function CopyButton({
   );
 }
 
-export function StageLinkCard() {
+export function StageLinkCard({
+  picture = null,
+}: {
+  /** What is on stage and whose it is. A show keeps the name plate and the
+   * controls bar out of the picture, so the credit is here meanwhile. */
+  picture?: { title: string; byline: string | null } | null;
+}) {
   const link = useSyncExternalStore(subscribeStageLink, getStageLinkState);
   const card = useRef<HTMLElement>(null);
   const { status } = link;
@@ -86,6 +93,8 @@ export function StageLinkCard() {
 
   if (status === 'closed') return null;
   const slim = status === 'connected';
+  const showOn = slim && link.show?.state === 'playing' && !link.paused;
+  const showOver = link.show?.state === 'finished';
   return (
     <section
       ref={card}
@@ -93,6 +102,7 @@ export function StageLinkCard() {
       aria-label="Let an AI play here"
       tabIndex={-1}
       data-stage-link={status}
+      data-show-on={showOn || undefined}
     >
       {status === 'offer' ? (
         <>
@@ -100,12 +110,13 @@ export function StageLinkCard() {
           <p className={styles.text}>
             Claude, ChatGPT or another AI app can play music and visuals on this
             page while you watch. You give it a code. Its music replaces
-            whatever is playing here.
+            whatever is playing here, or tell it to leave your own music on and
+            do only the picture.
           </p>
           <p className={styles.note}>
-            It can change the preset, the movement and the music. It can't see
-            your files, saved presets or microphone, change your settings, or
-            turn off flash protection.
+            It can change the preset, the movement and the music, and put words
+            and questions on the screen. It can't see your files, saved presets
+            or microphone, change your settings, or turn off flash protection.
           </p>
           <div className={styles.actions}>
             <button
@@ -192,7 +203,13 @@ export function StageLinkCard() {
             {link.reconnecting ? (
               'Connection lost. Trying again…'
             ) : link.paused ? (
-              'Your AI is paused. What was playing carries on.'
+              link.show?.state === 'held' ? (
+                'The show is paused. It picks up where it was.'
+              ) : (
+                'Your AI is paused. What was playing carries on.'
+              )
+            ) : showOver ? (
+              'That was the show. Ask your AI for another, or see it again.'
             ) : link.lastAction ? (
               <>
                 <strong>Your AI:</strong> {link.lastAction}
@@ -200,8 +217,24 @@ export function StageLinkCard() {
             ) : (
               'Your AI is connected.'
             )}
+            {showOn && picture ? (
+              <span className={styles.credit}>
+                {picture.byline
+                  ? `${picture.title} by ${picture.byline}`
+                  : picture.title}
+              </span>
+            ) : null}
           </p>
           <div className={styles.actions}>
+            {showOver && !link.paused ? (
+              <button
+                type="button"
+                className={styles.quiet}
+                onClick={replayStageShow}
+              >
+                Play it again
+              </button>
+            ) : null}
             <button
               type="button"
               className={styles.quiet}

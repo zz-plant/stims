@@ -1,5 +1,5 @@
 /**
- * The hosted connector's playing tools: seven `screen_*` tools that perform
+ * The hosted connector's playing tools: nine `screen_*` tools that perform
  * in a Stims tab somebody has open, once they have handed over a code.
  *
  * Each call goes to the StageLink object in the stims-sync Worker
@@ -21,6 +21,7 @@ import {
   LINK_LIMITS,
   parseStageCommand,
   parseStageReply,
+  type ShowReport,
   type StageRefusal,
   type StageReport,
 } from '../src/js/core/stage-link/protocol.ts';
@@ -30,10 +31,17 @@ import {
   NOTE_INSTRUMENTS,
   SCORE_LIMITS,
 } from '../src/js/core/stage-link/score.ts';
+import { SHOW_ENDINGS, SHOW_LIMITS } from '../src/js/core/stage-link/show.ts';
+import { WORDS_LIMITS, WORDS_STYLES } from '../src/js/core/stage-link/words.ts';
 import type { createMcpServer } from './mcp-shared.ts';
 import type { LinkFailure, LinkResult } from './stage-link-room.ts';
 
 type McpServer = ReturnType<typeof createMcpServer>;
+
+export interface PresetFacts {
+  title: string;
+  playsOnScreen: boolean;
+}
 
 export interface ScreenToolDeps {
   /** Reaches the link's private routes; null when they are not deployed. */
@@ -41,8 +49,9 @@ export interface ScreenToolDeps {
     path: '/connect' | '/perform',
     body: Record<string, unknown>,
   ) => Promise<LinkResult | null>;
-  /** Title and author of a catalog preset. */
-  presetName: (id: string) => Promise<string | null>;
+  /** A catalog preset; null when there is none by that id, undefined when the
+   * catalog could not be read. */
+  presetFacts: (id: string) => Promise<PresetFacts | null | undefined>;
   /** Whose request this is, for the limit on trying codes. */
   visitor: string;
 }
@@ -50,7 +59,7 @@ export interface ScreenToolDeps {
 export const SCREEN_LINK_URL = 'https://toil.fyi/?ai=1';
 
 export const SCREEN_INSTRUCTIONS = [
-  "You can perform music and visuals live on somebody's open Stims page with the screen_ tools.",
+  "You can perform live on somebody's open Stims page with the screen_ tools: a whole show with music, pictures, words and questions, or one thing at a time.",
   `They start it: they open ${SCREEN_LINK_URL}, press "Get a code" and give you the code. Call screen_connect with it, then follow what it says.`,
   'If they ask you to play something and have not given you a code, send them that link and ask for the code.',
 ].join(' ');
@@ -67,7 +76,8 @@ const FAILURES: Record<LinkFailure, string> = {
 };
 
 const REFUSALS: Record<StageRefusal, string> = {
-  'bad-request': 'Their page could not read that request, so nothing changed.',
+  'bad-request':
+    'Their page could not read that request, so nothing changed. If Stims has been open there since before an update, ask them to reload it and give you a new code.',
   paused:
     'The person has paused you, so nothing changed. What was playing carries on. Wait until they say to go on; do not keep trying.',
   'too-fast': `Too soon after the last change. Presets can change every ${LINK_LIMITS.presetGapMs / 1000} seconds at most. Nothing changed.`,
@@ -81,6 +91,8 @@ const REFUSALS: Record<StageRefusal, string> = {
     'That preset did not come up in time. Call screen_check to see what is on their screen.',
   'unknown-scene': 'You have not saved a scene by that name in this session.',
   'too-many-scenes': `You already have ${LINK_LIMITS.scenes} scenes. Save over one of them by using its name.`,
+  'kept-preset':
+    'They have pressed "Keep this preset", so the picture stays as it is. Nothing changed. You can still move it, play music and put up words.',
   failed: 'Something went wrong on their page and this did not happen.',
 };
 
@@ -102,7 +114,6 @@ function listControls(controls: Partial<Record<GlideControl, number>>): string {
 
 /** One line on the music, from what the page measures. */
 function describeMusic(music: StageReport['music']): string {
-  if (!music.playing) return 'Music: none of yours is playing.';
   const what = `Music: ${music.instruments.join(', ')} at ${music.tempo} beats a minute`;
   if (music.blocked) {
     return `${what}, but their browser is holding the sound back. Ask them to tap the Stims page once.`;
@@ -112,11 +123,60 @@ function describeMusic(music: StageReport['music']): string {
     : `${what}, silent at this moment.`;
 }
 
+function describeSound({ music, sound }: StageReport): string {
+  if (music.playing && sound !== 'theirs') return describeMusic(music);
+  if (sound === null) return 'Music: none of yours is playing.';
+  return sound === 'theirs'
+    ? 'Sound: their own is playing, and the picture is moving to it. You cannot hear it. To keep it on, send no music.'
+    : 'Sound: nothing is playing, so the picture will hardly move.';
+}
+
+const minutes = (seconds: number) => {
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+};
+
+function describeShow(show: ShowReport): string[] {
+  const lines = [
+    {
+      playing: `Your show is on: section ${show.section} of ${show.sections}, about ${minutes(show.secondsLeft)} left.`,
+      held: `They have paused your show at section ${show.section} of ${show.sections}. It goes on from there when they let you.`,
+      finished: 'Your show has finished.',
+      stopped: `Your show was stopped at section ${show.section} of ${show.sections}.`,
+    }[show.state],
+  ];
+  if (show.another) lines.push('Your next show follows it.');
+  if (show.picks.length > 0) {
+    lines.push(
+      `Answers so far: ${show.picks
+        .map(({ section, choice }) =>
+          choice === 0
+            ? `section ${section}, nobody pressed, so choice 1`
+            : `section ${section}, choice ${choice}`,
+        )
+        .join('; ')}.`,
+    );
+  }
+  if (show.handsOff.includes('picture')) {
+    lines.push(
+      'They chose the picture themselves, so the show is leaving it alone.',
+    );
+  }
+  if (show.handsOff.includes('music')) {
+    lines.push(
+      "They put on their own sound, so the show's music has stopped and the rest goes on.",
+    );
+  }
+  return lines;
+}
+
 async function describeReport(
   report: StageReport,
   deps: ScreenToolDeps,
 ): Promise<string> {
-  const name = report.presetId ? await deps.presetName(report.presetId) : null;
+  const name = report.presetId
+    ? (await deps.presetFacts(report.presetId))?.title
+    : null;
   const lines = [
     name
       ? `Preset: ${name} (${report.presetId}).`
@@ -133,7 +193,8 @@ async function describeReport(
       'Their page is in the background, so they may not be seeing or hearing this.',
     );
   }
-  lines.push(describeMusic(report.music));
+  if (report.show) lines.push(...describeShow(report.show));
+  lines.push(describeSound(report));
   const controls = listControls(report.controls);
   if (controls) lines.push(`Controls now: ${controls}.`);
   if (report.swaying.length > 0) {
@@ -153,24 +214,166 @@ const screenArg = z
   .max(80)
   .describe('The screen key that screen_connect gave you.');
 
+const PATTERN_HELP = [
+  'A pattern is bars separated by |. Every bar lasts four beats, shared evenly by its steps, which are separated by spaces: 16 steps are 16ths, 12 are triplets.',
+  `For ${NOTE_INSTRUMENTS.join(', ')} a step is a note (c3, eb4, f#2), a chord (c3,eb3,g3), - for a rest, or _ to hold what came before. End a step with ! to play it louder (c3!).`,
+  `For ${DRUM_INSTRUMENTS.join(', ')} a step is x for a hit, X for a loud one, o for a soft one, - or _; hits need no spaces (X---x---X---x-o-).`,
+  'Each part loops by itself, so a one-bar beat can run under an eight-bar tune.',
+].join(' ');
+
 const SCORE_HELP = [
   `Tempo in beats a minute (${SCORE_LIMITS.minTempo}-${SCORE_LIMITS.maxTempo}) and up to ${SCORE_LIMITS.parts} parts that play together.`,
-  'A pattern is bars separated by |. Every bar lasts four beats, shared evenly by its steps, which are separated by spaces.',
-  `For ${NOTE_INSTRUMENTS.join(', ')} a step is a note (c3, eb4, f#2), a chord (c3,eb3,g3), - for a rest, or _ to hold what came before.`,
-  `For ${DRUM_INSTRUMENTS.join(', ')} a step is x for a hit, - or _; hits need no spaces (x---x---x---x---).`,
-  'Each part loops by itself, so a one-bar beat can run under an eight-bar tune.',
+  PATTERN_HELP,
   'Example, slow and calm: tempo 64, parts [{"instrument":"pad","pattern":"d3,a3,f4 | bb2,f3,d4 | f3,c4,a4 | c3,g3,e4","brightness":0.3,"reverb":0.7},{"instrument":"bass","pattern":"d2 _ _ _ | bb1 _ _ _ | f2 _ _ _ | c2 _ _ _"},{"instrument":"bell","pattern":"- a5 - - | - - f5 - | - c5 - - | - - - g5","volume":0.35,"reverb":0.8},{"instrument":"waves","pattern":"x _ _ _ | _ _ _ _","volume":0.3}].',
 ].join(' ');
 
+const INSTRUMENT_HELP =
+  'bass: low and round. sub: deep, felt more than heard. acid: squelching synth line, made for 16ths. pad: slow swelling chords. strings: a section, held chords. choir: voices singing "ah". keys: soft electric piano. organ: steady, holds as long as you do. marimba: woody and round. pluck: short and bright. bell: long ringing. brass: stabs and fanfares. lead: a singing line. waves: soft noise like surf, held with _. tom: brightness is the size of the drum.';
+
+const partFields = {
+  instrument: z.enum(INSTRUMENTS).describe(INSTRUMENT_HELP),
+  pattern: z.string().describe('Bars of steps separated by |.'),
+  volume: z.number().optional().describe('0 to 1, default 0.7.'),
+  brightness: z
+    .number()
+    .optional()
+    .describe('0 dark and muffled, 1 bright. Default 0.5.'),
+  reverb: z
+    .number()
+    .optional()
+    .describe('0 dry, 1 far away. Default 0.3, drums 0.05.'),
+};
+
+const swayField = z
+  .object({
+    amount: z
+      .number()
+      .describe(
+        "How far to each side, as a share of the control's range. 0.05 is gentle, 0.3 is a lot, 0 stops it.",
+      ),
+    seconds: z
+      .number()
+      .optional()
+      .describe(
+        `One sway, there and back: ${LINK_LIMITS.minSwaySeconds} to ${LINK_LIMITS.maxSwaySeconds}, default 12.`,
+      ),
+  })
+  .optional()
+  .describe(
+    'Keep these controls moving around the new values until you change them.',
+  );
+
 const HOW_TO_PERFORM = [
-  'How to make it good:',
-  '- Start with music and a preset that fit what they asked for, then tell them in a line what you put on.',
-  '- Bass and drums move the picture most. Calm music needs a soft bass or waves, or the picture sits still.',
-  '- Your replies are far slower than a beat. Do not try to hit beats by hand: patterns keep time, and glides and sway keep moving by themselves.',
-  '- Make one change at a time and let it breathe for a few bars. A long glide (8-30 seconds) reads better than many short ones.',
-  '- screen_play_music replaces all your music at the next bar. To build up, send the same parts again with one added.',
-  '- If a control comes back as set by the preset itself, moving it shows little. The tint controls work over nearly every preset.',
-  '- They can pause or disconnect you at any moment. If they do, stop.',
+  'How to put on something people enjoy:',
+  '- For anything longer than one mood, write the whole of it with screen_show. It then runs by itself, in time, for minutes. You only get to act when the person writes to you, so whatever you leave for later will not happen.',
+  '- Find out who is watching and what for, if they have not said: one question at most, then begin.',
+  '- Give it a shape. Open small, build, let go, breathe, build higher, end on purpose. Contrast is what people feel: a quiet section makes the next loud one.',
+  '- Change something every 8 bars or so: a part joins, a filter opens, a new preset. Never everything at once, except on a drop.',
+  '- Write the tune before the beat. Two or four chords, a bass that follows them and one short melody that comes back is a song; a loop with more loops on top is not.',
+  '- Words are for a voice: a name for the show, a joke, a story told a line at a time, a countdown. Leave long stretches with none.',
+  '- Ask them something. A question whose answers lead to different sections makes it theirs.',
+  '- If they want their own music, or have it on, send a show with no parts: pictures, movement and words over it.',
+  '- Afterwards tell them in a line what you put on, and stop. They can pause or disconnect you at any moment.',
+].join('\n');
+
+/** Also what `tests/unit/mcp-screen-tools.test.ts` plays, so the example an
+ * AI copies from is one that works. */
+export const EXAMPLE_SHOW = {
+  title: 'Last Train Home',
+  tempo: 112,
+  pump: 0.5,
+  parts: [
+    {
+      name: 'chords',
+      instrument: 'pad',
+      pattern: 'a2,e3,c4 | f2,c3,a3 | c3,g3,e4 | g2,d3,b3',
+      brightness: 0.35,
+      reverb: 0.6,
+    },
+    {
+      name: 'bass',
+      instrument: 'bass',
+      pattern:
+        'a1 - a1 a1 - a1 - a1 | f1 - f1 f1 - f1 - f1 | c2 - c2 c2 - c2 - c2 | g1 - g1 g1 - g1 - g1',
+    },
+    { name: 'kick', instrument: 'kick', pattern: 'x---x---x---x---' },
+    { name: 'clap', instrument: 'clap', pattern: '----x-------x---' },
+    { name: 'hats', instrument: 'hat', pattern: 'o-x-o-x-o-x-o-xo' },
+    {
+      name: 'tune',
+      instrument: 'pluck',
+      pattern:
+        'e4 - c4 e4 - a4 - g4 | e4 - c4 e4 - c5 - - | g4 - e4 g4 - c5 - b4 | d5 - b4 - g4 - - -',
+      volume: 0.55,
+      reverb: 0.5,
+    },
+  ],
+  sections: [
+    {
+      bars: 8,
+      play: ['chords'],
+      filter: [0.35, 0.7],
+      preset: '<id>',
+      move: { to: { zoom: 1.03 } },
+      words: [
+        { at: 2, bars: 3, style: 'title', text: 'Last Train Home' },
+        { at: 6, text: 'Everybody aboard?' },
+      ],
+    },
+    {
+      bars: 8,
+      play: ['chords', 'bass', 'hats'],
+      filter: [0.5, 1],
+      ending: 'rise',
+      words: [{ at: 8, count: 4 }],
+    },
+    {
+      bars: 16,
+      play: ['chords', 'bass', 'kick', 'clap', 'hats', 'tune'],
+      preset: '<id>',
+      ending: 'break',
+      ask: {
+        question: 'Where does this train go?',
+        choices: [
+          { label: 'Into the sea', go_to: 'sea' },
+          { label: 'Up to the stars', go_to: 'stars' },
+        ],
+      },
+    },
+    {
+      name: 'sea',
+      bars: 8,
+      play: ['chords', 'bass'],
+      volume: [1, 0],
+      preset: '<id>',
+      words: [{ at: 1, bars: 4, text: 'Mind the gap. And the whales.' }],
+      go_to: 'end',
+    },
+    {
+      name: 'stars',
+      bars: 8,
+      play: ['chords', 'tune'],
+      volume: [1, 0],
+      preset: '<id>',
+      words: [{ at: 1, bars: 4, text: 'Next stop: Orion.' }],
+    },
+  ],
+};
+
+const SHOW_HELP = [
+  'Perform a whole show on their Stims page: music, pictures, movement, words and questions, planned ahead and played in time without you. This is the tool for "put on a show", "entertain us" and anything that should last. It returns as soon as the show begins.',
+  `A show is a list of named parts and up to ${SHOW_LIMITS.sections} sections, ${SHOW_LIMITS.seconds / 60} minutes at most. A section lasts whole bars of four beats and says which parts play. Its other fields are all optional.`,
+  PATTERN_HELP,
+  'play: names of the parts in this section, up to 8. Leave it out to keep the same ones; [] is silence. Parts start again from their first bar with every section.',
+  'filter and volume: one number, or [start, end] to sweep over the section. filter 0 is muffled, 1 is open; opening it is a build, closing it goes under water. volume [1, 0] fades out.',
+  'ending: how it leads into the next section. fill: a drum fill over the last two beats. rise: a riser and a snare roll over the last four bars, a held breath, and the next section lands with a boom. break: everything stops for the last beat.',
+  `preset: an id from search_presets that it marks playsOnScreen. It changes on the bar. Such a section lasts at least ${SHOW_LIMITS.minPresetSeconds} seconds. move: as in screen_glide, over the length of the section unless you give seconds.`,
+  `words: text over the picture. at is the bar they come up on (1 is the first, 2.5 is the middle of the second), bars how long they stay (default 2). style title is large in the middle, up to ${WORDS_LIMITS.title} characters; line is below, up to ${WORDS_LIMITS.line}. {"at":7,"count":8} counts down on the beat. Words must be up long enough to read, and web addresses, emails and phone numbers are refused.`,
+  `ask: a question with 2 to ${SHOW_LIMITS.choices} answers, on screen until about three seconds before the section ends. go_to names the section an answer leads to; without one it only counts. Nobody pressing means the first answer. A section needs ${SHOW_LIMITS.minAskSeconds} seconds for this, and 15 is better.`,
+  'go_to on a section skips to another, or to "end". Without it the next in the list follows, so end each branch with a go_to.',
+  'For their own music, send no parts: sections then last bars at the tempo you give.',
+  'pump 0 to 1 makes everything duck under the kick, 0.4-0.7 for dance music. swing 0 to 1 delays every second 16th.',
+  `Example (put real ids in place of <id>): ${JSON.stringify(EXAMPLE_SHOW)}`,
 ].join('\n');
 
 /** Registers the playing tools on a hosted connector server. */
@@ -248,33 +451,191 @@ export function registerScreenTools(server: McpServer, deps: ScreenToolDeps) {
   );
 
   server.registerTool(
+    'screen_show',
+    {
+      title: 'Put on a show',
+      description: SHOW_HELP,
+      inputSchema: z.object({
+        screen: screenArg,
+        show: z.object({
+          title: z
+            .string()
+            .optional()
+            .describe('Its name, for the people watching.'),
+          tempo: z.number().describe('Beats a minute.'),
+          pump: z.number().optional().describe('0 to 1, default 0.'),
+          swing: z.number().optional().describe('0 to 1, default 0.'),
+          parts: z
+            .array(
+              z.object({
+                name: z.string().describe('What the sections call it.'),
+                ...partFields,
+              }),
+            )
+            .optional()
+            .describe(`Up to ${SHOW_LIMITS.parts}. Leave out for no music.`),
+          sections: z.array(
+            z.object({
+              name: z.string().optional().describe('Only for go_to.'),
+              bars: z
+                .number()
+                .describe(`Whole bars, 1 to ${SHOW_LIMITS.barsPerSection}.`),
+              tempo: z
+                .number()
+                .optional()
+                .describe('Only where it differs from the rest.'),
+              play: z.array(z.string()).optional(),
+              filter: z.union([z.number(), z.array(z.number())]).optional(),
+              volume: z.union([z.number(), z.array(z.number())]).optional(),
+              ending: z.enum(SHOW_ENDINGS).optional(),
+              preset: z.string().optional(),
+              move: z
+                .object({
+                  to: z.record(z.string(), z.number()),
+                  seconds: z.number().optional(),
+                  sway: swayField,
+                })
+                .optional(),
+              words: z
+                .array(
+                  z.object({
+                    at: z.number().optional(),
+                    bars: z.number().optional(),
+                    text: z.string().optional(),
+                    style: z.enum(WORDS_STYLES).optional(),
+                    count: z.number().optional(),
+                  }),
+                )
+                .optional(),
+              ask: z
+                .object({
+                  question: z.string(),
+                  choices: z.array(
+                    z.object({
+                      label: z
+                        .string()
+                        .describe(`Up to ${WORDS_LIMITS.label} characters.`),
+                      go_to: z.string().optional(),
+                    }),
+                  ),
+                })
+                .optional(),
+              go_to: z.string().optional(),
+            }),
+          ),
+        }),
+        when: z
+          .enum(['now', 'after'])
+          .optional()
+          .describe(
+            'now (default) replaces whatever is on at the next bar. after waits for the show that is on to end, and follows without a gap.',
+          ),
+      }),
+      annotations: { destructiveHint: false, openWorldHint: false },
+    },
+    async ({ screen, show, when }) => {
+      const wrong: string[] = [];
+      const ids = new Set(
+        show.sections.flatMap(({ preset }) => (preset ? [preset] : [])),
+      );
+      for (const id of ids) {
+        const facts = await deps.presetFacts(id);
+        if (facts === null) wrong.push(`There is no preset "${id}".`);
+        else if (facts && !facts.playsOnScreen) {
+          wrong.push(
+            `${facts.title} (${id}) flashes too much, or was never measured.`,
+          );
+        }
+      }
+      if (wrong.length > 0) {
+        return sorry(
+          `${wrong.join(' ')} Take ids from search_presets that it marks playsOnScreen. Nothing changed.`,
+        );
+      }
+      const checked = parseStageCommand({ action: 'show', show, when });
+      return perform(screen, { action: 'show', show, when }, async (reply) => {
+        const plan =
+          checked.ok && checked.command.action === 'show'
+            ? checked.command.show
+            : null;
+        let at = 0;
+        const outline = (plan?.sections ?? []).map((section, index) => {
+          const line = `${index + 1}. ${minutes(at)}${section.name ? ` ${section.name}` : ''}${section.ask ? ' (asks a question)' : ''}`;
+          at += section.seconds;
+          return line;
+        });
+        const waits = reply.startsIn === undefined;
+        const lines = [
+          waits
+            ? 'Your show is lined up and follows the one that is on.'
+            : 'Your show has begun. It runs by itself from here.',
+          `Sections as written, ${minutes(at)} in all:`,
+          ...outline,
+        ];
+        if (plan && !plan.music && reply.report.sound === 'none') {
+          lines.push(
+            'No sound is playing on their page and the show brings none, so the picture will hardly move. Ask them to start their music or microphone in Stims.',
+          );
+        }
+        if (reply.report.music.blocked && plan?.music) {
+          lines.push(
+            'Their browser is holding the sound back, and the show waits for it. Ask them to tap the Stims page once.',
+          );
+        }
+        if (!reply.report.visible) {
+          lines.push('Their page is in the background. Tell them to look.');
+        }
+        lines.push(
+          'Tell them in a line what is on and let them watch. When they write again, screen_check says how far it got and what they chose.',
+        );
+        return lines.join('\n');
+      });
+    },
+  );
+
+  server.registerTool(
+    'screen_say',
+    {
+      title: 'Put words on their screen',
+      description: `Show a line of text over the picture for a few seconds: an answer, a joke, a name, the title of what comes next. Works with or without a show. Text only; web addresses, emails and phone numbers are refused.`,
+      inputSchema: z.object({
+        screen: screenArg,
+        text: z
+          .string()
+          .describe(
+            `Up to ${WORDS_LIMITS.line} characters, or ${WORDS_LIMITS.title} for a title.`,
+          ),
+        style: z
+          .enum(WORDS_STYLES)
+          .optional()
+          .describe('line (default) is below the picture, title large in it.'),
+        seconds: z
+          .number()
+          .optional()
+          .describe(
+            `How long, up to ${WORDS_LIMITS.maxSeconds}. Default: long enough to read twice.`,
+          ),
+      }),
+      annotations: { destructiveHint: false, openWorldHint: false },
+    },
+    ({ screen, text, style, seconds }) =>
+      perform(screen, { action: 'say', text, style, seconds }, (reply) =>
+        reply.report.visible
+          ? 'It is on their screen.'
+          : 'It is on their screen, but their page is in the background, so they may miss it.',
+      ),
+  );
+
+  server.registerTool(
     'screen_play_music',
     {
       title: 'Play music on their screen',
-      description: `Play music you write on their Stims page. The visuals react to it. It replaces whatever you were playing at the next bar, or starts at once. ${SCORE_HELP}`,
+      description: `Play a piece of music you write on their Stims page, in a loop, until you change it. The visuals react to it. It replaces whatever you were playing at the next bar, or starts at once. For music that builds and changes, use screen_show. ${SCORE_HELP}`,
       inputSchema: z.object({
         screen: screenArg,
         tempo: z.number().describe('Beats a minute.'),
         parts: z
-          .array(
-            z.object({
-              instrument: z
-                .enum(INSTRUMENTS)
-                .describe(
-                  'bass: low and round. pad: slow swelling chords. keys: soft electric piano. pluck: short and bright. bell: long ringing. lead: a singing line. waves: soft noise like surf, held with _.',
-                ),
-              pattern: z.string().describe('Bars of steps, see above.'),
-              volume: z.number().optional().describe('0 to 1, default 0.7.'),
-              brightness: z
-                .number()
-                .optional()
-                .describe('0 dark and muffled, 1 bright. Default 0.5.'),
-              reverb: z
-                .number()
-                .optional()
-                .describe('0 dry, 1 far away. Default 0.3, drums 0.05.'),
-            }),
-          )
+          .array(z.object(partFields))
           .describe(`1 to ${SCORE_LIMITS.parts} parts.`),
       }),
       annotations: { destructiveHint: false, openWorldHint: false },
@@ -332,24 +693,7 @@ export function registerScreenTools(server: McpServer, deps: ScreenToolDeps) {
           .describe(
             `${LINK_LIMITS.minGlideSeconds} to ${LINK_LIMITS.maxGlideSeconds}, default 6.`,
           ),
-        sway: z
-          .object({
-            amount: z
-              .number()
-              .describe(
-                "How far to each side, as a share of the control's range. 0.05 is gentle, 0.3 is a lot, 0 stops it.",
-              ),
-            seconds: z
-              .number()
-              .optional()
-              .describe(
-                `One sway, there and back: ${LINK_LIMITS.minSwaySeconds} to ${LINK_LIMITS.maxSwaySeconds}, default 12.`,
-              ),
-          })
-          .optional()
-          .describe(
-            'Keep these controls moving around the new values until you change them.',
-          ),
+        sway: swayField,
       }),
       annotations: { destructiveHint: false, openWorldHint: false },
     },
@@ -419,7 +763,7 @@ export function registerScreenTools(server: McpServer, deps: ScreenToolDeps) {
     {
       title: 'See what is on their screen',
       description:
-        'Read what is on their Stims page now: the preset, whether your music is sounding and how loud, where the controls are, and whether the page is in view. Changes nothing. It cannot see or hear the room, their microphone or their own music.',
+        'Read what is on their Stims page now: the preset, how far your show is and what they answered, whether your music is sounding and how loud, where the controls are, and whether the page is in view. Changes nothing. It cannot see or hear the room, their microphone or their own music.',
       inputSchema: z.object({ screen: screenArg }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -434,7 +778,7 @@ export function registerScreenTools(server: McpServer, deps: ScreenToolDeps) {
     {
       title: 'Stop playing',
       description:
-        'Stop what you started on their Stims page. "music" fades your music out. "movement" ends every glide and sway and lets the controls settle back to the preset\'s own values. "everything" does both. The picture stays, and you stay connected.',
+        'Stop what you started on their Stims page. "music" ends your show if one is on, takes your words down and fades your music out. "movement" ends every glide and sway and lets the controls settle back to the preset\'s own values. "everything" does both. The picture stays, and you stay connected.',
       inputSchema: z.object({
         screen: screenArg,
         what: z.enum(['music', 'movement', 'everything']),

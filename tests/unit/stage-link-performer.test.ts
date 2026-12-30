@@ -51,6 +51,7 @@ let listening: number;
 let duringListen: () => void;
 let played: Score[];
 let playing: Score | null;
+let sections: number;
 let shown: string[];
 let wrote: Array<[string, number]>;
 let performer: StagePerformer;
@@ -70,10 +71,16 @@ function fakePlayer(): MusicPlayer {
       playing: playing !== null,
       tempo: playing?.tempo ?? null,
       instruments: [],
-      level: 0,
+      level: playing ? 0.1 : 0,
       blocked: false,
     }),
     score: () => playing,
+    now: () => clock / 1000,
+    nextStart: () => clock / 1000,
+    playSection: ({ tempo, parts }) => {
+      sections += 1;
+      playing = { tempo, parts };
+    },
     wake: () => {},
     dispose: () => {},
   };
@@ -86,6 +93,8 @@ beforeEach(() => {
     picturePaused: false,
     reduceFlashing: false,
     visible: true,
+    keepsPreset: false,
+    hasSound: true,
   };
   clock = 1_000_000;
   paused = false;
@@ -93,6 +102,7 @@ beforeEach(() => {
   duringListen = () => {};
   played = [];
   playing = null;
+  sections = 0;
   shown = [];
   wrote = [];
   const deps: PerformerDeps = {
@@ -214,6 +224,8 @@ describe('the visitor stays in charge', () => {
       { action: 'glide', to: { warp: 2 } },
       { action: 'stop', what: 'everything' },
       { action: 'scene', do: 'save', name: 'a' },
+      { action: 'say', text: 'Hello' },
+      { action: 'show', show: { tempo: 90, sections: [{ bars: 4 }] } },
     ]) {
       expect(refusal(await performer.perform(command))).toBe('paused');
     }
@@ -229,6 +241,84 @@ describe('the visitor stays in charge', () => {
     performer.end();
     expect(playing).toBeNull();
     expect(performer.report().scenes).toBe(0);
+  });
+});
+
+describe('a planned show', () => {
+  const planned = (preset: string, parts: unknown = music.parts) => ({
+    action: 'show',
+    show: {
+      tempo: 90,
+      parts: (parts as object[] | null)?.map((part) => ({
+        name: 'pad',
+        ...part,
+      })),
+      sections: [
+        { bars: 4, ...(parts ? { play: ['pad'] } : {}) },
+        { bars: 4, preset },
+      ],
+    },
+  });
+
+  test('is refused before a note when any picture in it may flash', async () => {
+    await performer.begin();
+    expect(refusal(await performer.perform(planned('strobe')))).toBe(
+      'flashing-preset',
+    );
+    expect(refusal(await performer.perform(planned('mine')))).toBe(
+      'unknown-preset',
+    );
+    expect(sections).toBe(0);
+  });
+
+  test('ends when they pause, disconnect, or the AI takes over by hand', async () => {
+    await performer.begin();
+    const start = () => performer.perform(planned('calm'));
+    const state = () => performer.report().show?.state;
+    expect((await start()).ok).toBe(true);
+    expect(sections).toBe(1);
+    paused = true;
+    performer.pauseChanged();
+    expect(playing).toBeNull();
+    expect(state()).toBe('held');
+    paused = false;
+
+    await start();
+    await show('calm');
+    expect(state()).toBe('stopped');
+    await start();
+    await performer.perform({ action: 'stop', what: 'everything' });
+    expect(state()).toBe('stopped');
+    await start();
+    performer.end();
+    expect(performer.report().show).toBeNull();
+    expect(playing).toBeNull();
+  });
+
+  test('without music leaves their own playing', async () => {
+    view = { ...view, live: true };
+    await performer.begin();
+    const reply = await performer.perform(planned('calm', null));
+    expect(reply).toMatchObject({
+      ok: true,
+      report: { sound: 'theirs', show: { state: 'playing' } },
+    });
+    expect(listening).toBe(0);
+    performer.end();
+  });
+
+  test('a preset they turn to themselves is theirs to keep', async () => {
+    await performer.begin();
+    await performer.perform(planned('calm'));
+    performer.presetChanged('busy');
+    expect(performer.report().show?.handsOff).toEqual(['picture']);
+    performer.end();
+  });
+
+  test('nobody’s AI moves on from a preset they pressed "Keep" on', async () => {
+    view = { ...view, keepsPreset: true };
+    expect(refusal(await show('calm'))).toBe('kept-preset');
+    expect(shown).toEqual([]);
   });
 });
 

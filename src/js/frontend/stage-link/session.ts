@@ -15,6 +15,7 @@ import {
   type ToTab,
 } from '../../core/stage-link/protocol.ts';
 import { readStageLinkBase } from './link-address.ts';
+import type { ShowState } from './performer.ts';
 
 export type StageLinkStatus =
   /** No link and no card. */
@@ -36,6 +37,8 @@ export interface StageLinkState {
   paused: boolean;
   /** The last thing the AI did, for the card. */
   lastAction: string | null;
+  /** The planned show that is on, or was last. */
+  show: { title: string | null; state: ShowState } | null;
   /** The connection dropped and is being picked up again. */
   reconnecting: boolean;
   endReason: EndReason | 'lost' | null;
@@ -45,6 +48,8 @@ export interface LinkPerformer {
   begin(): Promise<void>;
   end(): void;
   perform(command: unknown): Promise<StageReply>;
+  pauseChanged(): void;
+  replayShow(): Promise<void>;
 }
 
 const CLOSED: StageLinkState = {
@@ -53,6 +58,7 @@ const CLOSED: StageLinkState = {
   codeExpiresAt: null,
   paused: false,
   lastAction: null,
+  show: null,
   reconnecting: false,
   endReason: null,
 };
@@ -100,6 +106,10 @@ export function setLinkPerformer(next: LinkPerformer | null): void {
 
 export function noteLinkAction(what: string): void {
   publish({ lastAction: what });
+}
+
+export function noteLinkShow(show: StageLinkState['show']): void {
+  publish({ show });
 }
 
 function dropSocket(): void {
@@ -291,7 +301,14 @@ export function closeStageLink(): void {
 }
 
 export function setStageLinkPaused(paused: boolean): void {
-  if (state.status === 'connected') publish({ paused });
+  if (state.status !== 'connected') return;
+  publish({ paused });
+  performer?.pauseChanged();
+}
+
+/** The last show again, without asking the AI for it. */
+export function replayStageShow(): void {
+  void performer?.replayShow();
 }
 
 export function resetStageLinkForTests(): void {

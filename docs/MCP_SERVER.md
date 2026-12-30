@@ -37,29 +37,47 @@ All tools fetch the live catalog from `https://toil.fyi/milkdrop-presets/catalog
 
 ### Playing on somebody's screen (Hosted)
 
-A person opens Stims, presses **Let your AI play here** and gets a code. They give the code to their AI, and the AI plays music and visuals in that tab.
+A person opens Stims, presses **Let your AI play here** and gets a code. They give the code to their AI, and the AI performs in that tab: a whole show planned ahead, or one thing at a time.
 
 | Tool | Input | What it does |
 | --- | --- | --- |
 | `screen_connect` | `code` | Uses the code up and returns the `screen` key the other tools need, with what is on the page and how to perform |
+| `screen_show` | `screen`, `show`, optional `when` (`now`/`after`) | Performs a [planned show](#a-planned-show) of up to 20 minutes, without the AI answering in between |
+| `screen_say` | `screen`, `text`, optional `style` (`line`/`title`) and `seconds` | Shows words over the picture |
 | `screen_play_music` | `screen`, `tempo`, `parts` (up to 8, each an `instrument` and a `pattern`, optional `volume`, `brightness`, `reverb`) | Plays music written as notes and steps. Replaces the last piece at the next bar |
 | `screen_change_preset` | `screen`, `presetId` | Changes the picture. Only catalog presets measured as calm |
 | `screen_glide` | `screen`, `to` (control → value), optional `seconds` and `sway` | Moves zoom, spin, warp, drift, trails, center, wave color and tint, together, over 1 to 60 seconds |
 | `screen_scene` | `screen`, `do` (`save`/`recall`), `name`, optional `seconds` | Keeps or brings back a moment, for this connection only |
-| `screen_check` | `screen` | What is on the page now, and how loud the music measures |
+| `screen_check` | `screen` | What is on the page now, how loud the music measures, how far a show is and what the people watching answered |
 | `screen_stop` | `screen`, `what` (`music`/`movement`/`everything`) | Fades the music, lets the controls settle back, or both |
+
+#### A planned show
+
+An AI in a chat acts only when somebody writes to it, and its answers are far slower than a beat. So `screen_show` takes the whole evening at once, and the tab performs it.
+
+- **Parts** are the same as in `screen_play_music`, each with a name.
+- **Sections** follow one another, each a number of bars long. A section says which parts play, and optionally a tempo, a filter or volume sweep, how it leads into the next one (`fill`, `rise`, `break`), a preset, a movement and words.
+- **Words** come up on a bar: a title, a line, or a countdown on the beat. They stay up long enough to be read, or the show is sent back.
+- **Questions** put two to four buttons on the stage, and `go_to` names the section each answer leads to. The tab follows the answer itself. Nobody pressing means the first one.
+- **No parts** means the person's own music or microphone stays on, and the show is pictures, movement and words. The AI is told that some sound of theirs is playing and nothing else about it.
+
+The format and its limits are in [`show.ts`](../src/js/core/stage-link/show.ts) and [`words.ts`](../src/js/core/stage-link/words.ts). [`show-runner.ts`](../src/js/frontend/stage-link/show-runner.ts) performs it on the audio clock. A show is checked whole before it starts, so a mistake in the last section is found before the first note.
 
 **How it travels.** The site Worker hands each call to the `stims-sync` Worker over a private service binding (`STAGE_LINK`). A `StageLink` Durable Object there ([`scripts/stage-link-room.ts`](../scripts/stage-link-room.ts)) holds one link and the tab's WebSocket. The tab ([`src/js/frontend/stage-link/`](../src/js/frontend/stage-link/session.ts)) carries the command out and answers with what happened, and that answer is the tool's reply. Message shapes and limits are in [`src/js/core/stage-link/protocol.ts`](../src/js/core/stage-link/protocol.ts), which both ends import and both ends enforce.
 
-**What the person controls.** Nothing opens until they press the button. **Pause AI** and **Disconnect** stay on the stage while the link is open. A code works once and lasts ten minutes. The link ends when they disconnect or close the tab, after half an hour without a command, or after three hours.
+**What the person controls.** Nothing opens until they press the button. **Pause AI** and **Disconnect** stay on the stage while the link is open, and both stop a show at once: its music, its words and what was still to come. Letting it go on starts the section over. A preset or a sound source they pick during a show stays, and the show carries on without touching it again. Autoplay waits while a show is on. **Keep this preset** holds the picture against an AI too. A code works once and lasts ten minutes. The link ends when they disconnect or close the tab, after half an hour without a command, or after three hours.
 
 **What an AI cannot do.** Only the actions above exist.
 
 - Music is data, not code: a small note language that is parsed, never evaluated. Strudel patterns are refused. A Strudel pattern is JavaScript, and one evaluated in the page can read its storage and use the network as the visitor.
 - Reduce flashing and the flash limiter have no command. A preset is shown only when its measured flash risk is `none` or `low`, whatever the visitor's own setting is. Presets change at most every four seconds, and a sway takes at least four seconds a cycle.
+- Words are shown as text, never as markup, and web addresses, email addresses and phone numbers are refused. Text cannot change more often than every second and a half, and a countdown at most every 0.4 seconds.
+- A show follows the same rules: every preset in it is checked before it starts, and two preset changes are at least six seconds apart as written. It ends after 28 minutes even if its answers loop.
 - Saved presets, history, files, the microphone and the page address are never sent. A reply holds a fixed set of fields, and the connector rebuilds it from those, so a doctored tab cannot pass text to the AI.
 
-**Limits.** 40 commands a minute and three at a time per link, 20 KB a command, 20 new links a minute per address.
+**Changing it.** The relay passes a command and its reply through without reading them, so a new action or reply field needs only the site released. Both ends still refuse what they do not know: a page from before an action existed answers `bad-request`.
+
+**Limits.** 40 commands a minute and three at a time per link, 20 KB a command, 40 sections and 32 parts a show, 20 new links a minute per address.
 
 **Try it locally.** Run `bun run dev`, and in another shell `bunx wrangler dev --config wrangler.sync.jsonc --port 8788`. Open `http://localhost:5173/?ai=1&stageLinkPort=8788`; `stageLinkPort` is read only on localhost. The tests drive the whole path with a stand-in for the Durable Object: `tests/unit/stage-link-room.test.ts` and `tests/unit/mcp-screen-tools.test.ts`.
 

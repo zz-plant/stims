@@ -227,7 +227,7 @@ Manual deploy authentication notes:
 
 The hosted MCP endpoint (`/mcp`) is part of the site Worker: [`functions/mcp.ts`](../functions/mcp.ts) mounts [`scripts/mcp-http.ts`](../scripts/mcp-http.ts), so it builds and deploys with Track A and needs no secret of its own. The separate `stims-mcp` Worker config was removed when the endpoint moved onto the site. Limits and client setup are in [MCP_SERVER.md](./MCP_SERVER.md#hosted-endpoint-toilfyimcp).
 
-Its `screen_*` tools reach an open tab through the `stims-sync` Worker, which Track A does not deploy. After a change to `scripts/sync-room-worker.ts`, `scripts/stage-link-room.ts` or `src/js/core/stage-link/`, deploy that Worker first, then the site:
+Its `screen_*` tools reach an open tab through the `stims-sync` Worker, which Track A does not deploy. After a change to `scripts/sync-room-worker.ts` or `scripts/stage-link-room.ts`, or to the limits in `src/js/core/stage-link/protocol.ts`, deploy that Worker first, then the site. A new action or reply field needs only the site, because the relay does not read them:
 
 ```bash
 bunx wrangler deploy --config wrangler.sync.jsonc

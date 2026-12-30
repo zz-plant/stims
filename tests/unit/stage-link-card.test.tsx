@@ -2,13 +2,22 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { act } from 'react';
 import { StageLinkCard } from '../../src/js/frontend/StageLinkCard.tsx';
+import { StageWords } from '../../src/js/frontend/StageWords.tsx';
 import { readStageLinkBase } from '../../src/js/frontend/stage-link/link-address.ts';
 import {
   getStageLinkState,
+  noteLinkAction,
+  noteLinkShow,
   offerStageLink,
   resetStageLinkForTests,
   setLinkPerformer,
 } from '../../src/js/frontend/stage-link/session.ts';
+import {
+  askStage,
+  clearStageWords,
+  closeQuestion,
+  showWords,
+} from '../../src/js/frontend/stage-link/stage-words.ts';
 import { renderWorkspace } from '../frontend-harness.tsx';
 import { flushTasks, replaceProperty } from '../test-helpers.ts';
 
@@ -37,6 +46,8 @@ class TabSocket {
 let restoreSocket: () => void;
 let ended: number;
 let performed: unknown[];
+let pauses: number;
+let replays: number;
 let view: ReturnType<typeof renderWorkspace> | null = null;
 
 beforeEach(() => {
@@ -44,6 +55,8 @@ beforeEach(() => {
   TabSocket.opened = [];
   ended = 0;
   performed = [];
+  pauses = 0;
+  replays = 0;
   restoreSocket = replaceProperty(globalThis, 'WebSocket', TabSocket);
   setLinkPerformer({
     begin: async () => {},
@@ -53,6 +66,12 @@ beforeEach(() => {
     perform: async (command) => {
       performed.push(command);
       return { ok: false, refusal: 'not-ready' };
+    },
+    pauseChanged: () => {
+      pauses += 1;
+    },
+    replayShow: async () => {
+      replays += 1;
     },
   });
 });
@@ -81,8 +100,8 @@ const hear = (message: Record<string, unknown>) =>
     await flushTasks();
   });
 
-async function openWithCode() {
-  view = renderWorkspace(<StageLinkCard />);
+async function openWithCode(card = <StageLinkCard />) {
+  view = renderWorkspace(card);
   act(() => offerStageLink());
   await press('Get a code');
   await hear({
@@ -147,6 +166,89 @@ describe('letting an AI play here', () => {
     await hear({ type: 'ended', reason: 'code-expired' });
     expect(text()).toContain('no longer works');
     expect(text()).toContain('Get a new code');
+  });
+});
+
+describe('a show on the card', () => {
+  test('names it and its picture, tells the show of a pause, and offers it again', async () => {
+    const card = (
+      <StageLinkCard picture={{ title: 'Ocean', byline: 'Geiss' }} />
+    );
+    await openWithCode(card);
+    await hear({ type: 'connected', endsAt: 0 });
+    act(() => {
+      noteLinkAction('“Night Off”');
+      noteLinkShow({ title: 'Night Off', state: 'playing' });
+    });
+    expect(text()).toContain('“Night Off”');
+    expect(text()).toContain('Ocean by Geiss');
+    await press('Pause AI');
+    expect(pauses).toBe(1);
+    act(() => noteLinkShow({ title: 'Night Off', state: 'held' }));
+    expect(text()).toContain('The show is paused');
+    await press('Let it go on');
+    expect(pauses).toBe(2);
+    act(() => noteLinkShow({ title: 'Night Off', state: 'finished' }));
+    expect(text()).not.toContain('Ocean by Geiss');
+    await press('Play it again');
+    expect(replays).toBe(1);
+  });
+});
+
+describe('words over the picture', () => {
+  afterEach(() => act(() => clearStageWords()));
+
+  test('are text, whatever is in them', () => {
+    view = renderWorkspace(<StageWords />);
+    act(() => {
+      showWords('title', '<img src=x onerror=alert(1)>');
+      showWords('line', '<a href="/">press</a>');
+    });
+    expect(text()).toContain('<img src=x onerror=alert(1)>');
+    expect(view.container.querySelector('img, a')).toBeNull();
+  });
+
+  test('a countdown is one block, so its backing does not blink', () => {
+    view = renderWorkspace(<StageWords />);
+    act(() => void showWords('count', '3'));
+    const block = view.container.querySelector('[data-stage-words] p + p');
+    expect(block?.textContent).toBe('3');
+    act(() => void showWords('count', '2'));
+    expect(view.container.querySelector('[data-stage-words] p + p')).toBe(
+      block,
+    );
+    expect(block?.textContent).toBe('2');
+  });
+
+  test('a question takes a press or a number key until it closes', async () => {
+    const picked: number[] = [];
+    view = renderWorkspace(<StageWords />);
+    act(() =>
+      askStage({
+        question: 'Where to?',
+        choices: ['Sea', 'Sky'],
+        seconds: 9,
+        onPick: (choice) => picked.push(choice),
+      }),
+    );
+    await press('Sky');
+    const key = (value: string) =>
+      act(() => {
+        window.dispatchEvent(
+          Object.assign(new Event('keydown', { cancelable: true }), {
+            key: value,
+          }),
+        );
+      });
+    key('1');
+    key('3');
+    expect(picked).toEqual([1, 0]);
+    act(() => closeQuestion(0));
+    key('2');
+    expect(picked).toEqual([1, 0]);
+    const chosen = view.container.querySelector('[aria-pressed="true"]');
+    expect(chosen?.textContent).toContain('Sea');
+    expect(chosen?.hasAttribute('disabled')).toBe(true);
   });
 });
 

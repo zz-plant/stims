@@ -8,14 +8,20 @@
  */
 import { type Instrument, midiToHz } from '../../core/stage-link/score.ts';
 
+/** `riser` and `boom` are how a show leads into a drop. They are not in the
+ * list an AI writes parts with, because they only work placed on a bar. */
+export type VoiceName = Instrument | 'riser' | 'boom';
+
 export interface VoiceRequest {
-  instrument: Instrument;
+  instrument: VoiceName;
   /** MIDI notes; empty for a drum hit. */
   notes: number[];
   /** Audio-clock seconds. */
   at: number;
   seconds: number;
   brightness: number;
+  /** How hard it is struck; 1 is plain. */
+  weight: number;
 }
 
 export interface VoiceBench {
@@ -207,6 +213,105 @@ function playDrum(bench: VoiceBench, voice: VoiceRequest, out: AudioNode) {
       hiss(bench, tide, at, at + length);
       return;
     }
+    case 'shaker': {
+      const end = shape(gain, at, {
+        attack: 0.018,
+        peak: 0.16,
+        hold: 0.02,
+        release: 0.07,
+      });
+      hiss(
+        bench,
+        filter(context, 'bandpass', cutoff(brightness, 4200, 9000), 0.9, gain),
+        at,
+        end,
+      );
+      return;
+    }
+    case 'rim': {
+      const end = shape(gain, at, {
+        attack: 0.001,
+        peak: 0.34,
+        hold: 0.004,
+        release: 0.045,
+      });
+      tone(bench, 'triangle', cutoff(brightness, 1100, 2400), gain, at, end);
+      tone(bench, 'triangle', cutoff(brightness, 340, 700), gain, at, end);
+      return;
+    }
+    case 'tom': {
+      const end = shape(gain, at, {
+        attack: 0.003,
+        peak: 0.6,
+        hold: 0.03,
+        release: 0.34,
+      });
+      // Brightness is the size of the drum.
+      const hz = cutoff(brightness, 70, 210);
+      const skin = tone(bench, 'sine', hz * 1.6, gain, at, end);
+      skin.frequency.exponentialRampToValueAtTime(hz, at + 0.11);
+      const stick = context.createGain();
+      stick.connect(gain);
+      stick.gain.setValueAtTime(0.25, at);
+      stick.gain.exponentialRampToValueAtTime(SILENT, at + 0.05);
+      hiss(bench, filter(context, 'bandpass', 1800, 0.7, stick), at, at + 0.05);
+      return;
+    }
+    case 'crash': {
+      const end = shape(gain, at, {
+        attack: 0.002,
+        peak: 0.22,
+        hold: 0.02,
+        release: 2.6,
+      });
+      const air = filter(
+        context,
+        'highpass',
+        cutoff(brightness, 2600, 6200),
+        0.5,
+        gain,
+      );
+      hiss(bench, air, at, end);
+      // Clashing partials, or it is only a long hat.
+      for (const hz of [3170, 4210, 5390]) {
+        const ring = context.createGain();
+        ring.connect(gain);
+        ring.gain.setValueAtTime(0.05, at);
+        ring.gain.exponentialRampToValueAtTime(SILENT, at + 0.9);
+        tone(bench, 'square', hz, ring, at, at + 0.9);
+      }
+      return;
+    }
+    case 'riser': {
+      // Everything climbs, and stops dead where the drop is.
+      const end = at + seconds;
+      gain.gain.setValueAtTime(SILENT, at);
+      gain.gain.exponentialRampToValueAtTime(0.32, end);
+      const wind = filter(context, 'bandpass', 300, 1.1, gain);
+      wind.frequency.setValueAtTime(300, at);
+      wind.frequency.exponentialRampToValueAtTime(8000, end);
+      hiss(bench, wind, at, end);
+      const climb = context.createGain();
+      climb.gain.value = 0.16;
+      climb.connect(gain);
+      for (const cents of [-12, 0, 11]) {
+        const siren = tone(bench, 'sawtooth', 110, climb, at, end, cents);
+        siren.frequency.exponentialRampToValueAtTime(440, end);
+      }
+      return;
+    }
+    case 'boom': {
+      const end = shape(gain, at, {
+        attack: 0.004,
+        peak: 0.8,
+        hold: 0.05,
+        release: 1.7,
+      });
+      const sub = tone(bench, 'sine', 96, gain, at, end);
+      sub.frequency.exponentialRampToValueAtTime(33, at + 0.5);
+      hiss(bench, filter(context, 'lowpass', 320, 0.5, gain), at, at + 0.4);
+      return;
+    }
     default: {
       const open = voice.instrument === 'openhat';
       const end = shape(gain, at, {
@@ -255,6 +360,151 @@ function playNote(
       );
       tone(bench, 'sawtooth', hz, low, at, end);
       tone(bench, 'sine', hz, gain, at, end);
+      return;
+    }
+    case 'sub': {
+      const end = shape(gain, at, {
+        attack: 0.014,
+        peak: 0.42 * share,
+        hold: seconds * 0.92,
+        release: 0.12,
+      });
+      tone(bench, 'sine', hz, gain, at, end);
+      // A phone's speaker plays nothing this low, so a little an octave up.
+      const upper = context.createGain();
+      upper.gain.value = 0.08 + brightness * 0.3;
+      upper.connect(gain);
+      tone(bench, 'triangle', hz * 2, upper, at, end);
+      return;
+    }
+    case 'acid': {
+      const end = shape(gain, at, {
+        attack: 0.004,
+        peak: 0.13 * share,
+        hold: seconds * 0.7,
+        release: 0.08,
+      });
+      const squelch = filter(context, 'lowpass', 400, 11, gain);
+      const top = cutoff(brightness, 500, 5200) * voice.weight;
+      squelch.frequency.setValueAtTime(top, at);
+      squelch.frequency.exponentialRampToValueAtTime(
+        Math.max(120, top * 0.16),
+        at + Math.min(0.32, Math.max(0.08, seconds)),
+      );
+      tone(bench, 'sawtooth', hz, squelch, at, end);
+      return;
+    }
+    case 'strings': {
+      const end = shape(gain, at, {
+        attack: Math.min(0.35, seconds * 0.35),
+        peak: 0.13 * share,
+        hold: seconds,
+        release: 0.7,
+      });
+      const bow = filter(
+        context,
+        'lowpass',
+        cutoff(brightness, 700, 6500),
+        0.5,
+        gain,
+      );
+      const players = [-11, -4, 5, 12].map((cents) =>
+        tone(bench, 'sawtooth', hz, bow, at, end, cents),
+      );
+      const sway = context.createGain();
+      sway.gain.setValueAtTime(0, at);
+      sway.gain.linearRampToValueAtTime(7, at + 0.5);
+      tone(bench, 'sine', 4.7, sway, at, end);
+      for (const player of players) sway.connect(player.detune);
+      return;
+    }
+    case 'choir': {
+      const end = shape(gain, at, {
+        attack: Math.min(0.5, seconds * 0.4),
+        peak: 0.34 * share,
+        hold: seconds,
+        release: 0.9,
+      });
+      // The three resonances that make a buzz into an "ah".
+      const mouths = (
+        [
+          [680, 1],
+          [1130, 0.6],
+          [2700, 0.12 + brightness * 0.3],
+        ] as const
+      ).map(([formant, amount]) => {
+        const mouth = context.createGain();
+        mouth.gain.value = amount;
+        mouth.connect(gain);
+        return filter(context, 'bandpass', formant, 7, mouth);
+      });
+      const chest = filter(context, 'lowpass', 420, 0.5, gain);
+      const breath = context.createGain();
+      breath.gain.value = 0.35;
+      breath.connect(chest);
+      for (const cents of [-9, 1, 10]) {
+        const singer = tone(bench, 'sawtooth', hz, breath, at, end, cents);
+        for (const mouth of mouths) singer.connect(mouth);
+      }
+      return;
+    }
+    case 'organ': {
+      const end = shape(gain, at, {
+        attack: 0.012,
+        peak: 0.2 * share,
+        hold: seconds * 0.96,
+        release: 0.09,
+      });
+      // Drawbars: brightness pulls out the upper ones.
+      for (const [ratio, amount] of [
+        [1, 0.6],
+        [2, 0.35],
+        [3, 0.1 + brightness * 0.3],
+        [6, brightness * 0.18],
+      ] as const) {
+        const bar = context.createGain();
+        bar.gain.value = amount;
+        bar.connect(gain);
+        tone(bench, 'sine', hz * ratio, bar, at, end);
+      }
+      return;
+    }
+    case 'marimba': {
+      const end = shape(gain, at, {
+        attack: 0.002,
+        peak: 0.42 * share,
+        hold: 0.01,
+        release: 0.62,
+      });
+      tone(bench, 'sine', hz, gain, at, end);
+      const wood = context.createGain();
+      wood.connect(gain);
+      wood.gain.setValueAtTime(0.15 + brightness * 0.5, at);
+      wood.gain.exponentialRampToValueAtTime(SILENT, at + 0.09);
+      tone(bench, 'sine', hz * 3.93, wood, at, at + 0.1);
+      return;
+    }
+    case 'brass': {
+      const end = shape(gain, at, {
+        attack: 0.045,
+        peak: 0.17 * share,
+        hold: seconds * 0.9,
+        release: 0.16,
+      });
+      const bell = filter(context, 'lowpass', 500, 1.2, gain);
+      // The blare: brass gets brighter as it gets louder, then eases.
+      bell.frequency.setValueAtTime(cutoff(brightness, 260, 900), at);
+      bell.frequency.exponentialRampToValueAtTime(
+        cutoff(brightness, 1200, 6500),
+        at + 0.07,
+      );
+      bell.frequency.exponentialRampToValueAtTime(
+        cutoff(brightness, 700, 3600),
+        at + 0.07 + Math.max(0.15, seconds * 0.6),
+      );
+      for (const cents of [-7, 0, 8]) {
+        tone(bench, 'sawtooth', hz, bell, at, end, cents);
+      }
       return;
     }
     case 'pad': {
@@ -364,8 +614,15 @@ function playNote(
 export function playVoice(
   bench: VoiceBench,
   voice: VoiceRequest,
-  out: AudioNode,
+  into: AudioNode,
 ): void {
+  let out = into;
+  if (voice.weight !== 1) {
+    const struck = bench.context.createGain();
+    struck.gain.value = voice.weight;
+    struck.connect(into);
+    out = struck;
+  }
   if (voice.notes.length === 0) {
     playDrum(bench, voice, out);
     return;

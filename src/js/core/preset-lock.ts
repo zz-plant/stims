@@ -60,8 +60,30 @@ export function togglePresetLock(): boolean {
   return locked;
 }
 
+/**
+ * A planned show (frontend/stage-link/show-runner.ts) chooses the pictures
+ * while it is on, so autoplay waits. Apart from the visitor's lock, which it
+ * must neither press nor release. No listeners: the chrome reads it when the
+ * preset changes, to stay folded and leave the stage to the show.
+ */
+let showRunning = false;
+
+export function isShowRunning(): boolean {
+  return showRunning;
+}
+
+export function setShowRunning(next: boolean): void {
+  showRunning = next;
+}
+
+/** True while autoplay has to leave the picture alone, for either reason. */
+export function isAutoAdvanceHeld(): boolean {
+  return locked || showRunning;
+}
+
 /** Test seam: drop subscribers and the latched value between cases. */
 export function resetPresetLock(): void {
   listeners.clear();
   locked = false;
+  showRunning = false;
 }

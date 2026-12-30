@@ -3,7 +3,7 @@
   "name": "io.github.zz-plant/stims",
   "version": "1.0.0",
   "title": "Stims (toil.fyi)",
-  "description": "Play music and visuals on a Stims page somebody has open, search MilkDrop presets, read the docs.",
+  "description": "Put on a show of music, visuals and words on an open Stims page, search MilkDrop presets, read docs.",
   "websiteUrl": "https://github.com/zz-plant/stims/blob/main/docs/MCP_SERVER.md",
   "repository": {
     "url": "https://github.com/zz-plant/stims",

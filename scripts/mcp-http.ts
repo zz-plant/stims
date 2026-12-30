@@ -11,7 +11,9 @@
 
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { CfWorkerJsonSchemaValidator } from '@modelcontextprotocol/server/validators/cf-worker';
+import { playsOnScreen, type SearchablePreset } from './mcp-preset-search.ts';
 import {
+  type PresetFacts,
   registerScreenTools,
   SCREEN_INSTRUCTIONS,
 } from './mcp-screen-tools.ts';
@@ -145,25 +147,31 @@ export function cachedCatalogFetcher(
   };
 }
 
-/** Preset names by id, read once per CATALOG_CACHE_MS. */
-function cachedPresetNames(
+/** What the playing tools ask about a preset, read once per
+ * CATALOG_CACHE_MS. */
+function cachedPresetFacts(
   fetchCatalog: CatalogFetcher | undefined,
   clock: () => number = Date.now,
 ) {
-  let cached: { names: Map<string, string>; at: number } | null = null;
-  return async (id: string): Promise<string | null> => {
+  let cached: { facts: Map<string, PresetFacts>; at: number } | null = null;
+  return async (id: string): Promise<PresetFacts | null | undefined> => {
     if (!cached || clock() - cached.at >= CATALOG_CACHE_MS) {
       const response = await fetchCatalog?.();
-      if (!response?.ok) return null;
+      if (!response?.ok) return undefined;
       const { presets } = (await response.json()) as {
-        presets: Array<{ id: string; title: string }>;
+        presets: SearchablePreset[];
       };
       cached = {
-        names: new Map(presets.map((preset) => [preset.id, preset.title])),
+        facts: new Map(
+          presets.map(({ id, title, sensoryProfile }) => [
+            id,
+            { title, playsOnScreen: playsOnScreen(sensoryProfile) },
+          ]),
+        ),
         at: clock(),
       };
     }
-    return cached.names.get(id) ?? null;
+    return cached.facts.get(id) ?? null;
   };
 }
 
@@ -230,7 +238,7 @@ export function createHostedMcpHandler(options: HostedMcpOptions = {}) {
   const fetchDescriptions = options.fetchDescriptions
     ? cachedCatalogFetcher(options.fetchDescriptions)
     : undefined;
-  const presetName = cachedPresetNames(fetchCatalog);
+  const presetFacts = cachedPresetFacts(fetchCatalog);
   const callStageLink = async (
     path: string,
     body: Record<string, unknown>,
@@ -263,7 +271,7 @@ export function createHostedMcpHandler(options: HostedMcpOptions = {}) {
       });
       registerScreenTools(server, {
         call: callStageLink,
-        presetName,
+        presetFacts,
         visitor: requestInfo?.headers.get('cf-connecting-ip') ?? 'unknown',
       });
       return server;
