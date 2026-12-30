@@ -57,6 +57,11 @@ import { openPerformPicker } from './perform-pins.ts';
 import { cyclePresetWaveMode, nudgePresetField } from './preset-nudges.ts';
 import { buildPresetSetShareUrl, saveNamedSet } from './preset-sets.ts';
 import {
+  closeStageLink,
+  isStageLinkOpen,
+  offerStageLink,
+} from './stage-link/session.ts';
+import {
   followMusicTempoAction,
   nudgeTempoAction,
   tapTempoAction,
@@ -574,6 +579,20 @@ export function buildPaletteActions(
           } satisfies CommandAction,
         ]
       : []),
+    {
+      id: 'ai-stage-link',
+      group: 'Share',
+      get label() {
+        return isStageLinkOpen()
+          ? 'Disconnect your AI'
+          : 'Let your AI play here';
+      },
+      keywords: ['claude', 'chatgpt', 'ai', 'connect', 'code', 'perform'],
+      run: () => {
+        if (isStageLinkOpen()) closeStageLink();
+        else offerStageLink();
+      },
+    },
     {
       id: 'perform-pin',
       group: 'Perform',

@@ -2,14 +2,21 @@
 // through functions/mcp.ts. Streamable HTTP only, stateless, no sign-in.
 //
 // It exposes the read-only tool set from mcp-shared.ts (documentation and the
-// preset catalog). Nothing here calls a model, starts a browser or writes
-// anything, so a caller can cost CPU time and nothing else. The limits below
-// bound that: a small request body, a per-visitor request budget, a cached
-// catalog, and a small cap on open subscription streams.
+// preset catalog), and the screen_* tools from mcp-screen-tools.ts, which play
+// music and visuals in a tab whose visitor handed over a code. Nothing here
+// calls a model or starts a browser. The limits below bound what a caller can
+// cost: a small request body, a per-visitor request budget, a cached catalog,
+// and a small cap on open subscription streams. What a caller can do to a tab
+// is bounded by the tab (src/js/core/stage-link/protocol.ts).
 
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { CfWorkerJsonSchemaValidator } from '@modelcontextprotocol/server/validators/cf-worker';
+import {
+  registerScreenTools,
+  SCREEN_INSTRUCTIONS,
+} from './mcp-screen-tools.ts';
 import { createMcpServer } from './mcp-shared.ts';
+import { type LinkResult, STAGE_LINK_HOST } from './stage-link-room.ts';
 
 export const MCP_PATH = '/mcp';
 
@@ -37,7 +44,8 @@ export const corsHeaders = {
 } as const;
 
 const HOSTED_INSTRUCTIONS = [
-  'This is the hosted Stims endpoint on toil.fyi. It reads Stims documentation, searches the MilkDrop preset catalog, describes presets and returns launch URLs.',
+  'This is the hosted Stims endpoint on toil.fyi. It plays live on a connected Stims page, searches the MilkDrop preset catalog, describes presets, returns launch URLs and reads Stims documentation.',
+  SCREEN_INSTRUCTIONS,
   'Open a launch URL from open_preset_url to see and hear a preset in the browser.',
   'The live session tools (start_agent_session and the session_* family) drive a headless browser and are not available here; they need the local server from the repository (`bun run mcp`).',
 ].join('\n');
@@ -46,7 +54,8 @@ const HOSTED_INSTRUCTIONS = [
  * A fixed-window counter per visitor. It lives in one isolate's memory, so it
  * is a best-effort brake, not a global quota: Cloudflare may run several
  * isolates, and each keeps its own count. That is enough here because every
- * tool is a cheap read; there is no paid call for a determined caller to
+ * tool is a cheap read or one short message to a tab, and the link to a tab
+ * has limits of its own; there is no paid call for a determined caller to
  * reach.
  */
 export class VisitorRateLimiter {
@@ -136,9 +145,40 @@ export function cachedCatalogFetcher(
   };
 }
 
+/** Preset names by id, read once per CATALOG_CACHE_MS. */
+function cachedPresetNames(
+  fetchCatalog: CatalogFetcher | undefined,
+  clock: () => number = Date.now,
+) {
+  let cached: { names: Map<string, string>; at: number } | null = null;
+  return async (id: string): Promise<string | null> => {
+    if (!cached || clock() - cached.at >= CATALOG_CACHE_MS) {
+      const response = await fetchCatalog?.();
+      if (!response?.ok) return null;
+      const { presets } = (await response.json()) as {
+        presets: Array<{ id: string; title: string }>;
+      };
+      cached = {
+        names: new Map(presets.map((preset) => [preset.id, preset.title])),
+        at: clock(),
+      };
+    }
+    return cached.names.get(id) ?? null;
+  };
+}
+
+/** The part of a service binding this uses. */
+export type StageLinkBinding = {
+  fetch: (request: Request) => Promise<Response>;
+};
+
 export type HostedMcpOptions = {
   /** Reads catalog.json; the site passes its ASSETS binding. */
   fetchCatalog?: CatalogFetcher;
+  /** Reads preset-descriptions.json the same way. */
+  fetchDescriptions?: CatalogFetcher;
+  /** The stims-sync Worker. Without it the screen_* tools say they are off. */
+  stageLink?: StageLinkBinding;
   limiter?: VisitorRateLimiter;
 };
 
@@ -187,18 +227,47 @@ export function createHostedMcpHandler(options: HostedMcpOptions = {}) {
   const fetchCatalog = options.fetchCatalog
     ? cachedCatalogFetcher(options.fetchCatalog)
     : undefined;
+  const fetchDescriptions = options.fetchDescriptions
+    ? cachedCatalogFetcher(options.fetchDescriptions)
+    : undefined;
+  const presetName = cachedPresetNames(fetchCatalog);
+  const callStageLink = async (
+    path: string,
+    body: Record<string, unknown>,
+  ): Promise<LinkResult | null> => {
+    if (!options.stageLink) return null;
+    try {
+      const response = await options.stageLink.fetch(
+        new Request(`https://${STAGE_LINK_HOST}${path}`, {
+          method: 'POST',
+          body: JSON.stringify(body),
+        }),
+      );
+      return response.ok ? ((await response.json()) as LinkResult) : null;
+    } catch {
+      return null;
+    }
+  };
 
   // One fresh McpServer per HTTP request: the 2026-07-28 transport is
   // stateless by design (no session affinity, so any isolate can answer), and
   // 2025-era clients fall through to the SDK's stateless legacy leg with the
   // same factory.
   const handler = createMcpHandler(
-    () =>
-      createMcpServer({
+    ({ requestInfo }) => {
+      const server = createMcpServer({
         jsonSchemaValidator: validator,
         instructions: HOSTED_INSTRUCTIONS,
         fetchCatalog,
-      }),
+        fetchDescriptions,
+      });
+      registerScreenTools(server, {
+        call: callStageLink,
+        presetName,
+        visitor: requestInfo?.headers.get('cf-connecting-ip') ?? 'unknown',
+      });
+      return server;
+    },
     {
       maxRequestBodySize: MAX_REQUEST_BODY_BYTES,
       // No tool emits progress or subscribes to anything, so 'auto' answers

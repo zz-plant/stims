@@ -2,7 +2,7 @@
 
 Stims has two MCP servers:
 
-- **Hosted, read-only:** `https://toil.fyi/mcp`. Streamable HTTP, no sign-in. It serves the tools marked "Hosted" below (documentation and the preset catalog). Handler: `scripts/mcp-http.ts`, mounted on the site Worker by `functions/mcp.ts`, so it deploys with the site.
+- **Hosted:** `https://toil.fyi/mcp`. Streamable HTTP, no sign-in. It serves the tools marked "Hosted" below: documentation, the preset catalog, and [playing on a screen](#playing-on-somebodys-screen-hosted) whose owner gave the AI a code. Handler: `scripts/mcp-http.ts`, mounted on the site Worker by `functions/mcp.ts`, so it deploys with the site.
 - **Local, full:** `bun run mcp` (`scripts/mcp-server.ts`, stdio). Every tool, including the headless browser session and automation tools.
 
 ## Tool Categories
@@ -29,11 +29,39 @@ All tools fetch the live catalog from `https://toil.fyi/milkdrop-presets/catalog
 | Tool                         | Input                             | Output                                                                                                                                                                                                              |
 | ---------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `list_presets`               | optional `filter`, `limit` (1-50) | Preset summaries (id, title, author, tags, fidelity, certification)                                                                                                                                                 |
-| `search_presets`             | `query`, optional `limit`         | Matching presets with matched field (title/author/tags)                                                                                                                                                             |
+| `search_presets`             | `query`, optional `limit`         | Presets matching the words in their title, author, tags, color or motion, with a short look and whether an AI may put them on a screen (`playsOnScreen`)                                                                                                                                                             |
 | `get_preset_info`            | `presetId`                        | Full preset metadata (file path, tags, certification, supports)                                                                                                                                                     |
 | `describe_preset`            | `presetId`                        | Human-readable description — style, collections, fidelity, launch URL                                                                                                                                               |
 | `open_preset_url`            | `presetId`, optional `baseUrl`    | URL to load the preset in agent mode                                                                                                                                                                                |
 | `get_audio_reactivity_guide` | optional `presetId`               | How presets read `bass`/`mid`/`treb`, `_att` and `vol`, and the `lab:dataflow` / `lab:reactivity` commands that check a preset. With `presetId`: that preset's audio reach and measured reactivity from the catalog |
+
+### Playing on somebody's screen (Hosted)
+
+A person opens Stims, presses **Let your AI play here** and gets a code. They give the code to their AI, and the AI plays music and visuals in that tab.
+
+| Tool | Input | What it does |
+| --- | --- | --- |
+| `screen_connect` | `code` | Uses the code up and returns the `screen` key the other tools need, with what is on the page and how to perform |
+| `screen_play_music` | `screen`, `tempo`, `parts` (up to 8, each an `instrument` and a `pattern`, optional `volume`, `brightness`, `reverb`) | Plays music written as notes and steps. Replaces the last piece at the next bar |
+| `screen_change_preset` | `screen`, `presetId` | Changes the picture. Only catalog presets measured as calm |
+| `screen_glide` | `screen`, `to` (control → value), optional `seconds` and `sway` | Moves zoom, spin, warp, drift, trails, center, wave color and tint, together, over 1 to 60 seconds |
+| `screen_scene` | `screen`, `do` (`save`/`recall`), `name`, optional `seconds` | Keeps or brings back a moment, for this connection only |
+| `screen_check` | `screen` | What is on the page now, and how loud the music measures |
+| `screen_stop` | `screen`, `what` (`music`/`movement`/`everything`) | Fades the music, lets the controls settle back, or both |
+
+**How it travels.** The site Worker hands each call to the `stims-sync` Worker over a private service binding (`STAGE_LINK`). A `StageLink` Durable Object there ([`scripts/stage-link-room.ts`](../scripts/stage-link-room.ts)) holds one link and the tab's WebSocket. The tab ([`src/js/frontend/stage-link/`](../src/js/frontend/stage-link/session.ts)) carries the command out and answers with what happened, and that answer is the tool's reply. Message shapes and limits are in [`src/js/core/stage-link/protocol.ts`](../src/js/core/stage-link/protocol.ts), which both ends import and both ends enforce.
+
+**What the person controls.** Nothing opens until they press the button. **Pause AI** and **Disconnect** stay on the stage while the link is open. A code works once and lasts ten minutes. The link ends when they disconnect or close the tab, after half an hour without a command, or after three hours.
+
+**What an AI cannot do.** Only the actions above exist.
+
+- Music is data, not code: a small note language that is parsed, never evaluated. Strudel patterns are refused. A Strudel pattern is JavaScript, and one evaluated in the page can read its storage and use the network as the visitor.
+- Reduce flashing and the flash limiter have no command. A preset is shown only when its measured flash risk is `none` or `low`, whatever the visitor's own setting is. Presets change at most every four seconds, and a sway takes at least four seconds a cycle.
+- Saved presets, history, files, the microphone and the page address are never sent. A reply holds a fixed set of fields, and the connector rebuilds it from those, so a doctored tab cannot pass text to the AI.
+
+**Limits.** 40 commands a minute and three at a time per link, 20 KB a command, 20 new links a minute per address.
+
+**Try it locally.** Run `bun run dev`, and in another shell `bunx wrangler dev --config wrangler.sync.jsonc --port 8788`. Open `http://localhost:5173/?ai=1&stageLinkPort=8788`; `stageLinkPort` is read only on localhost. The tests drive the whole path with a stand-in for the Durable Object: `tests/unit/stage-link-room.test.ts` and `tests/unit/mcp-screen-tools.test.ts`.
 
 ### Agent Session (Stdio-only, requires Playwright)
 
@@ -304,7 +332,7 @@ Session tools drive a browser the server launches. To act on the tab a person al
 
 ## Hosted endpoint (toil.fyi/mcp)
 
-`https://toil.fyi/mcp` serves the documentation and catalog tools over streamable HTTP. It needs no account, key or OAuth step.
+`https://toil.fyi/mcp` serves the documentation, catalog and screen tools over streamable HTTP. It needs no account, key or OAuth step.
 
 **Add it to a client:**
 
@@ -313,7 +341,7 @@ Session tools drive a browser the server launches. To act on the tab a person al
 - Claude Code: `claude mcp add --transport http stims https://toil.fyi/mcp`.
 - Anything else that speaks streamable HTTP: point it at the URL. 2026-07-28 and 2025-era clients both work; 2025-era traffic is served statelessly, so `GET` and `DELETE` answer `405`.
 
-**What it will not do:** start a browser, run checks, call a model or write anything. The session, performance, decision and automation tools are stdio-only, and the paid `/api/*` model routes are not reachable through it.
+**What it will not do:** start a browser, run checks, call a model or store anything about a visitor. It reaches a page only through a code that page's owner handed over. The session, performance, decision and automation tools are stdio-only, and the paid `/api/*` model routes are not reachable through it.
 
 **Limits** (`scripts/mcp-http.ts`), because the endpoint is public and unauthenticated:
 
@@ -324,7 +352,7 @@ Session tools drive a browser the server launches. To act on the tab a person al
 | Catalog reads | Parsed once per isolate every 5 minutes, through the site's `ASSETS` binding | `catalog.json` is about 2.5 MB; reading it per call would spend most of the CPU budget. |
 | Subscription streams | 16 open per isolate | Nothing here needs them. |
 
-Every tool is a read, so a determined caller can cost CPU time and nothing else. If that ever matters, a Cloudflare rate-limiting rule on `/mcp` is the next step, and it needs no code change.
+Apart from the screen tools, which have [limits of their own](#playing-on-somebodys-screen-hosted), every tool is a read, so a determined caller can cost CPU time and nothing else. If that ever matters, a Cloudflare rate-limiting rule on `/mcp` is the next step, and it needs no code change.
 
 **Test it locally:** `bun run site:dev`, then
 

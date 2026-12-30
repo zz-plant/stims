@@ -108,6 +108,9 @@ const PALETTE_ONLY_EXEMPT = new Set([
   'sensory-stimulate',
   'sensory-reset',
   'sensory-breathing-toggle',
+  // Handing the page to an AI is set up once, from Settings or the palette.
+  // While one is connected its own card carries Pause and Disconnect.
+  'ai-stage-link',
   // A session the visitor sets up and sits with, not a mid-show move: it
   // hides the dock while it runs, so a dock button would vanish on press.
   'paced-breathing',

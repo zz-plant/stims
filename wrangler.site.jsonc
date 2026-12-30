@@ -95,6 +95,10 @@
       "database_id": "89718825-6d36-4578-b97e-9eba1d60d75d"
     }
   ],
+  // How /mcp reaches a tab whose visitor gave their AI a code: the StageLink
+  // objects live in the stims-sync Worker (wrangler.sync.jsonc), which must be
+  // deployed first. Without it the screen_* tools answer that it is off.
+  "services": [{ "binding": "STAGE_LINK", "service": "stims-sync" }],
   "r2_buckets": [
     {
       "binding": "STATIC_R2",

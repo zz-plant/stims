@@ -3,7 +3,7 @@
   "name": "io.github.zz-plant/stims",
   "version": "1.0.0",
   "title": "Stims (toil.fyi)",
-  "description": "Read-only Stims tools: search MilkDrop presets, read the docs, look up fields, check preset code.",
+  "description": "Play music and visuals on a Stims page somebody has open, search MilkDrop presets, read the docs.",
   "websiteUrl": "https://github.com/zz-plant/stims/blob/main/docs/MCP_SERVER.md",
   "repository": {
     "url": "https://github.com/zz-plant/stims",

@@ -10,7 +10,7 @@ import {
   writeSessionStored,
 } from '../core/state/browser-storage.ts';
 
-const SYNC_BASE = 'https://stims-sync.kanavj.workers.dev';
+export const SYNC_BASE = 'https://stims-sync.kanavj.workers.dev';
 const HOST_KEY_STORAGE_PREFIX = 'stims-sync-host-key:';
 const RECONNECT_BASE_DELAY_MS = 1000;
 // Capped lower than a "give up gracefully" backoff would normally go: for a

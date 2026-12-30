@@ -148,6 +148,12 @@ export interface FlagURLParams {
   liveTiles: boolean;
   /** `?strudel` mounts the Strudel live-coding lab. */
   strudel: boolean;
+  /** `?ai=1` shows the card for letting an AI play here. It only offers: a
+   * link cannot press the button. */
+  offerAi: boolean;
+  /** `?stageLinkPort=` points that at a local relay. Development only; see
+   * frontend/stage-link/link-address.ts. */
+  stageLinkPort: string | null;
 }
 
 export interface WebGpuFlagURLParams {
@@ -458,6 +464,8 @@ export function parseURLParams(
       debug: get('debug')?.trim() || null,
       liveTiles: params.has('liveTiles'),
       strudel: params.has('strudel'),
+      offerAi: parseBoolParam(get('ai')) === true,
+      stageLinkPort: get('stageLinkPort')?.trim() || null,
     },
     harness: {
       component: get('component')?.trim() || null,

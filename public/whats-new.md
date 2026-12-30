@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 141 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 142 changes in progress.
 
 ## Highlights
 
@@ -57,6 +57,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 
 #### Added
 
+- Your own AI can play Stims for you. **Settings → Playback → Let your AI play here** gives a one-time code; hand it to Claude, ChatGPT or another app that has the `https://toil.fyi/mcp` connector, and it plays music and visuals on the page you have open. Pause and Disconnect stay on screen, it only shows presets measured as calm, and it can't touch Reduce flashing or your saved presets. New connector tools: `screen_connect`, `screen_play_music`, `screen_change_preset`, `screen_glide`, `screen_scene`, `screen_check` and `screen_stop`. `search_presets` now also finds presets by color and motion (`docs/MCP_SERVER.md`).
 - The canvas player takes `values` with each frame: numbers the host page knows and a spectrum can't say, such as the seconds until the next kick. They set preset variables by name before the per-frame code runs (`docs/CANVAS_PLAYER.md`).
 - `https://toil.fyi/player/stims-canvas-player.js` is one file that plays presets on another page's own canvas, driven by that page's audio, with the flash limiter on. A manifest beside it gives the commit, size and SHA-256 (`docs/CANVAS_PLAYER.md`).
 - A small line-drawn cuttlefish sits in the controls bar between Edit and the preset title, and rests on the opening card's nameplate. Its skin takes on the playing preset's colours through a slow filter, so it cannot strobe, and it calms further with Reduce flashing or reduced motion. The one in the controls bar is hidden on phones (#1845, #1847, #1852, #1853).
