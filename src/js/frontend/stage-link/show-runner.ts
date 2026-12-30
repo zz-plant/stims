@@ -110,10 +110,12 @@ export class ShowRunner {
       this.pending = show;
       return null;
     }
+    // Before the start is worked out: the two clocks count from different
+    // zeros.
+    this.onAudio = show.music;
     const startsAt = this.nextStart(show);
     if (this.show?.music && !show.music) this.deps.player.stop();
     this.leaveSection();
-    this.onAudio = show.music;
     this.show = show;
     this.pending = null;
     this.last = show;

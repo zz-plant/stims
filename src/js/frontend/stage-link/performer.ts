@@ -119,7 +119,11 @@ export class StagePerformer {
    * the visitor's. */
   private wantedPreset: string | null = null;
   private runner: ShowRunner | null = null;
-  private wordsTimer: ReturnType<typeof setTimeout> | undefined;
+  /** A title and a line are up side by side, so each has its own end. */
+  private readonly wordsTimers = new Map<
+    'title' | 'line',
+    ReturnType<typeof setTimeout>
+  >();
   private soundWatch: ReturnType<typeof setInterval> | undefined;
   private readonly now: () => number;
   /** Counts links, so a command still waiting on something when its link ends
@@ -168,7 +172,8 @@ export class StagePerformer {
   }
 
   private clearWords(): void {
-    clearTimeout(this.wordsTimer);
+    for (const timer of this.wordsTimers.values()) clearTimeout(timer);
+    this.wordsTimers.clear();
     clearStageWords();
   }
 
@@ -322,8 +327,11 @@ export class StagePerformer {
 
       case 'say': {
         const hide = showWords(command.style, command.text);
-        clearTimeout(this.wordsTimer);
-        this.wordsTimer = setTimeout(hide, command.seconds * 1000);
+        clearTimeout(this.wordsTimers.get(command.style));
+        this.wordsTimers.set(
+          command.style,
+          setTimeout(hide, command.seconds * 1000),
+        );
         return this.done();
       }
 
