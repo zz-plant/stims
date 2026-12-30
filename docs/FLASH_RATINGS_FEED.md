@@ -34,7 +34,7 @@ Read these limits before relying on the feed:
 
 - **Absent means unknown.** Only measured presets are listed. A preset that
   is not in the feed has not been checked, and a player must not treat it as
-  calm. 2,619 of the 2,655 presets Stims offers are rated; the other 36
+  calm. 2,624 of the 2,655 presets Stims offers are rated; the other 31
   stay blank under the test signal (`coverage` in the file has the current
   counts).
 - **No rating means safe.** A rating flags content for review. It is not a
@@ -43,16 +43,18 @@ Read these limits before relying on the feed:
 - **The ratings describe Stims' render.** For most presets that render has
   not been certified against MilkDrop's, and another player's render of the
   same preset can differ, more or less flashy.
-- **WebGL, not WebGPU.** The ratings are read on WebGL, and Stims draws some
-  presets differently on WebGPU, which Chrome uses. In a random sample of 132,
-  6 flashed over the limit only on WebGPU and 8 only on WebGL. Those 6 are
-  rated `high`.
+- **WebGL, and mostly WebGPU.** Every preset was measured on WebGL, or on
+  WebGPU where WebGL showed nothing. The ones under the limit were also
+  measured on WebGPU, which Chrome uses, and the rating is the worse of the two.
+  191 of them were blank on WebGPU and carry the WebGL reading alone.
+- **One page size.** Every reading is from a 960x540 page. Some presets flash
+  in a smaller one and not at this size.
 - **Synthetic audio, not music.** Every rating used the engine's synthetic
   signal on a fixed clock. Music with sharper transients can make a preset
   flash more than its rating says.
 - **A rating dates.** It describes how Stims drew the preset on its
-  `measuredAt` date. All current ones are from 2026-12-24 and 2026-12-25, drawn
-  by a software renderer. Copies of the feed from before then are wrong for some presets:
+  `measuredAt` date. All current ones are from 2026-12-24 to 2026-12-30, drawn
+  by a software renderer on WebGL or by an M1 Max on WebGPU. Copies of the feed from before then are wrong for some presets:
   the audit was reading a blur buffer and rated several that flash as `none`.
 
 ## Format

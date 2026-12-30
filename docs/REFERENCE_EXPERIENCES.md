@@ -35,7 +35,7 @@ Living Geometry's pattern lives in the feedback buffer. Pausing holds it, and re
 
 ## Flash, contrast and motion
 
-**These scenes are measured only in software rendering.** On 2026-12-25 they were rated with the rest of the catalog, at 60 and 30 fps, and all three read `none` ([Sensory accessibility](./SENSORY_ACCESSIBILITY.md#layer-0--safety-every-preset-in-browse-measured)). That covers their default settings, and no graphics card has been compared yet. The live flash governor is reactive mitigation, not a guarantee.
+**These scenes are measured at their default settings only.** On 2026-12-25 they were rated with the rest of the catalog, at 60 and 30 fps, and on 2026-12-30 on an M1 Max with WebGPU. All three read `none` both times ([Sensory accessibility](./SENSORY_ACCESSIBILITY.md#layer-0--safety-every-preset-in-browse-measured)). The live flash governor is reactive mitigation, not a guarantee.
 
 They are built to be calm: each Luminance control is capped at 0.7, nothing cuts or resets, and every change is a smooth function of a slowly growing phase. That is design intent, not evidence. To measure them on a computer with a browser:
 
