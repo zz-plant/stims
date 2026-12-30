@@ -40,7 +40,7 @@ become fast feedback instead of a surprise at PR time.
 | [`check:no-source-seams`](#checkno-source-seams) | `check:quick` | Fails on source seams left behind by a promoted package — the references that only work while the package's source still lives in packages/ here. |
 | [`check:no-ts-nocheck`](#checkno-ts-nocheck) | `check:quick` | Fails the build if a whole-file TypeScript suppression directive is present under src/, scripts/, or tests/. |
 | [`check:packages`](#checkpackages) | `check` | Typechecks and tests every standalone package under packages/, each in its own directory so its bunfig.toml and tsconfig apply rather than the root's. |
-| [`check:preset-cost`](#checkpreset-cost) | `check:quick` | Merges a perf-certification run into the committed per-preset frame-cost sidecar (`src/data/preset-frame-cost.json`), the signal autoplay and shuffle read to keep frame-hungry presets away from low-tier devices. |
+| [`check:preset-cost`](#checkpreset-cost) | `check:quick` | Turns timed runs into the per-preset frame costs (`src/data/preset-frame-cost.json`) and the list of presets that autoplay and shuffle skip on weak devices (`src/data/weak-device-skips.json`). |
 | [`check:production-edge`](#checkproduction-edge) | on demand | Verifies the deployed site's edge is reachable and not gated behind a Cloudflare challenge. |
 | [`check:react-compiler`](#checkreact-compiler) | `check:quick` | Fails when a component or hook under `src/` stops compiling with React Compiler. |
 | [`check:readme-claims`](#checkreadme-claims) | `check:quick` | Keeps the repo's public claims aligned with what it actually ships. |
@@ -669,39 +669,31 @@ Run it directly: `bun run check:packages`
 
 ## check:preset-cost
 
-Merges a perf-certification run into the committed per-preset frame-cost sidecar (`src/data/preset-frame-cost.json`), the signal autoplay and shuffle read to keep frame-hungry presets away from low-tier devices.
+Turns timed runs into the per-preset frame costs (`src/data/preset-frame-cost.json`) and the list of presets that autoplay and shuffle skip on weak devices (`src/data/weak-device-skips.json`).
 
-The sidecar is a sidecar because the catalog cannot carry these numbers:
-`public/milkdrop-presets/catalog.json` is generated from .milk sources and
-guarded byte-for-byte (check:catalog-integrity, check:catalog-fidelity), and
-a frame cost is a property of a measurement run, not of the preset file.
-Keying a separate file by preset id adds the signal without touching the
-generator — the same separation the flash audit took (catalog field, fed by
-catalog:merge-flash) would have needed a third party to re-run for.
+Two kinds of run, both on WebGL at quality step 6, the lowest the adaptive
+controller goes to, with the Battery saver preset a low-tier device starts
+on:
 
-Input is a `perf:certification-corpus` summary.json (one file holding every
-per-preset report, see scripts/run-certification-corpus-perf-suite.ts).
-Reports without aggregate metrics (status 'error') are ignored, and preset
-ids that are not in the bundled catalog are skipped with a note — the
-certification corpus deliberately includes fixtures the shipped catalog
-does not contain, and the gate would never look those ids up.
+  script    main-thread milliseconds a frame on a fast machine. Script speed
+            scales with the processor, so one fast machine can stand in for
+            a slow one.
+  drawing   milliseconds until a frame's pixels are done, drawn in software
+            with no graphics card. A fast card can't stand in for a slow
+            one: on an M1 Max every preset took about the same time.
 
-Coordinator command to populate the sidecar with real hardware data
-(run on the measurement machine, from the repo root):
+A results file has a line per reading, tab-separated: the kind, the preset
+id, then milliseconds a frame. Further columns are ignored, and so are lines
+of any other kind. The lowest reading of a preset counts, because other work
+on the machine only ever adds time.
 
-  bun run perf:certification-corpus -- --output ./scratch/cost-signal --lock-quality-step 1
-  bun run lab:cost-ingest -- --summary ./scratch/cost-signal/summary.json \
-      --tier <hardware-label> --quality-step 1
-
-`--quality-step` records the step the perf run pinned with
-`--lock-quality-step`; pass neither when the run let quality adapt, and
-record `null`. After ingesting, `bun run check:preset-cost` verifies the
-committed file (schema, catalog ids, canonical formatting) and
-`bun run test` runs the behavioural gate tests over it.
+How the runs were made, and what the limits assume, is in
+docs/RUNTIME_PERFORMANCE.md under "Every preset at the lowest quality".
 
 Usage:
-  bun run scripts/preset-lab-cost-ingest.ts --summary <path> --tier <label> [--quality-step <n>] [--instrument <name>]
-  bun run scripts/preset-lab-cost-ingest.ts --check [--summary <path> --tier <label> [--quality-step <n>]]
+  bun run lab:cost-ingest -- --results <file> --kind script|drawing \
+      --machine <label> --measured-at <YYYY-MM-DD>
+  bun run check:preset-cost     # both files are valid and agree
 
 Run it directly: `bun run check:preset-cost`
 

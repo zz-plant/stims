@@ -4,9 +4,8 @@ import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 import { resetAccessibilityPreferenceState } from '../../src/js/core/accessibility-preferences.ts';
 import {
-  installPresetFrameCostDataForTests,
-  LOW_TIER_FRAME_WORK_BUDGET_MS,
-  resetPresetFrameCostData,
+  installWeakDeviceSkipsForTests,
+  resetWeakDeviceSkips,
 } from '../../src/js/core/preset-cost-signal.ts';
 import type {
   PresetCatalogEntry,
@@ -16,11 +15,9 @@ import { useWorkspaceShellOrchestration } from '../../src/js/frontend/workspace-
 import { makePresetEntry } from '../frontend-harness.tsx';
 
 /**
- * Shuffle reach of the performance-cost gate, mirroring the Reduce flashing
- * precedent (reduce-flashing-reach.test.tsx): the gate only counts if the
- * place shuffle actually picks from cannot reach a measured-too-heavy preset
- * on a low-tier device — while leaving every pool untouched on stronger
- * hardware and whenever the sidecar holds no measurement.
+ * The skip list only counts if shuffle can't reach a listed preset on a
+ * low-tier device, and every other device keeps the whole pool. Mirrors
+ * reduce-flashing-reach.test.tsx.
  */
 
 const route: SessionRouteState = {
@@ -47,26 +44,6 @@ const HIGH_TIER_NAVIGATOR = {
   deviceMemory: 8,
 };
 
-const HEAVY_FRAME_WORK_MS = LOW_TIER_FRAME_WORK_BUDGET_MS * 2;
-
-function costSnapshot(entries: Record<string, number>) {
-  return {
-    version: 1,
-    entries: Object.fromEntries(
-      Object.entries(entries).map(([presetId, frameWorkMs]) => [
-        presetId,
-        {
-          frameWorkMs,
-          tier: 'apple-m2-pro',
-          qualityStep: 1,
-          measuredAt: '2026-10-11',
-          instrument: 'perf:certification-corpus',
-        },
-      ]),
-    ),
-  };
-}
-
 const originalNavigator = globalThis.navigator;
 
 let host: HTMLElement | null = null;
@@ -77,7 +54,7 @@ afterEach(() => {
   host?.remove();
   host = null;
   root = null;
-  resetPresetFrameCostData();
+  resetWeakDeviceSkips();
   resetAccessibilityPreferenceState();
   Object.defineProperty(globalThis, 'navigator', {
     configurable: true,
@@ -129,43 +106,35 @@ function shuffleTargets(times: number) {
   });
 }
 
-describe('the frame-cost gate reaches shuffle', () => {
-  test('shuffle skips a measured-too-heavy preset on a low-tier device', () => {
+describe('the weak-device skip list reaches shuffle', () => {
+  test('shuffle skips a listed preset on a low-tier device', () => {
     Object.defineProperty(globalThis, 'navigator', {
       configurable: true,
       value: LOW_TIER_NAVIGATOR,
     });
-    installPresetFrameCostDataForTests(
-      costSnapshot({ heavy: HEAVY_FRAME_WORK_MS }),
-    );
+    installWeakDeviceSkipsForTests(['heavy']);
 
     const picks = shuffleTargets(40);
     expect(picks.length).toBe(40);
     expect(picks).not.toContain('heavy');
   });
 
-  test('with no measurement for it, the same preset is back in the pool', () => {
+  test('a preset that is not listed stays in the pool', () => {
     Object.defineProperty(globalThis, 'navigator', {
       configurable: true,
       value: LOW_TIER_NAVIGATOR,
     });
-    // Signal present but this preset unmeasured: absent data must leave the
-    // pool exactly as wide as before the feature existed.
-    installPresetFrameCostDataForTests(
-      costSnapshot({ 'some-other-preset': HEAVY_FRAME_WORK_MS }),
-    );
+    installWeakDeviceSkipsForTests(['some-other-preset']);
 
     expect(shuffleTargets(40)).toContain('heavy');
   });
 
-  test('a strong device is never gated, even for a measured-heavy preset', () => {
+  test('a strong device plays a listed preset', () => {
     Object.defineProperty(globalThis, 'navigator', {
       configurable: true,
       value: HIGH_TIER_NAVIGATOR,
     });
-    installPresetFrameCostDataForTests(
-      costSnapshot({ heavy: HEAVY_FRAME_WORK_MS }),
-    );
+    installWeakDeviceSkipsForTests(['heavy']);
 
     expect(shuffleTargets(40)).toContain('heavy');
   });

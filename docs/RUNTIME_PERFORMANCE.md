@@ -974,6 +974,53 @@ before, 67.2 ms total (~0.84 ms/load) after; warm hits had a median 0.0095 ms
 (1,151 KB). Caveat: Bun timings, not browser V8; the cache is per player
 instance.
 
+## 2026-12-30 every preset at the lowest quality
+
+Autoplay and shuffle skip presets that a low-tier device can't keep up with.
+Until this run 43 presets had a frame cost, taken at full quality on an
+M1 Max, and none came near the 12 ms limit, so nothing was ever skipped. Now
+all 2,655 presets in Browse have two times, both at quality step 6 with the
+Battery saver preset. That is as far as the controller lowers quality before
+it asks for 30 fps, so a preset too slow there has nothing left to give up.
+
+| Time | Machine | Median | 99th percentile | Slowest |
+| --- | --- | --- | --- | --- |
+| Script, main-thread ms a frame, WebGL | M1 Max, Chrome 159 | 0.36 | 1.71 | 3.77 |
+| Whole frame drawn in software, ms, WebGL | 4 cloud CPU cores, no graphics card (Mesa llvmpipe) | 9.8 | 32.8 | 58.5 |
+
+A preset over either limit is on the skip list, `src/data/weak-device-skips.json`:
+
+- **Script over 2.82 ms on the Mac:** three presets. Lighthouse's CPU benchmark gives
+  that Mac 3120 and Chrome's low-tier phone 264, so 2.82 ms there is about
+  33.3 ms, one frame at 30 fps, on the phone.
+- **Drawing over 33.3 ms in software:** 27 presets. A machine that draws in
+  software is in the low tier itself, so this needs no conversion.
+
+Together they are 29 of 2,655, and 16 of those are already out of shuffle and
+autoplay for most visitors because Reduce flashing is on by default.
+
+What the limits rest on:
+
+- **No phone was timed.** The script limit assumes that a cheap phone runs
+  presets slower by the same factor as Lighthouse's benchmark. The drawing
+  limit assumes that a weak graphics chip struggles with the same presets as a
+  processor drawing in software. A chip that is slow in some other way, such as
+  at reading textures, could struggle with others.
+- **The Mac's graphics times are not used.** Four times the pixels added about
+  9%, so they show a fixed cost a frame and not how heavy a preset is.
+- **Repeats agree.** 161 script times taken twice ranked the same (Spearman
+  0.99). Of 168 drawing times taken twice (the heaviest, the least steady and 60 picked
+  at random), the ranks agree at 0.94 and half were within 12%. The lower
+  reading counts, so a preset close to a limit tends to stay in the pool.
+- **The times are for WebGL.** At the time of the run, about 120 presets took
+  8 to 20 ms of script a frame on WebGPU and under 1 ms on WebGL, because
+  WebGPU drew each motion vector as its own line. That is a fault to fix, not a
+  cost of the preset, so it is not in the table.
+
+The scripts that took the times are on the branch `data/frame-cost`, and the
+Mac's results on `data/frame-cost-results`. `bun run lab:cost-ingest` puts a
+results file into the table and works out the skip list.
+
 ## Reproduce a tier
 
 The runner builds and serves production output by default. Run the same preset
