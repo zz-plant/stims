@@ -1,6 +1,6 @@
 import type { AudioInitOptions, FrequencyAnalyser } from './audio-handler';
 import { getFrequencyFrame } from './audio-handler';
-import { notifyFrameDrawn } from './frame-drawn.ts';
+import { drawFrame } from './frame-drawn.ts';
 import { createFrameGate } from './frame-pacing';
 import { getFrameCapHz } from './power-state';
 import { createBackgroundFrameTimer } from './services/background-frame-timer.ts';
@@ -139,9 +139,8 @@ export async function startAudioLoop(
     ctx.time = nowMs / 1000;
     ctx.realTimeMs = nowMs;
     try {
-      animate(ctx);
+      drawFrame(nowMs, () => animate(ctx));
       failureStreak = 0;
-      notifyFrameDrawn(nowMs);
     } catch (error) {
       failureStreak += 1;
       if (failureStreak === 1) {

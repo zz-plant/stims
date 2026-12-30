@@ -42,6 +42,40 @@ export function notifyFrameDrawn(nowMs: number) {
   }
 }
 
+let drawing = false;
+let waiting: Array<() => void> = [];
+
+/**
+ * For the render loops: draws one frame and tells the observers.
+ *
+ * Changes handed to `betweenFrames` while the last frame was being drawn run
+ * first, so a cleared canvas is always drawn on again before it is shown.
+ */
+export function drawFrame(nowMs: number, draw: () => void) {
+  const changes = waiting;
+  waiting = [];
+  for (const change of changes) change();
+  drawing = true;
+  try {
+    draw();
+    notifyFrameDrawn(nowMs);
+  } finally {
+    drawing = false;
+  }
+}
+
+/**
+ * Runs `change` now, or before the next frame when one is being drawn.
+ *
+ * Resizing a canvas clears it. Adaptive quality decides at the end of a
+ * frame, and applying its answer there put one black frame on screen at every
+ * step, which the flash governor then counted and dimmed for.
+ */
+export function betweenFrames(change: () => void) {
+  if (drawing) waiting.push(change);
+  else change();
+}
+
 /**
  * Runs `read` synchronously inside the next drawn frame's notification and
  * resolves with its result, or with null if no frame is drawn within
