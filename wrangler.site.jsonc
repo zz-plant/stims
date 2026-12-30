@@ -10,49 +10,33 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // An unknown path gets public/404.html (written by generate:seo) with
-    // status 404, instead of an empty body. The Worker's ASSETS.fetch gets
-    // the same answer, so the hub routes below still see a 404 to replace.
-    "not_found_handling": "404-page",
-    // The OG-rewrite middleware must see HTML navigations first; pure static
-    // asset paths skip the Worker invocation.
+    // A path with no file goes on to the Worker, which answers it or sends
+    // public/404.html (written by generate:seo) with status 404. "404-page"
+    // would have the asset layer answer it, with the headers public/_headers
+    // gives that path. Under /assets/ those are a year of caching, so a
+    // browser that asked for a file during a release kept the 404
+    // (functions/_middleware.ts).
+    "not_found_handling": "none",
+    // The files the Worker answers before the asset layer does: HTML it
+    // rewrites or adds headers to, and the Markdown twins it negotiates. Any
+    // other file is served without it and costs no Worker request, so
+    // /assets/* must stay off this list. A path with no file behind it
+    // (/discover/*, /api/*, /mcp) needs no entry.
     "run_worker_first": [
-      "/*",
-      "!/assets/*",
-      "!/vendor/*",
-      "!/icons/*",
-      "!/screenshots/*",
-      "!/og/*",
-      // Static, prerendered guides (scripts/generate-learn-pages.ts) and the
-      // preset index (scripts/preset-index-page.ts): plain HTML that needs no
-      // OG rewrite. /learn/* still runs the Worker — its middleware serves the
-      // markdown siblings for `Accept: text/markdown` — but /presets/ skips
-      // it entirely. Only the page itself: any other path under /presets/
-      // still reaches the Worker, so a /presets/ link copied from an AI chat
-      // with citation characters on the end is redirected, not a 404.
-      "!/presets/",
-      "!/presets/index.html",
-      "!/textures/*",
-      // Previews are served from R2 by the Worker; the rest of the preset
-      // corpus (.milk sources, catalogs, engine libraries) stays on assets.
-      "!/milkdrop-presets/*.milk",
-      "!/milkdrop-presets/*.json",
-      "!/milkdrop-presets/butterchurn/*",
-      "!/milkdrop-presets/libraries/*",
-      "!/auth.md",
-      "!/robots.txt",
-      "!/sitemap*.xml",
-      "!/manifest.json",
-      "!/favicon.ico",
-      // Read by the OG middleware through the ASSETS binding; direct hits do
-      // not need the Worker.
-      "!/preset-meta.json",
-      "!/llms.txt",
-      "!/llms-full.txt",
-      "!/openapi.json",
-      // The commit this deploy serves (scripts/write-deploy-manifest.ts),
-      // answered by the asset layer with its _headers rule.
-      "!/deploy-manifest.json"
+      "/",
+      "/index.html",
+      "/404",
+      "/404.html",
+      "/learn",
+      "/learn/*",
+      "/learn.md",
+      "/performance",
+      "/performance/*",
+      "/selfcheck",
+      "/selfcheck/*",
+      "/whats-new",
+      "/whats-new/*",
+      "/whats-new.md"
     ]
   },
   "placement": { "mode": "smart" },

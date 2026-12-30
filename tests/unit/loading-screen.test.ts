@@ -196,9 +196,9 @@ test('the cover drops the scrollbar gutter only where the embed stage does', asy
 
 /** The shipped script that swaps the cover for a reload link on a slow boot. */
 function slowBootScript(html: string): string {
-  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-    .map((match) => match[1] as string)
-    .find((body) => body.includes('stims-loading__retry'));
+  const script = html.match(
+    /<script id="stims-boot-watch">([\s\S]*?)<\/script>/,
+  )?.[1];
   if (!script) throw new Error('slow-boot script not found in index.html');
   return script;
 }
@@ -219,8 +219,16 @@ function reloadLinkAfterSlowBoot(script: string, url: string): string | null {
     '<div id="stims-loading"><p class="stims-loading__text">Loading</p></div>';
   const timers: Array<() => void> = [];
   try {
-    new Function('window', 'document', 'setTimeout', 'clearTimeout', script)(
+    new Function(
+      'window',
+      'location',
+      'document',
+      'setTimeout',
+      'clearTimeout',
+      script,
+    )(
       { addEventListener: () => {} },
+      window.location,
       document,
       (callback: () => void) => timers.push(callback),
       () => {},

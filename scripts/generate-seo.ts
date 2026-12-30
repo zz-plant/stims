@@ -1232,8 +1232,8 @@ export function withSiteHeader(html: string): string {
 
 /**
  * The not-found page: the site header, the four places a lost visitor most
- * likely wanted, and the site index footer. The asset layer serves it with
- * status 404 (`not_found_handling` in wrangler.site.jsonc). The links carry
+ * likely wanted, and the site index footer. The Worker serves it with status
+ * 404 (`withNotFoundPage` in functions/_middleware.ts). The links carry
  * the footer's own labels, so the page names each place the way the site does.
  */
 const NOT_FOUND_LINK_HREFS = ['/', PRESET_INDEX_PATH, '/learn/', '/whats-new/'];

@@ -58,6 +58,7 @@ import { useListKeyboardNav } from './hooks/use-list-keyboard-nav.ts';
 import { useAutoHideActivity } from './hooks/useAutoHideActivity.ts';
 import { usePictureInPicture } from './hooks/usePictureInPicture.ts';
 import { usePresetTransition } from './hooks/usePresetTransition.ts';
+import { PanelLoadBoundary } from './PanelLoadBoundary.tsx';
 import { prefetchMenuPanelChunks } from './panel-chunks.ts';
 import { getPanelTitle } from './panel-registry.ts';
 import { openPerformPicker } from './perform-pins.ts';
@@ -72,6 +73,7 @@ import {
 import { getSyncSessionState, subscribeSyncSession } from './sync-session.ts';
 import { UiIcon } from './UiIcon.tsx';
 import { IconButton } from './ui/IconButton.tsx';
+import { ShellDialog } from './ui/ShellDialog.tsx';
 import { ToggleButton } from './ui/ToggleButton.tsx';
 import {
   cameraMenuLabel,
@@ -1780,9 +1782,22 @@ export function StageControls({
         </IconButton>
       </div>
       {videoShareOpen ? (
-        <Suspense fallback={null}>
-          <VideoShareDialog onClose={() => setVideoShareOpen(false)} />
-        </Suspense>
+        <PanelLoadBoundary
+          frame={(message) => (
+            <ShellDialog
+              onClose={() => setVideoShareOpen(false)}
+              labelledBy="video-share-failed"
+              closeLabel="Close video link"
+              heading={<h2 id="video-share-failed">Publish a video link</h2>}
+            >
+              {message}
+            </ShellDialog>
+          )}
+        >
+          <Suspense fallback={null}>
+            <VideoShareDialog onClose={() => setVideoShareOpen(false)} />
+          </Suspense>
+        </PanelLoadBoundary>
       ) : null}
     </>
   );

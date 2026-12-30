@@ -1,6 +1,6 @@
 // Edge middleware for preset routes.
 //
-// Seven jobs:
+// Eight jobs:
 //   1. `/preset/<id>` used to 404 with an empty body even though this file
 //      already parsed that shape. It now redirects to the canonical query form.
 //   2. `/?preset=<id>` gets real per-preset <title>, description, canonical,
@@ -21,6 +21,8 @@
 //      index), and /learn pages name their markdown alternate.
 //   7. A request on www.toil.fyi, or with AI-chat citation characters left on
 //      the end of its path or query, redirects to the clean toil.fyi URL.
+//   8. A file missing from /assets/ answers 404 with `no-store`. Files that
+//      exist there never reach this Worker (wrangler.site.jsonc).
 
 import {
   resolveSemanticRoute,
@@ -284,8 +286,54 @@ async function serveLearnMarkdown(
   });
 }
 
+/**
+ * A file missing from /assets/. public/_headers gives every answer under that
+ * path a year of caching, a 404 included, and a browser that asked for a
+ * hashed file while a release was going out kept it: the page stayed on
+ * "Still loading" on every later visit.
+ */
+async function handleAssetRequest(context: EventContext): Promise<Response> {
+  const response = await context.next();
+  if (response.status !== 404) return response;
+  return new Response(null, {
+    status: 404,
+    headers: { 'cache-control': 'no-store' },
+  });
+}
+
+/**
+ * The asset layer answers a path with no file with an empty 404
+ * (`not_found_handling` in wrangler.site.jsonc). Give it the site's 404 page.
+ * A 404 that already says what it holds, such as the API's, is left alone.
+ * The page's own Cache-Control goes with it, since the path's may keep a file
+ * for a day.
+ */
+async function withNotFoundPage(
+  context: EventContext,
+  response: Response,
+): Promise<Response> {
+  if (response.status !== 404 || response.headers.has('content-type')) {
+    return response;
+  }
+  const page = await context.env?.ASSETS?.fetch(
+    new Request(new URL('/404', context.request.url)),
+  );
+  if (!page?.ok) return response;
+  const headers = new Headers(response.headers);
+  headers.set('content-type', 'text/html; charset=utf-8');
+  headers.set('cache-control', 'public, max-age=0, must-revalidate');
+  return withDiscoveryLinks(
+    new Response(page.body, { status: 404, statusText: 'Not Found', headers }),
+  );
+}
+
 export async function onRequest(context: EventContext): Promise<Response> {
   const url = new URL(context.request.url);
+  if (url.pathname.startsWith('/assets/')) return handleAssetRequest(context);
+  return withNotFoundPage(context, await route(context, url));
+}
+
+async function route(context: EventContext, url: URL): Promise<Response> {
   const tidy = canonicalUrlRedirect(context.request.method, url);
   if (tidy) return tidy;
   if (url.pathname.startsWith('/s/')) {

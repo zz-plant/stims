@@ -716,6 +716,8 @@ asserts on the card endpoints rather than a human-browsed page.
 
 It also requests every script and stylesheet the home page loads from
 /assets/: a page whose bundle is missing still answers 200 and is blank.
+And it asks for one that does not exist there: a 404 that browsers may keep
+strands whoever loads the page during a release.
 
 scripts/site-release.ts runs the same checks before and after a production
 deploy, and undoes the deploy when one that passed before it fails after.
