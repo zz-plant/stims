@@ -3,16 +3,16 @@
   "formatVersion": 1,
   "formatDoc": "https://github.com/zz-plant/stims/blob/main/docs/FLASH_RATINGS_FEED.md",
   "publisher": "https://toil.fyi",
-  "updated": "2026-12-30T06:49:00.000Z",
+  "updated": "2026-12-30T20:56:11.000Z",
   "absentMeans": "unknown",
   "coverage": {
     "catalogPresets": 2655,
     "rated": 2624,
     "byRating": {
-      "high": 1016,
-      "medium": 227,
-      "low": 137,
-      "none": 1244
+      "high": 1036,
+      "medium": 219,
+      "low": 133,
+      "none": 1236
     }
   },
   "method": "WCAG 2.3.1 general and red flash test, per pixel, with a sliding window one third of the visual field (packages/flash-guard). Each preset is rendered by Stims' engine on a fixed simulated clock, at 960x540, under the engine's synthetic audio signal. Since 2026-10-13 each preset is measured at 60 fps and again at 30 fps and the rating is the worse of the two; earlier ratings may come from 60 fps alone.",
@@ -21,7 +21,7 @@
     "A rating flags content for review. It is not a medical determination, and no rating, including \"none\", means a preset is safe for any person.",
     "A preset absent from this feed has not been measured. Treat it as unknown, not as calm.",
     "Ratings describe Stims' render, which has not been certified against MilkDrop's for most presets. Another player's render of the same preset can differ.",
-    "Presets are read on WebGL, and the ones under the limit also on WebGPU, which Chrome uses and which draws some presets differently. The rating is the worse of the two. 191 presets were blank on WebGPU and carry the WebGL reading alone.",
+    "Presets are read on WebGL, and the ones under the limit also on WebGPU, which Chrome uses and which draws some presets differently. The rating is the worse of the two. Presets that were blank on WebGPU carry the WebGL reading alone.",
     "Every reading is from a 960x540 page. Some presets flash in a smaller one and not at this size.",
     "Every rating used a synthetic audio signal, not real music. Music with stronger transients can make a preset flash more.",
     "A rating describes how Stims drew the preset on its measuredAt date. Copies of this feed from before 2026-12-24 rate several flashing presets as none, because the audit was reading the wrong buffer."
@@ -1172,6 +1172,20 @@
       "measuredAt": "2026-12-25T01:52:28.819Z"
     },
     {
+      "id": "by-adam-fx-2-shifter-geiss-neon-pulse-glow-mix-rovastar-orb-mstress-2",
+      "name": "By Adam FX 2 shifter + geiss - neon pulse (glow mix) + Rovastar + Orb  + Mstress 2",
+      "matchKey": "by adam fx 2 shifter + geiss - neon pulse (glow mix) + rovastar + orb + mstress 2",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "d0a5e5ca9131ff967428ff3c9029a11b3ce23d807aa390ba46619199fe3a3caf",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/by-adam-fx-2-shifter-geiss-neon-pulse-glow-mix-rovastar-orb-mstress-2.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 28,
+      "meanLuminance": 0.421,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
       "id": "cope-alternative-energy-antimatter-mod-1-4z",
       "name": "cope - alternative energy (antimatter mod_1)4z",
       "matchKey": "cope - alternative energy (antimatter mod_1)4z",
@@ -1348,6 +1362,20 @@
       "maxLuminanceDelta": 0.9384765625,
       "meanLuminance": 0.13016858455330416,
       "measuredAt": "2026-12-29T03:04:23.830Z"
+    },
+    {
+      "id": "cotc-22",
+      "name": "22",
+      "matchKey": "22",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "204b2ce54ab40a8b4c8f781eb3f00af5f83377cbc903d7a3ea2234ab8609bfb4",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-22.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 4,
+      "meanLuminance": 0.023,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-220",
@@ -1799,6 +1827,20 @@
       "measuredAt": "2026-12-29T04:14:15.179Z"
     },
     {
+      "id": "cotc-best-of-adamfx-2-flexi-geiss-bipolar-vs-reaction-diffusion-another-flexi-fishbrain-swellin1",
+      "name": "BEST OF ADAMFX 2 Flexi + Geiss - Bipolar vs reaction diffusion + Another Flexi + Fishbrain  + Swellin12",
+      "matchKey": "best of adamfx 2 flexi + geiss - bipolar vs reaction diffusion + another flexi + fishbrain + swellin12",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "2f65021440a06e69e449925ad12e36efbb4c0d73240a7b10d8a80b11945c9045",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-best-of-adamfx-2-flexi-geiss-bipolar-vs-reaction-diffusion-another-flexi-fishbrain-swellin1.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 15,
+      "meanLuminance": 0.289,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
       "id": "cotc-beta106i-brilliance-space-time-breaking-mash0000-it-s-2009-and-you-haven-t-replaced-your-an",
       "name": "beta106i - Brilliance (Space-Time Breaking) - mash0000 - it's 2009 and you haven't replaced your analog tv with digital",
       "matchKey": "beta106i - brilliance (space-time breaking) - mash0000 - it's 2009 and you haven't replaced your analog tv with digital",
@@ -2038,6 +2080,20 @@
       "measuredAt": "2026-12-25T05:02:50.359Z"
     },
     {
+      "id": "cotc-eos-glowsticks-v2-03-music-shifter-edit-b-stahl-s-reactive-rmx-flexi-s-reflections-phat-s-r",
+      "name": "EoS - glowsticks v2 03 music shifter edit b (Stahl's Reactive RMX + flexi's reflections + phat's reflecto)",
+      "matchKey": "eos - glowsticks v2 03 music shifter edit b (stahl's reactive rmx + flexi's reflections + phat's reflecto)",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "a660f19379d5e54369ce3c7e1ae4333edb7d7acfb3cbf07e053ed85a4da96525",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-eos-glowsticks-v2-03-music-shifter-edit-b-stahl-s-reactive-rmx-flexi-s-reflections-phat-s-r.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 10,
+      "meanLuminance": 0.203,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
       "id": "cotc-eos-glowsticks-v2-03-music-shifter-edit-b-stahl-s-reactive-rmx-v2-border-mix",
       "name": "EoS - glowsticks v2 03 music shifter edit b (Stahl's Reactive RMX V2) (border mix)",
       "matchKey": "eos - glowsticks v2 03 music shifter edit b (stahl's reactive rmx v2) (border mix)",
@@ -2171,6 +2227,20 @@
       "maxLuminanceDelta": 0.21052246093750002,
       "meanLuminance": 0.8850901091958627,
       "measuredAt": "2026-12-29T03:55:17.353Z"
+    },
+    {
+      "id": "cotc-evet-jewelsmoke",
+      "name": "EVET - Jewelsmoke",
+      "matchKey": "evet - jewelsmoke",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "47d5c2286802914563fd6d628521db7e7a4b0f2d5d83bee2bdab871900d157a0",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-evet-jewelsmoke.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 6,
+      "meanLuminance": 0.282,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-evet-mindmelt-responsive-mix",
@@ -2916,6 +2986,20 @@
       "maxLuminanceDelta": 0.5662597656250001,
       "meanLuminance": 0.4540454102541977,
       "measuredAt": "2026-12-29T02:19:53.155Z"
+    },
+    {
+      "id": "cotc-luxxx-my-soul-i",
+      "name": "LuxXx - My Soul i",
+      "matchKey": "luxxx - my soul i",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "575dc2581faad130f2fbed084a67e3a93bcfa2e3c1453ca22bceb703bf8b1f5a",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-luxxx-my-soul-i.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 6,
+      "meanLuminance": 0.092,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-luxxx-water-your-pet-goldfish-i",
@@ -3749,6 +3833,20 @@
       "maxLuminanceDelta": 0.47924804687500006,
       "meanLuminance": 0.17656384761979016,
       "measuredAt": "2026-12-25T04:50:16.863Z"
+    },
+    {
+      "id": "cotc-royal-mashup-21",
+      "name": "$$$ Royal - Mashup (21)",
+      "matchKey": "$$$ royal - mashup (21)",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "2a53d3ad4992de7fe7e72d42f54b9c89f9741acac4493f345afc25634f58bc72",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-royal-mashup-21.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 5,
+      "meanLuminance": 0.045,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-royal-mashup-215",
@@ -5262,6 +5360,20 @@
       "measuredAt": "2026-12-29T03:55:17.353Z"
     },
     {
+      "id": "cotc-suksma-fickle-will-dive-fed-shd",
+      "name": "suksma - fickle will - dive - fed shd",
+      "matchKey": "suksma - fickle will - dive - fed shd",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "fc258fbe050418f371f671fafffc5820d8bc827dabb12c076c2c5598a38f20de",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-suksma-fickle-will-dive-fed-shd.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 4,
+      "meanLuminance": 0.466,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
       "id": "cotc-suksma-fishbrain-hexcollie-martin-bioluminescent-aerodynamic-poltergeist",
       "name": "suksma + fishbrain hexcollie martin - bioluminescent aerodynamic poltergeist",
       "matchKey": "suksma + fishbrain hexcollie martin - bioluminescent aerodynamic poltergeist",
@@ -5515,6 +5627,20 @@
       "maxLuminanceDelta": 0.6741455078125,
       "meanLuminance": 0.1217909461049839,
       "measuredAt": "2026-12-25T04:50:16.863Z"
+    },
+    {
+      "id": "cotc-suksma-last-thing-i-remember-was-reading-tombstones",
+      "name": "suksma - last thing i remember was reading tombstones",
+      "matchKey": "suksma - last thing i remember was reading tombstones",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "c9dd13583fa7fd0dd33f8c7e412a3f3643ffcc734742c8d0511b7004f25595d0",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-suksma-last-thing-i-remember-was-reading-tombstones.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 5,
+      "meanLuminance": 0.302,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-suksma-log-smell-via-gandalf-pipeweed-taint-flashies",
@@ -5949,6 +6075,20 @@
       "measuredAt": "2026-12-25T04:59:22.773Z"
     },
     {
+      "id": "cotc-suksma-truth-rarity-isosceles-edit05",
+      "name": "suksma - truth, rarity",
+      "matchKey": "suksma - truth, rarity",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "032eb6370f3266f8be2d3a0a23511de060521cc733cca75d715b4d91141cf8e6",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-suksma-truth-rarity-isosceles-edit05.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 6,
+      "meanLuminance": 0.068,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
       "id": "cotc-suksma-truth-rarity-isosceles-edit08",
       "name": "suksma - truth, rarity",
       "matchKey": "suksma - truth, rarity",
@@ -5977,6 +6117,20 @@
       "maxLuminanceDelta": 0.4878173828125001,
       "meanLuminance": 0.03192792818420549,
       "measuredAt": "2026-12-25T05:16:06.585Z"
+    },
+    {
+      "id": "cotc-suksma-truth-raritys-isosceles-edit-11",
+      "name": "suksma - truth, raritys",
+      "matchKey": "suksma - truth, raritys",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "f6c616f5ed589d4065486a750ba3e62109086e8e2d054ee7045f355f7cb1e997",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-suksma-truth-raritys-isosceles-edit-11.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 9,
+      "meanLuminance": 0.067,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-suksma-twist-fiber-wrap-cut-circulation",
@@ -6111,6 +6265,34 @@
       "maxLuminanceDelta": 0.73369140625,
       "meanLuminance": 0.24379830381848516,
       "measuredAt": "2026-12-29T02:36:34.599Z"
+    },
+    {
+      "id": "cotc-tonymilkdrop-rhythm-of-my-life-flexi-multiverse",
+      "name": "TonyMilkdrop - Rhythm Of My Life [Flexi - multiverse]",
+      "matchKey": "tonymilkdrop - rhythm of my life [flexi - multiverse]",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "48f4e0efe9f40439809c606d4ea19120f3f9e1712890f3b807dc5a8fae9883cf",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-tonymilkdrop-rhythm-of-my-life-flexi-multiverse.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 4,
+      "meanLuminance": 0.113,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
+      "id": "cotc-tonymilkdrop-tricolors-flexi-pump-up-the-jam-multiverse-isosceles-edit",
+      "name": "TonyMilkdrop - Tricolors [Flexi - pump up the jam + multiverse]",
+      "matchKey": "tonymilkdrop - tricolors [flexi - pump up the jam + multiverse]",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "3a74d0e20481e0cb8e48bc5624e3488486a6e726021aec2cc387acbc21f368fe",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-tonymilkdrop-tricolors-flexi-pump-up-the-jam-multiverse-isosceles-edit.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 9,
+      "meanLuminance": 0.137,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-tonymilkdrop-tricolors-flexi-the-touch-and-the-tough-alien-complex-isosceles-edit",
@@ -7357,6 +7539,20 @@
       "maxLuminanceDelta": 0.16811523437500003,
       "meanLuminance": 0.1844614869896771,
       "measuredAt": "2026-12-29T05:27:10.312Z"
+    },
+    {
+      "id": "flexi-geiss-demon-lord-unholy-tokamak-clot-plot",
+      "name": "Flexi + Geiss + Demon Lord - unholy tokamak clot-plot",
+      "matchKey": "flexi + geiss + demon lord - unholy tokamak clot-plot",
+      "source": "butterchurn-presets",
+      "contentSha256": "d8b2054dc28e8c036a5631b63f3c89877b5f4021f5d500bd1e60bc66b76fa587",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/flexi-geiss-demon-lord-unholy-tokamak-clot-plot.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 10,
+      "meanLuminance": 0.211,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "flexi-geiss-redi-jedi-stahlregen-thumbdrum-tokamak-crossfiring-aftermath-mashup",
@@ -9343,6 +9539,20 @@
       "measuredAt": "2026-12-29T06:14:01.095Z"
     },
     {
+      "id": "hexcollie-hairy-colors",
+      "name": "Hexcollie - hairy colors",
+      "matchKey": "hexcollie - hairy colors",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "ffd11270c1407f5f7f053be9c508802ffbe32695f729fe890228cdc2fb546f55",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/hexcollie-hairy-colors.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 4,
+      "meanLuminance": 0.477,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
       "id": "hexcollie-hedgehog-dreams3-mash0000-she-dream-of-bitter-pups-and-wagon-cloister",
       "name": "Hexcollie - Hedgehog dreams3 - mash0000 - she dream of bitter pups and wagon cloister",
       "matchKey": "hexcollie - hedgehog dreams3 - mash0000 - she dream of bitter pups and wagon cloister",
@@ -9697,6 +9907,20 @@
       "maxLuminanceDelta": 0.17097167968750002,
       "meanLuminance": 0.1301903767967563,
       "measuredAt": "2026-12-29T06:14:01.095Z"
+    },
+    {
+      "id": "luxxx-grindface-another-dose",
+      "name": "LuxXx - GrindFace  another dose",
+      "matchKey": "luxxx - grindface another dose",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "d89f6accac772fede0974574acde4b1da70ea558b9d578c2693ce9a1f91b3736",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/luxxx-grindface-another-dose.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 4,
+      "meanLuminance": 0.098,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "luxxx-growing-alien-organs-i",
@@ -12271,6 +12495,20 @@
       "measuredAt": "2026-12-25T02:26:17.676Z"
     },
     {
+      "id": "rovastar-altars-of-harlequin-s-madness",
+      "name": "Rovastar - Altars Of Harlequin′s Madness",
+      "matchKey": "rovastar - altars of harlequin′s madness",
+      "source": "butterchurn-presets",
+      "contentSha256": "5fd8f7157594c139f6f90705c52800ad4a15555bd536620dae85cfcde730e055",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/rovastar-altars-of-harlequin-s-madness.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 4,
+      "meanLuminance": 0.211,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
       "id": "rovastar-altars-of-harlequin-s-madness-dark-disorder-mix",
       "name": "Rovastar - Altars Of Harlequin′s Madness (Dark Disorder Mix)",
       "matchKey": "rovastar - altars of harlequin′s madness (dark disorder mix)",
@@ -12793,6 +13031,20 @@
       "measuredAt": "2026-12-24T20:08:15.820Z"
     },
     {
+      "id": "rovastar-ritual-halostar",
+      "name": "Rovastar - Ritual Halostar",
+      "matchKey": "rovastar - ritual halostar",
+      "source": "butterchurn-presets",
+      "contentSha256": "89b08f08a4a47420f2ceae4a378283c4d2478696fc762f5418edb8c913bf0c75",
+      "file": "https://toil.fyi/milkdrop-presets/butterchurn/rovastar-ritual-halostar.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 6,
+      "meanLuminance": 0.164,
+      "measuredAt": "2026-12-30T20:56:11.000Z"
+    },
+    {
       "id": "rovastar-rocke-sugar-spun-sister-painterly",
       "name": "Rovastar + Rocke - Sugar Spun Sister - Painterly",
       "matchKey": "rovastar + rocke - sugar spun sister - painterly",
@@ -13240,6 +13492,20 @@
       "measuredAt": "2026-12-29T08:04:14.704Z"
     },
     {
+      "id": "serge-martin-crystal-palace007d",
+      "name": "Serge + martin - crystal palace007d",
+      "matchKey": "serge + martin - crystal palace007d",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "a983e5fb72a8359531cbfc900965d3f462a0b770cd1f19e21ae4b4c24d27ac3e",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/serge-martin-crystal-palace007d.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 4,
+      "meanLuminance": 0.21,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
       "id": "sexually-repressed-americans-mess-roam",
       "name": "sexually repressed americans - mess roam",
       "matchKey": "sexually repressed americans - mess roam",
@@ -13611,6 +13877,20 @@
       "maxLuminanceDelta": 0,
       "meanLuminance": 0.005323619399281835,
       "measuredAt": "2026-12-25T04:01:05.407Z"
+    },
+    {
+      "id": "stahlregen-flexi-geiss-orb-spotted-blob-2-usheriah-colobot-should-scape",
+      "name": "Stahlregen & Flexi + Geiss + ORB - Spotted Blob_2 - usheriah colobot - should-scape",
+      "matchKey": "stahlregen & flexi + geiss + orb - spotted blob_2 - usheriah colobot - should-scape",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "5736e74f5bb793b1d61ee7fd3c2172ded549a5d714f64dc3d4304803020867e1",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/stahlregen-flexi-geiss-orb-spotted-blob-2-usheriah-colobot-should-scape.milk",
+      "rating": "high",
+      "label": "Frequent flashing",
+      "overWcagLimit": true,
+      "peakFlashesPerSecond": 9,
+      "meanLuminance": 0.039,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "stahlregen-flexi-geiss-rovastar-shifter-even-more-fractals-for-hexcollie-mashup-25-mash0000-engage-the-mind-in-dissolving-crusts",
@@ -15395,20 +15675,6 @@
       "measuredAt": "2026-12-24T20:22:08.703Z"
     },
     {
-      "id": "by-adam-fx-2-shifter-geiss-neon-pulse-glow-mix-rovastar-orb-mstress-2",
-      "name": "By Adam FX 2 shifter + geiss - neon pulse (glow mix) + Rovastar + Orb  + Mstress 2",
-      "matchKey": "by adam fx 2 shifter + geiss - neon pulse (glow mix) + rovastar + orb + mstress 2",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "d0a5e5ca9131ff967428ff3c9029a11b3ce23d807aa390ba46619199fe3a3caf",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/by-adam-fx-2-shifter-geiss-neon-pulse-glow-mix-rovastar-orb-mstress-2.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "meanLuminance": 0.017,
-      "measuredAt": "2026-12-30T06:49:00.000Z"
-    },
-    {
       "id": "cope-flexi-mother-of-whirl-composition-from-fractopia-roam3-nz",
       "name": "cope + flexi - mother-of-whirl [composition from fractopia] roam3 nz+",
       "matchKey": "cope + flexi - mother-of-whirl [composition from fractopia] roam3 nz+",
@@ -15423,6 +15689,20 @@
       "measuredAt": "2026-12-30T06:49:00.000Z"
     },
     {
+      "id": "cotc-003",
+      "name": "003",
+      "matchKey": "003",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "45ac57e469624a62d5dc92c1dc77b183cf080dfe604e17f0db58ac4ca8845d83",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-003.milk",
+      "rating": "medium",
+      "label": "Some flashing",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 3,
+      "meanLuminance": 0.021,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
       "id": "cotc-155",
       "name": "155",
       "matchKey": "155",
@@ -15435,21 +15715,6 @@
       "peakFlashesPerSecond": 2,
       "meanLuminance": 0.037,
       "measuredAt": "2026-12-30T06:49:00.000Z"
-    },
-    {
-      "id": "cotc-22",
-      "name": "22",
-      "matchKey": "22",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "204b2ce54ab40a8b4c8f781eb3f00af5f83377cbc903d7a3ea2234ab8609bfb4",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-22.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0.5238525390625001,
-      "meanLuminance": 0.04927927755574761,
-      "measuredAt": "2026-12-25T04:18:26.964Z"
     },
     {
       "id": "cotc-23",
@@ -15580,21 +15845,6 @@
       "maxLuminanceDelta": 0.4706787109375,
       "meanLuminance": 0.07088337521240506,
       "measuredAt": "2026-12-29T03:20:14.850Z"
-    },
-    {
-      "id": "cotc-eos-glowsticks-v2-03-music-shifter-edit-b-stahl-s-reactive-rmx-flexi-s-reflections-phat-s-r",
-      "name": "EoS - glowsticks v2 03 music shifter edit b (Stahl's Reactive RMX + flexi's reflections + phat's reflecto)",
-      "matchKey": "eos - glowsticks v2 03 music shifter edit b (stahl's reactive rmx + flexi's reflections + phat's reflecto)",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "a660f19379d5e54369ce3c7e1ae4333edb7d7acfb3cbf07e053ed85a4da96525",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-eos-glowsticks-v2-03-music-shifter-edit-b-stahl-s-reactive-rmx-flexi-s-reflections-phat-s-r.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0.21381835937500004,
-      "meanLuminance": 0.07945869447750714,
-      "measuredAt": "2026-12-29T02:04:24.543Z"
     },
     {
       "id": "cotc-eos-glowsticks-v2-03-music-shifter-edit-b-stahl-s-reactive-rmx-v2e-feat-martin-flexi-phat",
@@ -15790,6 +16040,20 @@
       "measuredAt": "2026-12-29T01:47:32.455Z"
     },
     {
+      "id": "cotc-nicklepenultim-the-skuzzmuppet",
+      "name": "nicklepenultim - the skuzzmuppet",
+      "matchKey": "nicklepenultim - the skuzzmuppet",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "fb9fdd348732c5032e2f86b134d77d36e88b1c025778452779ba31dab5e491c8",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-nicklepenultim-the-skuzzmuppet.milk",
+      "rating": "medium",
+      "label": "Some flashing",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 3,
+      "meanLuminance": 0.11,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
+    },
+    {
       "id": "cotc-orb-mega-spectrum-1-04",
       "name": "ORB - Mega Spectrum 1-04",
       "matchKey": "orb - mega spectrum 1-04",
@@ -15817,6 +16081,20 @@
       "maxLuminanceDelta": 0.69150390625,
       "meanLuminance": 0.5879224724126998,
       "measuredAt": "2026-12-29T02:55:14.143Z"
+    },
+    {
+      "id": "cotc-orb-waaa-jelly-5-55",
+      "name": "ORB - Waaa (Jelly 5-55)",
+      "matchKey": "orb - waaa (jelly 5-55)",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "c365795ed5e2e8b2a9067032a7429eb8529194a17806b442b9241ab0f6d099d2",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-orb-waaa-jelly-5-55.milk",
+      "rating": "medium",
+      "label": "Some flashing",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 3,
+      "meanLuminance": 0.025,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-phat-zylot-eos-spiral-movements",
@@ -15953,33 +16231,18 @@
       "measuredAt": "2026-12-25T04:18:26.964Z"
     },
     {
-      "id": "cotc-suksma-fickle-will-dive-fed-shd",
-      "name": "suksma - fickle will - dive - fed shd",
-      "matchKey": "suksma - fickle will - dive - fed shd",
+      "id": "cotc-suksma-daryl-feels-my-hellish-lonliness",
+      "name": "suksma - daryl feels my hellish lonliness",
+      "matchKey": "suksma - daryl feels my hellish lonliness",
       "source": "projectm-cream-of-the-crop",
-      "contentSha256": "fc258fbe050418f371f671fafffc5820d8bc827dabb12c076c2c5598a38f20de",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-suksma-fickle-will-dive-fed-shd.milk",
+      "contentSha256": "9cb5d9a1967a9f51493c5fb8a57e573dd3c86170b20ab94fd2e1664d53326d20",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-suksma-daryl-feels-my-hellish-lonliness.milk",
       "rating": "medium",
       "label": "Some flashing",
       "overWcagLimit": false,
-      "peakFlashesPerSecond": 3,
-      "maxLuminanceDelta": 0.622509765625,
-      "meanLuminance": 0.44131440921222714,
-      "measuredAt": "2026-12-29T04:51:15.157Z"
-    },
-    {
-      "id": "cotc-suksma-last-thing-i-remember-was-reading-tombstones",
-      "name": "suksma - last thing i remember was reading tombstones",
-      "matchKey": "suksma - last thing i remember was reading tombstones",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "c9dd13583fa7fd0dd33f8c7e412a3f3643ffcc734742c8d0511b7004f25595d0",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-suksma-last-thing-i-remember-was-reading-tombstones.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 3,
-      "meanLuminance": 0.179,
-      "measuredAt": "2026-12-30T06:49:00.000Z"
+      "peakFlashesPerSecond": 2,
+      "meanLuminance": 0.174,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-suksma-my-malice-tears-space-time-fabric-putting-black-holes-to-shame-roam2",
@@ -15996,21 +16259,6 @@
       "measuredAt": "2026-12-30T06:49:00.000Z"
     },
     {
-      "id": "cotc-suksma-truth-rarity-isosceles-edit05",
-      "name": "suksma - truth, rarity",
-      "matchKey": "suksma - truth, rarity",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "032eb6370f3266f8be2d3a0a23511de060521cc733cca75d715b4d91141cf8e6",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-suksma-truth-rarity-isosceles-edit05.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0.1186767578125,
-      "meanLuminance": 0.05963279939324531,
-      "measuredAt": "2026-12-29T02:39:58.657Z"
-    },
-    {
       "id": "cotc-the-ng-martin-flexi-witchcraft-when-lines-get-desperate-isosceles-edit",
       "name": "The NG + martin + Flexi - witchcraft (When Lines Get Desperate)",
       "matchKey": "the ng + martin + flexi - witchcraft (when lines get desperate)",
@@ -16020,10 +16268,9 @@
       "rating": "medium",
       "label": "Some flashing",
       "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.016857220758609265,
-      "measuredAt": "2026-12-25T05:04:37.286Z"
+      "peakFlashesPerSecond": 3,
+      "meanLuminance": 0.017,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-tonymilkdrop-rhythm-of-my-life-flexi-alien-complex",
@@ -16035,25 +16282,9 @@
       "rating": "medium",
       "label": "Some flashing",
       "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0.407177734375,
-      "meanLuminance": 0.058729623502607776,
-      "measuredAt": "2026-12-29T02:55:14.143Z"
-    },
-    {
-      "id": "cotc-tonymilkdrop-rhythm-of-my-life-flexi-multiverse",
-      "name": "TonyMilkdrop - Rhythm Of My Life [Flexi - multiverse]",
-      "matchKey": "tonymilkdrop - rhythm of my life [flexi - multiverse]",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "48f4e0efe9f40439809c606d4ea19120f3f9e1712890f3b807dc5a8fae9883cf",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-tonymilkdrop-rhythm-of-my-life-flexi-multiverse.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
       "peakFlashesPerSecond": 3,
-      "maxLuminanceDelta": 0.8209228515625001,
-      "meanLuminance": 0.0699709245568052,
-      "measuredAt": "2026-12-29T05:03:03.944Z"
+      "meanLuminance": 0.065,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "cotc-tonymilkdrop-this-is-a-painting-flexi-let-s-trade-techstyle-isosceles-edit",
@@ -16085,21 +16316,6 @@
       "measuredAt": "2026-12-29T02:04:24.543Z"
     },
     {
-      "id": "cotc-tonymilkdrop-tricolors-flexi-pump-up-the-jam-multiverse-isosceles-edit",
-      "name": "TonyMilkdrop - Tricolors [Flexi - pump up the jam + multiverse]",
-      "matchKey": "tonymilkdrop - tricolors [flexi - pump up the jam + multiverse]",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "3a74d0e20481e0cb8e48bc5624e3488486a6e726021aec2cc387acbc21f368fe",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-tonymilkdrop-tricolors-flexi-pump-up-the-jam-multiverse-isosceles-edit.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.2972057465174134,
-      "measuredAt": "2026-12-29T01:36:49.080Z"
-    },
-    {
       "id": "cotc-waltra-furry-synthesis-isosceles-edit2",
       "name": "Waltra - Furry Synthesis",
       "matchKey": "waltra - furry synthesis",
@@ -16123,10 +16339,9 @@
       "rating": "medium",
       "label": "Some flashing",
       "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0.5574707031250001,
-      "meanLuminance": 0.10688872021885731,
-      "measuredAt": "2026-12-29T02:48:21.407Z"
+      "peakFlashesPerSecond": 3,
+      "meanLuminance": 0.151,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "eo-s-glowsticks-v2-03-music-shifter-edit-b-jelly-v2",
@@ -16827,21 +17042,6 @@
       "measuredAt": "2026-12-25T03:42:19.818Z"
     },
     {
-      "id": "hexcollie-hairy-colors",
-      "name": "Hexcollie - hairy colors",
-      "matchKey": "hexcollie - hairy colors",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "ffd11270c1407f5f7f053be9c508802ffbe32695f729fe890228cdc2fb546f55",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/hexcollie-hairy-colors.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 3,
-      "maxLuminanceDelta": 0.1081298828125,
-      "meanLuminance": 0.4455158621013265,
-      "measuredAt": "2026-12-29T03:17:36.261Z"
-    },
-    {
       "id": "hexcollie-melodic-pulsing-leds-mash0000-dou-fu-qing-jin-qing-zuo-bitch",
       "name": "Hexcollie - Melodic pulsing leds - mash0000 - dou fu, qing jin, qing zuo, bitch",
       "matchKey": "hexcollie - melodic pulsing leds - mash0000 - dou fu, qing jin, qing zuo, bitch",
@@ -16929,21 +17129,6 @@
       "peakFlashesPerSecond": 2,
       "meanLuminance": 0.008,
       "measuredAt": "2026-12-30T06:49:00.000Z"
-    },
-    {
-      "id": "luxxx-grindface-another-dose",
-      "name": "LuxXx - GrindFace  another dose",
-      "matchKey": "luxxx - grindface another dose",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "d89f6accac772fede0974574acde4b1da70ea558b9d578c2693ce9a1f91b3736",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/luxxx-grindface-another-dose.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 3,
-      "maxLuminanceDelta": 1,
-      "meanLuminance": 0.042606080764064136,
-      "measuredAt": "2026-12-29T03:17:36.261Z"
     },
     {
       "id": "luxxx-iwhat-happened-right-after-i-ate-that-toxic-waste-beta-ii",
@@ -17607,21 +17792,6 @@
       "measuredAt": "2026-12-29T02:56:12.070Z"
     },
     {
-      "id": "rovastar-altars-of-harlequin-s-madness",
-      "name": "Rovastar - Altars Of Harlequin′s Madness",
-      "matchKey": "rovastar - altars of harlequin′s madness",
-      "source": "butterchurn-presets",
-      "contentSha256": "5fd8f7157594c139f6f90705c52800ad4a15555bd536620dae85cfcde730e055",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/rovastar-altars-of-harlequin-s-madness.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 3,
-      "maxLuminanceDelta": 0.6163574218750001,
-      "meanLuminance": 0.17300259146458297,
-      "measuredAt": "2026-12-24T21:11:48.898Z"
-    },
-    {
       "id": "rovastar-altars-of-madness-4-spirit-of-twisted-madness-mix",
       "name": "Rovastar - Altars Of Madness 4 (Spirit Of Twisted Madness Mix)",
       "matchKey": "rovastar - altars of madness 4 (spirit of twisted madness mix)",
@@ -17680,6 +17850,20 @@
       "maxLuminanceDelta": 0.1740478515625,
       "meanLuminance": 0.07917201211382432,
       "measuredAt": "2026-12-24T22:15:05.804Z"
+    },
+    {
+      "id": "rovastar-explosive-minds-just-one-more-against-oblivion",
+      "name": "Rovastar - Explosive Minds [just one more against oblivion]",
+      "matchKey": "rovastar - explosive minds [just one more against oblivion]",
+      "source": "projectm-cream-of-the-crop",
+      "contentSha256": "601a9e2934801f4a2bada03491a2dff264ce1f10dc1658e69121229bd47d7ac1",
+      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/rovastar-explosive-minds-just-one-more-against-oblivion.milk",
+      "rating": "medium",
+      "label": "Some flashing",
+      "overWcagLimit": false,
+      "peakFlashesPerSecond": 2,
+      "meanLuminance": 0.101,
+      "measuredAt": "2026-12-30T19:17:00.000Z"
     },
     {
       "id": "rovastar-eye-on-reality-mega-3-mix",
@@ -17799,21 +17983,6 @@
       "maxLuminanceDelta": 0.384326171875,
       "meanLuminance": 0.013727957565019364,
       "measuredAt": "2026-12-29T06:29:19.384Z"
-    },
-    {
-      "id": "rovastar-ritual-halostar",
-      "name": "Rovastar - Ritual Halostar",
-      "matchKey": "rovastar - ritual halostar",
-      "source": "butterchurn-presets",
-      "contentSha256": "89b08f08a4a47420f2ceae4a378283c4d2478696fc762f5418edb8c913bf0c75",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/rovastar-ritual-halostar.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0.1718505859375,
-      "meanLuminance": 0.14243255455736403,
-      "measuredAt": "2026-12-29T08:57:16.782Z"
     },
     {
       "id": "rovastar-studiomusic-morecherish",
@@ -17947,21 +18116,6 @@
       "maxLuminanceDelta": 0.25073242187500006,
       "meanLuminance": 0.2892365009127905,
       "measuredAt": "2026-12-24T22:19:56.486Z"
-    },
-    {
-      "id": "serge-martin-crystal-palace007d",
-      "name": "Serge + martin - crystal palace007d",
-      "matchKey": "serge + martin - crystal palace007d",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "a983e5fb72a8359531cbfc900965d3f462a0b770cd1f19e21ae4b4c24d27ac3e",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/serge-martin-crystal-palace007d.milk",
-      "rating": "medium",
-      "label": "Some flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 2,
-      "maxLuminanceDelta": 0.298193359375,
-      "meanLuminance": 0.19977620266595347,
-      "measuredAt": "2026-12-29T04:24:12.210Z"
     },
     {
       "id": "shifter-a-thousand-monkeys-phat-edit-subliminal-mix",
@@ -18876,21 +19030,6 @@
       "measuredAt": "2026-12-29T02:19:53.155Z"
     },
     {
-      "id": "cotc-evet-jewelsmoke",
-      "name": "EVET - Jewelsmoke",
-      "matchKey": "evet - jewelsmoke",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "47d5c2286802914563fd6d628521db7e7a4b0f2d5d83bee2bdab871900d157a0",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-evet-jewelsmoke.milk",
-      "rating": "low",
-      "label": "Occasional flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 1,
-      "maxLuminanceDelta": 0.10263671875,
-      "meanLuminance": 0.08933816365958909,
-      "measuredAt": "2026-12-29T02:04:24.543Z"
-    },
-    {
       "id": "cotc-fishbrain-swarming-glory-angry-remix",
       "name": "fiShbRaiN - swarming glory (angry remix)",
       "matchKey": "fishbrain - swarming glory (angry remix)",
@@ -18964,21 +19103,6 @@
       "maxLuminanceDelta": 0.1287841796875,
       "meanLuminance": 0.01744919791191419,
       "measuredAt": "2026-12-25T04:59:22.773Z"
-    },
-    {
-      "id": "cotc-orb-waaa-jelly-5-55",
-      "name": "ORB - Waaa (Jelly 5-55)",
-      "matchKey": "orb - waaa (jelly 5-55)",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "c365795ed5e2e8b2a9067032a7429eb8529194a17806b442b9241ab0f6d099d2",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-orb-waaa-jelly-5-55.milk",
-      "rating": "low",
-      "label": "Occasional flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 1,
-      "maxLuminanceDelta": 0.21601562500000002,
-      "meanLuminance": 0.02342979077230374,
-      "measuredAt": "2026-12-25T04:24:47.558Z"
     },
     {
       "id": "cotc-pieturp-hsl-tunnelvisions-morphing2",
@@ -19407,21 +19531,6 @@
       "maxLuminanceDelta": 0.13735351562499998,
       "meanLuminance": 0.012097401313482158,
       "measuredAt": "2026-12-29T05:35:13.205Z"
-    },
-    {
-      "id": "flexi-geiss-demon-lord-unholy-tokamak-clot-plot",
-      "name": "Flexi + Geiss + Demon Lord - unholy tokamak clot-plot",
-      "matchKey": "flexi + geiss + demon lord - unholy tokamak clot-plot",
-      "source": "butterchurn-presets",
-      "contentSha256": "d8b2054dc28e8c036a5631b63f3c89877b5f4021f5d500bd1e60bc66b76fa587",
-      "file": "https://toil.fyi/milkdrop-presets/butterchurn/flexi-geiss-demon-lord-unholy-tokamak-clot-plot.milk",
-      "rating": "low",
-      "label": "Occasional flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 1,
-      "maxLuminanceDelta": 0.17888183593750004,
-      "meanLuminance": 0.18346941863972016,
-      "measuredAt": "2026-12-25T01:57:17.654Z"
     },
     {
       "id": "flexi-geiss-pogo-cubes-vs-tokamak-vs-game-of-life-stahls-jelly-4-5-finish",
@@ -20117,21 +20226,6 @@
       "maxLuminanceDelta": 0.2891845703125,
       "meanLuminance": 0.06558675478474153,
       "measuredAt": "2026-12-24T22:12:48.704Z"
-    },
-    {
-      "id": "rovastar-explosive-minds-just-one-more-against-oblivion",
-      "name": "Rovastar - Explosive Minds [just one more against oblivion]",
-      "matchKey": "rovastar - explosive minds [just one more against oblivion]",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "601a9e2934801f4a2bada03491a2dff264ce1f10dc1658e69121229bd47d7ac1",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/rovastar-explosive-minds-just-one-more-against-oblivion.milk",
-      "rating": "low",
-      "label": "Occasional flashing",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 1,
-      "maxLuminanceDelta": 0.1670166015625,
-      "meanLuminance": 0.06247386607838527,
-      "measuredAt": "2026-12-29T04:10:27.832Z"
     },
     {
       "id": "rovastar-geiss-hurricane-nightmare-gold-chrome-mix",
@@ -22060,21 +22154,6 @@
       "measuredAt": "2026-12-24T21:38:40.894Z"
     },
     {
-      "id": "cotc-003",
-      "name": "003",
-      "matchKey": "003",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "45ac57e469624a62d5dc92c1dc77b183cf080dfe604e17f0db58ac4ca8845d83",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-003.milk",
-      "rating": "none",
-      "label": "No flashing measured",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 0,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.010412460953855767,
-      "measuredAt": "2026-12-29T04:24:12.210Z"
-    },
-    {
       "id": "cotc-13",
       "name": "13",
       "matchKey": "13",
@@ -22778,21 +22857,6 @@
       "maxLuminanceDelta": 0,
       "meanLuminance": 0.44609065146730925,
       "measuredAt": "2026-12-25T05:30:18.025Z"
-    },
-    {
-      "id": "cotc-best-of-adamfx-2-flexi-geiss-bipolar-vs-reaction-diffusion-another-flexi-fishbrain-swellin1",
-      "name": "BEST OF ADAMFX 2 Flexi + Geiss - Bipolar vs reaction diffusion + Another Flexi + Fishbrain  + Swellin12",
-      "matchKey": "best of adamfx 2 flexi + geiss - bipolar vs reaction diffusion + another flexi + fishbrain + swellin12",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "2f65021440a06e69e449925ad12e36efbb4c0d73240a7b10d8a80b11945c9045",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-best-of-adamfx-2-flexi-geiss-bipolar-vs-reaction-diffusion-another-flexi-fishbrain-swellin1.milk",
-      "rating": "none",
-      "label": "No flashing measured",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 0,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.2626475802608671,
-      "measuredAt": "2026-12-29T02:39:58.657Z"
     },
     {
       "id": "cotc-beta106i-airhandler-last-breath-clam",
@@ -24535,21 +24599,6 @@
       "measuredAt": "2026-12-29T03:02:32.931Z"
     },
     {
-      "id": "cotc-luxxx-my-soul-i",
-      "name": "LuxXx - My Soul i",
-      "matchKey": "luxxx - my soul i",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "575dc2581faad130f2fbed084a67e3a93bcfa2e3c1453ca22bceb703bf8b1f5a",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-luxxx-my-soul-i.milk",
-      "rating": "none",
-      "label": "No flashing measured",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 0,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.11022686420552005,
-      "measuredAt": "2026-12-29T01:55:12.853Z"
-    },
-    {
       "id": "cotc-martin-pendulum-in-brass-ps2",
       "name": "martin - pendulum in brass ps2",
       "matchKey": "martin - pendulum in brass ps2",
@@ -24623,21 +24672,6 @@
       "maxLuminanceDelta": 0,
       "meanLuminance": 0.6352985940096285,
       "measuredAt": "2026-12-29T02:08:51.848Z"
-    },
-    {
-      "id": "cotc-nicklepenultim-the-skuzzmuppet",
-      "name": "nicklepenultim - the skuzzmuppet",
-      "matchKey": "nicklepenultim - the skuzzmuppet",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "fb9fdd348732c5032e2f86b134d77d36e88b1c025778452779ba31dab5e491c8",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-nicklepenultim-the-skuzzmuppet.milk",
-      "rating": "none",
-      "label": "No flashing measured",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 0,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.0672464931214497,
-      "measuredAt": "2026-12-29T02:04:24.543Z"
     },
     {
       "id": "cotc-northern-lights-ii",
@@ -24938,21 +24972,6 @@
       "maxLuminanceDelta": 0,
       "meanLuminance": 0.060344615605033985,
       "measuredAt": "2026-12-25T04:29:00.649Z"
-    },
-    {
-      "id": "cotc-royal-mashup-21",
-      "name": "$$$ Royal - Mashup (21)",
-      "matchKey": "$$$ royal - mashup (21)",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "2a53d3ad4992de7fe7e72d42f54b9c89f9741acac4493f345afc25634f58bc72",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-royal-mashup-21.milk",
-      "rating": "none",
-      "label": "No flashing measured",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 0,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.011661361130620057,
-      "measuredAt": "2026-12-25T04:24:47.558Z"
     },
     {
       "id": "cotc-royal-mashup-270",
@@ -25570,21 +25589,6 @@
       "measuredAt": "2026-12-25T04:50:16.863Z"
     },
     {
-      "id": "cotc-suksma-daryl-feels-my-hellish-lonliness",
-      "name": "suksma - daryl feels my hellish lonliness",
-      "matchKey": "suksma - daryl feels my hellish lonliness",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "9cb5d9a1967a9f51493c5fb8a57e573dd3c86170b20ab94fd2e1664d53326d20",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-suksma-daryl-feels-my-hellish-lonliness.milk",
-      "rating": "none",
-      "label": "No flashing measured",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 0,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.15872084209550846,
-      "measuredAt": "2026-12-29T01:36:44.313Z"
-    },
-    {
       "id": "cotc-suksma-fig-leaves-can-t-cover-that-much",
       "name": "suksma - fig leaves can't cover that much",
       "matchKey": "suksma - fig leaves can't cover that much",
@@ -25688,21 +25692,6 @@
       "maxLuminanceDelta": 0,
       "meanLuminance": 0.24374267697126886,
       "measuredAt": "2026-12-25T05:22:47.272Z"
-    },
-    {
-      "id": "cotc-suksma-truth-raritys-isosceles-edit-11",
-      "name": "suksma - truth, raritys",
-      "matchKey": "suksma - truth, raritys",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "f6c616f5ed589d4065486a750ba3e62109086e8e2d054ee7045f355f7cb1e997",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/cotc-suksma-truth-raritys-isosceles-edit-11.milk",
-      "rating": "none",
-      "label": "No flashing measured",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 0,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.042394832793814306,
-      "measuredAt": "2026-12-29T02:48:21.407Z"
     },
     {
       "id": "cotc-suksma-type-o-negative-world-coming-down",
@@ -37565,21 +37554,6 @@
       "maxLuminanceDelta": 0,
       "meanLuminance": 0.06554883101066994,
       "measuredAt": "2026-12-24T22:49:22.495Z"
-    },
-    {
-      "id": "stahlregen-flexi-geiss-orb-spotted-blob-2-usheriah-colobot-should-scape",
-      "name": "Stahlregen & Flexi + Geiss + ORB - Spotted Blob_2 - usheriah colobot - should-scape",
-      "matchKey": "stahlregen & flexi + geiss + orb - spotted blob_2 - usheriah colobot - should-scape",
-      "source": "projectm-cream-of-the-crop",
-      "contentSha256": "5736e74f5bb793b1d61ee7fd3c2172ded549a5d714f64dc3d4304803020867e1",
-      "file": "https://toil.fyi/milkdrop-presets/libraries/projectm-cream-of-the-crop/stahlregen-flexi-geiss-orb-spotted-blob-2-usheriah-colobot-should-scape.milk",
-      "rating": "none",
-      "label": "No flashing measured",
-      "overWcagLimit": false,
-      "peakFlashesPerSecond": 0,
-      "maxLuminanceDelta": 0,
-      "meanLuminance": 0.023923186059877075,
-      "measuredAt": "2026-12-29T02:56:16.372Z"
     },
     {
       "id": "stahlregen-flexi-geiss-rovastar-shifter-fractal-feedback-for-hexcollie",

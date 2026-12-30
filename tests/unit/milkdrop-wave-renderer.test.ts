@@ -8,6 +8,10 @@ import {
 } from 'three';
 import type { MilkdropBackendBehavior } from '../../src/js/milkdrop/renderer-adapter';
 import {
+  getMilkdropLayerRenderOrder,
+  setMaterialColor,
+} from '../../src/js/milkdrop/renderer-adapter-shared';
+import {
   createWaveObject,
   syncWaveObject,
 } from '../../src/js/milkdrop/renderer-helpers/wave-renderer';
@@ -240,6 +244,28 @@ describe('milkdrop wave renderer', () => {
     const material = (group.children[0] as Line).material as LineBasicMaterial;
     expect(material.opacity).toBe(1);
     expect(material.transparent).toBe(true);
+  });
+
+  // three draws every opaque object before the first transparent one, whatever
+  // their renderOrder. Shapes are always transparent, so a full-strength wave
+  // has to be too, or a full-screen shape paints over it.
+  test('keeps a full-strength wave in the list that is drawn over the shapes', () => {
+    const wave = createWaveObject(
+      makeWave({ alpha: 1, additive: false }),
+      { useLineLoopPrimitives: true } as MilkdropBackendBehavior,
+      { ...makeHelpers(), setMaterialColor },
+      1,
+    ) as Group;
+
+    expect(wave.children.length).toBeGreaterThan(0);
+    for (const child of wave.children) {
+      const material = (child as Line).material as LineBasicMaterial;
+      expect(material.opacity).toBe(1);
+      expect(material.transparent).toBe(true);
+    }
+    expect(getMilkdropLayerRenderOrder('main-wave')).toBeGreaterThan(
+      getMilkdropLayerRenderOrder('shapes'),
+    );
   });
 
   test('still folds the wave alpha in when no per-point alpha was written', () => {

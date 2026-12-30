@@ -59,8 +59,14 @@ let root: Root;
 let host: HTMLDivElement;
 let latest: ReturnType<typeof useAudioMatch>;
 
-function Probe({ engineSnapshot }: { engineSnapshot: EngineSnapshot | null }) {
-  latest = useAudioMatch({ engineSnapshot, catalog });
+function Probe({
+  engineSnapshot,
+  aiPlays,
+}: {
+  engineSnapshot: EngineSnapshot | null;
+  aiPlays?: boolean;
+}) {
+  latest = useAudioMatch({ engineSnapshot, catalog, aiPlays });
   return null;
 }
 
@@ -125,5 +131,23 @@ describe('useAudioMatch', () => {
     });
     expect(searchCalls).toBe(0);
     expect(latest.audioMatchWithName).toBeNull();
+  });
+
+  test('an AI playing the stage takes the offer down and stops the search', async () => {
+    const engineSnapshot = snapshot();
+    await act(async () => {
+      root.render(createElement(Probe, { engineSnapshot }));
+    });
+    await act(async () => {
+      await Promise.resolve();
+      jest.advanceTimersByTime(12_001);
+    });
+    expect(latest.audioMatchWithName).not.toBeNull();
+
+    await act(async () => {
+      root.render(createElement(Probe, { engineSnapshot, aiPlays: true }));
+    });
+    expect(latest.audioMatchWithName).toBeNull();
+    expect(searchCalls).toBe(1);
   });
 });

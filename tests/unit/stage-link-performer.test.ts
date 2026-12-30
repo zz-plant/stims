@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { beforeEach, describe, expect, jest, test } from 'bun:test';
 import { playsOnScreen } from '../../scripts/mcp-preset-search.ts';
 import type { FlashRiskLevel } from '../../src/js/core/sensory-profile.ts';
 import {
@@ -14,6 +14,7 @@ import {
   StagePerformer,
   type StageView,
 } from '../../src/js/frontend/stage-link/performer.ts';
+import { getStageWords } from '../../src/js/frontend/stage-link/stage-words.ts';
 
 function entry(
   id: string,
@@ -234,6 +235,24 @@ describe('the visitor stays in charge', () => {
     expect((await performer.perform({ action: 'check' })).ok).toBe(true);
     expect(played).toEqual([]);
     expect(shown).toEqual([]);
+  });
+
+  test('a title and a line each come down on their own time', async () => {
+    jest.useFakeTimers();
+    try {
+      await performer.begin();
+      const say = (style: string, seconds: number) =>
+        performer.perform({ action: 'say', text: 'Hello', style, seconds });
+      await say('title', 5);
+      await say('line', 10);
+      jest.advanceTimersByTime(5_001);
+      expect(getStageWords().middle).toBeNull();
+      expect(getStageWords().line).not.toBeNull();
+      jest.advanceTimersByTime(5_000);
+      expect(getStageWords().line).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   test('disconnecting stops the music and forgets the scenes', async () => {

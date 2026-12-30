@@ -17,6 +17,8 @@
  *
  * It also requests every script and stylesheet the home page loads from
  * /assets/: a page whose bundle is missing still answers 200 and is blank.
+ * And it asks for one that does not exist there: a 404 that browsers may keep
+ * strands whoever loads the page during a release.
  *
  * scripts/site-release.ts runs the same checks before and after a production
  * deploy, and undoes the deploy when one that passed before it fails after.
@@ -39,6 +41,9 @@ const ENDPOINTS = [
 
 /** The home page's scripts and stylesheets, checked as one result. */
 const HOME_ASSETS = '/ (scripts and styles)';
+
+/** A hashed file no build makes. */
+const MISSING_ASSET = '/assets/no-such-file-00000000.js';
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -139,6 +144,30 @@ async function checkHomeAssets(baseUrl: string): Promise<EdgeResult> {
   }
 }
 
+async function checkMissingAsset(baseUrl: string): Promise<EdgeResult> {
+  const endpoint = MISSING_ASSET;
+  try {
+    const res = await fetch(`${baseUrl}${endpoint}`, {
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    await res.body?.cancel();
+    const caching = res.headers.get('cache-control') ?? 'no Cache-Control';
+    const kept = res.status === 404 && !caching.includes('no-store');
+    return {
+      endpoint,
+      detail: `HTTP/1.1 ${res.status} ${res.statusText}`,
+      failure: kept
+        ? {
+            kind: 'http',
+            reason: `Browsers may keep this 404 (${caching}); it needs no-store.`,
+          }
+        : null,
+    };
+  } catch (err: unknown) {
+    return requestFailure(endpoint, err);
+  }
+}
+
 /** Runs every check against `baseUrl` (no trailing slash). */
 export async function checkProductionEdge(
   baseUrl: string,
@@ -146,6 +175,7 @@ export async function checkProductionEdge(
   return Promise.all([
     ...ENDPOINTS.map((endpoint) => checkEndpoint(baseUrl, endpoint)),
     checkHomeAssets(baseUrl),
+    checkMissingAsset(baseUrl),
   ]);
 }
 

@@ -17,6 +17,7 @@ import {
   resetAccessibilityPreferenceState,
   setAccessibilityPreference,
 } from '../../src/js/core/accessibility-preferences.ts';
+import { installWeakDeviceSkipsForTests } from '../../src/js/core/preset-cost-signal.ts';
 import { saveLastSession } from '../../src/js/core/state/last-session-store.ts';
 import { AudioSourcePanel } from '../../src/js/frontend/AudioSourcePanel.tsx';
 import { BrowseSheetPanel } from '../../src/js/frontend/BrowseSheetPanel.tsx';
@@ -244,6 +245,25 @@ describe('Browse', () => {
       );
     } finally {
       rendered.dispose();
+    }
+  });
+
+  test('on a weak device, Browse lists the heavy presets and the random button leaves them out', () => {
+    const restoreMemory = replaceProperty(navigator, 'deviceMemory', 2);
+    installWeakDeviceSkipsForTests(['snakeskin', 'tokamak']);
+    const { rendered, started } = mountBrowse({ audioActive: false });
+    try {
+      expect(rendered.container.textContent).toContain('snakeskin');
+      expect(rendered.container.textContent).toContain('tokamak');
+      for (let press = 0; press < 20; press += 1) {
+        rendered.click(rendered.byLabel('Play a random preset'));
+      }
+      expect(new Set(started.map((start) => start.presetId))).toEqual(
+        new Set(['glowsticks']),
+      );
+    } finally {
+      rendered.dispose();
+      restoreMemory();
     }
   });
 

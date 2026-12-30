@@ -2,10 +2,10 @@
  * Named experience configurations saved on this device (#1790).
  *
  * A saved configuration is an experience manifest with a name, so a viewer
- * can come back to a familiar starting state, duplicate one to try a
- * variation, compare two, and export one explicitly. Storage follows the
- * named preset sets in `preset-sets.ts`: one bounded list under one key,
- * read defensively, written through the shared browser-storage helpers.
+ * can come back to a familiar starting state, share it as a link, or delete
+ * it. Storage follows the named preset sets in `preset-sets.ts`: one bounded
+ * list under one key, read defensively, written through the shared
+ * browser-storage helpers.
  *
  * Only manifests are stored and exported. Personal comfort settings (the
  * brightness ceiling, reduce flashing, motion scale) stay in
@@ -116,35 +116,5 @@ export function deleteSavedConfiguration(id: string): void {
     readSavedConfigurations().filter(
       (configuration) => configuration.manifest.id !== id,
     ),
-  );
-}
-
-function nextCopyId(baseId: string, taken: Set<string>): string {
-  const stem = baseId.replace(/-copy(?:-\d+)?$/u, '').slice(0, 52);
-  for (let n = 1; n < 1000; n += 1) {
-    const candidate = n === 1 ? `${stem}-copy` : `${stem}-copy-${n}`;
-    if (!taken.has(candidate)) return candidate;
-  }
-  return `${stem}-copy-${taken.size}`;
-}
-
-/** Save a copy under a new id, to try a variation without losing the original. */
-export function duplicateConfiguration(
-  id: string,
-  now: number = Date.now(),
-): SavedConfiguration | null {
-  const all = readSavedConfigurations();
-  const original = all.find(
-    (configuration) => configuration.manifest.id === id,
-  );
-  if (!original) return null;
-  const copyId = nextCopyId(
-    id,
-    new Set(all.map((configuration) => configuration.manifest.id)),
-  );
-  return saveConfiguration(
-    `${original.name} (copy)`,
-    { ...original.manifest, id: copyId },
-    now,
   );
 }

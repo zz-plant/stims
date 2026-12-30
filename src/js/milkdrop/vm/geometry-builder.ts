@@ -37,6 +37,7 @@ import type {
 import {
   computeWarpZoomDivisor,
   floorWarpZoomDivisor,
+  perPixelWritesWarp,
 } from '../warp-sample-transform.ts';
 import {
   clamp,
@@ -1626,31 +1627,6 @@ function createWarpSampler(
 }
 
 /**
- * The warp mesh, in the form the feedback pass draws it.
- *
- * MilkDrop warps the previous frame by drawing it onto this grid: each vertex
- * sits at its *transformed* position and carries the *lattice* position as its
- * texture coordinate, so the image is stretched by whatever the per-frame and
- * per-pixel equations did. The alternative — a fullscreen quad that recomputes
- * the transform from uniforms — can only express what fits in those uniforms,
- * which is why per-pixel warps had no effect on WebGL at all.
- *
- * Buffers are reused across frames; only their contents change.
- */
-const PER_PIXEL_WARP_TARGETS = new Set([
-  'dx',
-  'dy',
-  'zoom',
-  'zoomexp',
-  'rot',
-  'warp',
-  'sx',
-  'sy',
-  'cx',
-  'cy',
-]);
-
-/**
  * True when a preset's per-pixel code writes a warp variable — the only case
  * the uniform-driven warp cannot express, since it has one value per frame for
  * the whole screen.
@@ -1666,16 +1642,23 @@ export function presetNeedsWarpMesh(preset: MilkdropCompiledPreset): boolean {
   if (cached !== undefined) {
     return cached;
   }
-  const statements = preset.ir.perPixelStatements;
-  const result =
-    Boolean(statements && statements.length > 0) &&
-    statements!.some((statement) =>
-      PER_PIXEL_WARP_TARGETS.has(statement.target.toLowerCase()),
-    );
+  const result = perPixelWritesWarp(preset.ir.perPixelStatements);
   presetNeedsWarpMeshCache.set(preset, result);
   return result;
 }
 
+/**
+ * The warp mesh, in the form the feedback pass draws it.
+ *
+ * MilkDrop warps the previous frame by drawing it onto this grid: each vertex
+ * sits at its *transformed* position and carries the *lattice* position as its
+ * texture coordinate, so the image is stretched by whatever the per-frame and
+ * per-pixel equations did. The alternative — a fullscreen quad that recomputes
+ * the transform from uniforms — can only express what fits in those uniforms,
+ * which is why per-pixel warps had no effect on WebGL at all.
+ *
+ * Buffers are reused across frames; only their contents change.
+ */
 export function buildWarpField(
   meshField: MeshField,
   geometryState: GeometryBuilderState,

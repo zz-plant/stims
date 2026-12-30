@@ -15,6 +15,8 @@
  * - a hard deadline, so a wedged or slow compile delays the switch by a
  *   bounded amount and then falls back to starting the fade exactly as it
  *   does today;
+ * - the pictures an incoming preset samples, fetched before it goes on stage
+ *   on either backend and in every mode, so it never opens on a missing one;
  * - a currency check, so a switch superseded during its warm-up window (a
  *   rapid second switch) never applies out of order.
  *
@@ -53,6 +55,24 @@ export type MilkdropPresetPipelineWarmupGate = (
  */
 export const PRESET_PIPELINE_WARMUP_DEADLINE_MS = 1500;
 
+/** Settles with `work`, or with false at the deadline. Never rejects: a
+ * failed warm-up or picture falls back to switching without it. */
+function withDeadline(work: Promise<unknown>, deadlineMs: number) {
+  return new Promise<boolean>((resolve) => {
+    const timer = setTimeout(() => resolve(false), deadlineMs);
+    work.then(
+      () => {
+        clearTimeout(timer);
+        resolve(true);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(false);
+      },
+    );
+  });
+}
+
 /**
  * Builds the gate. `wantsBlendTransition` should read the live preference
  * (transition mode plus duration, and any armed manual crossfade) — a switch
@@ -65,6 +85,7 @@ export function createMilkdropPresetPipelineWarmupGate({
   isAgentMode,
   isPreviewMode,
   wantsBlendTransition,
+  loadPictures,
   deadlineMs = PRESET_PIPELINE_WARMUP_DEADLINE_MS,
 }: {
   getAdapter: () => MilkdropRendererAdapter | null;
@@ -72,6 +93,9 @@ export function createMilkdropPresetPipelineWarmupGate({
   isAgentMode: () => boolean;
   isPreviewMode: () => boolean;
   wantsBlendTransition: () => boolean;
+  /** Fetches the pictures a preset samples, within its own time limit; null
+   * when all are here already. */
+  loadPictures?: (compiled: MilkdropCompiledPreset) => Promise<void> | null;
   /** Overridable so tests can expire the deadline deterministically. */
   deadlineMs?: number;
 }): MilkdropPresetPipelineWarmupGate {
@@ -84,7 +108,23 @@ export function createMilkdropPresetPipelineWarmupGate({
    * preset. */
   let pending: { presetId: string; done: Promise<boolean> } | null = null;
 
-  return (compiled) => {
+  /** The same single slot for pictures. Keyed on the compiled preset, so
+   * both arrivals of one switch share one load (and one random draw) while
+   * choosing the preset again later starts a new one. */
+  let pictures: {
+    compiled: MilkdropCompiledPreset;
+    done: Promise<boolean> | null;
+  } | null = null;
+
+  const waitForPictures = (compiled: MilkdropCompiledPreset) => {
+    if (pictures?.compiled !== compiled) {
+      const loading = loadPictures?.(compiled) ?? null;
+      pictures = { compiled, done: loading && loading.then(() => true) };
+    }
+    return pictures.done;
+  };
+
+  const warmPipelines = (compiled: MilkdropCompiledPreset) => {
     const adapter = getAdapter();
     const warm = adapter?.warmupPreset;
     if (
@@ -97,30 +137,29 @@ export function createMilkdropPresetPipelineWarmupGate({
     ) {
       return null;
     }
-    if (pending?.presetId === compiled.source.id) {
-      return pending.done;
-    }
-    const done = new Promise<boolean>((resolve) => {
-      let settled = false;
-      const finish = (warmed: boolean) => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        clearTimeout(deadlineTimer);
-        resolve(warmed);
+    if (pending?.presetId !== compiled.source.id) {
+      pending = {
+        presetId: compiled.source.id,
+        // A failed compile falls back to today's synchronous first-frame
+        // compilation, which is the old behavior rather than a new failure.
+        done: withDeadline(
+          Promise.resolve(warm.call(adapter, compiled)),
+          deadlineMs,
+        ),
       };
-      const deadlineTimer = setTimeout(() => finish(false), deadlineMs);
-      // The warm-up never rejects into the switch: a failed compile falls
-      // back to today's synchronous first-frame compilation, which is the
-      // old behavior rather than a new failure.
-      Promise.resolve(warm.call(adapter, compiled)).then(
-        () => finish(true),
-        () => finish(false),
-      );
-    });
-    pending = { presetId: compiled.source.id, done };
-    return done;
+    }
+    return pending.done;
+  };
+
+  return (compiled) => {
+    const picturesReady = waitForPictures(compiled);
+    const pipelinesReady = warmPipelines(compiled);
+    if (!picturesReady || !pipelinesReady) {
+      return picturesReady ?? pipelinesReady;
+    }
+    return Promise.all([picturesReady, pipelinesReady]).then((ready) =>
+      ready.every(Boolean),
+    );
   };
 }
 

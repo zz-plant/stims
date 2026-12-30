@@ -152,6 +152,27 @@ export function perPixelWritesWarpTransform(
   });
 }
 
+const PER_PIXEL_WARP_TARGETS: ReadonlySet<string> = new Set([
+  ...WARP_TRANSFORM_TARGETS,
+  'dx',
+  'dy',
+  'zoom',
+  'rot',
+  'warp',
+]);
+
+/**
+ * True when per-pixel code moves the picture at all. WebGL then warps through
+ * a mesh that already carries the whole transform; see presetNeedsWarpMesh.
+ */
+export function perPixelWritesWarp(
+  statements: ReadonlyArray<{ target: string }> | null | undefined,
+): boolean {
+  return (statements ?? []).some((statement) =>
+    PER_PIXEL_WARP_TARGETS.has(statement.target.toLowerCase()),
+  );
+}
+
 export type WarpSampleTransformInput = {
   /** Screen uv minus 0.5. x right, y UP (the node graph's `centeredUv`). */
   centeredX: number;

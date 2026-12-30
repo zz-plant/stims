@@ -75,6 +75,7 @@ import {
   dropRedundantDraft,
 } from './draft-persistence.ts';
 import { createMilkdropEditorSession } from './editor-session';
+import { loadPresetPictures } from './preset-pictures.ts';
 import type { MilkdropPresetRenderPreview } from './preset-preview.ts';
 import { encodePresetPreviewImage } from './preset-preview.ts';
 import type { MilkdropRendererAdapter } from './renderer-types';
@@ -824,10 +825,10 @@ export function createMilkdropExperience({
   } | null = null;
 
   /**
-   * Pre-fade pipeline warm-up gate for preset switches (WebGPU only): the
-   * incoming preset's GPU pipelines compile before the fade begins, so the
-   * first blended frames submit cache hits instead of the 258–433ms single
-   * frames a 120Hz hardware tab measured at blend start. Bounded and
+   * What a preset switch waits for: the pictures the incoming preset samples
+   * and, on WebGPU, its GPU pipelines. Those compile before the fade begins,
+   * so the first blended frames submit cache hits instead of the 258–433ms
+   * single frames a 120Hz hardware tab measured at blend start. Bounded and
    * fallback-safe by construction — see runtime/preset-switch-warmup.ts.
    */
   const cloneBlendStateForTransition = createBlendStateCloner();
@@ -840,6 +841,7 @@ export function createMilkdropExperience({
     wantsBlendTransition: () =>
       pendingManualCrossfade ||
       (transitionMode === 'blend' && blendDuration > 0),
+    loadPictures: (compiled) => loadPresetPictures(compiled, activeBackend),
   });
 
   const beginPresetTransition = () => {
@@ -965,10 +967,8 @@ export function createMilkdropExperience({
     excludeFromRandom: (entry) =>
       (getActiveAccessibilityPreference().reduceFlashing &&
         hiddenByFlashPreference(entry.sensoryProfile)) ||
-      // Low-tier devices also skip presets the perf corpus measured as too
-      // frame-hungry to hold 60fps on weak hardware. Inert while the
-      // frame-cost sidecar holds no measurement for the preset — see
-      // core/preset-cost-signal.ts for the no-signal contract.
+      // Low-tier devices also skip presets timed as too heavy for them even
+      // at the lowest quality (core/preset-cost-signal.ts).
       shouldSkipPresetForDeviceTier(entry.id) ||
       // A stream overlay (`?stream=1`) shows measured-safe presets only.
       (isStreamModeRequested() && !isSafeForStream(entry.sensoryProfile)),

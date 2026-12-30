@@ -366,4 +366,15 @@ describe('GPU field tier differential', () => {
     });
     expect(lowered).toBeGreaterThan(500);
   }, 60000);
+
+  test('keeps whole numbers too large for the GPU on the CPU', () => {
+    // hexcollie-hairy-colors rolls its own random numbers this way. The GPU
+    // clamps the product to 2147483520, so every point got the same number.
+    const lower = (source: string) => {
+      const block = parseProgram([source]);
+      return block ? lowerGpuFieldProgram(block, { registerInputs: [] }) : null;
+    };
+    expect(lower('dx = (x * 321572340875) % 10000000 / 10000000')).toBeNull();
+    expect(lower('dx = (x * 32157) % 1000 / 1000')).not.toBeNull();
+  });
 });

@@ -613,7 +613,13 @@ export function buildDirectShaderSwizzleValue(
   property: string,
 ): ShaderNodeValue | null {
   if (value.kind === 'scalar') {
-    return null;
+    // HLSL swizzles a float (`lum(ret).xxx`): every component is the float.
+    if (!/^(?:[xyzw]{1,4}|[rgba]{1,4})$/iu.test(property)) {
+      return null;
+    }
+    return property.length === 1
+      ? value
+      : coerceShaderValue(value, vectorKind(property.length));
   }
   const swizzle = resolveShaderSwizzle(value.kind, property);
   if (!swizzle) {
@@ -637,6 +643,58 @@ export function buildDirectShaderSwizzleValue(
     componentNodes[2],
     componentNodes[3],
   );
+}
+
+const VECTOR_KINDS = ['scalar', 'vec2', 'vec3', 'vec4'] as const;
+
+function vectorKind(width: number) {
+  return VECTOR_KINDS[Math.min(4, Math.max(1, width)) - 1] ?? 'scalar';
+}
+
+/** Components in a scalar or vector value; a mat2 is packed as its four. */
+function shaderValueWidth(kind: ShaderNodeValue['kind']): number {
+  return kind === 'mat2' ? 4 : VECTOR_KINDS.indexOf(kind as 'vec2') + 1;
+}
+
+/**
+ * `vecN(...)` from any split of components across arguments: one scalar
+ * splats, spare components are cut off (`vec3(roam_cos)`), and a short call
+ * pads with zeros. The same results as GLSL's constructors and the
+ * milkdropVec3/milkdropVec4 overloads WebGL compiles.
+ */
+export function buildShaderVector(
+  width: 2 | 3 | 4,
+  args: ShaderNodeValue[],
+): ShaderNodeValue | null {
+  if (args.length === 0) {
+    return null;
+  }
+  const kind = vectorKind(width);
+  if (args.length === 1 && args[0]) {
+    return coerceShaderValue(args[0], kind);
+  }
+  const components: any[] = [];
+  for (const arg of args) {
+    if (isShaderLargeMatrixKind(arg.kind)) {
+      return null;
+    }
+    const argWidth = shaderValueWidth(arg.kind);
+    for (let i = 0; i < argWidth && components.length < width; i += 1) {
+      components.push(
+        argWidth === 1
+          ? arg.node
+          : [arg.node.x, arg.node.y, arg.node.z, arg.node.w][i],
+      );
+    }
+  }
+  while (components.length < width) {
+    components.push(float(0));
+  }
+  return width === 2
+    ? shaderVec2(components[0], components[1])
+    : width === 3
+      ? shaderVec3(components[0], components[1], components[2])
+      : shaderVec4(components[0], components[1], components[2], components[3]);
 }
 
 export function resolveDirectShaderConstructorPattern(
@@ -680,7 +738,8 @@ export function coerceShaderValue(
     return shaderMat2(shaderVec2(v, float(0)), shaderVec2(float(0), v));
   }
   if (target === 'scalar') {
-    return shaderFloat(value.node);
+    // HLSL keeps a vector's first component when a float is wanted.
+    return shaderFloat(value.node.x);
   }
   if (target === 'vec2') {
     if (value.kind === 'scalar') {
@@ -737,21 +796,24 @@ export function getShaderResultKind(
   if (left.kind === 'mat2' || right.kind === 'mat2') {
     return 'mat2';
   }
-  if (left.kind === 'vec4' || right.kind === 'vec4') {
-    return 'vec4';
+  // A scalar promotes to the other side's width. Two vectors of different
+  // widths meet at the narrower one, as in HLSL and the milkdropAdd/Mul
+  // overloads WebGL compiles; widening the short one with zeros instead
+  // turned `texsize * uv` into a vec4 with two dead components.
+  if (left.kind === 'scalar') {
+    return right.kind;
   }
-  if (left.kind === 'vec3' || right.kind === 'vec3') {
-    return 'vec3';
+  if (right.kind === 'scalar') {
+    return left.kind;
   }
-  if (left.kind === 'vec2' || right.kind === 'vec2') {
-    return 'vec2';
-  }
-  return 'scalar';
+  return vectorKind(
+    Math.min(shaderValueWidth(left.kind), shaderValueWidth(right.kind)),
+  );
 }
 
+/** Truthiness as 0 or 1, per component for a vector. */
 export function toShaderBool(value: ShaderNodeValue) {
-  const scalarValue = coerceShaderValue(value, 'scalar');
-  return step(0.0001, abs(scalarValue.node));
+  return step(0.0001, abs(value.node));
 }
 
 /**
@@ -781,6 +843,15 @@ function createSafeDivisorNode(right: any) {
   const magnitude = max(abs(right), DIVIDE_EPSILON);
   const signedFloor = select(right.lessThan(0), magnitude.mul(-1), magnitude);
   return select(abs(right).lessThan(DIVIDE_EPSILON), signedFloor, right);
+}
+
+/**
+ * pow() with the base floored at zero. A negative base is NaN, and one NaN
+ * pixel written to the feedback spreads until the whole picture is flat.
+ * WebGL compiles every preset pow() as milkdropPow, which has the same floor.
+ */
+export function createPowNode(base: any, exponent: any) {
+  return pow(max(base, 0), exponent);
 }
 
 function createDivideNode(left: any, right: any) {
@@ -816,8 +887,8 @@ export function applyShaderBinaryNode(
   right: ShaderNodeValue,
 ): ShaderNodeValue {
   if (operator === '&&' || operator === '||') {
-    const leftBool = toShaderBool(left);
-    const rightBool = toShaderBool(right);
+    const leftBool = toShaderBool(coerceShaderValue(left, 'scalar'));
+    const rightBool = toShaderBool(coerceShaderValue(right, 'scalar'));
     return shaderFloat(
       operator === '&&'
         ? leftBool.mul(rightBool)
@@ -887,7 +958,7 @@ export function applyShaderBinaryNode(
     case '%':
       return shaderValueFromNode(createModNode(lhs, rhs), kind);
     case '^':
-      return shaderValueFromNode(pow(lhs, rhs), kind);
+      return shaderValueFromNode(createPowNode(lhs, rhs), kind);
     case '<':
     case '<=':
     case '>':

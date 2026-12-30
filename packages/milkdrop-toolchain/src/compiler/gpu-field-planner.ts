@@ -277,6 +277,14 @@ function lowerGpuFieldIdentifier(identifier: string) {
   return normalized;
 }
 
+/**
+ * The largest whole number milkdropTruncInt keeps. Presets roll their own
+ * random numbers with `(sample * 321572340875) % 10000000`; on the GPU that
+ * product is clamped to this, every point gets the same number, and
+ * hexcollie-hairy-colors drew one line where the CPU draws 512.
+ */
+const GPU_FIELD_LITERAL_LIMIT = 2147483520;
+
 function lowerGpuFieldExpression(
   expression: MilkdropExpressionNode,
   allowedIdentifiers: Set<string>,
@@ -287,7 +295,9 @@ function lowerGpuFieldExpression(
   }
   switch (expression.type) {
     case 'literal':
-      return expression;
+      return Math.abs(expression.value) < GPU_FIELD_LITERAL_LIMIT
+        ? expression
+        : null;
     case 'identifier': {
       const identifier = lowerGpuFieldIdentifier(expression.name);
       return allowedIdentifiers.has(identifier)

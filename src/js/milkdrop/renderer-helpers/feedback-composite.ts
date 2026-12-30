@@ -9,8 +9,12 @@ import { milkdropTranslationToSampleOffset } from '../warp-sample-transform.ts';
 
 // Mirrors the WebGL manager's blurEnabled gate: the warp/comp feedback loop
 // only reads blur1Tex/blur2Tex/blur3Tex when a preset's shader bodies sample
-// them, so everything else can skip the blur passes.
-const BLUR_TEXTURE_SAMPLE_PATTERN = /texture2D\s*\(\s*blur[123]Tex\b/i;
+// them, so everything else can skip the blur passes. The text tested here is
+// the preset's own, so it may still say GetBlur1(uv) or tex2D(sampler_blur1,
+// uv): matching only the rewritten texture2D(blur1Tex, uv) left 496 presets
+// reading blur targets nobody had drawn, which is black.
+const BLUR_TEXTURE_SAMPLE_PATTERN =
+  /\bgetblur[123]\s*\(|\(\s*(?:sampler_)?blur[123](?:tex)?\s*,/iu;
 
 /**
  * One per-frame warp variable off the VM's variable bag, guarded: the bag is

@@ -15,7 +15,10 @@ import { MILKDROP_EEL_CLOSE_FACTOR } from 'milkdrop-toolchain/src/compiler/eel-f
 import type { Data3DTexture } from 'three';
 import { TSL } from 'three/webgpu';
 import { resolveDirectShaderSamplerBinding } from './feedback-manager-webgpu-bindings.ts';
-import { createScreenSampleUvNode } from './feedback-manager-webgpu-composite.ts';
+import {
+  bindPresetPicture,
+  createScreenSampleUvNode,
+} from './feedback-manager-webgpu-composite.ts';
 import {
   getShaderEnvValue,
   type ShaderNodeEnv,
@@ -23,9 +26,11 @@ import {
 import {
   applyShaderBinaryNode,
   buildDirectShaderSwizzleValue,
+  buildShaderVector,
   coerceShaderValue,
   createComparisonNode,
   createModNode,
+  createPowNode,
   diagonalShaderMatrix,
   getShaderResultKind,
   isShaderLargeMatrixKind,
@@ -92,6 +97,7 @@ const {
   sign,
   sin,
   smoothstep,
+  sqrt,
   step,
   tan,
   texture,
@@ -197,25 +203,216 @@ function resolveDirectShaderTextureNode(
     case 'noisevol':
       return uniforms.noisevolTex;
     case 'perlin':
-      return uniforms.perlinTex;
+      return bindPresetPicture('perlin', uniforms.perlinTex);
     case 'simplex':
-      return uniforms.simplexTex;
+      return bindPresetPicture('simplex', uniforms.simplexTex);
     case 'voronoi':
-      return uniforms.voronoiTex;
+      return bindPresetPicture('voronoi', uniforms.voronoiTex);
     case 'aura':
-      return uniforms.auraTex;
+      return bindPresetPicture('aura', uniforms.auraTex);
     case 'caustics':
-      return uniforms.causticsTex;
+      return bindPresetPicture('caustics', uniforms.causticsTex);
     case 'pattern':
-      return uniforms.patternTex;
+      return bindPresetPicture('pattern', uniforms.patternTex);
     case 'fractal':
-      return uniforms.fractalTex;
+      return bindPresetPicture('fractal', uniforms.fractalTex);
     case 'video':
       return uniforms.videoTex;
     case 'glyph':
-      return uniforms.glyphTex;
+      return bindPresetPicture('glyph', uniforms.glyphTex);
     case 'organic':
-      return uniforms.organicTex;
+      return bindPresetPicture('organic', uniforms.organicTex);
+    default:
+      return null;
+  }
+}
+
+/** A texture read, as wide as WebGL makes it in the same kind of body. */
+function sampleValue(env: ShaderNodeEnv, sample: any): ShaderNodeValue {
+  return env.nativeBody
+    ? makeShaderValue('vec4', sample)
+    : makeShaderValue('vec3', sample.rgb);
+}
+
+const VECTOR_CONSTRUCTOR_WIDTHS: Readonly<Record<string, 2 | 3 | 4>> = {
+  vec2: 2,
+  float2: 2,
+  half2: 2,
+  vec3: 3,
+  float3: 3,
+  half3: 3,
+  milkdropvec3: 3,
+  vec4: 4,
+  float4: 4,
+  half4: 4,
+  milkdropvec4: 4,
+};
+
+/**
+ * The preamble functions the compiler writes into a native body, or the body
+ * calls undeclared: what MILKDROP_AUX_SAMPLING_HELPERS in
+ * feedback-shader-library.ts gives WebGL. A name missing here drops the whole
+ * statement, and a warp body without its `ret` line repeats the last frame
+ * until it is flat black or white.
+ */
+function compilePreambleHelperNode(
+  name: string,
+  args: ShaderNodeValue[],
+): ShaderNodeValue | null {
+  const [first, second] = args;
+  if (!first) {
+    return null;
+  }
+  switch (name) {
+    // MilkDrop's luminance weights. A float is promoted to float3 first, a
+    // float2 meets the weights' first two components.
+    case 'lum':
+      return first.kind === 'scalar'
+        ? shaderFloat(first.node.mul(1.1))
+        : shaderFloat(
+            first.kind === 'vec2'
+              ? dot(first.node, vec2(0.32, 0.49))
+              : dot(
+                  coerceShaderValue(first, 'vec3').node,
+                  vec3(0.32, 0.49, 0.29),
+                ),
+          );
+    case 'milkdropscalar':
+      return coerceShaderValue(first, 'scalar');
+    // Every texture read below applies the preset's wrap mode itself, so the
+    // compiler's own wrap call only has to hand the coordinate through.
+    case 'sampleuv':
+      return coerceShaderValue(first, 'vec2');
+    case 'milkdropadd':
+      return second ? applyShaderBinaryNode('+', first, second) : null;
+    case 'milkdropsub':
+      return second ? applyShaderBinaryNode('-', first, second) : null;
+    case 'milkdropmul':
+      return second ? applyShaderBinaryNode('*', first, second) : null;
+    case 'milkdropdiv':
+      return second ? applyShaderBinaryNode('/', first, second) : null;
+    default:
+      return null;
+  }
+}
+
+/** Truncate-then-remainder, as milkdropIntMod: `mod(2 * x, 4)` steps. */
+function createEelIntModNode(left: any, right: any) {
+  const divisor = trunc(right);
+  const zero = divisor.equal(0);
+  const dividend = trunc(left);
+  const safeDivisor = select(zero, float(1), divisor);
+  return select(
+    zero,
+    float(0),
+    dividend.sub(trunc(dividend.div(safeDivisor)).mul(safeDivisor)),
+  );
+}
+
+/** JS `**`, as milkdropPow: a negative base is real for whole powers. */
+function createEelPowNode(base: any, exponent: any) {
+  const magnitude = pow(abs(base), exponent);
+  const whole = trunc(exponent).equal(exponent);
+  const odd = abs(trunc(exponent)).mod(2).equal(1);
+  const signed = select(
+    base.lessThan(0),
+    select(whole, select(odd, magnitude.mul(-1), magnitude), float(0)),
+    magnitude,
+  );
+  return select(
+    exponent.equal(0),
+    float(1),
+    select(base.equal(0), float(0), signed),
+  );
+}
+
+function compileEelOperatorNode(operator: string, left: any, right: any) {
+  switch (operator) {
+    case '/':
+      return select(
+        right.equal(0),
+        float(0),
+        left.div(select(right.equal(0), float(1), right)),
+      );
+    case '%':
+      return createEelIntModNode(left, right);
+    case '^':
+      return createEelPowNode(left, right);
+    default:
+      return null;
+  }
+}
+
+/** Cells of value noise across the screen: about the CPU warp mesh. */
+const EEL_RAND_CELLS = 48;
+
+/**
+ * `rand()` in a per-pixel block. The CPU draws one number per mesh vertex and
+ * the warp interpolates between them, so this does the same on a lattice. Each
+ * call in the block gets its own numbers: two draws are two rolls, not one.
+ */
+function createEelRandNode(env: ShaderNodeEnv, whole: any) {
+  const call = env.randCalls ?? 0;
+  env.randCalls = call + 1;
+  const at = env.perPixelUv.mul(EEL_RAND_CELLS).toVar();
+  const cell = floor(at);
+  const inside = at.sub(cell).toVar();
+  const roll = (x: number, y: number) =>
+    whole(
+      fract(
+        sin(
+          dot(cell.add(vec2(x, y)), vec2(12.9898, 78.233)).add(
+            fract(env.uniforms.signalTime.mul(7.31))
+              .mul(41.17)
+              .add(call * 17.31),
+          ),
+        ).mul(43758.5453),
+      ),
+    );
+  return mix(
+    mix(roll(0, 0), roll(1, 0), inside.x),
+    mix(roll(0, 1), roll(1, 1), inside.x),
+    inside.y,
+  );
+}
+
+/** The EEL functions that differ from the shader intrinsic of that name. */
+function compileEelFunctionNode(
+  name: string,
+  args: ShaderNodeValue[],
+  env: ShaderNodeEnv,
+): ShaderNodeValue | null {
+  const [first, second, third] = args.map((arg) => arg.node);
+  if (!first) {
+    return null;
+  }
+  switch (name) {
+    case 'mod':
+      return second ? shaderFloat(createEelIntModNode(first, second)) : null;
+    case 'pow':
+      return second ? shaderFloat(createEelPowNode(first, second)) : null;
+    case 'sqrt':
+      return shaderFloat(sqrt(abs(first)));
+    case 'int':
+      return shaderFloat(floor(first));
+    case 'if':
+      return second && third
+        ? shaderFloat(
+            select(
+              abs(first).greaterThan(MILKDROP_EEL_CLOSE_FACTOR),
+              second,
+              third,
+            ),
+          )
+        : null;
+    case 'rand':
+      return shaderFloat(
+        createEelRandNode(env, (roll: any) => roll.mul(first)),
+      );
+    case 'randint':
+      return shaderFloat(
+        createEelRandNode(env, (roll: any) => floor(roll.mul(first))),
+      );
     default:
       return null;
   }
@@ -248,7 +445,10 @@ export function compileShaderExpressionNode(
           operand.kind,
         );
       }
-      return shaderFloat(float(1).sub(toShaderBool(operand)));
+      return shaderValueFromNode(
+        float(1).sub(toShaderBool(operand)),
+        operand.kind,
+      );
     }
     case 'binary': {
       if (node.operator === '=') {
@@ -258,6 +458,16 @@ export function compileShaderExpressionNode(
       const right = compileShaderExpressionNode(node.right, env, depth + 1);
       if (!left || !right) {
         return null;
+      }
+      if (env.perPixelUv) {
+        const eel = compileEelOperatorNode(
+          node.operator,
+          left.node,
+          right.node,
+        );
+        if (eel) {
+          return shaderFloat(eel);
+        }
       }
       return applyShaderBinaryNode(node.operator, left, right);
     }
@@ -357,90 +567,21 @@ export function compileShaderExpressionNode(
       ) {
         return null;
       }
+      const matrixName = name.replace(/^float([234])x\1$/u, 'mat$1');
+      const vectorWidth = VECTOR_CONSTRUCTOR_WIDTHS[name];
+      if (vectorWidth) {
+        return buildShaderVector(vectorWidth, args);
+      }
+      const helper = env.perPixelUv
+        ? compileEelFunctionNode(name, args, env)
+        : compilePreambleHelperNode(name, args);
+      if (helper) {
+        return helper;
+      }
       const constructorPattern = resolveDirectShaderConstructorPattern(
-        name,
+        matrixName,
         args.map((entry) => entry.kind),
       );
-      if (constructorPattern === 'vec2-pair') {
-        return shaderVec2(
-          coerceShaderValue(args[0], 'scalar').node,
-          coerceShaderValue(args[1], 'scalar').node,
-        );
-      }
-      if (constructorPattern === 'vec2-splat') {
-        const scalar = coerceShaderValue(args[0], 'scalar').node;
-        return shaderVec2(scalar, scalar);
-      }
-      if (constructorPattern === 'vec2-copy') {
-        return args[0];
-      }
-      if (constructorPattern === 'vec3-triple') {
-        return shaderVec3(
-          coerceShaderValue(args[0], 'scalar').node,
-          coerceShaderValue(args[1], 'scalar').node,
-          coerceShaderValue(args[2], 'scalar').node,
-        );
-      }
-      if (constructorPattern === 'vec3-vec2-scalar') {
-        return shaderVec3(
-          args[0].node.x,
-          args[0].node.y,
-          coerceShaderValue(args[1], 'scalar').node,
-        );
-      }
-      if (constructorPattern === 'vec3-scalar-vec2') {
-        return shaderVec3(
-          coerceShaderValue(args[0], 'scalar').node,
-          args[1].node.x,
-          args[1].node.y,
-        );
-      }
-      if (constructorPattern === 'vec3-splat') {
-        const scalar = coerceShaderValue(args[0], 'scalar').node;
-        return shaderVec3(scalar, scalar, scalar);
-      }
-      if (constructorPattern === 'vec3-copy') {
-        return args[0];
-      }
-      if (constructorPattern === 'vec4-quad') {
-        return shaderVec4(
-          coerceShaderValue(args[0], 'scalar').node,
-          coerceShaderValue(args[1], 'scalar').node,
-          coerceShaderValue(args[2], 'scalar').node,
-          coerceShaderValue(args[3], 'scalar').node,
-        );
-      }
-      if (constructorPattern === 'vec4-vec3-scalar') {
-        return shaderVec4(
-          args[0].node.x,
-          args[0].node.y,
-          args[0].node.z,
-          coerceShaderValue(args[1], 'scalar').node,
-        );
-      }
-      if (constructorPattern === 'vec4-scalar-vec3') {
-        return shaderVec4(
-          coerceShaderValue(args[0], 'scalar').node,
-          args[1].node.x,
-          args[1].node.y,
-          args[1].node.z,
-        );
-      }
-      if (constructorPattern === 'vec4-vec2-vec2') {
-        return shaderVec4(
-          args[0].node.x,
-          args[0].node.y,
-          args[1].node.x,
-          args[1].node.y,
-        );
-      }
-      if (constructorPattern === 'vec4-splat') {
-        const scalar = coerceShaderValue(args[0], 'scalar').node;
-        return shaderVec4(scalar, scalar, scalar, scalar);
-      }
-      if (constructorPattern === 'vec4-copy') {
-        return args[0];
-      }
       if (constructorPattern === 'mat2-quad') {
         // GLSL column-major: mat2(a, b, c, d) → col0=(a, b), col1=(c, d).
         const s0 = coerceShaderValue(args[0], 'scalar').node;
@@ -454,6 +595,13 @@ export function compileShaderExpressionNode(
           coerceShaderValue(args[0], 'vec2'),
           coerceShaderValue(args[1], 'vec2'),
         );
+      }
+      if (
+        matrixName === 'mat2' &&
+        args.length === 1 &&
+        args[0].kind === 'vec4'
+      ) {
+        return coerceShaderValue(args[0], 'mat2');
       }
       if (constructorPattern === 'mat2-splat') {
         return coerceShaderValue(args[0], 'mat2');
@@ -555,11 +703,11 @@ export function compileShaderExpressionNode(
         }
         const noiseName = NOISE_IDENTIFIER_TO_NAME[rawSourceName];
         if (noiseName) {
-          return makeShaderValue(
-            'vec3',
+          return sampleValue(
+            env,
             getNoiseNode(noiseName).sample(
               coerceShaderValue(coordinate, 'vec2').node,
-            ).rgb,
+            ),
           );
         }
         const explicitVolumeSample = name === 'tex3d' || name === 'texture3d';
@@ -582,42 +730,42 @@ export function compileShaderExpressionNode(
           coordinate.kind === 'vec3' ? coordinate.node.z : float(0);
         if (resolvedBinding.canonicalSource === 'main') {
           if (env.sampleMainNode) {
-            return makeShaderValue('vec3', env.sampleMainNode(sampleUv));
+            return sampleValue(env, vec4(env.sampleMainNode(sampleUv), 1));
           }
-          return makeShaderValue(
-            'vec3',
+          return sampleValue(
+            env,
             env.uniforms.currentTex.sample(
               env.sampleUvNode(sampleUv, env.uniforms.textureWrap),
-            ).rgb,
+            ),
           );
         }
         if (
           resolvedBinding.canonicalSource === 'pw_main' ||
           resolvedBinding.canonicalSource === 'pc_main'
         ) {
-          return makeShaderValue(
-            'vec3',
+          return sampleValue(
+            env,
             env.uniforms.previousTex.sample(
               env.sampleUvNode(sampleUv, env.uniforms.textureWrap),
-            ).rgb,
+            ),
           );
         }
         if (resolvedBinding.canonicalSource === 'fc_main') {
-          return makeShaderValue(
-            'vec3',
+          return sampleValue(
+            env,
             env.uniforms.warpTex.sample(
               env.sampleUvNode(sampleUv, env.uniforms.textureWrap),
-            ).rgb,
+            ),
           );
         }
-        return makeShaderValue(
-          'vec3',
+        return sampleValue(
+          env,
           env.sampleAuxTextureNode.sampleStatic(
             resolvedBinding.canonicalSource,
             sampleDimension,
             sampleUv,
             sampleZ,
-          ).rgb,
+          ),
         );
       }
       if (
@@ -629,11 +777,11 @@ export function compileShaderExpressionNode(
           coordinate.kind === 'vec3'
             ? coordinate.node
             : vec3(coerceShaderValue(coordinate, 'vec2').node, 0);
-        return makeShaderValue(
-          'vec3',
+        return sampleValue(
+          env,
           getNoiseNode(
             name === 'samplenoisevolumehq' ? 'volumeHq' : 'volumeLq',
-          ).sample(at).rgb,
+          ).sample(at),
         );
       }
       if (
@@ -713,12 +861,19 @@ export function compileShaderExpressionNode(
         const resultKind = getShaderResultKind(args[0], args[1]);
         const left = coerceShaderValue(args[0], resultKind).node;
         const right = coerceShaderValue(args[1], resultKind).node;
-        const amount = coerceShaderValue(args[2], 'scalar').node;
+        const amount =
+          args[2].kind === 'scalar'
+            ? args[2].node
+            : coerceShaderValue(args[2], resultKind).node;
         return shaderValueFromNode(mix(left, right, amount), resultKind);
       }
       if (name === 'if' && args.length >= 3) {
-        const condition = toShaderBool(args[0]);
         const resultKind = getShaderResultKind(args[1], args[2]);
+        const condition = toShaderBool(
+          args[0].kind === 'scalar'
+            ? args[0]
+            : coerceShaderValue(args[0], resultKind),
+        );
         const whenTrue = coerceShaderValue(args[1], resultKind).node;
         const whenFalse = coerceShaderValue(args[2], resultKind).node;
         return shaderValueFromNode(
@@ -773,7 +928,7 @@ export function compileShaderExpressionNode(
       if (name === 'pow' && args.length >= 2) {
         const resultKind = getShaderResultKind(args[0], args[1]);
         return shaderValueFromNode(
-          pow(
+          createPowNode(
             coerceShaderValue(args[0], resultKind).node,
             coerceShaderValue(args[1], resultKind).node,
           ),
@@ -830,7 +985,12 @@ export function compileShaderExpressionNode(
         return shaderFloat(length(args[0].node));
       }
       if (name === 'dot' && args.length >= 2) {
-        return shaderFloat(dot(args[0].node, args[1].node));
+        const kind = getShaderResultKind(args[0], args[1]);
+        const left = coerceShaderValue(args[0], kind).node;
+        const right = coerceShaderValue(args[1], kind).node;
+        return shaderFloat(
+          kind === 'scalar' ? left.mul(right) : dot(left, right),
+        );
       }
       if (name === 'above' && args.length >= 2) {
         return shaderFloat(
@@ -858,6 +1018,22 @@ export function compileShaderExpressionNode(
             float(1),
             float(0),
           ),
+        );
+      }
+      if (name === 'equal' && args.length >= 2) {
+        // GLSL's own equal() on vectors, cast to a mask by its vecN(...).
+        const kind = getShaderResultKind(args[0], args[1]);
+        return shaderValueFromNode(
+          float(1).sub(
+            sign(
+              abs(
+                coerceShaderValue(args[0], kind).node.sub(
+                  coerceShaderValue(args[1], kind).node,
+                ),
+              ),
+            ),
+          ),
+          kind,
         );
       }
       if (name === 'sqr' && args.length >= 1 && allScalar) {

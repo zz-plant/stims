@@ -26,16 +26,14 @@ import {
   extractNativeShaderBody,
   splitShaderGlobalsAndBody,
 } from 'milkdrop-toolchain/src/compiler/shader-analysis.ts';
-import {
-  generateGlslFromShaderStatements,
-  injectDirectShaderGlsl,
-} from 'milkdrop-toolchain/src/compiler/shader-analysis-glsl.ts';
+import { injectDirectShaderGlsl } from 'milkdrop-toolchain/src/compiler/shader-analysis-glsl.ts';
 import { isMilkdropShaderProgramBackendExecutable } from 'milkdrop-toolchain/src/compiler/shader-execution-classification.ts';
 import {
   BufferAttribute,
   BufferGeometry,
   type Camera,
   Color,
+  DataTexture,
   DoubleSide,
   HalfFloatType,
   Mesh,
@@ -111,32 +109,13 @@ import {
   type MilkdropNoiseName,
 } from './milkdrop-noise.ts';
 import { installMilkdropWebglShaderErrorTracking } from './shader-compile-diagnostics.ts';
+import { getCachedGlslForShaderProgram } from './shader-program-glsl.ts';
 import type {
   MilkdropFeedbackCompositeState,
   MilkdropFeedbackManager,
   MilkdropShaderProgramPayload,
   MilkdropWarpFieldVisual,
 } from './types';
-
-// Generated GLSL per shader-program payload. Payload objects are stable for
-// the lifetime of a compiled preset, so caching on identity turns the
-// per-frame "did the program change?" comparison into pure string identity.
-const generatedGlslCache = new WeakMap<object, string | null>();
-
-function getCachedGlslForShaderProgram(
-  program: {
-    statements: Parameters<typeof generateGlslFromShaderStatements>[0];
-  },
-  stage: 'warp' | 'comp',
-): string | null {
-  if (!generatedGlslCache.has(program)) {
-    generatedGlslCache.set(
-      program,
-      generateGlslFromShaderStatements(program.statements, stage) ?? null,
-    );
-  }
-  return generatedGlslCache.get(program) ?? null;
-}
 
 const CACHED_BLUR_RANGES = [
   { scale: 1, bias: 0 },
@@ -349,8 +328,6 @@ type FeedbackFrameRenderer = {
   setClearColor?: (color: Color | number, alpha?: number) => void;
 };
 
-type SharedAuxTextureMap = Record<AuxTextureName | 'video', Texture>;
-
 // The built-in aux samplers (noise/perlin/simplex/voronoi/aura/caustics/
 // pattern/fractal) used to be backed by a procedural RGB-independent noise
 // texture (noise/perlin/simplex) or a flat gray placeholder (the rest) —
@@ -393,6 +370,43 @@ const MILKDROP_NOISE_UNIFORMS = {
   milkNoiseVolumeHqTex: lazyNoise('volumeHq'),
 };
 
+/**
+ * The bundled texture files, read the same way: naming one in a uniform table
+ * costs nothing, and a file is fetched when a program that samples it draws.
+ */
+const lazyAuxTexture = (name: AuxTextureName) => ({
+  get value() {
+    return getAuxTexture(name);
+  },
+});
+
+const MILKDROP_AUX_UNIFORMS = {
+  noiseTex: lazyAuxTexture('noise'),
+  simplexTex: lazyAuxTexture('simplex'),
+  voronoiTex: lazyAuxTexture('voronoi'),
+  auraTex: lazyAuxTexture('aura'),
+  causticsTex: lazyAuxTexture('caustics'),
+  patternTex: lazyAuxTexture('pattern'),
+  fractalTex: lazyAuxTexture('fractal'),
+  perlinTex: lazyAuxTexture('perlin'),
+};
+
+let neutralAuxTextureValue: Texture | null = null;
+
+/** Bound while no overlay or warp texture is selected; the shader returns its
+ * own neutral gray then, so these texels never reach the picture. */
+function neutralAuxTexture(): Texture {
+  if (!neutralAuxTextureValue) {
+    neutralAuxTextureValue = new DataTexture(
+      new Uint8Array([128, 128, 128, 255]),
+      1,
+      1,
+    );
+    neutralAuxTextureValue.needsUpdate = true;
+  }
+  return neutralAuxTextureValue;
+}
+
 function sharedNativeNoiseTexture(): Texture {
   if (!nativeNoiseTexture) {
     nativeNoiseTexture = createMilkdropNoiseTexture();
@@ -411,33 +425,22 @@ function sharedNativeNoiseVolumeTexture(): Texture {
  * The texture a dynamic aux source id resolves to for the single-sampler
  * overlay/warp paths. Mirrors the old sampleAuxTexture2d switch's ids 1–11;
  * id 8 is the captured video, ids 10 and 11 are the native noise textures
- * (which the switch mapped to noiseLqTex/noisevolTex). Ids outside 1–11 fall
- * back to noise; the shader returns the neutral grey for them.
+ * (which the switch mapped to noiseLqTex/noisevolTex). Ids outside 1–11 get
+ * the neutral texel; the shader returns the neutral grey for them.
  */
-function resolveAuxTextureForSource(
-  source: number,
-  auxTextures: SharedAuxTextureMap,
-): Texture {
-  if (source >= 7.5 && source < 8.5) return auxTextures.video;
+function resolveAuxTextureForSource(source: number): Texture {
+  if (source >= 7.5 && source < 8.5) {
+    return getSharedMilkdropCapturedVideoTexture();
+  }
   if (source >= 9.5 && source < 10.5) return sharedNativeNoiseTexture();
   if (source >= 10.5 && source < 11.5) return sharedNativeNoiseVolumeTexture();
   const name = resolveAuxTextureName(source);
-  return name ? auxTextures[name] : auxTextures.noise;
+  return name ? getAuxTexture(name) : neutralAuxTexture();
 }
 
-function getSharedAuxTextures(): SharedAuxTextureMap {
-  const auxTextures = {} as Record<AuxTextureName, Texture>;
-  for (const name of Object.keys(AUX_TEXTURE_SPECS) as AuxTextureName[]) {
-    const spec = AUX_TEXTURE_SPECS[name];
-    auxTextures[name] = getSharedMilkdropTexture(
-      spec.fileName,
-      spec.colorTexture,
-    );
-  }
-  return {
-    ...auxTextures,
-    video: getSharedMilkdropCapturedVideoTexture(),
-  };
+function getAuxTexture(name: AuxTextureName): Texture {
+  const spec = AUX_TEXTURE_SPECS[name];
+  return getSharedMilkdropTexture(spec.fileName, spec.colorTexture);
 }
 
 /** Reused so reading the clear colour each frame allocates nothing. */
@@ -1241,7 +1244,6 @@ class SharedMilkdropFeedbackManager
     setClearColor?: (color: Color | number, alpha?: number) => void;
   } | null = null;
   readonly profile: FeedbackBackendProfile;
-  readonly auxTextures: SharedAuxTextureMap;
   private blurEnabled = false;
   /** This manager's own copy: the resolver reuses one array for every deck. */
   private readonly blurRanges: MilkdropBlurRange[] = BLUR_LEVEL_SIZES.map(
@@ -1292,7 +1294,6 @@ class SharedMilkdropFeedbackManager
     super(width, height, behavior.feedbackProfile);
     this.camera.position.z = 1;
     this.profile = behavior.feedbackProfile;
-    this.auxTextures = getSharedAuxTextures();
     this.halfFloatFeedback = behavior.useHalfFloatFeedback;
     this.unsubscribeTextureOverrides = subscribeTextureOverrides(() => {
       this.refreshCustomSamplerUniforms();
@@ -1432,7 +1433,7 @@ class SharedMilkdropFeedbackManager
         previousTex: { value: this.targets[0].texture },
         warpTex: { value: this.targets[0].texture },
         warpUvTex: { value: null },
-        warpSampleTex: { value: this.auxTextures.noise },
+        warpSampleTex: { value: neutralAuxTexture() },
         hasWarpUvField: { value: 0 },
         blur1Tex: { value: this.blurTargets[0].texture },
         blur2Tex: { value: this.blurTargets[1].texture },
@@ -1449,15 +1450,8 @@ class SharedMilkdropFeedbackManager
         // all. Placeholder dimensions; both writers overwrite it with the
         // feedback target's real size before it is sampled.
         texsize: { value: new Vector4(1, 1, 1, 1) },
-        noiseTex: { value: this.auxTextures.noise },
-        simplexTex: { value: this.auxTextures.simplex },
-        voronoiTex: { value: this.auxTextures.voronoi },
-        auraTex: { value: this.auxTextures.aura },
-        causticsTex: { value: this.auxTextures.caustics },
-        patternTex: { value: this.auxTextures.pattern },
-        fractalTex: { value: this.auxTextures.fractal },
-        videoTex: { value: this.auxTextures.video },
-        perlinTex: { value: this.auxTextures.perlin },
+        ...MILKDROP_AUX_UNIFORMS,
+        videoTex: { value: getSharedMilkdropCapturedVideoTexture() },
         noiseLqTex: { value: sharedNativeNoiseTexture() },
         noisevolTex: { value: sharedNativeNoiseVolumeTexture() },
         ...MILKDROP_NOISE_UNIFORMS,
@@ -1581,15 +1575,8 @@ class SharedMilkdropFeedbackManager
       uniforms: {
         currentTex: { value: this.sceneTarget.texture },
         warpTex: { value: this.warpTarget.texture },
-        noiseTex: { value: this.auxTextures.noise },
-        simplexTex: { value: this.auxTextures.simplex },
-        voronoiTex: { value: this.auxTextures.voronoi },
-        auraTex: { value: this.auxTextures.aura },
-        causticsTex: { value: this.auxTextures.caustics },
-        patternTex: { value: this.auxTextures.pattern },
-        fractalTex: { value: this.auxTextures.fractal },
-        videoTex: { value: this.auxTextures.video },
-        perlinTex: { value: this.auxTextures.perlin },
+        ...MILKDROP_AUX_UNIFORMS,
+        videoTex: { value: getSharedMilkdropCapturedVideoTexture() },
         noiseLqTex: { value: sharedNativeNoiseTexture() },
         noisevolTex: { value: sharedNativeNoiseVolumeTexture() },
         ...MILKDROP_NOISE_UNIFORMS,
@@ -1858,18 +1845,11 @@ class SharedMilkdropFeedbackManager
         internalTex: { value: this.targets[0].texture },
         currentTex: { value: this.sceneTarget.texture },
         previousTex: { value: this.targets[0].texture },
-        noiseTex: { value: this.auxTextures.noise },
-        simplexTex: { value: this.auxTextures.simplex },
-        voronoiTex: { value: this.auxTextures.voronoi },
-        auraTex: { value: this.auxTextures.aura },
-        causticsTex: { value: this.auxTextures.caustics },
-        patternTex: { value: this.auxTextures.pattern },
-        fractalTex: { value: this.auxTextures.fractal },
-        videoTex: { value: this.auxTextures.video },
-        perlinTex: { value: this.auxTextures.perlin },
+        ...MILKDROP_AUX_UNIFORMS,
+        videoTex: { value: getSharedMilkdropCapturedVideoTexture() },
         noiseLqTex: { value: sharedNativeNoiseTexture() },
         noisevolTex: { value: sharedNativeNoiseVolumeTexture() },
-        overlayTex: { value: this.auxTextures.noise },
+        overlayTex: { value: neutralAuxTexture() },
         ...MILKDROP_NOISE_UNIFORMS,
         audioTex: { value: null },
         warpTex: { value: this.warpTarget.texture },
@@ -1919,18 +1899,6 @@ class SharedMilkdropFeedbackManager
       `,
       fragmentShader,
     });
-    for (const sampler of this.customSamplers) {
-      if (sampler.textureFile) {
-        material.uniforms[sampler.name] = {
-          value: resolveEffectiveTexture(
-            sampler.name,
-            sampler.textureFile,
-            true,
-            sampler,
-          ),
-        };
-      }
-    }
     return material;
   }
 
@@ -2220,18 +2188,19 @@ class SharedMilkdropFeedbackManager
       ...(compGlsl ? extractReferencedCustomSamplers(compGlsl) : []),
     ].filter((s, _i, arr) => arr.findIndex((c) => c.name === s.name) === _i);
 
-    // Add warp-specific custom samplers to the warp material
+    // Either shader may name them, and the composite material outlives the
+    // preset that built it, so both materials are bound on every swap. A
+    // randNN name points at a different file from one preset to the next.
     for (const sampler of this.customSamplers) {
-      if (sampler.textureFile && !this.warpMaterial.uniforms[sampler.name]) {
-        this.warpMaterial.uniforms[sampler.name] = {
-          value: resolveEffectiveTexture(
-            sampler.name,
-            sampler.textureFile,
-            true,
-            sampler,
-          ),
-        };
-      }
+      if (!sampler.textureFile) continue;
+      const value = resolveEffectiveTexture(
+        sampler.name,
+        sampler.textureFile,
+        true,
+        sampler,
+      );
+      this.warpMaterial.uniforms[sampler.name] = { value };
+      this.compositeMaterial.uniforms[sampler.name] = { value };
     }
 
     const hasDirectWarp = warpGlsl !== null ? 1.0 : 0.0;
@@ -2305,32 +2274,9 @@ class SharedMilkdropFeedbackManager
     uniforms.bias2.value = blurShaderRanges[1].bias;
     uniforms.scale3.value = blurShaderRanges[2].scale;
     uniforms.bias3.value = blurShaderRanges[2].bias;
-    const overlayTextureName = resolveAuxTextureName(
-      state.overlayTextureSource,
-    );
-    const warpTextureName = resolveAuxTextureName(state.warpTextureSource);
     uniforms.overlayTex.value = resolveAuxTextureForSource(
       state.overlayTextureSource,
-      this.auxTextures,
     );
-    if (
-      overlayTextureName &&
-      !['noise', 'perlin', 'simplex'].includes(overlayTextureName)
-    ) {
-      uniforms[`${overlayTextureName}Tex`].value = getSharedMilkdropTexture(
-        AUX_TEXTURE_SPECS[overlayTextureName].fileName,
-        AUX_TEXTURE_SPECS[overlayTextureName].colorTexture,
-      );
-    }
-    if (
-      warpTextureName &&
-      !['noise', 'perlin', 'simplex'].includes(warpTextureName)
-    ) {
-      uniforms[`${warpTextureName}Tex`].value = getSharedMilkdropTexture(
-        AUX_TEXTURE_SPECS[warpTextureName].fileName,
-        AUX_TEXTURE_SPECS[warpTextureName].colorTexture,
-      );
-    }
     // The feedback-blend pass lays this frame's geometry over the warped,
     // decayed previous frame. The warp itself happened in the warp pass, so
     // the blend takes no transform; the composite keeps its copies for comp
@@ -2369,12 +2315,6 @@ class SharedMilkdropFeedbackManager
       1 / this.readTarget.width,
       1 / this.readTarget.height,
     );
-    if (warpTextureName) {
-      wu[`${warpTextureName}Tex`].value = getSharedMilkdropTexture(
-        AUX_TEXTURE_SPECS[warpTextureName].fileName,
-        AUX_TEXTURE_SPECS[warpTextureName].colorTexture,
-      );
-    }
     wu.warpScale.value = state.warpScale;
     wu.zoom.value = state.zoom;
     wu.zoomMul.value = state.zoomMul;
@@ -2391,7 +2331,6 @@ class SharedMilkdropFeedbackManager
     wu.warpTextureSource.value = state.warpTextureSource;
     wu.warpSampleTex.value = resolveAuxTextureForSource(
       state.warpTextureSource,
-      this.auxTextures,
     );
     wu.warpTextureSampleDimension.value = state.warpTextureSampleDimension;
     wu.warpTextureAmount.value = state.warpTextureAmount;

@@ -8,6 +8,7 @@ import {
   computeWarpSampleRad,
   computeWarpSampleUv,
   computeWarpZoomDivisor,
+  perPixelWritesWarp,
   perPixelWritesWarpTransform,
 } from '../../src/js/milkdrop/warp-sample-transform.ts';
 
@@ -81,6 +82,30 @@ function butterchurnSampleUv({
   v = (v - 0.5) / aspecty + 0.5;
   return { u, v };
 }
+
+describe('perPixelWritesWarp (whose echo zoom the warp ignores)', () => {
+  test('is true for every warp variable and false for anything else', () => {
+    for (const target of [
+      'dx',
+      'dy',
+      'zoom',
+      'zoomexp',
+      'rot',
+      'warp',
+      'sx',
+      'sy',
+      'cx',
+      'cy',
+    ]) {
+      expect(perPixelWritesWarp([{ target: 'q1' }, { target }])).toBe(true);
+    }
+    expect(perPixelWritesWarp([{ target: 'q1' }, { target: 'rad' }])).toBe(
+      false,
+    );
+    expect(perPixelWritesWarp([])).toBe(false);
+    expect(perPixelWritesWarp(null)).toBe(false);
+  });
+});
 
 describe('perPixelWritesWarpTransform (the blast-radius gate)', () => {
   test('is false for a preset with no per-pixel block at all', () => {

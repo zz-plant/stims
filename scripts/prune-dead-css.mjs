@@ -47,13 +47,12 @@ const SHEETS = collectStylesheets()
 // Class families applied by third-party code at runtime.
 const EXTERNAL_PREFIXES = ['cm-', 'ͼ'];
 
-const SOURCE_GLOB_DIRS = ['src/js', 'certify'];
+const SOURCE_GLOB_DIRS = ['src/js'];
 // Every HTML entry in vite.config.js and vite.config.ui.js. The performance
 // page and the UI harness load base.css and app-shell.css too.
 const SOURCE_FILES = [
   'index.html',
   'milkdrop/index.html',
-  'certify/index.html',
   'performance/index.html',
   'ui-harness.html',
 ];

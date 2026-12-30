@@ -29,6 +29,8 @@ function plan(
 }
 
 let time: number;
+/** What the wall clock reads when the audio clock reads `time`. */
+let wallAhead: number;
 let paused: boolean;
 let owns: boolean;
 let keeps: boolean;
@@ -42,6 +44,7 @@ let runner: ShowRunner;
 
 beforeEach(() => {
   time = 100;
+  wallAhead = 0;
   paused = false;
   owns = true;
   keeps = false;
@@ -73,7 +76,7 @@ beforeEach(() => {
       settled += 1;
     },
     onChange: () => {},
-    clock: () => time,
+    clock: () => time + wallAhead,
     every: (tick) => {
       step = tick;
       return () => {
@@ -308,5 +311,29 @@ describe('the people watching come first', () => {
     expect(queued).toEqual([]);
     expect(stops).toBe(0);
     expect(runner.report()).toMatchObject({ state: 'finished', handsOff: [] });
+  });
+
+  test('a show without music starts at its own beginning after one with music', async () => {
+    // The page has been open five minutes longer than the sound has.
+    wallAhead = 300;
+    runner.start(plan([{ bars: 4, play: ['pad'] }]), 'now');
+    await runTo(12);
+    expect(runner.report()?.state).toBe('finished');
+
+    runner.start(
+      plan(
+        [
+          { bars: 4, words: [{ at: 1, bars: 2, text: 'One' }] },
+          { bars: 4, words: [{ at: 1, bars: 2, text: 'Two' }] },
+        ],
+        { parts: undefined },
+      ),
+      'now',
+    );
+    await runTo(13);
+    expect(line()).toBe('One');
+    expect(runner.report()).toMatchObject({ state: 'playing', section: 1 });
+    await runTo(21.5);
+    expect(line()).toBe('Two');
   });
 });

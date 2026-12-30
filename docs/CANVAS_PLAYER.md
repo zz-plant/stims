@@ -60,7 +60,7 @@ Here `q1` rises over the 0.4 seconds before each kick, so the picture can draw b
 - Don't reuse a built-in name. `beat`, for one, is the beat detector's.
 - A copy of the player without `isReady()` is too old for `values` and ignores them.
 
-For a picture that is the same on every screen, call `renderFrame` in even steps of your own clock, and run a few seconds of steps before showing the canvas. Shaders compile in the background, so draw a frame, wait for `isReady()`, and then load the preset again with `{ resetHistory: true }`: a preset drawn without its shaders leaves a wrong picture for the next frame to grow from. `rand()` repeats, because its numbers restart with the preset. `rand_preset` in a shader doesn't: leave it out.
+For a picture that is the same on every screen, call `renderFrame` in even steps of your own clock, and run a few seconds of steps before showing the canvas. Shaders compile and pictures download in the background, so draw a frame, wait for `isReady()`, and then load the preset again with `{ resetHistory: true }`: a preset drawn without its shaders leaves a wrong picture for the next frame to grow from. `rand()` repeats, because its numbers restart with the preset. `rand_preset` in a shader doesn't: leave it out.
 
 ## Flashing
 

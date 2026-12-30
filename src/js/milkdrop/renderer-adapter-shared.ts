@@ -505,7 +505,10 @@ export function setMaterialColor(
 ) {
   material.color.setRGB(value.r, value.g, value.b);
   material.opacity = opacity;
-  material.transparent = opacity < 1 || material.blending !== NormalBlending;
+  // Always in three's transparent list, which draws in renderOrder. An opaque
+  // material is drawn before that whole list, so a full-strength wave went
+  // under every shape instead of over it.
+  material.transparent = true;
 }
 
 export type SegmentUploadBufferLike = {

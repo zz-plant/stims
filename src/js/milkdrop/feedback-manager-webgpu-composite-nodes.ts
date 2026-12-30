@@ -42,6 +42,7 @@ import type {
 } from './types';
 import {
   perPixelWritesTarget,
+  perPixelWritesWarp,
   perPixelWritesWarpTransform,
 } from './warp-sample-transform.ts';
 
@@ -333,8 +334,15 @@ export function createFeedbackBlendOutputNode(
       activeWarp,
       activeRot,
     ).toVar();
+    // `zoom` is the video echo's. Where per-pixel code moves the picture that
+    // code is the whole transform (WebGL reads its warp mesh and skips this),
+    // and dividing by an echo zoom of 2 as well threw every trail off screen
+    // within a few frames, leaving only this frame's wave.
+    const carriedUv = perPixelWritesWarp(perPixelPrograms?.statements)
+      ? currentUv.sub(0.5)
+      : currentUv.sub(0.5).div(floorSignedDivisor(uniforms.zoom));
     const previousUv = applyFeedbackWarpNode(
-      currentUv.sub(0.5).div(floorSignedDivisor(uniforms.zoom)).add(0.5),
+      carriedUv.add(0.5),
       activeWarp.mul(0.8),
       activeRot.mul(0.6),
     ).toVar();

@@ -51,6 +51,7 @@ const FORWARDED = {
   getExperienceConfigurationLink: { fallback: null, async: true },
   listSavedExperienceConfigurations: { fallback: [] },
   loadSavedExperienceConfiguration: { fallback: false },
+  deleteSavedExperienceConfiguration: { fallback: false },
   clearExperienceConfiguration: { fallback: undefined },
 } as const satisfies Record<string, { fallback: unknown; async?: boolean }>;
 

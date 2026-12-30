@@ -974,6 +974,68 @@ before, 67.2 ms total (~0.84 ms/load) after; warm hits had a median 0.0095 ms
 (1,151 KB). Caveat: Bun timings, not browser V8; the cache is per player
 instance.
 
+## 2026-12-30 every preset at the lowest quality
+
+Autoplay and shuffle skip presets that a low-tier device can't keep up with.
+Until this run 43 presets had a frame cost, taken at full quality on an
+M1 Max, and none came near the 12 ms limit, so nothing was ever skipped. Now
+all 2,655 presets in Browse have their script timed on WebGL at quality step 6
+with the Battery saver preset. That is as far as the controller lowers quality
+before it asks for 30 fps, so a preset too slow there has nothing left to give
+up.
+
+On the M1 Max with Chrome 159, a preset takes a median of 0.36 ms of
+main-thread time a frame. The 99th percentile is 1.71 ms and the slowest
+3.77 ms.
+
+The three presets over 2.82 ms are on the skip list,
+`src/data/weak-device-skips.json`. Lighthouse's CPU benchmark gives that Mac
+3120 and Chrome's low-tier phone 264, so 2.82 ms there is about 33.3 ms, one
+frame at 30 fps, on the phone.
+
+What the limit rests on:
+
+- **No phone was timed.** The limit assumes that a cheap phone runs presets
+  slower by the same factor as Lighthouse's benchmark.
+- **It leaves drawing out.** A preset can be light on script and still too much
+  for a weak graphics chip, and no run here shows which ones are. On the Mac,
+  four times the pixels added about 9% to the graphics time, so that is a fixed
+  cost a frame. Frames drawn in software time the processor. 26 presets were on
+  the list for a few hours on software timings (#2022) and came off. Adding
+  presets for their drawing needs a run on a real weak device.
+- **Repeats agree.** 161 presets timed twice ranked the same (Spearman 0.99).
+  The lower reading counts.
+- **The times are for WebGL.** At the time of the run, about 120 presets took
+  8 to 20 ms of script a frame on WebGPU and under 1 ms on WebGL, because
+  WebGPU drew each motion vector as its own line. That is a fault to fix, not a
+  cost of the preset, so it is not in the table.
+
+The script that took the times is on the branch `data/frame-cost`, and its
+results on `data/frame-cost-results`. `bun run lab:cost-ingest` puts a results
+file into the table and works out the skip list.
+
+## 2026-12-30 downloads a first visit did not need
+
+Counted in cloud Chromium on the built start page at `f48fc6da`, gzip on,
+service worker blocked. Two things came down for every visitor:
+
+| | WebGL | WebGPU | Who uses it |
+| --- | --- | --- | --- |
+| Preset pictures in `/textures/` | 7 files, 800 KB | 9 files, 1,083 KB | 107 of 2,655 presets on WebGL, 45 on WebGPU |
+| `vendor-strudel` | 183 KB | 183 KB | visitors with `?strudel=1` |
+
+Neither loads on a first visit now. Both feedback managers bind a picture when
+a shader first samples it, and `preset-pictures.ts` lists the files a compiled
+preset reads. The switch gate (`runtime/preset-switch-warmup.ts`) fetches them
+and keeps the outgoing preset playing until they are in memory, for at most
+4 seconds. Autoplay fetches them when it plans its next pick. With every
+picture held back 300 ms, all 107 presets opened on WebGL without one frame
+drawn from a missing picture.
+
+Moving `vendor-strudel` out of the entry's import graph made "Play demo" ready
+at 4,690 ms instead of 5,114 ms on a throttled phone profile (1.6 Mbps, 150 ms
+latency, 4x CPU, median of 7 loads).
+
 ## Reproduce a tier
 
 The runner builds and serves production output by default. Run the same preset

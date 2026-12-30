@@ -15,6 +15,163 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="canonical" href="https://toil.fyi/" />
     <link rel="me" href="https://kanav.net/" />
+    <script id="stims-boot-watch">
+      // Watches the boot from outside the bundle, so it still works when the
+      // bundle does not arrive. It comes before every other script and
+      // stylesheet to hear each one that fails.
+      (() => {
+        const TIMEOUT_MS = 15000;
+        // Deliberately not a per-phase readout. The boot phases are real, but
+        // "Starting app shell" / "Starting visualizer runtime" describe our
+        // architecture, not anything the visitor asked about or can act on,
+        // and they flicker past in well under a second on a warm load. One
+        // calm line holds, and only a genuinely slow load says more — with a
+        // reason the visitor can understand.
+        const SLOW_MS = 6000;
+        let mounted = false;
+        let recovering = false;
+
+        const say = (message) => {
+          const target = document.querySelector('.stims-loading__text');
+          if (target && !mounted) target.textContent = message;
+        };
+        const giveUp = (message) => {
+          const loading = document.getElementById('stims-loading');
+          if (!loading || document.getElementById('stims-main')) return;
+          clearTimeout(slowTimer);
+          clearTimeout(timer);
+          // An empty href is this page's own address, query included. "."
+          // was the folder above it: /discover/<slug> and /author/<slug>
+          // went to a 404, and /?preset=… lost the preset and its code.
+          loading.innerHTML =
+            '<div class="stims-loading__fallback">' +
+            `<p>${message}</p>` +
+            '<p><a href="" class="stims-loading__retry">Reload page</a></p>' +
+            '</div>';
+        };
+        const slowTimer = setTimeout(() => {
+          if (!recovering && !document.getElementById('stims-main')) {
+            say('Still loading. The first visit sets up the preset library.');
+          }
+        }, SLOW_MS);
+        const timer = setTimeout(() => {
+          if (!recovering) giveUp('Stims is taking longer than expected to load.');
+        }, TIMEOUT_MS);
+        window.addEventListener('stims:load-status', (event) => {
+          if (event?.detail?.phase === 'shell-rendered') {
+            mounted = true;
+            clearTimeout(timer);
+            clearTimeout(slowTimer);
+          }
+        });
+
+        // A release replaces the files under /assets/. A page loading at that
+        // moment can ask for one the server has just dropped, or does not
+        // have yet. Until 2026-12-30 the server also told browsers to keep
+        // the 404 for a year, so those visitors stayed stuck on later visits.
+        //
+        // So when a file fails: ask for the page's files again, past any
+        // saved 404, then reload for the page that matches what the server
+        // has now. The waits are for a server still changing over. Three
+        // reloads in five minutes at most, counted across reloads.
+        const WAITS_MS = [250, 3000, 10000];
+        const WINDOW_MS = 300000;
+        const KEY = 'stims:asset-reloads';
+        const ASSETS = `${location.origin}/assets/`;
+
+        /** Reloads so far in this window, or the limit where they can't be counted. */
+        const reloads = () => {
+          try {
+            const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+            return saved && Date.now() - saved.since < WINDOW_MS
+              ? saved
+              : { count: 0, since: Date.now() };
+          } catch (_e) {
+            return { count: WAITS_MS.length, since: 0 };
+          }
+        };
+        const reload = ({ count, since }) => {
+          try {
+            sessionStorage.setItem(KEY, JSON.stringify({ count: count + 1, since }));
+          } catch (_e) {
+            return false;
+          }
+          location.reload();
+          return true;
+        };
+        const assetUrls = () => [
+          ...new Set(
+            [
+              ...[...document.querySelectorAll('script[src],link[href]')].map(
+                (el) => el.src || el.href,
+              ),
+              // Files the bundle asked for itself have no tag to read.
+              ...performance.getEntriesByType('resource').map((entry) => entry.name),
+            ].filter((url) => url.startsWith(ASSETS)),
+          ),
+        ];
+        /** 'ok', 'missing', or 'unreachable'. Reads the body: browsers save a file only once it is read. */
+        const refetch = async (url) => {
+          let state = 'unreachable';
+          // force-cache is free for a good saved copy, and shows up a saved 404.
+          for (const cache of ['force-cache', 'reload']) {
+            try {
+              const response = await fetch(url, {
+                cache,
+                signal: AbortSignal.timeout(TIMEOUT_MS),
+              });
+              await response.arrayBuffer();
+              if (response.ok) return 'ok';
+              state = 'missing';
+            } catch (_e) {
+              state = 'unreachable';
+            }
+          }
+          return state;
+        };
+        // Once the app is up, reload it only for someone who has just arrived
+        // and not touched it. Anyone else keeps what they are doing.
+        const mayReload = () =>
+          !mounted ||
+          (performance.now() < 30000 &&
+            navigator.userActivation?.hasBeenActive === false);
+
+        const recover = async () => {
+          if (recovering) return;
+          recovering = true;
+          const soFar = reloads();
+          if (soFar.count > 0) say('Stims is being updated. Trying again in a moment.');
+          await new Promise((resolve) => {
+            setTimeout(resolve, WAITS_MS[soFar.count] ?? 0);
+          });
+          const states = await Promise.all(assetUrls().map(refetch));
+          if (states.includes('unreachable')) {
+            giveUp("Stims couldn't load all of its files. Check your connection, then reload.");
+          } else if (!mayReload()) {
+            // Restyle in place; a missing script waits for their own reload.
+            for (const link of failedStyles) link.replaceWith(link.cloneNode());
+          } else if (soFar.count >= WAITS_MS.length || !reload(soFar)) {
+            giveUp('Stims is being updated. Give it a minute, then reload.');
+          } else {
+            return;
+          }
+          failedStyles.clear();
+          recovering = false;
+        };
+        const failedStyles = new Set();
+        window.addEventListener(
+          'error',
+          ({ target }) => {
+            const url = target?.src || target?.href;
+            if (typeof url !== 'string' || !url.startsWith(ASSETS)) return;
+            if (target.rel === 'stylesheet') failedStyles.add(target);
+            void recover();
+          },
+          true,
+        );
+        window.addEventListener('vite:preloadError', () => void recover());
+      })();
+    </script>
     <style>
       /* Pathway Extreme is declared here as well as in src/css/fonts.css: the boot cover paints before that stylesheet arrives, and its type should already be in the preloaded face. */
       @font-face{font-family:"Pathway Extreme";font-style:normal;font-weight:100 900;font-stretch:75% 100%;font-display:swap;ascent-override:90%;descent-override:22%;line-gap-override:0%;src:url(/fonts/pathway-extreme-latin-var.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -287,7 +444,7 @@
       <!-- site-index: written by `bun run generate:seo` from functions/shared/site-index.ts -->
 <footer class="site-footer">
 <h2>Stims</h2>
-<ul><li><a href="/">Visualizer</a></li><li><a href="/presets/">All presets, A–Z</a></li><li><a href="/whats-new/">What's new</a></li><li><a href="/learn/">Learn to write presets</a></li><li><a href="/learn/milkdrop-online/">MilkDrop online</a></li><li><a href="/learn/milkdrop-vs-butterchurn-projectm/">Stims vs Butterchurn vs projectM</a></li><li><a href="/performance/">Compatibility and performance</a></li><li><a href="https://github.com/zz-plant/stims">Source on GitHub</a></li></ul>
+<ul><li><a href="/">Visualizer</a></li><li><a href="/presets/">All presets, A–Z</a></li><li><a href="/whats-new/">What's new</a></li><li><a href="/learn/">Learn to write presets</a></li><li><a href="/learn/milkdrop-online/">MilkDrop online</a></li><li><a href="/learn/milkdrop-vs-butterchurn-projectm/">Stims vs Butterchurn vs projectM</a></li><li><a href="/learn/sensory-room/">Sensory room setup</a></li><li><a href="/performance/">Compatibility and performance</a></li><li><a href="https://github.com/zz-plant/stims">Source on GitHub</a></li></ul>
 <h2>Browse presets by look</h2>
 <ul><li><a href="/discover/audio-reactive">Audio-Reactive</a></li><li><a href="/discover/ambient">Ambient</a></li><li><a href="/discover/fractal">Fractal</a></li><li><a href="/discover/geometric">Geometric</a></li><li><a href="/discover/hall-of-fame">Hall of Fame</a></li><li><a href="/discover/neon">Neon</a></li><li><a href="/discover/particles">Particle</a></li><li><a href="/discover/psychedelic">Psychedelic</a></li><li><a href="/discover/space">Space</a></li><li><a href="/discover/trippy">Trippy</a></li><li><a href="/discover/tunnel">Tunnel</a></li><li><a href="/discover/waveform">Waveform</a></li></ul>
 <h2>Browse presets by author</h2>
@@ -305,44 +462,6 @@
         </div>
       </div>
     </noscript>
-    <script>
-      (() => {
-        const TIMEOUT_MS = 15000;
-        // Deliberately not a per-phase readout. The boot phases are real, but
-        // "Starting app shell" / "Starting visualizer runtime" describe our
-        // architecture, not anything the visitor asked about or can act on,
-        // and they flicker past in well under a second on a warm load. One
-        // calm line holds, and only a genuinely slow load says more — with a
-        // reason the visitor can understand.
-        const SLOW_MS = 6000;
-        const text = () => document.querySelector('.stims-loading__text');
-        window.addEventListener('stims:load-status', (event) => {
-          if (event?.detail?.phase === 'shell-rendered') {
-            clearTimeout(timer);
-            clearTimeout(slowTimer);
-          }
-        });
-        const slowTimer = setTimeout(() => {
-          const target = text();
-          if (target && !document.getElementById('stims-main')) {
-            target.textContent = 'Still loading. The first visit sets up the preset library.';
-          }
-        }, SLOW_MS);
-        const timer = setTimeout(() => {
-          const loading = document.getElementById('stims-loading');
-          if (!loading || document.getElementById('stims-main')) return;
-          clearTimeout(slowTimer);
-          // An empty href is this page's own address, query included. "."
-          // was the folder above it: /discover/<slug> and /author/<slug>
-          // went to a 404, and /?preset=… lost the preset and its code.
-          loading.innerHTML =
-            '<div class="stims-loading__fallback">' +
-            '<p>Stims is taking longer than expected to load.</p>' +
-            '<p><a href="" class="stims-loading__retry">Reload page</a></p>' +
-            '</div>';
-        }, TIMEOUT_MS);
-      })();
-    </script>
 
     <script type="module" src="/src/js/app.ts"></script>
   </body>

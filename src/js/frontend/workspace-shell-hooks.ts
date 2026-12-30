@@ -579,10 +579,8 @@ export function useWorkspaceShellOrchestration({
       routeState.presetId ?? engineSnapshot?.activePresetId;
     // Reduce flashing hid measured high-risk presets from Browse while
     // shuffle could still land on one. Filtered before every pool below so
-    // no fallback reaches them. The frame-cost gate below follows the same
-    // shape: it only ever removes presets the perf corpus *measured* as too
-    // frame-hungry for the tier this device is on, so a sparse sidecar
-    // leaves the pool exactly as wide as before.
+    // no fallback reaches them. So are presets timed as too heavy for a
+    // low-tier device (core/preset-cost-signal.ts).
     const reduceFlashing = getActiveAccessibilityPreference().reduceFlashing;
     const allowed = (entries: PresetCatalogEntry[]) =>
       entries.filter(
