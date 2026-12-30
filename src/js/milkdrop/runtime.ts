@@ -36,7 +36,7 @@ import { createLogger } from '../core/logger.ts';
 import { getManualTempo } from '../core/manual-tempo.ts';
 import type { PostprocessingPipeline } from '../core/postprocessing.ts';
 import { shouldSkipPresetForDeviceTier } from '../core/preset-cost-signal.ts';
-import { isPresetLocked, setPresetLocked } from '../core/preset-lock.ts';
+import { isAutoAdvanceHeld, setPresetLocked } from '../core/preset-lock.ts';
 import {
   hiddenByFlashPreference,
   isSafeForStream,
@@ -1109,7 +1109,7 @@ export function createMilkdropExperience({
     transitionController,
     getBlendDuration: () => blendDuration,
     getTransitionMode: () => transitionMode,
-    getAutoplay: () => autoplay && !isPresetLocked(),
+    getAutoplay: () => autoplay && !isAutoAdvanceHeld(),
     getLastPresetSwitchAt: () => lastPresetSwitchAt,
     updateAgentDebugSnapshot,
     agentModeEnabled,

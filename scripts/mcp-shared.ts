@@ -81,6 +81,8 @@ import docsMcpServer from '../docs/MCP_SERVER.md' with { type: 'text' };
 import docsReadme from '../docs/README.md' with { type: 'text' };
 import docsRoadmap from '../docs/ROADMAP.md' with { type: 'text' };
 import readme from '../README.md' with { type: 'text' };
+import type { PresetSensoryProfile } from '../src/js/core/sensory-profile.ts';
+import { searchPresets } from './mcp-preset-search.ts';
 
 const defaultInstructions = [
   'Stims plays and live-edits MilkDrop presets in the browser. The MCP server provides tools organized into these categories:',
@@ -182,6 +184,9 @@ type CreateServerOptions = {
    * endpoint passes the site's own ASSETS binding instead.
    */
   fetchCatalog?: () => Promise<Response>;
+  /** Reads preset-descriptions.json, for color and motion in search. Same
+   * default as the catalog; a server given only `fetchCatalog` goes without. */
+  fetchDescriptions?: () => Promise<Response>;
 };
 
 type AgentCapability = {
@@ -347,6 +352,7 @@ function createMcpServer({
   instructions = defaultInstructions,
   jsonSchemaValidator,
   fetchCatalog,
+  fetchDescriptions,
 }: CreateServerOptions = {}) {
   const server = new McpServer(serverInfo, {
     capabilities: { tools: {} },
@@ -354,7 +360,7 @@ function createMcpServer({
     jsonSchemaValidator,
   });
 
-  registerTools(server, fetchCatalog);
+  registerTools(server, fetchCatalog, fetchDescriptions);
 
   return server;
 }
@@ -362,6 +368,7 @@ function createMcpServer({
 function registerTools(
   server: McpServer,
   fetchCatalog?: () => Promise<Response>,
+  fetchDescriptions?: () => Promise<Response>,
 ) {
   server.registerTool(
     'list_docs',
@@ -570,6 +577,8 @@ function registerTools(
   // ── Preset interaction tools ─────────────────────────────────────────
 
   const PRESET_CATALOG_URL = 'https://toil.fyi/milkdrop-presets/catalog.json';
+  const PRESET_DESCRIPTIONS_URL =
+    'https://toil.fyi/milkdrop-presets/preset-descriptions.json';
 
   async function resolveCatalog() {
     try {
@@ -583,6 +592,8 @@ function registerTools(
           title: string;
           author?: string;
           tags?: string[];
+          curatedRank?: number;
+          sensoryProfile?: PresetSensoryProfile;
           file?: string;
           visualCertification?: {
             fidelityClass?: string;
@@ -598,6 +609,25 @@ function registerTools(
       };
     } catch {
       return null;
+    }
+  }
+
+  /** Color and motion per preset; empty when the file cannot be read, and
+   * search falls back to titles. */
+  async function resolveDescriptions(): Promise<Record<string, string>> {
+    try {
+      const response = fetchDescriptions
+        ? await fetchDescriptions()
+        : fetchCatalog
+          ? null
+          : await fetch(PRESET_DESCRIPTIONS_URL);
+      if (!response?.ok) return {};
+      const body = (await response.json()) as {
+        descriptions?: Record<string, string>;
+      };
+      return body.descriptions ?? {};
+    } catch {
+      return {};
     }
   }
 
@@ -696,13 +726,14 @@ function registerTools(
   server.registerTool(
     'search_presets',
     {
-      description: 'Search the preset catalog by title, author, or tags.',
+      description:
+        'Search the preset catalog by title, author, tag, color (blue, green, orange, red, neutral) and motion (slow, still, fast). Finds the presets that answer the most words of the query, so "blue slow" works. Each result says how it looks and whether an AI may put it on a connected screen (playsOnScreen).',
       inputSchema: z.object({
         query: z
           .string()
           .trim()
           .min(1)
-          .describe('Search query (matched against title, author, and tags).'),
+          .describe('What to look for, such as "blue slow" or "geiss".'),
         limit: z
           .number()
           .int()
@@ -714,35 +745,25 @@ function registerTools(
       }),
     },
     async ({ query, limit }) => {
-      const catalog = await resolveCatalog();
+      const [catalog, descriptions] = await Promise.all([
+        resolveCatalog(),
+        resolveDescriptions(),
+      ]);
       if (!catalog) {
         return asTextResponse('Unable to load preset catalog.');
       }
 
-      const q = query.toLowerCase();
-      const results = catalog.presets
-        .filter(
-          (p) =>
-            p.title.toLowerCase().includes(q) ||
-            (p.author ?? '').toLowerCase().includes(q) ||
-            p.tags?.some((t) => t.toLowerCase().includes(q)),
-        )
-        .slice(0, limit ?? 10)
-        .map((p) => ({
-          id: p.id,
-          title: p.title,
-          author: p.author,
-          match: p.title.toLowerCase().includes(q)
-            ? 'title'
-            : (p.author ?? '').toLowerCase().includes(q)
-              ? 'author'
-              : 'tags',
-        }));
+      const { hits, partial } = searchPresets(
+        catalog.presets,
+        descriptions,
+        query,
+        limit ?? 10,
+      );
 
       return asTextResponse(
-        results.length === 0
+        hits.length === 0
           ? `No presets found matching "${query}".`
-          : `Found ${results.length} preset(s) matching "${query}":\n\n${JSON.stringify(results, null, 2)}`,
+          : `Found ${hits.length} preset(s) matching ${partial ? 'part of ' : ''}"${query}":\n\n${JSON.stringify(hits, null, 2)}`,
       );
     },
   );

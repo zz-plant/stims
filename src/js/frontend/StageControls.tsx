@@ -20,6 +20,7 @@ import {
 } from '../core/accessibility-preferences.ts';
 import {
   isPresetLocked,
+  isShowRunning,
   subscribePresetLock,
   togglePresetLock,
 } from '../core/preset-lock.ts';
@@ -569,6 +570,9 @@ export function StageControls({
   useEffect(() => {
     if (transition.phase === 'idle') return;
     if (performance.now() < keepFoldedUntilRef.current) return;
+    // Nor during an AI's show, which changes presets on the bar for minutes:
+    // nobody is waiting for one of these to load.
+    if (isShowRunning()) return;
     signalActivity();
   }, [transition.phase, signalActivity]);
 

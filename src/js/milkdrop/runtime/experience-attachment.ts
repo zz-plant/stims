@@ -1,3 +1,4 @@
+import { betweenFrames } from '../../core/frame-drawn.ts';
 import { getCachedRendererCapabilities } from '../../core/renderer-capabilities.ts';
 import { createAdaptiveQualityController } from '../../core/services/adaptive-quality-controller.ts';
 import type { ToyRuntimeInstance } from '../../core/toy-runtime';
@@ -204,13 +205,17 @@ export function createMilkdropExperienceAttachmentController({
         setAdaptiveQualityUnsubscribe(
           adaptiveQualityController.subscribe((state) => {
             setAdaptiveQualityState(state);
-            nextRuntime.toy.updateRendererSettings({
-              adaptiveRenderScaleMultiplier: state.renderScaleMultiplier,
-              adaptiveMaxPixelRatioMultiplier: state.maxPixelRatioMultiplier,
-              adaptiveDensityMultiplier: state.densityMultiplier,
-            });
-            nextAdapter.setAdaptiveQuality?.({
-              feedbackResolutionMultiplier: state.feedbackResolutionMultiplier,
+            betweenFrames(() => {
+              if (getRuntime() !== nextRuntime) return;
+              nextRuntime.toy.updateRendererSettings({
+                adaptiveRenderScaleMultiplier: state.renderScaleMultiplier,
+                adaptiveMaxPixelRatioMultiplier: state.maxPixelRatioMultiplier,
+                adaptiveDensityMultiplier: state.densityMultiplier,
+              });
+              nextAdapter.setAdaptiveQuality?.({
+                feedbackResolutionMultiplier:
+                  state.feedbackResolutionMultiplier,
+              });
             });
             updateAgentDebugSnapshot(true);
           }),

@@ -51,6 +51,12 @@
   border-color: var(--stims-cool);
 }
 
+/* Armed: the next press deletes the saved entry. */
+.delete[data-armed="true"] {
+  border-color: var(--stims-accent);
+  color: var(--stims-accent);
+}
+
 .configuration {
   display: grid;
   gap: 8px;

@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { renderInlineMarkdown } from '../../scripts/generate-whats-new.ts';
+import {
+  renderInlineMarkdown,
+  resolveMarkdownLinks,
+} from '../../scripts/generate-whats-new.ts';
 
 describe('renderInlineMarkdown', () => {
   test('renders code spans and bold', () => {
@@ -31,6 +34,24 @@ describe('renderInlineMarkdown', () => {
   test('keeps links with other schemes as plain text', () => {
     expect(renderInlineMarkdown('[x](javascript:alert(1))')).toBe(
       '[x](javascript:alert(1))',
+    );
+  });
+});
+
+describe('resolveMarkdownLinks', () => {
+  test('points repo-relative links at GitHub and leaves the rest alone', () => {
+    expect(
+      resolveMarkdownLinks(
+        '[lineage](./docs/A.md), [site](https://toil.fyi/) and `[x](./y.md)`',
+      ),
+    ).toBe(
+      '[lineage](https://github.com/zz-plant/stims/blob/main/docs/A.md), [site](https://toil.fyi/) and `[x](./y.md)`',
+    );
+  });
+
+  test('keeps a link whose text is a code span', () => {
+    expect(resolveMarkdownLinks('[`docs/A.md`](./docs/A.md)')).toBe(
+      '[`docs/A.md`](https://github.com/zz-plant/stims/blob/main/docs/A.md)',
     );
   });
 });

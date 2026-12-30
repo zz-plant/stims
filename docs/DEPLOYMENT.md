@@ -1,6 +1,6 @@
 # Deployment Guide
 
-The site is one Cloudflare Worker serving the built app, including the read-only MCP endpoint at `/mcp`. Every command below is a `package.json` script.
+The site is one Cloudflare Worker serving the built app, including the MCP endpoint at `/mcp`. Every command below is a `package.json` script.
 
 ## Choose your deployment track
 
@@ -225,7 +225,15 @@ Manual deploy authentication notes:
 
 ## MCP endpoint
 
-The hosted MCP endpoint (`/mcp`) is part of the site Worker: [`functions/mcp.ts`](../functions/mcp.ts) mounts [`scripts/mcp-http.ts`](../scripts/mcp-http.ts), so it builds and deploys with Track A and needs no config, binding or secret of its own. The separate `stims-mcp` Worker config was removed when the endpoint moved onto the site. Limits and client setup are in [MCP_SERVER.md](./MCP_SERVER.md#hosted-endpoint-toilfyimcp).
+The hosted MCP endpoint (`/mcp`) is part of the site Worker: [`functions/mcp.ts`](../functions/mcp.ts) mounts [`scripts/mcp-http.ts`](../scripts/mcp-http.ts), so it builds and deploys with Track A and needs no secret of its own. The separate `stims-mcp` Worker config was removed when the endpoint moved onto the site. Limits and client setup are in [MCP_SERVER.md](./MCP_SERVER.md#hosted-endpoint-toilfyimcp).
+
+Its `screen_*` tools reach an open tab through the `stims-sync` Worker, which Track A does not deploy. After a change to `scripts/sync-room-worker.ts` or `scripts/stage-link-room.ts`, or to the limits in `src/js/core/stage-link/protocol.ts`, deploy that Worker first, then the site. A new action or reply field needs only the site, because the relay does not read them:
+
+```bash
+bunx wrangler deploy --config wrangler.sync.jsonc
+```
+
+The site finds it through the `STAGE_LINK` service binding in `wrangler.site.jsonc`. With the binding missing or `stims-sync` out of date, the screen tools say so and everything else keeps working. To switch the feature off, remove the binding and deploy the site.
 
 ## Preview-per-PR workflow
 

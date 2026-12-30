@@ -9,6 +9,17 @@
 // HTTP surface (CORS-open; room codes are unguessable capabilities):
 //   POST /api/rooms                  -> { room, hostKey }
 //   GET  /api/rooms/:room/ws[?key=]  -> WebSocket (host when key matches)
+//
+// The same Worker carries the link between a tab and its visitor's AI, one
+// StageLink object per link. Its routes and rules are in stage-link-room.ts.
+
+import {
+  handleStageLink,
+  StageLink,
+  type StageLinkEnv,
+} from './stage-link-room.ts';
+
+export { StageLink };
 
 export interface RoomState {
   presetId: string | null;
@@ -194,7 +205,7 @@ interface SyncRoomStub {
   fetch(request: Request): Promise<Response>;
 }
 
-interface Env {
+interface Env extends StageLinkEnv {
   SYNC_ROOM: {
     idFromName(name: string): unknown;
     get(id: unknown): SyncRoomStub;
@@ -203,6 +214,9 @@ interface Env {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const stage = await handleStageLink(request, env);
+    if (stage) return stage;
+
     const url = new URL(request.url);
 
     if (request.method === 'OPTIONS') {

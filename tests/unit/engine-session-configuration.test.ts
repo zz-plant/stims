@@ -328,6 +328,14 @@ describe('engine session with an experience configuration', () => {
       seed: 99,
     });
     expect(engine.loadSavedExperienceConfiguration('gone')).toBe(false);
+
+    expect(engine.deleteSavedExperienceConfiguration('evening-coral')).toBe(
+      true,
+    );
+    expect(engine.listSavedExperienceConfigurations()).toEqual([]);
+    expect(engine.loadSavedExperienceConfiguration('evening-coral')).toBe(
+      false,
+    );
     engine.dispose();
   });
 

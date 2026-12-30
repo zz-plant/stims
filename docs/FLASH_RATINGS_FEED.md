@@ -46,7 +46,8 @@ Read these limits before relying on the feed:
 - **WebGL, and mostly WebGPU.** Every preset was measured on WebGL, or on
   WebGPU where WebGL showed nothing. The ones under the limit were also
   measured on WebGPU, which Chrome uses, and the rating is the worse of the two.
-  191 of them were blank on WebGPU and carry the WebGL reading alone.
+  191 of them were blank on WebGPU at the time. Those that have drawn there since
+  were screened again in software; the rest carry the WebGL reading alone.
 - **One page size.** Every reading is from a 960x540 page. Some presets flash
   in a smaller one and not at this size.
 - **Synthetic audio, not music.** Every rating used the engine's synthetic
@@ -54,7 +55,8 @@ Read these limits before relying on the feed:
   flash more than its rating says.
 - **A rating dates.** It describes how Stims drew the preset on its
   `measuredAt` date. All current ones are from 2026-12-24 to 2026-12-30, drawn
-  by a software renderer on WebGL or by an M1 Max on WebGPU. Copies of the feed from before then are wrong for some presets:
+  by a software renderer on WebGL or by an M1 Max on WebGPU,
+  apart from a few by a software renderer on WebGPU. Copies of the feed from before then are wrong for some presets:
   the audit was reading a blur buffer and rated several that flash as `none`.
 
 ## Format

@@ -1,0 +1,189 @@
+/* An AI's words over the picture. The on-stage tokens, because the stage
+   stays dark in both themes. Each block carries its own backing, so it reads
+   over a bright picture as well as a dark one. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-frame-chrome);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: 0 24px
+    calc(var(--stims-chrome-height) + env(safe-area-inset-bottom, 0px) + 40px);
+  pointer-events: none;
+}
+
+.title,
+.count {
+  grid-area: 1 / 1 / 3 / 2;
+  place-self: center;
+  max-width: min(18ch, 100%);
+  margin: 0;
+  color: var(--stims-on-stage-ink-strong);
+  font-size: clamp(2.25rem, 8vw, 6rem);
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1.02;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation: arrive 700ms ease both;
+}
+
+.title span,
+.count span {
+  padding: 0 0.18em;
+  background: var(--stims-on-stage-card);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.count {
+  font-size: clamp(5rem, 22vw, 14rem);
+  font-variant-numeric: tabular-nums;
+  animation-duration: 180ms;
+}
+
+.foot {
+  grid-area: 2 / 1;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.line {
+  max-width: min(36ch, 100%);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: var(--stims-radius-control);
+  background: var(--stims-on-stage-card);
+  color: var(--stims-on-stage-ink-strong);
+  font-size: clamp(1.125rem, 2.6vw, 1.75rem);
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  animation: arrive 500ms ease both;
+}
+
+.leaving {
+  animation: leave 400ms ease both;
+}
+
+.ask {
+  display: grid;
+  gap: 12px;
+  width: min(640px, 100%);
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--stims-on-stage-line-strong);
+  border-radius: var(--stims-radius-card);
+  background: var(--stims-on-stage-panel);
+  color: var(--stims-on-stage-ink);
+  pointer-events: auto;
+  animation: arrive 400ms ease both;
+}
+
+.question {
+  float: left;
+  width: 100%;
+  padding: 0;
+  color: var(--stims-on-stage-ink-strong);
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 8px;
+  clear: both;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--stims-on-stage-line-strong);
+  border-radius: var(--stims-radius-control);
+  background: var(--stims-on-stage-control-fill);
+  color: var(--stims-on-stage-ink-strong);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.choice:hover:not(:disabled) {
+  background: var(--stims-on-stage-control-fill-hover);
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--stims-on-stage-accent);
+  outline-offset: 2px;
+}
+
+.choice[aria-pressed="true"] {
+  border-color: var(--stims-on-stage-accent);
+  box-shadow: inset 0 0 0 1px var(--stims-on-stage-accent);
+}
+
+.choice:disabled {
+  color: var(--stims-on-stage-muted);
+  cursor: default;
+}
+
+.choice[aria-pressed="true"]:disabled {
+  color: var(--stims-on-stage-ink-strong);
+}
+
+.number {
+  color: var(--stims-on-stage-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--text-sm);
+}
+
+.track {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--stims-on-stage-line);
+}
+
+.time {
+  display: block;
+  height: 100%;
+  background: var(--stims-on-stage-accent);
+  transform-origin: left center;
+  animation: run-out 1s linear both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes run-out {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .layer {
+    padding-inline: 12px;
+  }
+}

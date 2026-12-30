@@ -130,7 +130,9 @@ import { ManageSetsDialog } from './ManageSetsDialog.tsx';
 import { decodePresetSetPayload, saveNamedSet } from './preset-sets.ts';
 import { SharedSetDialog } from './SharedSetDialog.tsx';
 import { ShortcutsDialog } from './ShortcutsDialog.tsx';
+import { StageLinkBridge } from './StageLinkBridge.tsx';
 import { SyncSessionBridge } from './SyncSessionBridge.tsx';
+import { isStageLinkOpen, subscribeStageLink } from './stage-link/session.ts';
 import { getSyncSessionState, subscribeSyncSession } from './sync-session.ts';
 import { installUnsavedEditsGuard } from './unsaved-edits-guard.ts';
 import {
@@ -1229,6 +1231,11 @@ function StimsWorkspaceAppShell() {
   const { audioMatchWithName, dismissAudioMatch } = useAudioMatch({
     engineSnapshot,
     catalog: engine.catalog,
+    aiPlays: useSyncExternalStore(
+      subscribeStageLink,
+      isStageLinkOpen,
+      () => false,
+    ),
   });
 
   // Paints the stored choice and keeps painting it: preference changes from
@@ -1557,6 +1564,13 @@ function StimsWorkspaceAppShell() {
                   );
                 }
               }}
+              onDeleteConfiguration={({ id, name }) => {
+                ui.setStatusMessage(
+                  engine.deleteSavedExperienceConfiguration(id)
+                    ? `Deleted “${name}” from this device.`
+                    : `This device's storage refused the change, so “${name}” wasn't deleted.`,
+                );
+              }}
             />
           )}
           <ContextualHelp hint={visibleHint} anchor="stage" />
@@ -1571,6 +1585,7 @@ function StimsWorkspaceAppShell() {
       )}
 
       <SyncSessionBridge />
+      <StageLinkBridge />
       {hideOverlays ? null : <LiveParameterHud />}
       <CommandPalette
         open={paletteOpen}
