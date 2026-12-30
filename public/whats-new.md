@@ -7,7 +7,7 @@ source: https://github.com/zz-plant/stims/blob/main/CHANGELOG.md
 
 # What's new in Stims
 
-6 releases since 2024. Latest v1.5.0 on 2026-10-21. 148 changes in progress.
+6 releases since 2024. Latest v1.5.0 on 2026-10-21. 149 changes in progress.
 
 ## Highlights
 
@@ -159,6 +159,7 @@ Say "next", "calm", "breathe" or "full screen". Recognition runs on your device,
 
 - Presets that came up solid black or white in browsers that draw with WebGPU, such as Chrome, draw their picture again: 75 found on a Mac, 58 of them in the library. They were right on WebGL all along. On WebGPU, Stims never made the blurred picture for a preset that asks for it as `GetBlur1(uv)`, skipped shader lines with a function it didn't know, and got some arithmetic wrong. About 850 more presets look different on WebGPU, most of them closer to WebGL now, and 19 presets that flash too much with their picture back, or with the new one, carry the ⚡ Flashing label. Almost nothing changes on WebGL (#2013).
 - Waves drawn at full strength show on top of a preset's shapes on WebGPU, where they were painted underneath. Boiling Comfortably Numb Mix and two other presets came up black because of it (#2013).
+- Presets that roll several random numbers per pixel get a new number for each roll on WebGPU (#2023).
 - 25 presets whose shaders have a loop with an early stop, a loop limited by a running value, or a helper function of their own run that shader on WebGPU, where Stims used to draw a rough stand-in. Mandelbulb Slideshow, Learning Curve and On Silent Paths are among them (#2013).
 - A change of picture quality no longer blanks a frame. Adaptive quality resized the canvas after the frame was drawn, which cleared it, so every step showed one black frame. Reduce flashing counted that as a flash and dimmed the stage, sometimes to the gray flash-safe view for several seconds.
 - A link that opens straight into Browse, such as `?panel=browse`, no longer leaves the stage black in browsers that draw with WebGPU. Browse photographed the playing preset for its card before the stage had drawn anything, and that locked the canvas to WebGL (#1966).

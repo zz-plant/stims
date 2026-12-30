@@ -322,4 +322,16 @@ describe('per-pixel values on WebGPU', () => {
     expect(value).toBeGreaterThanOrEqual(0);
     expect(value).toBeLessThanOrEqual(100);
   });
+
+  test('two rand() calls in one block are two rolls', () => {
+    const read = runPerPixel([
+      'a = rand(100)',
+      'b = rand(100)',
+      'c = rand(100) - rand(100)',
+    ]);
+    const a = read('a')?.[0] ?? 0;
+    const b = read('b')?.[0] ?? 0;
+    expect(Math.abs(a - b)).toBeGreaterThan(0.01);
+    expect(Math.abs(read('c')?.[0] ?? 0)).toBeGreaterThan(0.01);
+  });
 });
