@@ -40,8 +40,8 @@ generic PR rules: it covers conventions and traps specific to Stims.
   with no fixed release that reaches only dev tooling can be accepted with
   an `--ignore=<GHSA id>` on that step, explained in a comment beside it
   with when to remove it; run the step's exact command locally.
-- `screenshots/` is gitignored except its three evidence directories
-  (`aesthetic-audit/`, `butterchurn-support-sweep/`, `parity/`). Stage by
+- `screenshots/` is gitignored except its two evidence directories
+  (`butterchurn-support-sweep/`, `parity/`). Stage by
   explicit path and leave new screenshots out unless a tracked report cites
   them.
 - New tests must be able to fail: revert the change, watch the test go red.

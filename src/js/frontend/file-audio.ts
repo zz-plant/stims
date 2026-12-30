@@ -30,7 +30,6 @@ export type FilePlaylistSnapshot = {
   currentIndex: number;
   currentTrackName: string;
   totalTracks: number;
-  loopMode: 'playlist' | 'track' | 'none';
   isPaused: boolean;
 };
 
@@ -42,12 +41,9 @@ export type FileAudioHandle = {
   /** Playlist tracks */
   playlist?: readonly PlaylistTrack[];
   currentIndex?: number;
-  loopMode?: 'playlist' | 'track' | 'none';
   nextTrack?: () => Promise<void>;
   previousTrack?: () => Promise<void>;
-  selectTrack?: (index: number) => Promise<void>;
   addFiles?: (files: File[]) => void;
-  setLoopMode?: (mode: 'playlist' | 'track' | 'none') => void;
   dispose: () => void;
 };
 
@@ -69,7 +65,6 @@ export async function createFileAudioStream(
   files: File | File[],
   options?: {
     startIndex?: number;
-    loopMode?: 'playlist' | 'track' | 'none';
   },
 ): Promise<FileAudioHandle> {
   const fileList = Array.isArray(files) ? files : [files];
@@ -85,7 +80,6 @@ export async function createFileAudioStream(
     0,
     Math.min(options?.startIndex ?? 0, playlist.length - 1),
   );
-  let loopMode: 'playlist' | 'track' | 'none' = options?.loopMode ?? 'playlist';
   let currentObjectUrl: string | null = null;
 
   const element =
@@ -174,18 +168,7 @@ export async function createFileAudioStream(
   });
 
   const onEnded = () => {
-    if (loopMode === 'track') {
-      element.currentTime = 0;
-      void element.play().catch(() => undefined);
-      return;
-    }
-    if (currentIndex + 1 < playlist.length) {
-      void nextTrack();
-    } else if (loopMode === 'playlist') {
-      void selectTrack(0);
-    } else {
-      notifyPlaylistSubscribers();
-    }
+    void nextTrack();
   };
   element.addEventListener('ended', onEnded);
   element.addEventListener('play', notifyPlaylistSubscribers);
@@ -193,15 +176,7 @@ export async function createFileAudioStream(
 
   const nextTrack = async (): Promise<void> => {
     if (playlist.length === 0) return;
-    let nextIndex = currentIndex + 1;
-    if (nextIndex >= playlist.length) {
-      if (loopMode === 'playlist') {
-        nextIndex = 0;
-      } else {
-        return;
-      }
-    }
-    await selectTrack(nextIndex);
+    await selectTrack((currentIndex + 1) % playlist.length);
   };
 
   const previousTrack = async (): Promise<void> => {
@@ -210,15 +185,9 @@ export async function createFileAudioStream(
       element.currentTime = 0;
       return;
     }
-    let prevIndex = currentIndex - 1;
-    if (prevIndex < 0) {
-      if (loopMode === 'playlist') {
-        prevIndex = playlist.length - 1;
-      } else {
-        prevIndex = 0;
-      }
-    }
-    await selectTrack(prevIndex);
+    await selectTrack(
+      currentIndex > 0 ? currentIndex - 1 : playlist.length - 1,
+    );
   };
 
   const selectTrack = async (index: number): Promise<void> => {
@@ -253,26 +222,15 @@ export async function createFileAudioStream(
     notifyPlaylistSubscribers();
   };
 
-  const setLoopMode = (mode: 'playlist' | 'track' | 'none'): void => {
-    loopMode = mode;
-    if (handle) {
-      handle.loopMode = mode;
-    }
-    notifyPlaylistSubscribers();
-  };
-
   handle = {
     stream: streamDestination.stream,
     element,
     name: playlist[currentIndex].name,
     playlist,
     currentIndex,
-    loopMode,
     nextTrack,
     previousTrack,
-    selectTrack,
     addFiles,
-    setLoopMode,
     dispose: () => {
       element.removeEventListener('ended', onEnded);
       element.removeEventListener('play', notifyPlaylistSubscribers);
@@ -386,7 +344,6 @@ export function getActiveFilePlaylist(): FilePlaylistSnapshot | null {
     currentIndex: activeFileAudio.currentIndex ?? 0,
     currentTrackName: activeFileAudio.name,
     totalTracks: playlist.length,
-    loopMode: activeFileAudio.loopMode ?? 'playlist',
     isPaused: activeFileAudio.element?.paused ?? false,
   };
 }
@@ -417,24 +374,6 @@ export async function nextFileTrack(): Promise<void> {
 export async function previousFileTrack(): Promise<void> {
   if (activeFileAudio?.previousTrack) {
     await activeFileAudio.previousTrack();
-  }
-}
-
-/**
- * Select a specific track by index.
- */
-export async function selectFileTrack(index: number): Promise<void> {
-  if (activeFileAudio?.selectTrack) {
-    await activeFileAudio.selectTrack(index);
-  }
-}
-
-/**
- * Set playlist loop mode ('playlist' | 'track' | 'none').
- */
-export function setFileLoopMode(mode: 'playlist' | 'track' | 'none'): void {
-  if (activeFileAudio?.setLoopMode) {
-    activeFileAudio.setLoopMode(mode);
   }
 }
 
@@ -484,7 +423,6 @@ export async function startFileAudio(
   },
   options?: {
     startIndex?: number;
-    loopMode?: 'playlist' | 'track' | 'none';
   },
 ): Promise<FileAudioHandle> {
   disposeActiveFileAudio();

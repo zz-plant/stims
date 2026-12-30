@@ -258,7 +258,7 @@ invariant tests worth knowing by name:
   provenance-bound fixtures; regenerated, not hand-edited.
 - **`scratch/`, `output/`, `screenshots/`** — measurement output, not source.
   `scratch/` and `output/` are gitignored. `screenshots/` is ignored except
-  `aesthetic-audit/`, `butterchurn-support-sweep/` and `parity/`. Commit a
+  `butterchurn-support-sweep/` and `parity/`. Commit a
   screenshot only when a tracked report or manifest cites it, and never with
   `git add -f`.
 - **`docs/authoring/reference.md`** — generated from `expression.ts` /
