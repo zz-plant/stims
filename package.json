@@ -268,7 +268,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "6.3.1",
     "@webgpu/types": "^0.1.74",
     "agent-ergonomics": "workspace:*",
@@ -317,7 +317,7 @@
     "milkdrop-toolchain": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "web-vitals": "6.2.3"
   },
   "overrides": {
