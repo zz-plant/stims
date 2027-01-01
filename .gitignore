@@ -62,7 +62,6 @@ opencode.json
 # Screenshots are capture-tool output unless a tracked report or manifest cites
 # them, so everything here is ignored except the evidence directories.
 /screenshots/*
-!/screenshots/aesthetic-audit/
 !/screenshots/butterchurn-support-sweep/
 !/screenshots/parity/
 # Ad-hoc parity captures. Files already tracked here stay tracked; a new

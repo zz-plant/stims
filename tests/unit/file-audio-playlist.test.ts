@@ -6,10 +6,8 @@ import {
   getActiveFilePlaylist,
   nextFileTrack,
   previousFileTrack,
-  selectFileTrack,
   setActiveFileAudio,
   setActiveFileAudioPaused,
-  setFileLoopMode,
   subscribeFilePlaylist,
 } from '../../src/js/frontend/file-audio.ts';
 
@@ -91,7 +89,6 @@ describe('file audio playlist', () => {
     expect(snapshot?.totalTracks).toBe(1);
     expect(snapshot?.currentIndex).toBe(0);
     expect(snapshot?.currentTrackName).toBe('track1.mp3');
-    expect(snapshot?.loopMode).toBe('playlist');
     expect(snapshot?.tracks.length).toBe(1);
   });
 
@@ -134,7 +131,7 @@ describe('file audio playlist', () => {
     expect(snapshot?.currentIndex).toBe(2);
     expect(snapshot?.currentTrackName).toBe('three.mp3');
 
-    // Wrap around to start in playlist loop mode
+    // Wrap around to start
     await nextFileTrack();
     snapshot = getActiveFilePlaylist();
     expect(snapshot?.currentIndex).toBe(0);
@@ -150,7 +147,7 @@ describe('file audio playlist', () => {
     const handle = await createFileAudioStream(files);
     setActiveFileAudio(handle);
 
-    // On track 0, previous wraps to last track in playlist loop mode
+    // On track 0, previous wraps to last track
     await previousFileTrack();
     let snapshot = getActiveFilePlaylist();
     expect(snapshot?.currentIndex).toBe(2);
@@ -162,24 +159,29 @@ describe('file audio playlist', () => {
     expect(snapshot?.currentTrackName).toBe('two.mp3');
   });
 
-  test('allows selecting specific track by index', async () => {
-    const files = [
+  test('a track that ends hands over to the next, and the last to the first', async () => {
+    const handle = await createFileAudioStream([
       mockFile('one.mp3'),
       mockFile('two.mp3'),
-      mockFile('three.mp3'),
-    ];
-    const handle = await createFileAudioStream(files);
+    ]);
     setActiveFileAudio(handle);
+    const endTrack = async () => {
+      const changed = new Promise<void>((resolve) => {
+        const before = getActiveFilePlaylist()?.currentIndex;
+        const stop = subscribeFilePlaylist((snapshot) => {
+          if (snapshot?.currentIndex === before) return;
+          queueMicrotask(() => stop());
+          resolve();
+        });
+      });
+      handle.element.dispatchEvent(new Event('ended'));
+      await changed;
+    };
 
-    await selectFileTrack(2);
-    let snapshot = getActiveFilePlaylist();
-    expect(snapshot?.currentIndex).toBe(2);
-    expect(snapshot?.currentTrackName).toBe('three.mp3');
-
-    await selectFileTrack(0);
-    snapshot = getActiveFilePlaylist();
-    expect(snapshot?.currentIndex).toBe(0);
-    expect(snapshot?.currentTrackName).toBe('one.mp3');
+    await endTrack();
+    expect(getActiveFilePlaylist()?.currentTrackName).toBe('two.mp3');
+    await endTrack();
+    expect(getActiveFilePlaylist()?.currentTrackName).toBe('one.mp3');
   });
 
   test('allows appending new tracks with addFiles', async () => {
@@ -200,20 +202,6 @@ describe('file audio playlist', () => {
     ]);
   });
 
-  test('respects loopMode none by not wrapping at queue end', async () => {
-    const files = [mockFile('first.mp3'), mockFile('last.mp3')];
-    const handle = await createFileAudioStream(files, { loopMode: 'none' });
-    setActiveFileAudio(handle);
-
-    setFileLoopMode('none');
-    await nextFileTrack();
-    expect(getActiveFilePlaylist()?.currentIndex).toBe(1);
-
-    // Should stay at last track
-    await nextFileTrack();
-    expect(getActiveFilePlaylist()?.currentIndex).toBe(1);
-  });
-
   test('a track change while the stage is held stays paused until it resumes', async () => {
     const handle = await createFileAudioStream([
       mockFile('one.mp3'),
@@ -230,7 +218,7 @@ describe('file audio playlist', () => {
     setActiveFileAudioPaused(true);
     await nextFileTrack();
     await previousFileTrack();
-    await selectFileTrack(2);
+    await previousFileTrack();
 
     // The stage, the dock and the Media Session all still say paused, and
     // the picture is frozen; the new track must not be audible under it.
