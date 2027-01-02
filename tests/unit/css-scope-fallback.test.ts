@@ -232,4 +232,14 @@ describe('extractScopedRules', () => {
       ),
     ).toBe(' :where(.s) .q { content: "}"; } :where(.s) .r { order: 2; } ');
   });
+
+  test('falls back to plain root selectors when :where() is unsupported', () => {
+    const output = extractScopedRules(SCOPED_CSS, { supportsWhere: false });
+    expect(output).not.toContain(':where(');
+    expect(output).not.toContain(':is(:root, :not(:root))');
+    expect(output).toContain('.stims-shell { visibility: visible;');
+    expect(output).toContain('.stims-shell[data-mode="live"]');
+    expect(output).toContain('.stims-shell .item');
+    expect(output).toContain('.stims-shell > .direct');
+  });
 });

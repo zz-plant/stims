@@ -37,8 +37,18 @@ const ENTER_KEYS = new Set([
   'Return',
   'Spacebar',
 ]);
+const LEGACY_DIRECTIONAL_KEY_CODES: Record<number, CardinalDirection> = {
+  37: 'left',
+  38: 'up',
+  39: 'right',
+  40: 'down',
+};
 const LEGACY_BACK_KEY_CODES = new Set([8, 27, 166, 461, 10009]);
 const LEGACY_ENTER_KEY_CODES = new Set([13, 32, 23]);
+
+const isRemoteLegacyKeyEvent = (event: KeyboardEvent) => {
+  return event.key === 'Unidentified';
+};
 
 export const isDirectionalKey = (
   key: string,
@@ -50,16 +60,25 @@ export const getDirectionFromKey = (
   key: keyof typeof DIRECTIONAL_KEYS,
 ): CardinalDirection => DIRECTIONAL_KEYS[key];
 
+export const getDirectionFromEvent = (
+  event: KeyboardEvent,
+): CardinalDirection | null => {
+  if (isDirectionalKey(event.key)) {
+    return DIRECTIONAL_KEYS[event.key];
+  }
+  if (!isRemoteLegacyKeyEvent(event)) {
+    return null;
+  }
+  const keyCode = event.keyCode || event.which || 0;
+  return LEGACY_DIRECTIONAL_KEY_CODES[keyCode] ?? null;
+};
+
 export const isBackKey = (event: KeyboardEvent) => {
   if (BACK_KEYS.has(event.key)) {
     return true;
   }
   const keyCode = event.keyCode || event.which || 0;
   return LEGACY_BACK_KEY_CODES.has(keyCode);
-};
-
-const isRemoteLegacyKeyEvent = (event: KeyboardEvent) => {
-  return event.key === 'Unidentified';
 };
 
 export const isEnterLikeKey = (event: KeyboardEvent) => {
@@ -75,6 +94,6 @@ export const isEnterLikeKey = (event: KeyboardEvent) => {
 
 export const shouldHandleBackKey = (event: KeyboardEvent) => isBackKey(event);
 export const shouldHandleDirectionalKey = (event: KeyboardEvent) =>
-  isDirectionalKey(event.key);
+  getDirectionFromEvent(event) !== null;
 export const shouldHandleEnterLikeKey = (event: KeyboardEvent) =>
   isEnterLikeKey(event);

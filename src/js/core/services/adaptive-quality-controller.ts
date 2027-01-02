@@ -261,9 +261,10 @@ function updateEma(previous: number | null, next: number) {
 }
 
 function estimateFrameBudgetMs(): number {
-  // Mobile displays (especially high-refresh 120Hz/144Hz panels) target 60Hz
-  // (16.67ms) to preserve battery life and prevent rapid thermal throttling.
-  if (getHardwareSignals().isMobile) {
+  // Mobile and Smart TV displays (especially high-refresh 120Hz/144Hz panels)
+  // target 60Hz (16.67ms) to preserve frame pacing and avoid throttling.
+  const signals = getHardwareSignals();
+  if (signals.isMobile || signals.isSmartTv) {
     return 1000 / 60;
   }
 

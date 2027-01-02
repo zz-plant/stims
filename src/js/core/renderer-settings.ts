@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import {
   getDeviceEnvironmentProfile,
   isMobileDevice,
+  isSmartTvDevice,
 } from '../utils/browser/device-detect';
 import {
   getAdaptiveMaxPixelRatio,
@@ -19,14 +20,36 @@ const appliedRendererDimensions = new WeakMap<
   { pixelRatio: number; width: number; height: number }
 >();
 
+const MAX_SMART_TV_BUFFER_PIXELS = 1920 * 1080;
+
+/**
+ * Computes the pixel-ratio ceiling that keeps Smart TV drawing buffers at or
+ * below 1080p fill rate (1920×1080 = ~2.07M pixels). On a 4K TV browser
+ * (3840×2160), this yields 0.5 instead of letting WebGL shade 4× as many
+ * pixels per frame on a living-room GPU.
+ */
+export function getSmartTvPixelRatioCap(
+  width: number,
+  height: number,
+  isSmartTv = isSmartTvDevice(),
+): number {
+  if (!isSmartTv) {
+    return Number.POSITIVE_INFINITY;
+  }
+  const cssPixels = Math.max(1, width * height);
+  return Math.min(1.0, Math.sqrt(MAX_SMART_TV_BUFFER_PIXELS / cssPixels));
+}
+
 export function getRendererBackendMaxPixelRatioCap({
   backend,
   isMobile,
+  isSmartTv = isSmartTvDevice(),
   browserFamily = 'other',
   platformFamily = 'other',
 }: {
   backend: 'webgl' | 'webgpu';
   isMobile: boolean;
+  isSmartTv?: boolean;
   browserFamily?:
     | 'chrome'
     | 'edge'
@@ -36,6 +59,9 @@ export function getRendererBackendMaxPixelRatioCap({
     | 'other';
   platformFamily?: 'android' | 'ios' | 'linux' | 'macos' | 'windows' | 'other';
 }) {
+  if (isSmartTv) {
+    return 1.0;
+  }
   if (isMobile) {
     const isLowPower = getDevicePerformanceProfile().lowPower;
     if (
@@ -220,9 +246,13 @@ export function applyRendererSettings(
     (merged.renderScale ?? 1) * (merged.adaptiveRenderScaleMultiplier ?? 1),
   );
   const currentDeviceEnv = getDeviceEnvironmentProfile();
+  const smartTv = isSmartTvDevice();
+  const width = viewport?.width ?? window.innerWidth;
+  const height = viewport?.height ?? window.innerHeight;
   const backendPixelRatioCap = getRendererBackendMaxPixelRatioCap({
     backend: info.backend,
     isMobile: isMobileDevice(),
+    isSmartTv: smartTv,
     browserFamily: currentDeviceEnv.browserFamily,
     platformFamily: currentDeviceEnv.platformFamily,
   });
@@ -237,12 +267,15 @@ export function applyRendererSettings(
       backendPixelRatioCap,
     ),
   );
-  const effectivePixelRatio = Math.min(
-    (window.devicePixelRatio || 1) * effectiveRenderScale,
-    effectiveMaxPixelRatio,
+  const tvResolutionCap = getSmartTvPixelRatioCap(width, height, smartTv);
+  const effectivePixelRatio = Math.max(
+    0.4,
+    Math.min(
+      (window.devicePixelRatio || 1) * effectiveRenderScale,
+      effectiveMaxPixelRatio,
+      tvResolutionCap,
+    ),
   );
-  const width = viewport?.width ?? window.innerWidth;
-  const height = viewport?.height ?? window.innerHeight;
   const previousDimensions = appliedRendererDimensions.get(renderer);
 
   if (

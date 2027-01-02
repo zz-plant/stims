@@ -250,6 +250,18 @@ describe('isSmartTvDevice', () => {
     expect(isSmartTvDevice()).toBe(true);
   });
 
+  test('classifies Samsung Tizen TV UA as samsung-internet rather than safari', () => {
+    setNavigatorField(
+      'userAgent',
+      'Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.5) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36',
+    );
+
+    expect(isSmartTvDevice()).toBe(true);
+    expect(getDeviceEnvironmentProfile().browserFamily).toBe(
+      'samsung-internet',
+    );
+  });
+
   test('detects likely leanback devices using input + power heuristics', () => {
     window.matchMedia = tvMatchMedia;
     setNavigatorField('deviceMemory', 2);

@@ -45,9 +45,11 @@ import {
 import { splitPresetDisplay } from '../milkdrop/preset-credit.ts';
 import { DEFAULT_BLEND_DURATION_SECONDS } from '../milkdrop/runtime/first-run-preset.ts';
 import type { UiIconName } from '../ui/icon-library.ts';
+import { isSmartTvDevice } from '../utils/browser/device-detect.ts';
 import { AudioStatusControl } from './AudioStatusControl.tsx';
 import { runPaletteCommand } from './app-commands.ts';
 import { CuttlefishMascot } from './CuttlefishMascot.tsx';
+import { displayAudioCapture } from './display-audio-capture.ts';
 import { buildCanvasInspectorHooks } from './editor-reveal.ts';
 import { pulseHaptic } from './haptics.ts';
 import {
@@ -444,8 +446,9 @@ export function StageControls({
   // already gone. Every video player keeps its transport up while paused;
   // the bar's status slot is where this one says "Paused".
   const playbackPaused = engineSnapshot?.playbackPaused ?? false;
+  const smartTv = isSmartTvDevice();
   const { visible, signalActivity } = useAutoHideActivity(
-    3000,
+    smartTv ? 7000 : 3000,
     true,
     showMenu || pointerOnBar || focusOnBar || playbackPaused,
   );
@@ -879,7 +882,7 @@ export function StageControls({
 
   /** Other places the picture can go, and the camera that can feed it. */
   const screenItems: MenuItem[] = [
-    ...(pip.supported
+    ...(!smartTv && pip.supported
       ? [
           {
             icon: 'picture-in-picture' as const,
@@ -892,24 +895,28 @@ export function StageControls({
           } satisfies MenuItem,
         ]
       : []),
-    {
-      icon: 'external-link' as const,
-      label: projectorMenuLabel(projector.open, hasMultipleScreens()),
-      actionId: 'toggle-projector',
-      action: () =>
-        toggleProjectorAction({
-          stage: () => ui.stageRef.current,
-          announce: ui.setStatusMessage,
-        }),
-      active: projector.open,
-    },
-    {
-      icon: 'arrow-right' as const,
-      label: castMenuLabel(casting),
-      actionId: 'external-display',
-      action: () => presentToExternalDisplayAction(ui.setStatusMessage),
-      active: casting,
-    },
+    ...(!smartTv
+      ? [
+          {
+            icon: 'external-link' as const,
+            label: projectorMenuLabel(projector.open, hasMultipleScreens()),
+            actionId: 'toggle-projector',
+            action: () =>
+              toggleProjectorAction({
+                stage: () => ui.stageRef.current,
+                announce: ui.setStatusMessage,
+              }),
+            active: projector.open,
+          } satisfies MenuItem,
+          {
+            icon: 'arrow-right' as const,
+            label: castMenuLabel(casting),
+            actionId: 'external-display',
+            action: () => presentToExternalDisplayAction(ui.setStatusMessage),
+            active: casting,
+          } satisfies MenuItem,
+        ]
+      : []),
     {
       icon: 'image' as const,
       label: cameraMenuLabel(cameraOn),
@@ -1172,6 +1179,11 @@ export function StageControls({
     </>
   );
 
+  const { canCaptureDisplayAudio } = displayAudioCapture();
+  const audioSourceOptions = canCaptureDisplayAudio
+    ? AUDIO_SOURCE_OPTIONS
+    : AUDIO_SOURCE_OPTIONS.filter((option) => option.source !== 'tab');
+
   const audioSourceGroup = () => (
     <>
       {/* biome-ignore lint/a11y/useSemanticElements: role=group is the ARIA menu pattern for menuitemradio sets; fieldset carries form semantics a menu must not have */}
@@ -1180,11 +1192,12 @@ export function StageControls({
           Audio source
         </span>
         <span className={styles.menuGroupHint} aria-hidden="true">
-          Replaces the current sound. Mic and Tab audio ask the browser for
-          permission.
+          {canCaptureDisplayAudio
+            ? 'Replaces the current sound. Mic and Tab audio ask the browser for permission.'
+            : 'Replaces the current sound. Mic asks the browser for permission.'}
         </span>
         <div className={styles.menuGroupOptions}>
-          {AUDIO_SOURCE_OPTIONS.map((option) => (
+          {audioSourceOptions.map((option) => (
             <button
               key={option.source}
               type="button"

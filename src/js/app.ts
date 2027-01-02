@@ -14,6 +14,9 @@ import { reportLoadStatus } from './frontend/load-status.ts';
 import { StimsWorkspaceRouterProvider } from './frontend/workspace-router.tsx';
 import { isSmartTvDevice } from './utils/browser/device-detect.ts';
 import { scheduleAfterPaint } from './utils/browser/idle-task.ts';
+import { installLegacyBrowserPolyfills } from './utils/browser/tv-polyfills.ts';
+
+installLegacyBrowserPolyfills();
 
 type StimsAppGlobals = typeof globalThis & {
   __stimsAppDispose?: () => void;

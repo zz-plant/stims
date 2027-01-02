@@ -4,13 +4,15 @@
 import {
   getDeviceEnvironmentProfile,
   isMobileDevice,
+  isSmartTvDevice,
 } from '../utils/browser/device-detect.ts';
 
 export function displayAudioCapture() {
   const hasDisplayCapture =
     typeof navigator !== 'undefined' &&
     !!navigator.mediaDevices?.getDisplayMedia &&
-    !isMobileDevice();
+    !isMobileDevice() &&
+    !isSmartTvDevice();
   // Firefox and Safari open the share picker but never hand back an audio
   // track, so the visitor picked a tab, saw nothing react, and was told to
   // tick a "Share tab audio" box their browser does not have. Tab and

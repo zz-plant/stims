@@ -61,6 +61,7 @@ import {
   type ThemeChoice,
 } from '../core/theme-preferences.ts';
 import { parseURLParams } from '../core/url-params.ts';
+import { isSmartTvDevice } from '../utils/browser/device-detect.ts';
 import { deferToIdle } from '../utils/browser/idle-task.ts';
 import { rotatingWidensWindow } from '../utils/foldable-viewport.ts';
 import { AudioMatchToast } from './AudioMatchToast.tsx';
@@ -794,7 +795,7 @@ function StimsWorkspaceAppShell() {
         }
       ).connection?.saveData === true;
     const finePointer = window.matchMedia('(pointer: fine)').matches;
-    if (!finePointer || saveData) return;
+    if (!finePointer || saveData || isSmartTvDevice()) return;
     return deferToIdle(
       () => {
         prefetchPanelChunk('editor');

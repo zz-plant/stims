@@ -18,6 +18,8 @@
     )
     .stims-shell__stage-hero {
     inset: 0;
+    padding: max(clamp(64px, 8vh, 96px), calc(50vh - 20rem))
+      clamp(20px, 6vw, 72px) 42px;
     padding: max(clamp(64px, 8vh, 96px), calc(50dvh - 20rem))
       clamp(20px, 6vw, 72px) 42px;
     width: auto;
@@ -86,12 +88,19 @@
    controls and small-screen Start position do not move. */
 @scope (.stims-shell) {
   .stims-shell__stage-frame[data-launch-aperture] {
-    --aperture-radius: min(calc(24vw - 20px), 38dvh);
+    --aperture-radius: min(calc(24vw - 20px), 38vh);
     --aperture-x: 76%;
-    --aperture-y: 46dvh;
+    --aperture-y: 46vh;
     --aperture-window: circle(
       var(--aperture-radius) at var(--aperture-x) var(--aperture-y)
     );
+  }
+
+  @supports (height: 100dvh) {
+    .stims-shell__stage-frame[data-launch-aperture] {
+      --aperture-radius: min(calc(24vw - 20px), 38dvh);
+      --aperture-y: 46dvh;
+    }
   }
 
   .stims-shell__stage-frame[data-launch-aperture][data-mode="home"]
@@ -149,9 +158,16 @@
 
   @media (max-width: 767px) {
     .stims-shell__stage-frame[data-launch-aperture] {
-      --aperture-radius: min(66vw, 32dvh);
+      --aperture-radius: min(66vw, 32vh);
       --aperture-x: 82%;
-      --aperture-y: 6dvh;
+      --aperture-y: 6vh;
+    }
+
+    @supports (height: 100dvh) {
+      .stims-shell__stage-frame[data-launch-aperture] {
+        --aperture-radius: min(66vw, 32dvh);
+        --aperture-y: 6dvh;
+      }
     }
   }
 

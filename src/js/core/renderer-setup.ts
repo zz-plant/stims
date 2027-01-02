@@ -7,6 +7,7 @@ import {
 import {
   getDeviceEnvironmentProfile,
   isMobileDevice,
+  isSmartTvDevice,
 } from '../utils/browser/device-detect';
 import { getAdaptiveMaxPixelRatio } from './device-profile.ts';
 import { resolveGpuPowerPreference } from './power-state.ts';
@@ -26,7 +27,10 @@ import {
 } from './renderer-init-timeout.ts';
 import { deriveRendererPlan } from './renderer-plan.ts';
 import { shouldPreferWebGLForKnownCompatibilityGaps } from './renderer-query-override.ts';
-import { getRendererBackendMaxPixelRatioCap } from './renderer-settings.ts';
+import {
+  getRendererBackendMaxPixelRatioCap,
+  getSmartTvPixelRatioCap,
+} from './renderer-settings.ts';
 import { createRenderScale, type RenderScale } from './renderer-types.ts';
 import { isAgentMode } from './url-params.ts';
 import { ensureWebGL } from './webgl-check';
@@ -69,9 +73,6 @@ async function loadWebGPURenderer() {
   return module.WebGPURenderer;
 }
 
-const isMobileUserAgent = isMobileDevice();
-const deviceEnvironment = getDeviceEnvironmentProfile();
-
 // Canvases that have ever had a WebGPURenderer constructed on them. A canvas
 // permanently binds its first context type, so this must outlive a single
 // initRenderer call: device-loss recovery re-invokes initRenderer with the
@@ -112,22 +113,22 @@ function disposeRenderer(renderer: Partial<WebGLRenderer | WebGPURenderer>) {
 
 export async function initRenderer(
   canvas: HTMLCanvasElement,
-  config: RendererInitConfig = {
-    antialias: !isMobileUserAgent,
-    exposure: 1,
-    maxPixelRatio: isMobileUserAgent ? 1.1 : 1.5,
-    alpha: false,
-    renderScale: createRenderScale(1),
-  },
+  config: RendererInitConfig = {},
 ): Promise<RendererInitResult | null> {
   if (!ensureWebGL()) {
     return null;
   }
 
+  const isMobile = isMobileDevice();
+  const isSmartTv = isSmartTvDevice();
+  const deviceEnvironment = getDeviceEnvironmentProfile();
+  const defaultAntialias = !isMobile && !isSmartTv;
+  const defaultMaxPixelRatio = isSmartTv ? 1.0 : isMobile ? 1.1 : 1.5;
+
   const {
-    antialias = !isMobileUserAgent,
+    antialias = defaultAntialias,
     exposure = 1,
-    maxPixelRatio = isMobileUserAgent ? 1.1 : 1.5,
+    maxPixelRatio = defaultMaxPixelRatio,
     alpha = false,
     renderScale = createRenderScale(1),
     adaptiveMaxPixelRatioMultiplier = 1,
@@ -152,14 +153,24 @@ export async function initRenderer(
     const adaptiveMaxPixelRatio = getAdaptiveMaxPixelRatio(maxPixelRatio);
     const backendPixelRatioCap = getRendererBackendMaxPixelRatioCap({
       backend,
-      isMobile: isMobileUserAgent,
+      isMobile,
+      isSmartTv,
       browserFamily: deviceEnvironment.browserFamily,
       platformFamily: deviceEnvironment.platformFamily,
     });
-    const effectivePixelRatio = Math.min(
-      (window.devicePixelRatio || 1) * effectiveRenderScale,
-      adaptiveMaxPixelRatio,
-      backendPixelRatioCap,
+    const tvResolutionCap = getSmartTvPixelRatioCap(
+      window.innerWidth,
+      window.innerHeight,
+      isSmartTv,
+    );
+    const effectivePixelRatio = Math.max(
+      0.4,
+      Math.min(
+        (window.devicePixelRatio || 1) * effectiveRenderScale,
+        adaptiveMaxPixelRatio,
+        backendPixelRatioCap,
+        tvResolutionCap,
+      ),
     );
     renderer.setPixelRatio(effectivePixelRatio);
     renderer.setSize(window.innerWidth, window.innerHeight);

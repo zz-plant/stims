@@ -1,3 +1,7 @@
+import {
+  shouldHandleBackKey,
+  shouldHandleDirectionalKey,
+} from 'gamepad-navigation/keys';
 import { useEffect } from 'react';
 import {
   escapeIsClaimed,
@@ -15,6 +19,7 @@ import {
   NO_RESERVED_KEYS,
   setReservedShellKeys,
 } from '../../core/unified-input.ts';
+import { isSmartTvDevice } from '../../utils/browser/device-detect.ts';
 import type { PanelState } from '../contracts';
 import { getQuickSelectEntries } from '../quick-select.ts';
 import {
@@ -27,6 +32,41 @@ import {
   shortcutHintFor,
 } from '../shortcut-registry.ts';
 import { useLatestRef } from './use-latest-ref.ts';
+
+function matchTvRemoteMediaAction(
+  event: KeyboardEvent,
+): 'toggle-playback' | 'next' | 'previous' | null {
+  switch (event.key) {
+    case 'MediaPlayPause':
+    case 'MediaPlay':
+    case 'MediaPause':
+      return 'toggle-playback';
+    case 'MediaTrackNext':
+    case 'MediaFastForward':
+    case 'ChannelUp':
+      return 'next';
+    case 'MediaTrackPrevious':
+    case 'MediaRewind':
+    case 'ChannelDown':
+      return 'previous';
+    default:
+      break;
+  }
+  switch (event.keyCode || event.which || 0) {
+    case 10252:
+    case 415:
+    case 19:
+      return 'toggle-playback';
+    case 417:
+    case 427:
+      return 'next';
+    case 412:
+    case 428:
+      return 'previous';
+    default:
+      return null;
+  }
+}
 
 /**
  * Notes a keydown this hook acted on, under the palette id of the binding it
@@ -123,6 +163,15 @@ export function useKeyboardShortcuts({
       // TV navigation layer on window; they are for that layer, not for the
       // preset shortcuts behind the dialog.
       if (isRemoteKeyFromDialog(event)) return;
+      // On Smart TVs the keyboard layer IS the remote: let D-pad arrows and
+      // Back reach gamepad-navigation on window instead of switching presets
+      // behind the focused control.
+      if (
+        isSmartTvDevice() &&
+        (shouldHandleDirectionalKey(event) || shouldHandleBackKey(event))
+      ) {
+        return;
+      }
       const shortcutOverrides = readShortcutOverrides();
       if (
         event.target instanceof HTMLInputElement ||
@@ -139,6 +188,28 @@ export function useKeyboardShortcuts({
           event.target.closest('.cm-editor'))
       ) {
         return;
+      }
+
+      if (liveMode) {
+        const tvAction = matchTvRemoteMediaAction(event);
+        if (tvAction === 'toggle-playback') {
+          event.preventDefault();
+          handleTogglePlaybackRef.current();
+          noteActionUse('toggle-playback', 'key');
+          return;
+        }
+        if (tvAction === 'next') {
+          event.preventDefault();
+          void handleShufflePresetRef.current();
+          noteActionUse('next-preset', 'key');
+          return;
+        }
+        if (tvAction === 'previous') {
+          event.preventDefault();
+          void handlePreviousPresetRef.current();
+          noteActionUse('previous-preset', 'key');
+          return;
+        }
       }
 
       const key = event.key.toLowerCase();

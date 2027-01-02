@@ -301,7 +301,9 @@ export function getDisplayRefreshRate(): number {
 
   const profile = getDevicePerformanceProfile();
   const environment = getDeviceEnvironmentProfile();
-  if (environment.isMobile && profile.lowPower) return 60;
+  if ((environment.isMobile && profile.lowPower) || isSmartTvDevice()) {
+    return 60;
+  }
 
   if (typeof screen !== 'undefined' && 'refreshRate' in screen) {
     const rate = (screen as unknown as { refreshRate: number }).refreshRate;
