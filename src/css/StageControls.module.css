@@ -7,17 +7,24 @@
   z-index: var(--z-dock);
   display: flex;
   justify-content: center;
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  padding-bottom: max(
+    8px,
+    calc(env(safe-area-inset-bottom) + var(--tv-safe-padding, 0px))
+  );
   /* A phone held sideways puts its notch or camera island at one end of the
      bar, so the pill sits between the two safe-area insets. On the right the
      inset adds to --stage-tool-inset, which shifts the dock clear of a
      stage-anchored side panel so the transport stays fully clickable while
      the editor is open (mobile uses a bottom sheet, so that inset only
      applies on the sidebar breakpoint). */
-  padding-left: env(safe-area-inset-left, 0px);
+  padding-left: calc(
+    env(safe-area-inset-left, 0px) +
+    var(--tv-safe-padding, 0px)
+  );
   padding-right: calc(
     var(--stage-tool-inset, 0px) +
-    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-right, 0px) +
+    var(--tv-safe-padding, 0px)
   );
   pointer-events: none;
   transition:
@@ -128,8 +135,8 @@
 }
 
 .editEntry:focus-visible {
-  outline: 2px solid var(--stims-accent);
-  outline-offset: 2px;
+  outline: var(--tv-focus-outline-width, 2px) solid var(--stims-accent);
+  outline-offset: var(--tv-focus-outline-offset, 2px);
 }
 
 /* Phones keep Edit on the bar as a pencil in its ring. Every 44px there
@@ -417,8 +424,8 @@
 .menuBtn:focus-visible,
 .navBtn:focus-visible,
 .titleBtn:focus-visible {
-  outline: 2px solid var(--stims-accent);
-  outline-offset: 1px;
+  outline: var(--tv-focus-outline-width, 2px) solid var(--stims-accent);
+  outline-offset: var(--tv-focus-outline-offset, 2px);
 }
 
 /* The icon buttons' names (hover, keyboard focus, press-and-hold on touch)
@@ -450,9 +457,14 @@
 
 .menu {
   position: fixed;
-  bottom: calc(max(8px, env(safe-area-inset-bottom)) + 48px);
+  bottom: calc(
+    max(8px, env(safe-area-inset-bottom)) +
+    var(--tv-safe-padding, 0px) +
+    48px
+  );
   right: calc(
     max(12px, env(safe-area-inset-right)) +
+    var(--tv-safe-padding, 0px) +
     var(--stage-tool-inset, 0px)
   );
   /* Above the toast layer: this is what the user is pointing at, and an
@@ -462,6 +474,7 @@
   flex-direction: column;
   gap: 1px;
   min-width: 180px;
+  max-height: calc(100vh - 72px);
   max-height: calc(100dvh - 72px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -612,8 +625,8 @@
 }
 
 .menuOption:focus-visible {
-  outline: 2px solid var(--stims-accent);
-  outline-offset: 1px;
+  outline: var(--tv-focus-outline-width, 2px) solid var(--stims-accent);
+  outline-offset: var(--tv-focus-outline-offset, 2px);
 }
 
 /* Lined up under the row's label, past the icon slot. */
@@ -711,7 +724,10 @@
    container owns the shared fixed placement the handle used to carry. */
 .foldedDock {
   position: fixed;
-  bottom: max(10px, env(safe-area-inset-bottom));
+  bottom: max(
+    10px,
+    calc(env(safe-area-inset-bottom) + var(--tv-safe-padding, 0px))
+  );
   left: calc(50% - var(--stage-tool-inset, 0px) / 2);
   transform: translateX(-50%);
   z-index: var(--z-dock);
@@ -762,9 +778,14 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.handle:focus-visible {
+  outline: var(--tv-focus-outline-width, 2px) solid var(--stims-accent);
+  outline-offset: var(--tv-focus-outline-offset, 2px);
+}
+
 .foldedEdit:focus-visible {
-  outline: 2px solid var(--stims-accent);
-  outline-offset: 2px;
+  outline: var(--tv-focus-outline-width, 2px) solid var(--stims-accent);
+  outline-offset: var(--tv-focus-outline-offset, 2px);
 }
 
 /* Next on the folded dock, for touch. It shares the Edit chip's surface so the
@@ -790,8 +811,8 @@
   }
 
   .foldedNext:focus-visible {
-    outline: 2px solid var(--stims-accent);
-    outline-offset: 2px;
+    outline: var(--tv-focus-outline-width, 2px) solid var(--stims-accent);
+    outline-offset: var(--tv-focus-outline-offset, 2px);
   }
 
   .foldedDock .handle {
@@ -825,6 +846,11 @@
     transform var(--motion-enter),
     border-color var(--transition-base);
   -webkit-tap-highlight-color: transparent;
+}
+
+.handle:focus-visible {
+  outline: var(--tv-focus-outline-width, 2px) solid var(--stims-accent);
+  outline-offset: var(--tv-focus-outline-offset, 2px);
 }
 
 /* The handoff. Both states cross the same 250-300ms, so whichever is arriving
@@ -940,6 +966,7 @@
        the extra height bought nothing but the impression that the app had
        navigated somewhere. It stays anchored above the dock either way, so
        the button that opened it is never covered. */
+    max-height: min(68vh, calc(100vh - 120px));
     max-height: min(68dvh, calc(100dvh - 120px));
   }
 }
@@ -1142,4 +1169,50 @@
       display: none;
     }
   }
+}
+
+/* ── Smart TV 10-foot ergonomics ─────────────────────────────────── */
+:global(body.tv-mode) .navBtn,
+:global(body.tv-mode) .menuBtn {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+:global(body.tv-mode) .navBtn[data-primary="true"] {
+  min-width: 54px;
+  min-height: 54px;
+}
+
+:global(body.tv-mode) .editEntry,
+:global(body.tv-mode) .titleBtn {
+  min-height: 48px;
+}
+
+:global(body.tv-mode) .menuItem,
+:global(body.tv-mode) .menuOption {
+  min-height: 48px;
+}
+
+:global(body.tv-mode) .menuHint {
+  display: none;
+}
+
+:global(body.tv-mode) .foldedNext {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  border-radius: var(--radius-lg);
+  background: var(--ctl-panel-bg, rgba(15, 15, 14, 0.97));
+  color: var(--stims-ink);
+  border: 1px solid var(--ctl-line, rgba(255, 255, 255, 0.09));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+:global(body.tv-mode) .foldedNext:focus-visible {
+  outline: var(--tv-focus-outline-width, 2px) solid var(--stims-accent);
+  outline-offset: var(--tv-focus-outline-offset, 2px);
 }

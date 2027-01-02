@@ -267,4 +267,58 @@ describe('renderer setup WebGPU fallback safety', () => {
     expect(createWebGLRenderer).toHaveBeenCalledTimes(1);
     expect(createWebGLRenderer.mock.calls[0][0]?.canvas).toBe(canvas);
   });
+
+  test('disables antialias and caps pixel ratio by default on Smart TVs', async () => {
+    const createWebGLRenderer = mock(
+      (config?: { canvas?: HTMLCanvasElement; antialias?: boolean }) => {
+        void config;
+        return {
+          setPixelRatio: mock(),
+          setSize: mock(),
+          setAnimationLoop: mock(),
+          dispose: mock(),
+          toneMappingExposure: 1,
+        };
+      },
+    );
+
+    restoreUserAgent = replaceProperty(
+      navigator,
+      'userAgent',
+      'Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.5) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36',
+    );
+    mock.module('../../src/js/core/webgl-check', () => ({
+      ensureWebGL: () => true,
+    }));
+    mock.module('../../src/js/core/webgl-renderer', () => ({
+      createWebGLRenderer,
+    }));
+    mock.module('../../src/js/core/renderer-capabilities.ts', () => ({
+      ...rendererCapabilities,
+      getRendererCapabilities: async () => null,
+      rememberRendererFallback: mock(),
+    }));
+    mock.module('../../src/js/core/renderer-plan.ts', () => ({
+      deriveRendererPlan: () => ({
+        backend: 'webgl',
+        reasonMessage: 'Smart TV WebGL default.',
+        canRetryWebGPU: false,
+      }),
+    }));
+
+    const { resetDeviceDetectCache } = await importFresh<
+      typeof import('../../src/js/utils/browser/device-detect.ts')
+    >('../../src/js/utils/browser/device-detect.ts');
+    resetDeviceDetectCache();
+
+    const { initRenderer } = await importFresh<
+      typeof import('../../src/js/core/renderer-setup.ts')
+    >('../../src/js/core/renderer-setup.ts');
+    const result = await initRenderer(document.createElement('canvas'));
+
+    expect(result?.backend).toBe('webgl');
+    expect(result?.maxPixelRatio).toBe(1.0);
+    expect(createWebGLRenderer.mock.calls[0]?.[0]?.antialias).toBe(false);
+    resetDeviceDetectCache();
+  });
 });

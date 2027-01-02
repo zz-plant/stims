@@ -645,11 +645,13 @@ function fieldLineForFromLines(
   const normalizedTarget = normalizeFieldKey(target);
   // Last wins in the compiler, so the last line is the one that decides the
   // value — and therefore the one a gutter marker should point at.
-  return (
-    lines.findLast(
-      (line) => normalizeFieldKey(line.key as string) === normalizedTarget,
-    ) ?? null
-  );
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    const line = lines[i];
+    if (line && normalizeFieldKey(line.key as string) === normalizedTarget) {
+      return line;
+    }
+  }
+  return null;
 }
 
 function fieldLineFor(source: string, target: string) {

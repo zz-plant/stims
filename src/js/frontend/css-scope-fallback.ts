@@ -24,9 +24,23 @@
  * specificity wherever either appears (checked in Chrome).
  *
  * Not reproduced: proximity between different scoping roots, and blocks with
- * a `to (…)` limit or no prelude, which stay dropped. `:where()` and `:is()`
- * need Chromium 88.
+ * a `to (…)` limit or no prelude, which stay dropped. Engines before Chromium
+ * 88 lack `:where()` and `:is()`, so `supportsWhere: false` rewrites with
+ * plain root selectors instead.
  */
+
+export type ExtractScopedRulesOptions = {
+  /** Whether the engine supports `:where()` and `:is()` (Chromium 88+). Defaults to true. */
+  supportsWhere?: boolean;
+};
+
+function supportsWhereSelector(doc: Document): boolean {
+  try {
+    return doc.createElement('div').matches(':where(div)');
+  } catch {
+    return false;
+  }
+}
 
 const SCOPE_PSEUDO_CLASS_SPECIFICITY = ':is(:root, :not(:root))';
 const GROUP_RULE =
@@ -148,21 +162,29 @@ function replaceScopePseudo(selector: string, replacement: string) {
   return { selector: out, found };
 }
 
-function scopeSelectorList(list: string, root: string): string {
-  const where = `:where(${root})`;
+function scopeSelectorList(
+  list: string,
+  root: string,
+  supportsWhere: boolean,
+): string {
+  const prefix = supportsWhere ? `:where(${root})` : root;
+  const scopeReplacement = supportsWhere
+    ? `${prefix}${SCOPE_PSEUDO_CLASS_SPECIFICITY}`
+    : root;
   return splitSelectorList(list)
     .map((selector) => {
-      const replaced = replaceScopePseudo(
-        selector,
-        `${where}${SCOPE_PSEUDO_CLASS_SPECIFICITY}`,
-      );
-      return replaced.found ? replaced.selector : `${where} ${selector}`;
+      const replaced = replaceScopePseudo(selector, scopeReplacement);
+      return replaced.found ? replaced.selector : `${prefix} ${selector}`;
     })
     .join(', ');
 }
 
 /** The body of one `@scope (R)` block, as plain rules. */
-function flattenScopeBody(body: string, root: string): string {
+function flattenScopeBody(
+  body: string,
+  root: string,
+  supportsWhere: boolean,
+): string {
   let out = '';
   let i = 0;
   while (i < body.length) {
@@ -189,12 +211,12 @@ function flattenScopeBody(body: string, root: string): string {
     const atRule = /^@([\w-]+)/.exec(prelude);
     if (atRule) {
       const nested = GROUP_RULE.test(atRule[1])
-        ? flattenScopeBody(inner, root)
+        ? flattenScopeBody(inner, root, supportsWhere)
         : inner;
       out += `${prelude}{${nested}}`;
     } else {
       const gap = /\s*$/.exec(prelude)?.[0] ?? '';
-      out += `${scopeSelectorList(prelude, root)}${gap}{${inner}}`;
+      out += `${scopeSelectorList(prelude, root, supportsWhere)}${gap}{${inner}}`;
     }
     i = close + 1;
   }
@@ -225,7 +247,11 @@ function parseScopeRoot(prelude: string): string | null {
  * the group rules that contain them. Everything outside the blocks is left
  * out: an engine that drops the blocks still applies it where it is.
  */
-export function extractScopedRules(css: string): string {
+export function extractScopedRules(
+  css: string,
+  options?: ExtractScopedRulesOptions,
+): string {
+  const supportsWhere = options?.supportsWhere ?? true;
   let out = '';
   let i = 0;
   while (i < css.length) {
@@ -248,9 +274,9 @@ export function extractScopedRules(css: string): string {
     const name = /^@([\w-]+)/.exec(prelude)?.[1];
     if (name?.toLowerCase() === 'scope') {
       const root = parseScopeRoot(prelude.slice('@scope'.length));
-      if (root) out += flattenScopeBody(inner, root);
+      if (root) out += flattenScopeBody(inner, root, supportsWhere);
     } else if (name && GROUP_RULE.test(name)) {
-      const nested = extractScopedRules(inner);
+      const nested = extractScopedRules(inner, options);
       if (nested.trim()) out += `${prelude}{${nested}}`;
     }
     i = close + 1;
@@ -275,14 +301,15 @@ const RESTORE_WAIT_MS = 1500;
 async function readScopedRules(
   node: Element,
   view: Window & typeof globalThis,
+  options: ExtractScopedRulesOptions,
 ): Promise<string> {
   if (node instanceof view.HTMLStyleElement) {
-    return extractScopedRules(node.textContent ?? '');
+    return extractScopedRules(node.textContent ?? '', options);
   }
   if (!(node instanceof view.HTMLLinkElement) || !node.href) return '';
   const response = await view.fetch(node.href);
   if (!response.ok) return '';
-  const rules = extractScopedRules(await response.text());
+  const rules = extractScopedRules(await response.text(), options);
   if (!rules.trim()) return '';
   const css = absolutizeUrls(rules, node.href);
   return node.media && node.media !== 'all'
@@ -300,6 +327,9 @@ export async function installCssScopeFallback(doc: Document): Promise<void> {
   // One per document: two would keep moving after each other without end, and
   // a hot reload or a test that re-evaluates the entry lands here again.
   if (!view || doc.querySelector('style[data-css-scope-fallback]')) return;
+  const extractOptions: ExtractScopedRulesOptions = {
+    supportsWhere: supportsWhereSelector(doc),
+  };
   const fallback = doc.createElement('style');
   fallback.dataset.cssScopeFallback = '';
   doc.head.append(fallback);
@@ -322,7 +352,7 @@ export async function installCssScopeFallback(doc: Document): Promise<void> {
     // the order of two sheets' rules.
     const slot = slots.push('') - 1;
     pending.push(
-      readScopedRules(node, view)
+      readScopedRules(node, view, extractOptions)
         .then(
           (css) => {
             slots[slot] = css;

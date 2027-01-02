@@ -185,7 +185,7 @@
       html:has(#stims-loading) #app>:is(.site-footer,.stims-collection){display:none}
       body{background:#0a0a09;color:#ecece7;font-family:system-ui,sans-serif}
       /* The cover is laid out like the launch column it hands off to (stage-hero padding, the 72rem launch frame, the 52rem column, and inside it the 34rem cover sheet with its padding and 10px rhythm), so the crossfade lands every line where React draws it. Check both with tests/e2e/chrome-visual-contract.test.ts after moving either. */
-      .stims-loading{position:fixed;inset:0;z-index:2147483647;padding:max(clamp(64px,8vh,96px),calc(50dvh - 20rem)) clamp(20px,6vw,72px) 42px;background:#0a0a09;color:#ecece7;font-family:"Pathway Extreme","Segoe UI",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;opacity:1;visibility:visible;transition:opacity 220ms ease-out,visibility 0s linear 220ms}
+      .stims-loading{position:fixed;inset:0;z-index:2147483647;padding:max(clamp(64px,8vh,96px),calc(50vh - 20rem)) clamp(20px,6vw,72px) 42px;padding:max(clamp(64px,8vh,96px),calc(50dvh - 20rem)) clamp(20px,6vw,72px) 42px;background:#0a0a09;color:#ecece7;font-family:"Pathway Extreme","Segoe UI",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;opacity:1;visibility:visible;transition:opacity 220ms ease-out,visibility 0s linear 220ms}
       /* The home hero keeps a thin inner scrollbar. Reserve that same gutter before its longer content arrives; the chromeless stage has no hero to match. */
       html:not(.stims-cover-chromeless) .stims-loading{overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable}
       .stims-loading[hidden]{display:none}

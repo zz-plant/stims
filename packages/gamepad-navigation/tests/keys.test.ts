@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   shouldDispatchEscapeFallback,
   shouldHandleBackKey,
+  shouldHandleDirectionalKey,
   shouldHandleEnterLikeKey,
 } from '../src/index.ts';
 
@@ -38,6 +39,16 @@ describe('remote key mapping', () => {
     expect(shouldHandleEnterLikeKey(keyEvent('Return'))).toBeTrue();
     expect(shouldHandleEnterLikeKey(keyEvent('Unidentified', 23))).toBeTrue();
     expect(shouldHandleEnterLikeKey(keyEvent('Unidentified', 32))).toBeTrue();
+  });
+
+  test('recognizes legacy Tizen arrow key codes on Unidentified events', () => {
+    expect(shouldHandleDirectionalKey(keyEvent('Unidentified', 37))).toBeTrue();
+    expect(shouldHandleDirectionalKey(keyEvent('Unidentified', 38))).toBeTrue();
+    expect(shouldHandleDirectionalKey(keyEvent('Unidentified', 39))).toBeTrue();
+    expect(shouldHandleDirectionalKey(keyEvent('Unidentified', 40))).toBeTrue();
+    expect(
+      shouldHandleDirectionalKey(keyEvent('Unidentified', 99)),
+    ).toBeFalse();
   });
 
   test('ignores unrelated keys', () => {

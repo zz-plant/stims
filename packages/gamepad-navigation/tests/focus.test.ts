@@ -833,4 +833,35 @@ describe('keys inside a text field', () => {
     expect(document.activeElement).toBe(before);
     cleanup();
   });
+
+  test('range input keeps Left and Right arrows instead of moving focus', () => {
+    const field = document.createElement('input');
+    field.type = 'range';
+    field.min = '0';
+    field.max = '10';
+    field.value = '5';
+    const { after, cleanup } = mount(field);
+    expect(press(field, 'ArrowLeft').defaultPrevented).toBeFalse();
+    expect(press(field, 'ArrowRight').defaultPrevented).toBeFalse();
+    expect(document.activeElement).toBe(field);
+    expect(press(field, 'ArrowDown').defaultPrevented).toBeTrue();
+    expect(document.activeElement).toBe(after);
+    cleanup();
+  });
+
+  test('does not double-move focus when a child widget already called preventDefault', () => {
+    const field = document.createElement('button');
+    const { cleanup } = mount(field);
+    field.addEventListener(
+      'keydown',
+      (event) => {
+        event.preventDefault();
+      },
+      { once: true },
+    );
+    const event = press(field, 'ArrowDown');
+    expect(event.defaultPrevented).toBeTrue();
+    expect(document.activeElement).toBe(field);
+    cleanup();
+  });
 });

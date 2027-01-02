@@ -24,7 +24,7 @@
   --stims-border-08: rgba(255, 255, 255, 0.08);
   --stims-shadow-22: rgba(0, 0, 0, 0.22);
   --stims-shadow-34: rgba(0, 0, 0, 0.34);
-  --stims-muted-35: color-mix(in srgb, var(--stims-muted) 35%, transparent);
+  --stims-muted-35: rgba(163, 162, 156, 0.35);
   --stims-focus-95: rgba(255, 178, 26, 0.95);
   --stims-audio-glow: rgba(255, 178, 26, 0.14);
   --stims-border: rgba(236, 236, 231, 0.16);
@@ -43,8 +43,8 @@
   );
 
   /* ── Viewport ──────────────────────────────────────────────── */
-  --app-height: 100dvh;
-  --app-width: 100dvw;
+  --app-height: 100vh;
+  --app-width: 100vw;
 
   /* ── Semantic Color Palette (dark mode default) ───────────────── */
   --bg-color: #0f0f0e;
@@ -138,11 +138,7 @@
 
   /* ── Page-Level Panel Tokens ───────────────────────────────── */
   --panel-solid: var(--card-bg);
-  --surface-border-strong: color-mix(
-    in srgb,
-    var(--accent-color) 35%,
-    var(--surface-border)
-  );
+  --surface-border-strong: rgba(236, 236, 231, 0.32);
   --shadow-panel: 0 14px 34px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
 
   /* ── Radii ──────────────────────────────────────────────────
@@ -326,6 +322,24 @@
 }
 
 /* ── Page-Level Panel Light Overrides ─────────────────────────────── */
+@supports (height: 100dvh) {
+  :root {
+    --app-height: 100dvh;
+    --app-width: 100dvw;
+  }
+}
+
+@supports (color: color-mix(in srgb, white, black)) {
+  :root {
+    --stims-muted-35: color-mix(in srgb, var(--stims-muted) 35%, transparent);
+    --surface-border-strong: color-mix(
+      in srgb,
+      var(--accent-color) 35%,
+      var(--surface-border)
+    );
+  }
+}
+
 html.light {
   --panel-solid: var(--card-bg);
   --shadow-panel:

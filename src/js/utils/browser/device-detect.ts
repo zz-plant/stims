@@ -209,23 +209,25 @@ export function getDeviceEnvironmentProfile(): DeviceEnvironmentProfile {
               ? 'linux'
               : 'other';
 
-  const browserFamily: BrowserFamily = lowerUserAgent.includes(
-    'samsungbrowser/',
-  )
-    ? 'samsung-internet'
-    : lowerUserAgent.includes('edg/') ||
-        lowerUserAgent.includes('edga/') ||
-        lowerUserAgent.includes('edgios/')
-      ? 'edge'
-      : lowerUserAgent.includes('firefox/') || lowerUserAgent.includes('fxios/')
-        ? 'firefox'
-        : lowerUserAgent.includes('crios/') ||
-            lowerUserAgent.includes('chrome/')
-          ? 'chrome'
-          : lowerUserAgent.includes('safari/') ||
-              lowerUserAgent.includes('applewebkit/')
-            ? 'safari'
-            : 'other';
+  const browserFamily: BrowserFamily =
+    lowerUserAgent.includes('samsungbrowser/') ||
+    (lowerUserAgent.includes('tizen') &&
+      /smart-?tv|\btv\b/.test(lowerUserAgent))
+      ? 'samsung-internet'
+      : lowerUserAgent.includes('edg/') ||
+          lowerUserAgent.includes('edga/') ||
+          lowerUserAgent.includes('edgios/')
+        ? 'edge'
+        : lowerUserAgent.includes('firefox/') ||
+            lowerUserAgent.includes('fxios/')
+          ? 'firefox'
+          : lowerUserAgent.includes('crios/') ||
+              lowerUserAgent.includes('chrome/')
+            ? 'chrome'
+            : lowerUserAgent.includes('safari/') ||
+                lowerUserAgent.includes('applewebkit/')
+              ? 'safari'
+              : 'other';
 
   cachedEnvironment = {
     isMobile: isMobileDevice(),

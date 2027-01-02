@@ -108,6 +108,12 @@ textarea,
   touch-action: manipulation;
 }
 
+body.tv-mode :focus,
+body.gamepad-active :focus {
+  outline: var(--tv-focus-outline-width) solid var(--stims-accent);
+  outline-offset: var(--tv-focus-outline-offset);
+}
+
 body.gamepad-active :focus:not(:focus-visible) {
   outline: var(--tv-focus-outline-width) solid
     var(--accent-color, rgba(96, 165, 250, 0.95));

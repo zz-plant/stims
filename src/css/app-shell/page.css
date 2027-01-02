@@ -195,8 +195,8 @@ body[data-page="workspace"] {
   .stims-shell__text-button:focus-visible,
   .stims-shell__starter-card:focus-visible,
   .cta-button:focus-visible {
-    outline: 2px solid var(--stims-accent);
-    outline-offset: 3px;
+    outline: var(--tv-focus-outline-width, 2px) solid var(--stims-accent);
+    outline-offset: var(--tv-focus-outline-offset, 3px);
     box-shadow: none;
   }
 }

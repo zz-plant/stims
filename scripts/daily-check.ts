@@ -603,7 +603,7 @@ async function main(argv: string[]): Promise<number> {
           ],
           { stdio: ['ignore', 'inherit', 'inherit'] },
         );
-        return exitCode;
+        return exitCode ?? 1;
       }
       if (ids) {
         const allDraw = await testByName(ids);

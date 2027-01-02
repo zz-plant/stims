@@ -20,6 +20,8 @@ const USER_AGENTS = {
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:144.0) Gecko/20100101 Firefox/144.0',
   safari:
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+  samsungTv:
+    'Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.5) AppleWebKit/537.36 (KHTML, like Gecko) 85.0.4183.93/6.5 TV Safari/537.36',
 } as const;
 
 const restorers: Array<() => void> = [];
@@ -110,4 +112,20 @@ describe('AudioSourcePanel expectations', () => {
       }
     },
   );
+
+  test('on Samsung TV, hides tab and YouTube capture without claiming Chrome or Edge is needed', () => {
+    const rendered = renderAs('samsungTv');
+    try {
+      expect(
+        rendered.container.querySelector('[data-tab-audio-btn]') !== null,
+      ).toBe(false);
+      const chips = Array.from(
+        rendered.container.querySelectorAll('button'),
+      ).map((button) => button.textContent ?? '');
+      expect(chips.some((label) => label.includes('YouTube'))).toBe(false);
+      expect(rendered.container.textContent).not.toMatch(NEEDS_CHROMIUM);
+    } finally {
+      rendered.dispose();
+    }
+  });
 });

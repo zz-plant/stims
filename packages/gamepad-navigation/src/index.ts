@@ -19,12 +19,7 @@
  * too.
  */
 
-import {
-  getDirectionFromKey,
-  isBackKey,
-  isDirectionalKey,
-  isEnterLikeKey,
-} from './keys.ts';
+import { getDirectionFromEvent, isBackKey, isEnterLikeKey } from './keys.ts';
 
 export {
   shouldHandleBackKey,
@@ -526,6 +521,13 @@ const caretCanMove = (
  * focus.
  */
 const fieldKeepsKey = (element: HTMLElement, event: KeyboardEvent) => {
+  const isRange =
+    isInstanceOf<HTMLInputElement>(element, 'HTMLInputElement') &&
+    element.type === 'range';
+  if (isRange) {
+    const direction = getDirectionFromEvent(event);
+    return direction === 'left' || direction === 'right';
+  }
   const isTextArea = isInstanceOf<HTMLTextAreaElement>(
     element,
     'HTMLTextAreaElement',
@@ -535,8 +537,8 @@ const fieldKeepsKey = (element: HTMLElement, event: KeyboardEvent) => {
     element.type === 'number';
   if (!isTextArea && !isNumber && !isTextInput(element)) return false;
   if (isBackKey(event)) return isDeleteKey(event);
-  if (!isDirectionalKey(event.key)) return true;
-  const direction = getDirectionFromKey(event.key);
+  const direction = getDirectionFromEvent(event);
+  if (!direction) return true;
   const vertical = direction === 'up' || direction === 'down';
   if (isNumber) return vertical;
   if (vertical && !isTextArea) return false;
@@ -728,16 +730,14 @@ export const initGamepadNavigation = (
   };
 
   const handleKeydown = (event: KeyboardEvent) => {
+    if (event.defaultPrevented) return;
     const active = doc.activeElement as HTMLElement | null;
     if (active && fieldKeepsKey(active, event)) return;
 
-    if (isDirectionalKey(event.key)) {
+    const direction = getDirectionFromEvent(event);
+    if (direction) {
       setActive();
-      moveFocus(
-        getDirectionFromKey(event.key),
-        resolved.focusableSelector,
-        doc,
-      );
+      moveFocus(direction, resolved.focusableSelector, doc);
       event.preventDefault();
       return;
     }
